@@ -26,7 +26,8 @@ import {
 export const PROFILE_WATCH_MS = 5_000;
 
 /** A failure of the store that means no store is set up for you: skipped, never said. */
-const NOT_SET_UP = new Set(['no-person', 'no-profile-store']);
+/** A store not set up for you: the folder keeps the sign-ins, nothing to say. */
+export const NOT_SET_UP: ReadonlySet<string> = new Set(['no-person', 'no-profile-store']);
 
 /** `signIns` written as profile `name`'s stored copy, dated now. */
 export const storeSignIns = async (

@@ -15,7 +15,7 @@ import { colourChange, coloursKey, foldTokens, resetColours, themeRows } from '.
 import { readImport, runImport, tickImport } from './settings-import';
 import { localPressed } from './settings-local';
 import { checkPressed, problemFixId, runFix } from './settings-logins';
-import { openProfile } from './settings-profiles';
+import { copyOpened, openProfile } from './settings-profiles';
 import { listKey, openList } from './settings-list';
 import { openRecords, recordsKey } from './settings-records';
 
@@ -187,6 +187,7 @@ export const change = (r: SettingsDialogRules, s: SettingsState, line: Line): Ou
   if (line.kind === 'import-row') return same(tickImport(s, line.row));
   if (line.kind === 'import-go') return runImport(s);
   if (line.kind === 'add-profile') return same({ ...s, mode: addMode({ name: null, text: '' }) });
+  if (line.kind === 'copy-chrome') return copyOpened(s);
   if (line.kind === 'token-group')
     return same(foldTokens(r, s, line.group.group, !s.tokensOpen.includes(line.group.group)));
   if (line.kind === 'colours-filter' || line.kind === 'token')

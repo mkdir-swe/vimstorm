@@ -13,6 +13,7 @@ import {
   type Sprint,
 } from '../board/board';
 import { type SignIns, type StorageState } from '../browser/browser-state';
+import { type ChromeCopy } from '../browser/chrome-copies';
 import {
   type CiWorkflowFile,
   type DispatchWorkflow,
@@ -1019,6 +1020,28 @@ export type Chrome = {
    * open on it is read instead, its cookies alone (never a tab opened in your window).
    */
   readFolder: (dir: string) => Promise<Answered<SignIns>>;
+};
+
+/**
+ * Your real Chrome's profiles and copies of them in Abe's Chrome folders (IO only; the rules,
+ * `browser/chrome-copies`). Chrome's own folder is only ever read.
+ */
+export type ChromeCopies = {
+  /** Chrome's own folder on this Mac (`~/Library/Application Support/Google/Chrome`). */
+  folder: string;
+  /** Its `Local State`'s text; `undefined`: none (no Chrome here). */
+  localState: () => string | undefined;
+  /**
+   * The real profile `from` (a folder in `folder`) copied into the Chrome folder `to` as its
+   * `Default`, with `record` beside it: made aside and put in place whole (a copy there before
+   * replaced), never half. Its Chrome is then started once on it, so its cookies are kept under
+   * the copy's own key; answers how many it reads and its sign-ins.
+   */
+  copy: (b: {
+    from: string;
+    to: string;
+    record: ChromeCopy;
+  }) => Promise<Answered<{ cookies: number; signIns: SignIns }>>;
 };
 
 /**

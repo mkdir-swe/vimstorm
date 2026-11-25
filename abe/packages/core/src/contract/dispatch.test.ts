@@ -360,6 +360,13 @@ describe('the command table', () => {
       ['browser', 'default', 'abe browser default <name> [--json]', false],
       ['browser', 'open', 'abe browser open <name> [urls…] [--front] [--json]', false],
       ['browser', 'store', 'abe browser store <name> [--json]', false],
+      ['browser', 'chrome-profiles', 'abe browser chrome-profiles [--json]', false],
+      [
+        'browser',
+        'copy',
+        'abe browser copy --from <from> --name <name> [--purpose <purpose>] [--again] [--json]',
+        false,
+      ],
       ['run', null, 'abe run <script> [args…] [--env dev|test|prod] [--json]', true],
       [
         'session',

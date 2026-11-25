@@ -49,6 +49,8 @@ import {
   localExec,
   macChrome,
   localProfileStore,
+  macChromeCopies,
+  macChromeFolder,
   profileStoreFrom,
   execIn,
   ghLayerPullsFrom,
@@ -571,7 +573,10 @@ const foreground = async (json: boolean): Promise<number> => {
         : {}),
       // Browser profiles' sign-ins: on the Mac beside each profile's Chrome folder, your secrets
       // beside the logins only where boxes are on; a box's, its secrets. Chrome on the Mac only.
-      browserProfiles: onBox === undefined ? macSignIns() : { store: profileStoreFrom(env) },
+      browserProfiles:
+        onBox === undefined
+          ? { ...macSignIns(), copies: macChromeCopies({ folder: macChromeFolder(home) }) }
+          : { store: profileStoreFrom(env) },
       oneShot: claudeOneShot(),
       layerPulls: ghLayerPullsFrom(env),
       retroPulls: ghRetroPullsFrom(env),

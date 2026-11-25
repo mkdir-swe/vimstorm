@@ -187,6 +187,20 @@
                       "fixed": 44
                     },
                     "align": "end"
+                  },
+                  {
+                    "label": "",
+                    "width": {
+                      "fixed": 24
+                    },
+                    "align": "end"
+                  },
+                  {
+                    "label": "",
+                    "width": {
+                      "fixed": 24
+                    },
+                    "align": "end"
                   }
                 ],
                 "rows": [
@@ -214,7 +228,9 @@
                         "hue": "accent",
                         "tooltip": "work's Chrome on its own folder, to sign in",
                         "id": "settings:open:0"
-                      }
+                      },
+                      {},
+                      {}
                     ]
                   },
                   {
@@ -228,8 +244,9 @@
                         "hue": "dim"
                       },
                       {
-                        "text": "open now · not stored",
-                        "hue": "accent"
+                        "text": "open now · copied from Profile 3 · admin_stena_user · 25 Nov · not stored",
+                        "hue": "accent",
+                        "tooltip": "open now · copied from Profile 3 · admin_stena_user · 25 Nov · not stored"
                       },
                       {},
                       {
@@ -237,6 +254,18 @@
                         "hue": "accent",
                         "tooltip": "Bring po-review's Chrome to the front",
                         "id": "settings:open:1"
+                      },
+                      {
+                        "text": "↻",
+                        "hue": "accent",
+                        "tooltip": "Copy Profile 3 (admin_stena_user) into po-review again, its Chrome closed",
+                        "id": "settings:again:1"
+                      },
+                      {
+                        "text": "✕",
+                        "hue": "dim",
+                        "tooltip": "Remove po-review and its Chrome folder; Profile 3 can be copied again",
+                        "id": "settings:remove:1"
                       }
                     ]
                   },
@@ -254,6 +283,8 @@
                         "text": "none · a fresh profile every start",
                         "hue": "dim"
                       },
+                      {},
+                      {},
                       {},
                       {}
                     ]
@@ -292,6 +323,21 @@
                   }
                 ]
               }
+            },
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:4",
+              "props": {
+                "label": "Copy from Chrome",
+                "control": {
+                  "kind": "combo",
+                  "value": "Choose a profile…"
+                },
+                "help": "its sign-ins, not its caches; Chrome itself untouched",
+                "source": {
+                  "text": "/Users/me/Library/Application Support/Google/Chrome"
+                }
+              }
             }
           ]
         },
@@ -304,7 +350,7 @@
           "children": [
             {
               "kind": "SettingRow",
-              "id": "settings:line:4",
+              "id": "settings:line:5",
               "props": {
                 "label": "Default profile",
                 "control": {

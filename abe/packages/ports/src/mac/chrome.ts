@@ -34,6 +34,8 @@ export type ChromeOptions = {
   front?: boolean;
   /** What runs Chrome for a folder's headless read, before its flags (default Chrome's binary). */
   headless?: readonly string[];
+  /** More of Chrome's flags, after Abe's own. */
+  flags?: readonly string[];
 };
 
 /** The command that starts the Chrome of `dir`, or hands `urls` to the one running on it. */
@@ -43,7 +45,7 @@ export const chromeArgv = (dir: string, urls: readonly string[], o: ChromeOption
 
   if (o.front !== true && n !== -1 && command[0] === 'open') command.splice(n + 1, 0, '-g');
 
-  return [...command, `--user-data-dir=${dir}`, ...FLAGS, ...urls];
+  return [...command, `--user-data-dir=${dir}`, ...FLAGS, ...(o.flags ?? []), ...urls];
 };
 
 /** DevTools' HTTP endpoint the folder's `DevToolsActivePort` names, when it answers. */

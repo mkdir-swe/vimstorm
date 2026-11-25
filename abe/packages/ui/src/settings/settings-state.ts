@@ -6,6 +6,8 @@
  */
 import {
   type BrowserListData,
+  type ChromeCopy,
+  type ChromeProfilesData,
   type ImportSource,
   type LoginStatusData,
   type SettingKey,
@@ -17,6 +19,7 @@ import {
   type ThemeShowData,
   type SourcesData,
   type ToolsCheckData,
+  type RealProfile,
 } from '@abe/core';
 import { type Command } from '../runtime/runtime';
 import { type ProposeFocus, type SettingsFocus } from './settings-components';
@@ -173,26 +176,41 @@ export type Adding = {
 };
 
 /**
+ * Copy from Chrome…: your real Chrome profiles picked from (its combo open, filtered as typed),
+ * then the copy's name typed in place, prefilled from the profile's.
+ */
+export type Copying =
+  | { step: 'pick'; cursor: number; filter: string }
+  | { step: 'name'; from: RealProfile; text: string; error?: string | undefined };
+
+/**
  * What has the dialog's keys in place of its moves (#345, one at a time): a row being edited,
- * ⌘⏎'s popup, `Remove po-review? y / n`, Add profile… typed in place.
+ * ⌘⏎'s popup, `Remove po-review? y / n` (a copy's folder deleted with it), Add profile… typed in
+ * place, Copy from Chrome… picked and named.
  */
 type Mode =
   | { kind: 'edit'; edit: Editing }
   | { kind: 'propose'; propose: Proposing }
-  | { kind: 'remove'; name: string }
-  | { kind: 'add'; add: Adding };
+  | { kind: 'remove'; name: string; copied?: ChromeCopy | undefined }
+  | { kind: 'add'; add: Adding }
+  | { kind: 'copy'; copy: Copying };
 
 export const editingOf = (s: SettingsState): Editing | undefined =>
   s.mode?.kind === 'edit' ? s.mode.edit : undefined;
 export const proposingOf = (s: SettingsState): Proposing | undefined =>
   s.mode?.kind === 'propose' ? s.mode.propose : undefined;
-export const removingOf = (s: SettingsState): string | undefined =>
-  s.mode?.kind === 'remove' ? s.mode.name : undefined;
+export const removingOf = (
+  s: SettingsState,
+): { name: string; copied?: ChromeCopy | undefined } | undefined =>
+  s.mode?.kind === 'remove' ? s.mode : undefined;
 export const addingOf = (s: SettingsState): Adding | undefined =>
   s.mode?.kind === 'add' ? s.mode.add : undefined;
 export const editMode = (edit: Editing): Mode => ({ kind: 'edit', edit });
 export const proposeMode = (propose: Proposing): Mode => ({ kind: 'propose', propose });
 export const addMode = (add: Adding): Mode => ({ kind: 'add', add });
+export const copyingOf = (s: SettingsState): Copying | undefined =>
+  s.mode?.kind === 'copy' ? s.mode.copy : undefined;
+export const copyMode = (copy: Copying): Mode => ({ kind: 'copy', copy });
 /** The mode with an edit left (`undefined` for it), any other kept. */
 export const unedit = (s: SettingsState): Mode | undefined =>
   s.mode?.kind === 'edit' ? undefined : s.mode;
@@ -224,8 +242,15 @@ export type Checks = {
 /** The setting Colours' theme is (#345): the theme's, or a named editor scheme's. */
 export type ColoursKey = typeof THEME_KEY | typeof SCHEME_KEY;
 
-/** Browser profiles' list (#103 S4): read when its page shows, once per open, and after a write. */
-type Profiles = { data?: BrowserListData | undefined; down?: string | undefined };
+/**
+ * Browser profiles' list (#103 S4): read when its page shows, once per open, and after a write;
+ * your real Chrome profiles (`browser chrome-profiles`) with it, for Copy from Chrome….
+ */
+type Profiles = {
+  data?: BrowserListData | undefined;
+  down?: string | undefined;
+  chrome?: { data?: ChromeProfilesData | undefined; down?: string | undefined } | undefined;
+};
 
 /** A profile of the list as a line of Browser profiles' table. */
 export type ProfileLine = BrowserListData['profiles'][number];
@@ -349,6 +374,11 @@ export type SettingsState = {
         running?: boolean | undefined;
       }
     | undefined;
+  /**
+   * A copy of a real Chrome profile under way (`browser copy`, seconds: Chrome starts twice): its
+   * run id, the real profile's folder and the profile it becomes; kept while the dialog closes.
+   */
+  copying?: { id: string; from: string; name: string } | undefined;
   /** Writes not answered yet, by run id. */
   writing: Readonly<Record<string, Write>>;
   /** `g` was pressed: a second one is `gg`. */
