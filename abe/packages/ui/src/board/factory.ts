@@ -113,6 +113,8 @@ import {
   cardSubject,
   LAUNCH_BOX,
   LAUNCH_BOX_ROW,
+  CHAT_DRAFT,
+  CHAT_ROW,
   launchBox,
   isYours,
   launchRefusal,
@@ -1610,7 +1612,11 @@ const launchGoing = (s: FactoryState, card: number, live?: SessionData): boolean
  * The Launch box on a card you may launch (or assign and launch), `runs` picked; its ⏎ comes back
  * to `launch`.
  */
-const launchBoxOn = (s: FactoryState, card: number, runs?: string): Out => {
+const launchBoxOn = (
+  s: FactoryState,
+  card: number,
+  draft?: { runs?: string; workflow?: string },
+): Out => {
   const f = cardFacts(s, card);
 
   // no one's card: Assign to me and launch, yours once its box's ⏎ launched (`launchOnCard`)
@@ -1619,7 +1625,10 @@ const launchBoxOn = (s: FactoryState, card: number, runs?: string): Out => {
   const box = launchBox(f.card, s.target, replacing(f));
 
   // empty unless you drafted on it and pressed Esc (a launch forgets the draft)
-  return { state: s, commands: [runs === undefined ? box : { ...box, draft: { note: '', runs } }] };
+  return {
+    state: s,
+    commands: [draft === undefined ? box : { ...box, draft: { note: '', ...draft } }],
+  };
 };
 
 /**
@@ -1964,7 +1973,10 @@ const onCardRow = (s: FactoryState, card: number, row: string): Out => {
     case LAUNCH_BOX_ROW:
       return launchBoxOn(s, card);
     case 'launch-local-sandbox':
-      return launchBoxOn(s, card, 'local-sandbox');
+      return launchBoxOn(s, card, { runs: 'local-sandbox' });
+    // Chat on this card…: the Launch box on Chat, no workflow
+    case CHAT_ROW:
+      return launchBoxOn(s, card, CHAT_DRAFT);
     case 'worktree':
       return openWorktree(s, card);
     case 'workspace':
@@ -2075,16 +2087,22 @@ const onPrototype = (s: FactoryState, input: Answer | Refused): Out => {
   };
 };
 
-/** `factory run`'s answer (`card-actions.ts`): launched, the run on its card, the card selected, Chat on its session. */
+/**
+ * `factory run`'s or a chat's `session launch` answer (`card-actions.ts`): launched, its run (a
+ * chat has none) on its card, the card selected, Chat on its session.
+ */
 const onLaunched = (s: FactoryState, input: Answer | Refused): Out => {
   const out = actionAnswer(s.actions, input);
   const next = { ...s, actions: out.actions };
   const l = out.launched;
 
   if (l === undefined) return { state: next, commands: out.commands };
+  const ran = l.run;
   const shown: FactoryState = {
     ...next,
-    runs: [...(next.runs ?? []).filter((r) => r.session !== l.run.session), l.run],
+    ...(ran === undefined
+      ? {}
+      : { runs: [...(next.runs ?? []).filter((r) => r.session !== l.session), ran] }),
     card: { ...next.card, id: l.card },
   };
 
@@ -2094,8 +2112,8 @@ const onLaunched = (s: FactoryState, input: Answer | Refused): Out => {
       ...out.commands,
       ...feedsOf(shown),
       // live holds the run it answered with at once, and reads the runs and sessions again
-      reread(['runs', 'sessions'], l.run),
-      ...chatOn(l.card, l.run.session),
+      reread(['runs', 'sessions'], ran),
+      ...chatOn(l.card, l.session),
     ],
   };
 };

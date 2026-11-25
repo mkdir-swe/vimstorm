@@ -62,16 +62,16 @@
         "dim": "where serve.target says · its workflow, a note · stops s1234 first"
       },
       {
-        "id": "launch-local-sandbox",
-        "text": "Launch in Local sandbox",
-        "dim": "this machine · no cloud writes · stops s1234 first",
-        "separator": true
+        "id": "chat",
+        "text": "Chat on this card…",
+        "dim": "no workflow · this machine, on its branch",
+        "reason": "its session s1234 runs: Reopen chats in it, or Stop… it"
       }
     ],
     "selected": "workspace",
     "scroll": {
       "top": 0,
-      "total": 15
+      "total": 16
     }
   }
 }

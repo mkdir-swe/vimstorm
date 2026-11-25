@@ -24,6 +24,7 @@ import {
 } from '@abe/core';
 import { isHere } from '@abe/core/here';
 import { hasPrototype } from '@abe/core/prototype-tag';
+import { CHAT_PICK } from '@abe/core/workflow-pick';
 import { ENDINGS, notReproduced } from './factory-words';
 import { clock, endedWhen, type LaunchHeard } from '../live';
 import { COLUMNS, endedWithBox, isDone, NEVER_PLACED, placedBox } from './flow';
@@ -352,6 +353,35 @@ export const launchArgv = (
   },
   target?: LaunchTarget,
   setup: LaunchSetup = {},
+): string[] => (isChat(setup) ? chatArgv(f, setup) : runArgv(f, target, setup));
+
+/** The Launch box's Chat picked: no workflow, a chat on the card's branch. */
+const isChat = (setup: LaunchSetup | undefined): boolean => setup?.workflow === CHAT_PICK;
+
+/**
+ * A chat on the card (the Launch box's Chat): `abe session launch --chat`, on this machine, on the
+ * card's branch as origin has it, its note the first ask; prod for it alone.
+ */
+const chatArgv = (
+  f: { card: Pick<CardData, 'id'>; root?: string | undefined },
+  setup: LaunchSetup,
+): string[] => [
+  'session',
+  'launch',
+  '--card',
+  String(f.card.id),
+  '--repo',
+  f.root ?? '.',
+  '--chat',
+  ...(setup.prod === true ? ['--prod'] : []),
+  ...(setup.note === null || setup.note === undefined ? [] : [`--note=${setup.note}`]),
+];
+
+/** `abe factory run`: the card through its workflow (`launchArgv`). */
+const runArgv = (
+  f: Parameters<typeof launchArgv>[0],
+  target: LaunchTarget | undefined,
+  setup: LaunchSetup,
 ): string[] => [
   'factory',
   'run',
@@ -715,7 +745,33 @@ const fixedRows = (f: CardFacts): MenuRow[] => {
       dim: `${defaultWhere(f.target)} · its workflow, a note${stopsFirst(replacing(f))}${assigns ? ' · yours once launched' : ''}`,
       does: { kind: 'back' },
     }),
+    // the Launch box on Chat: no workflow, the card's branch (its pull request's)
+    unless(theirs ?? chatBusy(c.id, f.session), {
+      id: CHAT_ROW,
+      text: 'Chat on this card…',
+      costly: true,
+      dim: `no workflow · this machine, on its branch${f.run?.pr?.state === 'open' ? ` (#${f.run.pr.number})` : ''}`,
+      does: { kind: 'back' },
+    }),
   ];
+};
+
+/** The card menu's row that opens the Launch box on Chat: no workflow, a chat on its branch. */
+export const CHAT_ROW = 'chat';
+
+/** The Launch box's draft opened by Chat on this card…: Chat picked. */
+export const CHAT_DRAFT = { workflow: CHAT_PICK };
+
+/**
+ * Why a chat on the card does not start now: its own session runs, which a chat never stops
+ * (Reopen chats in it); undefined: it starts.
+ */
+const chatBusy = (card: number, session: SessionData | undefined): string | undefined => {
+  const live = replacing({ card: { id: card }, session });
+
+  return live === undefined
+    ? undefined
+    : `its session ${live} runs: Reopen chats in it, or Stop… it`;
 };
 
 /** The card menu's row that opens the Launch box. */
@@ -999,10 +1055,13 @@ const balloon = (input: Answer | Refused): Command[] =>
       ];
 
 /** ` · <workflow>` when one was picked in the Launch box; else nothing (the card's own). */
-const workflowWords = (setup: LaunchSetup | undefined): string =>
-  setup?.workflow === undefined || setup.workflow === null || setup.workflow === ''
+const workflowWords = (setup: LaunchSetup | undefined): string => {
+  if (isChat(setup)) return ' · chat';
+
+  return setup?.workflow === undefined || setup.workflow === null || setup.workflow === ''
     ? ''
     : ` · ${setup.workflow}`;
+};
 
 /** Why a launch on the card does not go now; undefined: it goes. */
 const refusalOf = (a: CardActions, at: ActionsAt, on: LaunchOn): string | undefined => {
@@ -1022,7 +1081,7 @@ export const launch = (
   target?: LaunchTarget,
   setup?: LaunchSetup,
 ): Stepped | { refused: string } => {
-  const why = refusalOf(a, at, on);
+  const why = refusalOf(a, at, on) ?? (isChat(setup) ? chatBusy(on.card, on.session) : undefined);
 
   if (why !== undefined) return { refused: why };
   const argv = launchArgv(
@@ -1137,6 +1196,15 @@ const assignAnswer = (a: CardActions, input: Answer | Refused, undo: boolean): S
   };
 };
 
+/** A launch answered: its card and session, and its run (none: a chat on the card). */
+export type Launched = { card: number; session: string; run?: FactoryRunData };
+
+/** A chat's launch answered (`session launch`): `launched`, for the screen to follow it. */
+const chatted = (card: number, input: Answer | Refused): { launched?: Launched } =>
+  input.command === 'session launch' && input.reply.ok
+    ? { launched: { card, session: input.reply.data.id } }
+    : {};
+
 /** The card a launch answer is of. */
 export const launchedCard = (id: string): number | undefined =>
   id.startsWith(LAUNCH) ? Number(id.slice(LAUNCH.length)) : undefined;
@@ -1151,7 +1219,7 @@ export const actionAnswer = (
   a: CardActions,
   input: Answer | Refused,
   o: { undo?: boolean } = {},
-): Stepped & { launched?: { card: number; run: FactoryRunData } } => {
+): Stepped & { launched?: Launched } => {
   if (isAssignRun(input.id)) return assignAnswer(a, input, o.undo !== false);
   const card = Number(input.id.slice(LAUNCH.length));
   const going = { ...a, launching: a.launching.filter((c) => c !== card) };
@@ -1162,7 +1230,8 @@ export const actionAnswer = (
   const next = { ...going, assignOnLaunch: going.assignOnLaunch.filter((c) => c !== card) };
 
   if (!input.reply.ok) return { actions: next, commands: [said, ...balloon(input)] };
-  if (input.command !== 'factory run') return { actions: next, commands: [said] };
+  if (input.command !== 'factory run')
+    return { actions: next, commands: [said], ...chatted(card, input) };
   // no one's card: yours now, back to no one with `u`
   const assign = a.assignOnLaunch.includes(card)
     ? assignCard(next, { id: card, assignee: null }, 'me', { mine: false, members: [] })
@@ -1171,7 +1240,7 @@ export const actionAnswer = (
   return {
     actions: assign.actions,
     commands: [said, ...assign.commands],
-    launched: { card, run: input.reply.data },
+    launched: { card, session: input.reply.data.session, run: input.reply.data },
   };
 };
 

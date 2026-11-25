@@ -11,6 +11,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { AttachSpec, CardData, FactoryRunData, SessionData, SessionMoveData } from '@abe/core';
 import { parse } from '@abe/core';
+import { CHAT_PICK } from '@abe/core/workflow-pick';
 import {
   type Answer,
   BOARD_MINE,
@@ -216,6 +217,7 @@ describe('the card menu’s order: the next step lifted to the top, the recovery
         'comment',
         // Launch new agent…: the Launch box itself
         'launch',
+        'chat',
         'launch-local-sandbox',
         'move-to-cloud',
         'prototype',
@@ -243,6 +245,7 @@ describe('the card menu’s order: the next step lifted to the top, the recovery
         ['Move…', 'now Active', false],
         ['Comment…', 'markdown, on the card', false],
         ['Keep box awake', 'no box yet', false],
+        ['Chat on this card…', 'no workflow · this machine, on its branch', false],
         ['Launch in Local sandbox', 'this machine · no cloud writes', true],
         ['Prototype…', 'real code in a throwaway worktree, never shipped: its own chat', false],
         ['Open in browser', 'Azure Boards', false],
@@ -263,6 +266,7 @@ describe('the card menu’s order: the next step lifted to the top, the recovery
         ['Assign…', 'already yours', false],
         ['Move…', 'now Active', false],
         ['Comment…', 'markdown, on the card', false],
+        ['Chat on this card…', 'no workflow · this machine, on its branch', false],
         ['Prototype…', 'real code in a throwaway worktree, never shipped: its own chat', true],
         ['Open in browser', 'Azure Boards', false],
       ],
@@ -405,9 +409,14 @@ describe('why a card menu row is grey, or that it is not there', () => {
       { launch: undefined },
     ],
     [
-      'running: a launch stops it first, no retry; a local one has no box, so no Keep box awake',
+      'running: a launch stops it first, no retry; a local one has no box, so no Keep box awake; a chat waits',
       facts(runOn('build'), 'working'),
-      { launch: undefined, retry: 'already running', keep: 'no row' },
+      {
+        launch: undefined,
+        retry: 'already running',
+        keep: 'no row',
+        chat: 'its session s2 runs: Reopen chats in it, or Stop… it',
+      },
     ],
     ['Assign… on your own card', facts(), { assign: 'already yours' }],
     [
@@ -430,7 +439,7 @@ describe('why a card menu row is grey, or that it is not there', () => {
     [
       'an ended session: nothing to stop, a new launch open',
       facts(runOn('review'), 'ended'),
-      { stop: 'no session running', launch: undefined },
+      { stop: 'no session running', launch: undefined, chat: undefined },
     ],
     [
       'its run failed: Retry run open',
@@ -463,6 +472,7 @@ describe('why a card menu row is grey, or that it is not there', () => {
         end: 'assigned to Sam Sample',
         keep: 'assigned to Sam Sample',
         'launch-local-sandbox': 'assigned to Sam Sample',
+        chat: 'assigned to Sam Sample',
         workspace: 'Sam Sample’s workspace',
         assign: undefined,
         move: undefined,
@@ -876,6 +886,11 @@ describe('launchArgv: each value one argument, never read as a flag', () => {
       'a note that starts like a flag',
       { note: '--force is not wanted' },
       { note: '--force is not wanted' },
+    ],
+    [
+      'Chat: a chat on the card, no workflow, its note the first ask; prod for it alone',
+      { note: '- merge main\n- push', workflow: CHAT_PICK, target: 'cloud', prod: true },
+      { card: '4', repo: ROOT, chat: true, prod: true, note: '- merge main\n- push' },
     ],
   ])('%s', (_, how, want) => {
     const parsed = parse(launchArgv({ card: { id: 4 }, root: ROOT }, undefined, how));
@@ -1651,19 +1666,19 @@ describe('⌘⏎ is the card’s Action menu', () => {
                   ['Comment…', 'markdown, on the card', undefined, undefined],
                   ['Keep box awake', undefined, undefined, 'no box yet'],
                   [
+                    'Chat on this card…',
+                    'no workflow · this machine, on its branch',
+                    undefined,
+                    undefined,
+                  ],
+                  [
                     'Launch in Local sandbox',
                     'this machine · no cloud writes',
                     undefined,
                     undefined,
                   ],
-                  [
-                    'Prototype…',
-                    'real code in a throwaway worktree, never shipped: its own chat',
-                    undefined,
-                    undefined,
-                  ],
                 ],
-                // twelve rows a window: Show prototype and Open in browser scroll in
+                // twelve rows a window: Prototype…, Show prototype and Open in browser scroll in
                 separator: 'launch-local-sandbox',
                 selected: 'launch',
               },
@@ -2287,6 +2302,43 @@ describe('the Launch box', () => {
             [shownProto()],
             { props: { along: ['+ reference · Prototype v3 · 5 changes, 2 screenshots'] } },
           ],
+        ],
+      },
+    ],
+    [
+      'Chat on this card… opens it on Chat; its ⏎ a chat on the card with the note, and Chat on its session',
+      {
+        steps: [
+          [
+            [click('card:4'), '<D-CR>', text('Chat on this'), '<CR>'],
+            {
+              layer: 'LaunchBox',
+              props: { ran: 'local-sandbox' },
+              asked: { 'factory run': [], 'session launch': [] },
+            },
+          ],
+          [
+            [text('merge main, fix the conflicts, push'), LATER, '<CR>'],
+            {
+              layer: null,
+              asked: {
+                'session launch': [
+                  [
+                    'session',
+                    'launch',
+                    '--card',
+                    '4',
+                    '--repo',
+                    ROOT,
+                    '--chat',
+                    '--note=merge main, fix the conflicts, push',
+                  ],
+                ],
+              },
+              status: 'Launching #4 · chat…',
+            },
+          ],
+          [[ok('session launch', session('s4', 'starting', 4))], { chat: chatOpened(4, 's4') }],
         ],
       },
     ],

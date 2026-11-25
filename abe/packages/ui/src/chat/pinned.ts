@@ -50,6 +50,8 @@ import { isHere } from '@abe/core/here';
 import {
   ASSIGN_AND_LAUNCH,
   LAUNCH_BOX,
+  CHAT_DRAFT,
+  CHAT_ROW,
   type LaunchSetup,
   noConversation,
   reopenCommand,
@@ -897,13 +899,17 @@ const onResult = (s: PinnedState, input: Answer | Refused): Out => {
     // refused: no launch, so none of its steps shown (#229)
     if (l === undefined)
       return { state: { ...next, launchSeen: undefined }, commands: out.commands };
+    const ran = l.run;
+    // a chat's launch has no run: its session alone, read with the rest
     const read = readAll(
       {
         ...next,
-        launched: l.run.session,
-        runs: [...(next.runs ?? []).filter((r) => r.session !== l.run.session), l.run],
+        launched: l.session,
+        ...(ran === undefined
+          ? {}
+          : { runs: [...(next.runs ?? []).filter((r) => r.session !== l.session), ran] }),
       },
-      { ran: l.run },
+      { ran },
     );
 
     return { state: read.state, commands: [...out.commands, ...read.commands] };
@@ -1252,7 +1258,7 @@ const launch = (
  * ⇧⏎ with no session (#347): the Launch box on the card, where ⏎ would launch; its ⏎ comes back
  * as `LAUNCH_BOX`'s choice. Nothing while the card's run is not read yet, or it is a teammate's.
  */
-const launchBoxHere = (s: PinnedState, runs?: LaunchTarget): Out => {
+const launchBoxHere = (s: PinnedState, draft?: { runs?: LaunchTarget; workflow?: string }): Out => {
   const pin = pinOf(s);
   const unread = runUnread(s, pin);
 
@@ -1277,7 +1283,7 @@ const launchBoxHere = (s: PinnedState, runs?: LaunchTarget): Out => {
         where: launchEnv(s) ?? 'where serve.target says',
         ...targetOf(s),
         ...referenceOf(s, pin.card),
-        ...(runs === undefined ? {} : { draft: { note: '', runs } }),
+        ...(draft === undefined ? {} : { draft: { note: '', ...draft } }),
       },
     ],
   };
@@ -1446,6 +1452,13 @@ const more = (s: PinnedState): Out => {
             costly: true,
             dim: 'its workflow, where it runs, a note, grill me or just build',
             key: '⏎',
+            does: { kind: 'back' },
+          },
+          {
+            id: CHAT_ROW,
+            text: 'Chat on this card…',
+            costly: true,
+            dim: 'no workflow · this machine, on its branch',
             does: { kind: 'back' },
           },
           // the story's jumps, as with a session (#213, #346)
@@ -1770,9 +1783,11 @@ const stepPinned = (s: PinnedState, input: Input): Out => {
         case 'launch-box':
           return launchBoxHere(s);
         case 'launch-local-sandbox':
-          return launchBoxHere(s, 'local-sandbox');
+          return launchBoxHere(s, { runs: 'local-sandbox' });
         case 'launch-cloud':
-          return launchBoxHere(s, 'cloud');
+          return launchBoxHere(s, { runs: 'cloud' });
+        case CHAT_ROW:
+          return launchBoxHere(s, CHAT_DRAFT);
         case 'story':
         case 'linked':
           return { state: s, commands: jumpCommands(input.row, pinOf(s).card) };

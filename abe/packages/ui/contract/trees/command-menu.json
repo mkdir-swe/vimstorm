@@ -59,21 +59,21 @@
         "reason": "no box yet"
       },
       {
+        "id": "chat",
+        "text": "Chat on this card…",
+        "dim": "no workflow · this machine, on its branch"
+      },
+      {
         "id": "launch-local-sandbox",
         "text": "Launch in Local sandbox",
         "dim": "this machine · no cloud writes",
         "separator": true
-      },
-      {
-        "id": "prototype",
-        "text": "Prototype…",
-        "dim": "real code in a throwaway worktree, never shipped: its own chat"
       }
     ],
     "selected": "launch",
     "scroll": {
       "top": 0,
-      "total": 13
+      "total": 14
     }
   }
 }
