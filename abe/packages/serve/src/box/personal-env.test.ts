@@ -179,6 +179,22 @@ describe('a serve with only the Layers (VimStorm from the Dock)', () => {
     expect(listed.doc).toMatchObject({ ok: true, data: { boxes: [{ name: 'demo-shop' }] } });
   }, 20_000);
 
+  test('boxes turned off (box.profile null): a real null, off at once, EC2 never asked again', async () => {
+    const at = dockLaunched(LAYER.replace('target: cloud', 'target: local'));
+    const env = { env: { ABE_CONFIG_DIR: at.config } };
+
+    expect((await at.abe.runWith(env, 'box', 'list')).exit).toBe(0);
+    const set = await at.abe.runWith(env, 'settings', 'set', 'box.profile', 'null');
+
+    expect(set.stdout).toContain('boxes off: no launch, browser sign-in or Settings check');
+    expect(readFileSync(join(at.config, 'settings.yaml'), 'utf8')).toContain('  profile: null\n');
+    const asked = at.aws.calls().length;
+    const listed = await at.abe.runWith(env, 'box', 'list');
+
+    expect(listed.stderr).toContain('boxes are off');
+    expect(at.aws.calls()).toHaveLength(asked);
+  }, 20_000);
+
   test('serve.target local and no box profile: boxes are off, EC2 never asked', async () => {
     const at = dockLaunched('serve:\n  target: local\n');
     const env = { env: { ABE_CONFIG_DIR: at.config } };

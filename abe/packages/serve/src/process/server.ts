@@ -24,7 +24,6 @@ import {
   type BoxLink,
   type BoxSyncPort,
   coreDefaults,
-  LOCAL_TARGET,
   idleKeepsOf,
   waitingSinceOf,
   BROWSER,
@@ -104,6 +103,7 @@ import {
 } from '@abe/ports';
 import {
   askOneShot,
+  boxesIn,
   checkoutOf,
   type CredsCache,
   LAYER_HANDLERS,
@@ -149,8 +149,10 @@ import {
   type BrowserService,
   type BrowserStoreCtx,
   PROFILE_WATCH_MS,
+  signInStores,
   startBrowserService,
   startProfileWatch,
+  storeNow,
 } from '../browser';
 import {
   type Checks,
@@ -412,8 +414,9 @@ export type ServeOptions = {
     /** The boxes' AWS region, said in the status bar's hover (null: aws's own). */
     region?: string | null;
     /**
-     * A box profile is named, by a Layer's `box.profile` or the environment: your boxes
-     * are read even with `serve.target: local`; without one they are off there.
+     * serve's environment names a box profile (`$ABE_BOX_PROFILE`): your boxes are on
+     * everywhere. Without it they are on where the Layers name one or `serve.target` is cloud
+     * (`boxesIn`, read live), and off elsewhere.
      */
     profileNamed?: boolean;
     sleep: (ms: number) => Promise<void>;
@@ -454,11 +457,18 @@ export type ServeOptions = {
   /** Factory install: the checkout's local reads and where records are kept; none: refused. */
   install?: InstallPorts;
   /**
-   * Browser profiles' sign-ins: where they are stored (your secrets beside the logins;
-   * a box reads them at a start) and, on the Mac, Chrome on a profile's folder.
+   * Browser profiles' sign-ins: where they are kept (on the Mac beside each profile's Chrome
+   * folder, with boxes on your secrets too; a box reads its secrets at a start) and, on the Mac,
+   * Chrome on a profile's folder.
    */
   browserProfiles?: {
+    /** This Mac's (beside each profile's Chrome folder); a box's serve: its secrets. */
     store?: ProfileStore;
+    /**
+     * The Mac's: your secrets on a box profile (`null`: serve's own), what a box restores; used
+     * only where boxes are on. None: `store` everywhere.
+     */
+    secrets?: (profile: string | null) => ProfileStore;
     chrome?: Chrome;
     /** How often an open profile's Chrome is read (`PROFILE_WATCH_MS`). */
     watchMs?: number;
@@ -819,6 +829,18 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
             void sessions?.envsChanged();
           },
         });
+  // Your browser sign-ins: this Mac's, and your secrets only where boxes are on (none on a box,
+  // whose store is its secrets); a command's checkout decides, this machine's Layers elsewhere.
+  const signIns = signInStores({
+    local: o.browserProfiles?.store,
+    secrets: o.box === undefined ? o.browserProfiles?.secrets : undefined,
+    boxesAt: (where) =>
+      boxesIn(
+        settings,
+        where ?? settings?.places.home ?? dirname(o.socket),
+        o.cloud?.profileNamed === true,
+      ),
+  });
   /** The box's checkout of each repo its sessions name as `owner/name`, made once (ADR 0030). */
   const boxCheckouts = new Map<string, string>();
   const boxCheckoutOf = async (repo: string): Promise<string> => {
@@ -1006,7 +1028,8 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
       ? undefined
       : startProfileWatch({
           chrome: chromeOfProfiles,
-          store: o.browserProfiles?.store,
+          // this machine's Layers decide whether a box's copy is kept too, as each store finds them
+          store: signIns.at(undefined) === undefined ? undefined : storeNow(signIns),
           clock: o.clock,
           every: o.browserProfiles?.watchMs ?? PROFILE_WATCH_MS,
           emit: (data) => events.emit('browser.profile', data),
@@ -1441,7 +1464,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           o.install === undefined || box !== undefined ? undefined : o.install.repo.awsCredentials,
         macDatabase: macFacts,
         browser,
-        profileStore: o.browserProfiles?.store,
+        signIns,
         cardInstall:
           o.cardsNeedInstall === true && box === undefined
             ? async (dir: string) => {
@@ -1529,10 +1552,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           ...(o.cloud.followRetryMs === undefined ? {} : { followRetryMs: o.cloud.followRetryMs }),
           uptimeFile: join(o.sessions?.stateDir ?? dirname(o.socket), 'box-uptime.jsonl'),
           // Off where serve.target is local and no box profile is named, there either.
-          off: (cwd) =>
-            o.cloud?.profileNamed !== true &&
-            routing.profileAt(cwd) === null &&
-            serveTargetIn(settings, cwd, false) === LOCAL_TARGET,
+          off: (cwd) => boxesIn(settings, cwd, o.cloud?.profileNamed === true) === undefined,
         });
   // A dev server on a box forwarded here: one forward per workspace and port.
   const ports =

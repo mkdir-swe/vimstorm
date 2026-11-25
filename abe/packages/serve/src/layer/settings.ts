@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import {
-  type ProfileStore,
+  type SignInStores,
   addsNothing,
   type ArgsOf,
   boardOf,
@@ -83,8 +83,7 @@ import {
   BoardFieldValue,
   type SettingSetData,
   explainedWithEnvironment,
-  PERSONAL_ENV_NOTE,
-  writesPersonalEnv,
+  personalEnvNote,
   type Handlers,
   type Place,
   placesOf,
@@ -188,6 +187,31 @@ export const serveTargetIn = (
   onBox: boolean,
 ): string => targetInForce(settings, dir, onBox).target;
 
+/**
+ * Whether your boxes are on at `dir`, and the box profile they are reached on there (`null`:
+ * serve's own, `$ABE_BOX_PROFILE` when `pinned`, else `$AWS_PROFILE`, else the config's default).
+ * On where serve's environment pins a profile, else where `box.profile` in force names one (a
+ * checkout's own null turns them off there over this machine's), else where `serve.target` is
+ * `cloud`. `undefined`: boxes off at `dir`, so nothing from there reaches AWS for them. Read
+ * live: a change to the Layers applies at once, no restart.
+ */
+export const boxesIn = (
+  settings: SettingsService | undefined,
+  dir: string,
+  pinned: boolean,
+): { profile: string | null } | undefined => {
+  if (pinned) return { profile: null };
+  if (settings === undefined) return undefined;
+  const named = settings.at(dir).values['box.profile'];
+
+  if (named !== null) return { profile: named };
+
+  return serveTargetIn(settings, dir, false) === LOCAL_TARGET ? undefined : { profile: null };
+};
+
+/** A write's note, when it has one. */
+const noteOf = (note: string | undefined) => (note === undefined ? {} : { note });
+
 /** The settings an Override sets in force in `dir`'s checkout (a Factory run's hard facts, #87). */
 export const overridesIn = (settings: SettingsService | undefined, dir: string): string[] => {
   if (settings === undefined) return [];
@@ -285,8 +309,8 @@ export type ProblemsCtx = SettingsCtx &
     };
     serve: {
       clock: Clock;
-      /** Your stored browser sign-ins (#345: a profile never stored is a problem on the Mac). */
-      profileStore?: ProfileStore | undefined;
+      /** Your browser sign-ins (#345: one a box would start signed out is a problem, boxes on). */
+      signIns?: SignInStores | undefined;
       /**
        * The Mac database (#349): what a checkout needs, whether Docker answers, and whether serve's
        * own environment has a `DATABASE_URL` (ignored); `undefined` on a box.
@@ -1018,7 +1042,7 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
         // #345: browser profiles on the Mac (a box restores what the Mac stored)
         ctx.serve.onBox || !checks
           ? undefined
-          : profileFacts(ctx.settings, ctx.cwd, ctx.serve.profileStore),
+          : profileFacts(ctx.settings, ctx.cwd, ctx.serve.signIns),
       ]);
 
       return {
@@ -1184,7 +1208,7 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
             entry: reason === undefined ? 'plain' : 'override',
             reason: reason ?? null,
             typed,
-            ...(writesPersonalEnv(key, read.value) ? { note: PERSONAL_ENV_NOTE } : {}),
+            ...noteOf(personalEnvNote(key, read.value)),
           },
           writing,
         ),

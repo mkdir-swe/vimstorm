@@ -4,8 +4,10 @@
  * the Chrome folders in `<config>/chrome/`, where 1.0's two Chromes become `work` / `work-admin`
  * the first time (links left under the old names, so 1.0 keeps working until #118). `open`
  * starts a profile's Chrome on its folder to sign in; `store` reads its sign-ins through DevTools
- * into your secret `abe/<person>/browser/<name>` (the value on stdin only), which a box restores;
- * a Chrome opened (or found open) is watched and stored on its own when it closes (`profile-watch`).
+ * and keeps them on this Mac beside the folder, and with boxes on in your secret
+ * `abe/<person>/browser/<name>` too (the value on stdin only), which a box restores; a Chrome
+ * opened (or found open) is watched and stored on its own when it closes (`profile-watch`).
+ * Boxes off, nothing here reaches AWS (`signInStores`).
  */
 import { existsSync, lstatSync, readdirSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -27,6 +29,7 @@ import {
   ProfileName,
   type ProfileStore,
   putEntry,
+  type SignInStores,
   refused,
   type SettingKey,
   sourcedProfiles,
@@ -59,6 +62,88 @@ export const chromeRunning: ChromeRunning = async (dir) => {
 
   return ps.exit === 0 && ps.stdout.includes(`--user-data-dir=${dir}`);
 };
+
+/**
+ * Kept on this Mac, then in your secret a box restores: a write the secret refuses is said (the
+ * Mac's copy stays); a removal takes both.
+ */
+const mirrored = (mac: ProfileStore, box: ProfileStore): ProfileStore => ({
+  list: () => mac.list(),
+  read: (name) => mac.read(name),
+  write: async (name, text) => {
+    const here = await mac.write(name, text);
+
+    if (!here.ok) return here;
+    const there = await box.write(name, text);
+
+    return there.ok
+      ? here
+      : {
+          ok: false,
+          error: {
+            code: there.error.code,
+            message: `kept on this Mac, not in your secret a box restores: ${there.error.message}`,
+          },
+        };
+  },
+  remove: async (name) => {
+    const there = await box.remove(name);
+
+    return there.ok ? mac.remove(name) : there;
+  },
+});
+
+/**
+ * Your sign-ins where a command runs. On the Mac, `local` (beside each profile's Chrome folder)
+ * always, and where boxes are on (`boxesAt`) your secrets on that box profile too, made once
+ * per profile: boxes off, nothing reaches AWS. Without `secrets` (a box's serve: `local` is its
+ * secrets) the one store everywhere.
+ */
+export const signInStores = (o: {
+  local: ProfileStore | undefined;
+  secrets?: ((profile: string | null) => ProfileStore) | undefined;
+  boxesAt: (where: string | undefined) => { profile: string | null } | undefined;
+}): SignInStores => {
+  const { local, secrets } = o;
+
+  if (secrets === undefined) return { at: () => local, boxes: () => local };
+  const made = new Map<string | null, ProfileStore>();
+  const boxes = (where: string | undefined) => {
+    const on = o.boxesAt(where);
+
+    if (on === undefined) return undefined;
+    const had = made.get(on.profile);
+
+    if (had !== undefined) return had;
+    const store = secrets(on.profile);
+
+    made.set(on.profile, store);
+
+    return store;
+  };
+
+  return {
+    at: (where) => {
+      const box = boxes(where);
+
+      return local === undefined || box === undefined ? (local ?? box) : mirrored(local, box);
+    },
+    boxes,
+  };
+};
+
+const NONE = {
+  ok: false,
+  error: { code: 'no-profile-store', message: 'this abe serve reaches no store for your sign-ins' },
+} as const;
+
+/** The store at `where` as each call finds it: boxes turned on or off since are followed. */
+export const storeNow = (stores: SignInStores, where?: string): ProfileStore => ({
+  list: () => stores.at(where)?.list() ?? Promise.resolve(NONE),
+  read: (name) => stores.at(where)?.read(name) ?? Promise.resolve(NONE),
+  write: (name, text) => stores.at(where)?.write(name, text) ?? Promise.resolve(NONE),
+  remove: (name) => stores.at(where)?.remove(name) ?? Promise.resolve(NONE),
+});
 
 const Profiles = z.array(BrowserProfile);
 
@@ -189,26 +274,29 @@ const listOf = async (
 };
 
 /**
- * Settings' Problems' browser facts (#345): the profiles in force in `cwd`, and whether your
- * stored sign-ins were read (none said of them when not).
+ * Settings' Problems' browser facts (#345): the profiles in force in `cwd` as a box would find
+ * them (what your secrets hold), and whether those were read. Boxes off at `cwd`: no secrets,
+ * so nothing is said of them (no AWS asked).
  */
 export const profileFacts = async (
   settings: SettingsService,
   cwd: string,
-  store: ProfileStore | undefined,
+  stores: SignInStores | undefined,
 ): Promise<{ list: BrowserListData; stored: boolean }> => {
-  const stored = await storedIn(store);
+  const box = stores?.boxes(cwd);
+  const stored = await storedIn(box);
 
   return {
     list: await listOf(settings, cwd, [], stored.at),
-    stored: store !== undefined && stored.unread === undefined,
+    stored: box !== undefined && stored.unread === undefined,
   };
 };
 
 /** What the profile commands reach besides the settings: your stored sign-ins, the Mac's Chrome. */
 export type BrowserStoreCtx = SettingsCtx & {
   serve: {
-    profileStore: ProfileStore | undefined;
+    /** Your sign-ins where a command runs: this Mac's, your secrets with boxes on. */
+    signIns: SignInStores | undefined;
     /** The Mac's Chrome; none on a box. */
     chrome: Chrome | undefined;
     /** The open profiles' Chromes, stored on their own when they close; none on a box. */
@@ -229,22 +317,24 @@ const badName = (name: string): Outcome<never> | undefined => {
 };
 
 const noStore = () =>
-  refused('no-profile-store', 'this abe serve reaches no store for your sign-ins (AWS)');
+  refused('no-profile-store', 'this abe serve reaches no store for your sign-ins');
 
 /**
  * The profile a launch names (`--profile`, else `browser.default` in force in `where`, else the
  * built-in empty `default`): one no Layer has is refused, one with nothing stored too, never
- * started empty in its place (#103).
+ * started empty in its place (#103). Where it runs decides where its sign-ins are looked for: a
+ * local launch on this Mac (its Chrome folder counts, no AWS), a box's in your secrets.
  */
 export const launchProfile = async (
   ctx: {
     settings: SettingsCtx['settings'];
     serve: {
-      profileStore: ProfileStore | undefined;
+      signIns: SignInStores | undefined;
     };
   },
   where: string,
   asked: string | undefined,
+  on: 'local' | 'cloud' = 'local',
 ): Promise<Outcome<string>> => {
   const merged = ctx.settings?.at(where);
   const chosen = runProfile({
@@ -258,8 +348,10 @@ export const launchProfile = async (
   const { name } = chosen;
 
   if (name === DEFAULT_PROFILE) return { ok: true, data: name };
-  if (ctx.serve.profileStore === undefined) return noStore();
-  const listed = await ctx.serve.profileStore.list();
+  const store = on === 'cloud' ? ctx.serve.signIns?.boxes(where) : ctx.serve.signIns?.at(where);
+
+  if (store === undefined) return noStore();
+  const listed = await store.list();
 
   if (!listed.ok) return refused('profile-unreadable', listed.error.message);
   if (!listed.data.some((p) => p.name === name))
@@ -282,6 +374,9 @@ const moveStored = async (store: ProfileStore, from: string, to: string) => {
   return removed.ok ? undefined : refused(removed.error.code, removed.error.message);
 };
 
+/** Your sign-ins where the command was typed. */
+const storeOf = (ctx: BrowserStoreCtx): ProfileStore | undefined => ctx.serve.signIns?.at(ctx.cwd);
+
 const liveOf = (ctx: BrowserStoreCtx): Live => ({
   chrome: ctx.serve.onBox ? undefined : ctx.serve.chrome,
   watch: ctx.serve.profileWatch,
@@ -300,7 +395,7 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
     // what reads the settings next sees the profiles moved in
     if (migrated.length > 0) ctx.settings.poll();
     const own = yours(places);
-    const read = await storedIn(ctx.serve.profileStore);
+    const read = await storedIn(storeOf(ctx));
     const stored = read.at;
 
     return {
@@ -327,7 +422,7 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
           b.settings,
           ctx.cwd,
           b.migrated,
-          (await storedIn(ctx.serve.profileStore)).at,
+          (await storedIn(storeOf(ctx))).at,
           liveOf(ctx),
         ),
       },
@@ -403,8 +498,10 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
         return refused('chrome-running', `${args.old}'s Chrome is open: close it, then rename`);
       // The stored sign-ins move with it (first, so a failed move renames nothing).
       if (b.stored.has(args.old)) {
-        if (ctx.serve.profileStore === undefined) return noStore();
-        const moved = await moveStored(ctx.serve.profileStore, args.old, args.new);
+        const store = storeOf(ctx);
+
+        if (store === undefined) return noStore();
+        const moved = await moveStored(store, args.old, args.new);
 
         if (moved !== undefined) return moved;
       }
@@ -437,8 +534,10 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
         if (existsSync(dir) && (await running(dir)))
           return refused('chrome-running', `${args.name}'s Chrome is open: close it, then remove`);
         if (b.stored.has(args.name)) {
-          if (ctx.serve.profileStore === undefined) return noStore();
-          const removed = await ctx.serve.profileStore.remove(args.name);
+          const store = storeOf(ctx);
+
+          if (store === undefined) return noStore();
+          const removed = await store.remove(args.name);
 
           if (!removed.ok) return refused(removed.error.code, removed.error.message);
         }
@@ -511,7 +610,9 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
       const at = await signable(ctx, args.name);
 
       if (!at.ok) return at;
-      if (ctx.serve.profileStore === undefined) return noStore();
+      const store = storeOf(ctx);
+
+      if (store === undefined) return noStore();
       const endpoint = await at.data.chrome.running(at.data.dir);
 
       if (endpoint === undefined)
@@ -522,12 +623,7 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
       const read = await at.data.chrome.read(endpoint);
 
       if (!read.ok) return refused(read.error.code, read.error.message);
-      const written = await storeSignIns(
-        ctx.serve.profileStore,
-        args.name,
-        read.data,
-        ctx.serve.clock.now(),
-      );
+      const written = await storeSignIns(store, args.name, read.data, ctx.serve.clock.now());
 
       if (!written.ok)
         return refused(

@@ -1601,6 +1601,7 @@ export const runCard = async (
     ctx,
     placed.data.kind === 'cloud' ? placed.data.where : placed.data.path,
     args.profile,
+    placed.data.kind === 'cloud' ? 'cloud' : 'local',
   );
 
   if (!profile.ok) return profile;

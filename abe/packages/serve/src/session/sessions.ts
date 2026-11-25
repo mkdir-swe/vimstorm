@@ -121,7 +121,7 @@ import {
   type LaunchTarget,
   parseRepo,
   DEFAULT_PROFILE,
-  type ProfileStore,
+  type SignInStores,
   cardHasSession,
   type LaunchNote,
   type StandingNote,
@@ -1854,8 +1854,8 @@ export type SessionCtx = BoardCtx &
       cloud: CloudSessions | undefined;
       /** The sessions' transcripts for Chat (#113, `transcript.ts`); none without a runner. */
       transcripts?: Transcripts | undefined;
-      /** Your browser profiles' stored sign-ins (#103): a launch's `--profile` must have some. */
-      profileStore: ProfileStore | undefined;
+      /** Your browser profiles' sign-ins (#103): a launch's `--profile` must have some where it runs. */
+      signIns: SignInStores | undefined;
       /** The Factory's runs, cleared ones too: a session one names is a run's (#332). */
       factory?: Pick<Factory, 'all'> | undefined;
       /**
@@ -2209,6 +2209,7 @@ export const sessionHandlers = <Ctx extends SessionCtx>() =>
             ctx,
             placed.data.kind === 'cloud' ? placed.data.where : placed.data.path,
             args.profile,
+            placed.data.kind === 'cloud' ? 'cloud' : 'local',
           );
 
           if (!profile.ok) return profile;

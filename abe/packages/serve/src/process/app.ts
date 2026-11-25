@@ -48,6 +48,7 @@ import {
   directDevtools,
   localExec,
   macChrome,
+  localProfileStore,
   profileStoreFrom,
   execIn,
   ghLayerPullsFrom,
@@ -358,6 +359,25 @@ const freshTimes = () => {
   return Number.isFinite(every) && every > 0 ? { freshMs: every } : {};
 };
 
+/**
+ * The Mac's browser sign-ins: kept beside each profile's Chrome folder (`<config>/chrome`), read
+ * from the folder by Chrome when it changed; your secrets on a box profile (null: serve's own)
+ * only where boxes are on.
+ */
+const macSignIns = () => {
+  const chrome = macChrome();
+
+  return {
+    store: localProfileStore({
+      root: join(settingsPlaces(env, homedir()).configDir, 'chrome'),
+      chrome,
+    }),
+    secrets: (profile: string | null) =>
+      profileStoreFrom(profile === null ? env : { ...env, ABE_BOX_PROFILE: profile }),
+    chrome,
+  };
+};
+
 /** How long `session list` and `watch` wait on EC2 for your boxes. */
 const SCAN_TIMEOUT_MS = 5_000;
 
@@ -381,12 +401,9 @@ const foreground = async (json: boolean): Promise<number> => {
   // Your environment from the Layers, before anything reads `env`: VimStorm opened from
   // the Dock has none of it. What the environment itself set is kept, for `settings explain`.
   const startedEnv = Object.fromEntries(PERSONAL_ENV_NAMES.map((name) => [name, env[name]]));
-  // A box profile named by your Layer or $ABE_BOX_PROFILE (a shell's $AWS_PROFILE is not one):
-  // boxes are read even with serve.target local.
-  const profileNamed =
-    !onBoxHost &&
-    ((env.ABE_BOX_PROFILE ?? '') !== '' ||
-      loadSettings(settingsPlaces(env, homedir()), undefined).values['box.profile'] !== null);
+  // A box profile pinned by $ABE_BOX_PROFILE (a shell's $AWS_PROFILE is not one): boxes on
+  // everywhere. The Layers' box.profile is read live where a command runs (`boxesIn`).
+  const profileNamed = !onBoxHost && (env.ABE_BOX_PROFILE ?? '') !== '';
 
   for (const [name, value] of Object.entries(personalEnv()))
     if (value !== undefined && env[name] !== value) env[name] = value;
@@ -552,11 +569,9 @@ const foreground = async (json: boolean): Promise<number> => {
             },
           }
         : {}),
-      // Browser profiles' sign-ins: your secrets beside the logins; Chrome on the Mac only.
-      browserProfiles: {
-        store: profileStoreFrom(env),
-        ...(onBox === undefined ? { chrome: macChrome() } : {}),
-      },
+      // Browser profiles' sign-ins: on the Mac beside each profile's Chrome folder, your secrets
+      // beside the logins only where boxes are on; a box's, its secrets. Chrome on the Mac only.
+      browserProfiles: onBox === undefined ? macSignIns() : { store: profileStoreFrom(env) },
       oneShot: claudeOneShot(),
       layerPulls: ghLayerPullsFrom(env),
       retroPulls: ghRetroPullsFrom(env),

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import { envelope, SettingGetData, SettingsProblemsData } from '@abe/core';
+import { envelope, SettingGetData, type SettingsProblem, SettingsProblemsData } from '@abe/core';
 import {
   fakeLoginStore,
   fakeLoginTools,
@@ -73,11 +73,20 @@ const world = async (o: {
 
   if (o.node === false) probe.set('node', { found: false });
   const aws = o.aws;
+  const profiles = o.profiles;
   const s = await scenario({
     toolProbe: probe,
     storedLogins: { secret: null, store: fakeLoginStore(), tools, home },
     ...(aws === undefined ? {} : { awsReach: () => aws }),
-    ...(o.profiles === undefined ? {} : { browserProfiles: { store: o.profiles } }),
+    // `profiles`: your secrets a box restores, read only where boxes are on; the Mac's own apart
+    ...(profiles === undefined
+      ? {}
+      : {
+          browserProfiles: {
+            store: fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z'),
+            secrets: () => profiles,
+          },
+        }),
   });
 
   open.push({ s, dirs: [home] });
@@ -278,13 +287,57 @@ describe('abe settings problems', () => {
     }
   });
 
-  test('#345: browser.default naming no profile, and a profile opened here but never stored', async () => {
-    const store = fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z');
+  type Said = [SettingsProblem['code'], string, SettingsProblem['way']];
+  const DEFAULT_MISSING: Said = [
+    'browser-default-missing',
+    'Browser profiles › Default profile',
+    { kind: 'open', page: 'browser-profiles', row: 'browser.default' },
+  ];
 
+  /** #345: browser.default naming no profile; a profile opened here a box would start signed out. */
+  test.each<{ name: string; box: string; local?: string; said: Said[]; asked: boolean }>([
+    {
+      name: 'boxes on: a profile opened here but not in your secrets is said',
+      box: 'box:\n  profile: abe-tooling\n',
+      said: [
+        DEFAULT_MISSING,
+        [
+          'browser-not-stored',
+          'Browser profiles › Profiles · shop-buyer',
+          { kind: 'fix', command: 'abe browser open shop-buyer' },
+        ],
+      ],
+      asked: true,
+    },
+    {
+      name: 'boxes off: no box restores them, so nothing of your secrets is asked or said',
+      box: '',
+      said: [DEFAULT_MISSING],
+      asked: false,
+    },
+    {
+      name: "this checkout's box.profile null: boxes off here over this machine's",
+      box: 'box:\n  profile: abe-tooling\n',
+      local: 'box:\n  profile: null\n',
+      said: [DEFAULT_MISSING],
+      asked: false,
+    },
+  ])('$name', async ({ box, local, said, asked }) => {
+    const store = fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z');
+    let lists = 0;
+    const list = store.list;
+
+    store.list = () => {
+      lists += 1;
+
+      return list();
+    };
     store.stored.set('shop-admin', { text: '{}', storedAt: '2026-10-20T08:00:00.000Z' });
     const s = await world({
       repo: 'checks:\n  - { name: tests, run: bun test }\n',
+      ...(local === undefined ? {} : { local }),
       mine: [
+        box,
         'browser:',
         '  default: gone',
         '  profiles:',
@@ -302,17 +355,7 @@ describe('abe settings problems', () => {
 
     expect(
       data.problems.filter((p) => p.kind === 'browser').map((p) => [p.code, p.where, p.way]),
-    ).toEqual([
-      [
-        'browser-default-missing',
-        'Browser profiles › Default profile',
-        { kind: 'open', page: 'browser-profiles', row: 'browser.default' },
-      ],
-      [
-        'browser-not-stored',
-        'Browser profiles › Profiles · shop-buyer',
-        { kind: 'fix', command: 'abe browser open shop-buyer' },
-      ],
-    ]);
+    ).toEqual(said);
+    expect(lists > 0).toBe(asked);
   });
 });

@@ -47,6 +47,7 @@ import {
   localSessionApps,
   macDatabase,
   pipelinesFrom,
+  localProfileStore,
   profileStoreFrom,
   reviewPort,
   localSheetHost,
@@ -550,7 +551,12 @@ export const macServed = (env: Record<string, string>, o: ScenarioOptions = {}) 
       }),
       github: githubBoardFrom(all),
     }),
-    browserProfiles: { store: profileStoreFrom(all) },
+    // as app.ts: kept beside the Chrome folders, your secrets (or $ABE_LOGINS_STORE) with boxes on
+    browserProfiles: {
+      store: localProfileStore({ root: join(settingsPlaces(all, state.dir).configDir, 'chrome') }),
+      secrets: (profile) =>
+        profileStoreFrom(profile === null ? all : { ...all, ABE_BOX_PROFILE: profile }),
+    },
     sessions: {},
     ...o,
     state,

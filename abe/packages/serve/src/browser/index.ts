@@ -4,7 +4,7 @@ import { browserHandlers, type BrowserCtx } from './browser';
 import { browserProfileHandlers, type BrowserStoreCtx } from './browser-profiles';
 
 export { startBrowserService, type BrowserCtx, type BrowserService } from './browser';
-export { type BrowserStoreCtx } from './browser-profiles';
+export { type BrowserStoreCtx, signInStores, storeNow } from './browser-profiles';
 export { PROFILE_WATCH_MS, type ProfileWatch, startProfileWatch } from './profile-watch';
 
 export const BROWSER_HANDLERS: HandlersFor<typeof BROWSER_COMMANDS, BrowserCtx & BrowserStoreCtx> =

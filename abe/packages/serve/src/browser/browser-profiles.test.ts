@@ -12,6 +12,7 @@ import {
   readFileSync,
   readlinkSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,6 +38,7 @@ import {
   type ServeScenario,
   tempState,
 } from '@abe/testing';
+import { localProfileStore } from '@abe/ports';
 import { type z } from 'zod';
 
 type Setup = { root: string; mine: string; repo: string; abe: ServedCli };
@@ -513,5 +515,198 @@ describe('signing in and storing it', () => {
     // serve read before anything was open: its later readings still run
     await Bun.sleep(20);
     await run(m, dir);
+  });
+});
+
+/**
+ * Where your sign-ins are (boxes optional): on this Mac, a profile's Chrome folder and the state
+ * kept beside it; your secrets only where boxes are on (`$ABE_BOX_PROFILE`, else `box.profile` in
+ * force, a checkout's own null over this machine's; else `serve.target: cloud`). Boxes off,
+ * nothing asks AWS: a launch, a store, a rename.
+ */
+describe('sign-ins on this Mac; your secrets only with boxes on', () => {
+  const COOKIE = {
+    name: 'sid',
+    value: 'cookie-value-never-printed',
+    domain: '.app.example.test',
+    path: '/',
+    expires: -1,
+    httpOnly: true,
+    secure: true,
+  };
+  const ON = 'box:\n  profile: abe-tooling\n';
+  const PROFILES = 'browser:\n  profiles:\n    - { name: work, purpose: app user }\n';
+
+  type Row = {
+    name: string;
+    /** Yours on this Mac, before the profiles; yours for the checkout. */
+    mine: string;
+    local?: string;
+    /** `work`'s Chrome folder signed in on this Mac. */
+    signedIn: boolean;
+    run: (w: {
+      s: ServeScenario;
+      repo: string;
+      dir: string;
+      chrome: FakeChrome;
+      secrets: FakeProfileStore;
+      kept: string;
+    }) => Promise<void>;
+    /** The box profile of each call your secrets got (each an AWS call for real). */
+    asked: (string | null)[];
+  };
+
+  const doc = <T extends z.ZodType>(schema: T, reply: Reply) =>
+    readEnvelope(schema, JSON.parse(reply.stdout));
+  const launch = async (s: ServeScenario, dir: string) => {
+    const reply = await s.request(
+      'session',
+      'launch',
+      '--card',
+      '4',
+      '--repo',
+      dir,
+      '--profile',
+      'work',
+      '--json',
+    );
+    const out = readEnvelope(BrowserWriteData, JSON.parse(reply.stdout));
+
+    return out.ok ? 'ok' : `${out.error.code}: ${out.error.message}`;
+  };
+  // past the profile check, a launch here (no sessions) stops at the runner
+  const PAST_PROFILE = 'no-sessions';
+
+  test.each<Row>([
+    {
+      name: 'boxes off: a launch finds the Chrome folder signed in, no secret asked',
+      mine: '',
+      signedIn: true,
+      run: async ({ s, repo }) => {
+        expect(await launch(s, repo)).toStartWith(PAST_PROFILE);
+      },
+      asked: [],
+    },
+    {
+      name: 'boxes off, never signed in here: refused with the fix, no secret asked',
+      mine: '',
+      signedIn: false,
+      run: async ({ s, repo }) => {
+        expect(await launch(s, repo)).toBe(
+          'profile-not-stored: work has no stored sign-ins: abe browser store work locally',
+        );
+      },
+      asked: [],
+    },
+    {
+      name: "this checkout's box.profile null: boxes off here over this machine's",
+      mine: ON,
+      local: 'box:\n  profile: null\n',
+      signedIn: true,
+      run: async ({ s, repo }) => {
+        expect(await launch(s, repo)).toStartWith(PAST_PROFILE);
+        expect(
+          doc(BrowserStoreData, await s.request('browser', 'store', 'work', '--json')),
+        ).toMatchObject({ ok: false, error: { code: 'chrome-not-running' } });
+      },
+      asked: [],
+    },
+    {
+      name: "boxes on, a local launch: this Mac's sign-ins, no secret asked",
+      mine: ON,
+      signedIn: true,
+      run: async ({ s, repo }) => {
+        expect(await launch(s, repo)).toStartWith(PAST_PROFILE);
+      },
+      asked: [],
+    },
+    {
+      name: 'boxes off: a store keeps them beside the folder, yours alone; no secret written',
+      mine: '',
+      signedIn: true,
+      run: async ({ s, dir, chrome, secrets, kept }) => {
+        chrome.signIns.set(dir, { cookies: [COOKIE], origins: [] });
+        await chrome.open({ dir: dir, urls: [] });
+        const stored = doc(BrowserStoreData, await s.request('browser', 'store', 'work', '--json'));
+
+        expect(stored).toMatchObject({ ok: true, data: { secret: kept, cookies: 1 } });
+        expect(statSync(kept).mode & 0o777).toBe(0o600);
+        expect(secrets.writes).toEqual([]);
+      },
+      asked: [],
+    },
+    {
+      name: 'boxes on: a store keeps them here and in your secret a box restores',
+      mine: ON,
+      signedIn: true,
+      run: async ({ s, dir, chrome, secrets, kept }) => {
+        chrome.signIns.set(dir, { cookies: [COOKIE], origins: [] });
+        await chrome.open({ dir: dir, urls: [] });
+        expect(
+          doc(BrowserStoreData, await s.request('browser', 'store', 'work', '--json')),
+        ).toMatchObject({ ok: true });
+        expect(existsSync(kept)).toBe(true);
+        expect(secrets.writes.map((w) => w.name)).toEqual(['work']);
+      },
+      asked: ['abe-tooling'],
+    },
+    {
+      name: 'boxes off: a rename reads the closed Chrome folder once and keeps it under the new name',
+      mine: '',
+      signedIn: true,
+      run: async ({ s, dir, chrome }) => {
+        chrome.signIns.set(dir, { cookies: [COOKIE], origins: [] });
+        expect(
+          doc(BrowserWriteData, await s.request('browser', 'rename', 'work', 'shop', '--json')),
+        ).toMatchObject({ ok: true });
+        expect(chrome.folderReads).toBe(1);
+        const moved = readFileSync(join(dir, '..', '.sign-ins', 'shop.json'), 'utf8');
+
+        expect(StorageState.parse(JSON.parse(moved)).cookies.map((c) => c.name)).toEqual(['sid']);
+        expect(existsSync(join(dir, '..', '.sign-ins', 'work.json'))).toBe(false);
+      },
+      asked: [],
+    },
+  ])('$name', async ({ mine, local, signedIn, run, asked }) => {
+    const state = tempState();
+    const config = join(state.dir, '.config', 'abe');
+    const chrome = fakeChrome();
+    const secrets = fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z');
+    const on: (string | null)[] = [];
+
+    mkdirSync(join(state.dir, '.git'), { recursive: true });
+    mkdirSync(join(state.dir, '.abe'), { recursive: true });
+    mkdirSync(config, { recursive: true });
+    writeFileSync(join(config, 'settings.yaml'), `${mine}${PROFILES}`);
+    writeFileSync(join(state.dir, '.abe', 'settings.local.yaml'), local ?? '');
+    if (signedIn) {
+      mkdirSync(join(config, 'chrome', 'work', 'Default', 'Network'), { recursive: true });
+      writeFileSync(join(config, 'chrome', 'work', 'Default', 'Network', 'Cookies'), '');
+    }
+    await using s = await scenario({
+      state,
+      browserProfiles: {
+        store: localProfileStore({ root: join(config, 'chrome'), chrome }),
+        // each call your secrets get, by the box profile they are on
+        secrets: (profile) => ({
+          list: () => (on.push(profile), secrets.list()),
+          read: (name) => (on.push(profile), secrets.read(name)),
+          write: (name, text) => (on.push(profile), secrets.write(name, text)),
+          remove: (name) => (on.push(profile), secrets.remove(name)),
+        }),
+        chrome,
+        watchMs: 3_600_000,
+      },
+    });
+
+    await run({
+      s,
+      repo: state.dir,
+      dir: join(config, 'chrome', 'work'),
+      chrome,
+      secrets,
+      kept: join(config, 'chrome', '.sign-ins', 'work.json'),
+    });
+    expect(on).toEqual(asked);
   });
 });

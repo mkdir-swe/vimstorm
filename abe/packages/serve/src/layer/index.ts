@@ -10,6 +10,7 @@ export { type OverrideCtx } from './override';
 export { type CredsCache, type ReachCtx } from './reach';
 export {
   azureFolderAt,
+  boxesIn,
   checkoutOf,
   loadSettings,
   serveTargetIn,

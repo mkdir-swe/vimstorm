@@ -161,3 +161,17 @@ export const writesPersonalEnv = (key: string, value: unknown): boolean =>
   key === 'board'
     ? typeof value === 'object' && value !== null && 'azureConfigDir' in value
     : PERSONAL_ENV.some((p) => p.key === key);
+
+/**
+ * What `abe settings set` adds when it writes `key` (none: nothing). `box.profile` turns your
+ * boxes on or off, which serve reads where each command runs, so it applies at once; the rest of
+ * your environment when serve starts (`PERSONAL_ENV_NOTE`).
+ */
+export const personalEnvNote = (key: string, value: unknown): string | undefined => {
+  if (key === 'box.profile')
+    return typeof value === 'string'
+      ? `boxes on, reached on ${value} · applies now`
+      : 'boxes off: no launch, browser sign-in or Settings check reaches AWS for them · applies now';
+
+  return writesPersonalEnv(key, value) ? PERSONAL_ENV_NOTE : undefined;
+};
