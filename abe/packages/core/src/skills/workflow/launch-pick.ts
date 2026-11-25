@@ -153,3 +153,18 @@ export const mismatchWords = (card: CardKind, o: LaunchOption): string | null =>
   o.takes || o.on === 'default' || o.on === ''
     ? null
     : `${o.name} takes ${o.on}; this is ${cardWords(card)}. It still runs it.`;
+
+/**
+ * The Launch box's pick that runs no workflow: a chat on the card (`abe session launch --chat`),
+ * on this machine, on the card's branch as origin has it. No workflow is named so: a workflow's id
+ * is its file's name, and `:` is in none.
+ */
+export const CHAT_PICK = ':chat';
+
+/** The chat pick as the Launch box lists it, under its own head before the workflows. */
+export const CHAT_OPTION = {
+  head: 'No workflow',
+  name: 'Chat',
+  description: 'Claude Code on the card’s branch (its pull request’s): you say what to do',
+  on: 'this machine',
+} as const;

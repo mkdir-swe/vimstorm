@@ -40,7 +40,7 @@ import {
   AWS_HOME_DENY,
   StatusData,
 } from '@abe/core';
-import { adoBoardFrom, awsFrom, githubLoginsFrom } from '@abe/ports';
+import { adoBoardFrom, awsFrom, gitWorktrees, githubLoginsFrom } from '@abe/ports';
 import {
   claudeOutput,
   cli,
@@ -189,11 +189,21 @@ const world = async (o: { path?: string } = {}): Promise<World> => {
  * environment as the app builds them (the fake Azure DevOps, the fake `aws`).
  */
 const servedWorld = async (
-  o: Pick<ScenarioOptions, 'github'> = {},
+  o: Pick<ScenarioOptions, 'github'> & {
+    /** An origin (a bare repo, `main` pushed) and `card checkout`'s port on it. */
+    origin?: boolean;
+  } = {},
 ): Promise<Setup & { abe: ServedCli }> => {
   const { made, env } = await setup();
   const state = tempState();
   const own = { ...state.env, ...env };
+  const { origin, ...options } = o;
+
+  if (origin === true) {
+    git(made.root, 'init', '-q', '--bare', '-b', 'main', join(made.root, 'origin.git'));
+    git(made.repo, 'remote', 'add', 'origin', join(made.root, 'origin.git'));
+    git(made.repo, 'push', '-q', '-u', 'origin', 'main');
+  }
 
   return {
     ...made,
@@ -204,7 +214,8 @@ const servedWorld = async (
       board: adoBoardFrom(own, join(state.dir, 'images')),
       ...awsFrom(own),
       sessions: { env: own },
-      ...o,
+      ...(origin === true ? { checkout: gitWorktrees(own).fromOrigin } : {}),
+      ...options,
     }),
   };
 };
@@ -1428,6 +1439,101 @@ describe('subagents: core plugin, models lowered by allowedModels, runs from the
       }
     },
   );
+});
+
+describe("a card's session on its branch as origin has it; a chat (`--chat`) on it, no workflow", () => {
+  let w: Setup & { abe: ServedCli };
+
+  beforeAll(async () => {
+    w = await servedWorld({ origin: true });
+    scriptClaude(w.abe.state.dir, []);
+    // a teammate's pushes for cards 5 and 7, under the titles they had then
+    const teammate = join(w.root, 'teammate');
+
+    git(w.root, 'clone', '-q', join(w.root, 'origin.git'), teammate);
+    for (const branch of ['card/5-old-title', 'card/7-old-title']) {
+      git(teammate, 'checkout', '-q', '-B', branch, 'origin/main');
+      writeFileSync(join(teammate, 'work.txt'), `${branch}\n`);
+      git(teammate, 'add', '.');
+      git(teammate, 'commit', '-q', '-m', 'work');
+      git(teammate, 'push', '-q', 'origin', branch);
+    }
+  });
+  afterAll(async () => {
+    await done(w);
+  });
+
+  test.each<{
+    name: string;
+    card: string;
+    flags: string[];
+    branch: string;
+    upstream: string | null;
+    prompt: string;
+    envs: readonly ('dev' | 'test' | 'prod')[];
+  }>([
+    {
+      name: "origin has the card's branch: on it, tracking origin's",
+      card: '5',
+      flags: [],
+      branch: 'card/5-old-title',
+      upstream: 'origin/card/5-old-title',
+      prompt: 'Work on card AB#5: As a visitor I can reset my password',
+      envs: ['dev', 'test'],
+    },
+    {
+      name: "a chat on origin's branch: told so, the card as context; prod on for it alone",
+      card: '7',
+      flags: ['--chat', '--prod'],
+      branch: 'card/7-old-title',
+      upstream: 'origin/card/7-old-title',
+      prompt:
+        'Chat on card AB#7: As a customer I can filter orders by date\n\nNo workflow runs here: the person says what to do, in this chat. You are in the card’s worktree on card/7-old-title.',
+      envs: ['dev', 'test', 'prod'],
+    },
+    {
+      name: 'a chat on a card origin has nothing of: a new card branch, no upstream',
+      card: '6',
+      flags: ['--chat'],
+      branch: 'card/6-as-a-customer-i-see',
+      upstream: null,
+      prompt:
+        'Chat on card AB#6: As a customer I see my last ten orders\n\nNo workflow runs here: the person says what to do, in this chat. You are in the card’s worktree on card/6-as-a-customer-i-see.',
+      envs: ['dev', 'test'],
+    },
+  ])('$name', async ({ card, flags, branch, upstream, prompt, envs }) => {
+    const out = await w.abe.json(
+      SessionData,
+      'session',
+      'launch',
+      '--card',
+      card,
+      '--repo',
+      w.repo,
+      ...flags,
+    );
+
+    if (!out.doc.ok) throw new Error(JSON.stringify(out.doc.error));
+    const s = out.doc.data;
+
+    try {
+      const argv = z
+        .array(z.string())
+        .parse(await until('claude started', () => claudeOutput(s.worktree).argv));
+      const tracked = Bun.spawnSync(
+        ['git', '-C', s.worktree, 'rev-parse', '--abbrev-ref', '@{upstream}'],
+        { env: { PATH: '/usr/bin:/bin' } },
+      );
+
+      expect(s.branch).toBe(branch);
+      expect(git(s.worktree, 'branch', '--show-current')).toBe(branch);
+      expect(tracked.exitCode === 0 ? tracked.stdout.toString().trim() : null).toBe(upstream);
+      expect(argv.at(-1)?.startsWith(prompt)).toBe(true);
+      expect(argv[argv.indexOf('--append-system-prompt') + 1]).toContain(agentEnvsLine(envs));
+    } finally {
+      await w.abe.run('session', 'stop', s.id);
+    }
+  });
 });
 
 describe("a session's gh: your gh login for its checkout, gh's active one never switched (ADR 0025)", () => {

@@ -74,7 +74,8 @@ export type Worktrees = {
   ) => Promise<Answered<{ path: string; base: string; against: string; note?: string }>>;
   /**
    * The card's branch as origin has it (B1, #4), for the person to read or run on this Mac: origin
-   * fetched, then `card/<card>` or `card/<card>-*` there (the newest commit), the worktree it is
+   * fetched, then `card/<card>` or `card/<card>-*` there (the newest commit), or the branch named
+   * (a pull request's), the worktree it is
    * checked out in already, else a new one at `worktreePath` tracking origin's. A local branch of
    * that name moves on to origin's when that is a fast-forward, else stays as it is.
    */
@@ -449,7 +450,7 @@ export const gitWorktrees = (env: Env): Worktrees => {
         return guarded.ok ? { ok: true, data: { path, base, against: short, ...stale } } : guarded;
       });
     },
-    fromOrigin: async (repo, card) => {
+    fromOrigin: async (repo, card, named) => {
       const main = await mainCheckout(repo);
 
       if (!main.ok) return main;
@@ -463,17 +464,21 @@ export const gitWorktrees = (env: Env): Worktrees => {
         'for-each-ref',
         '--sort=-committerdate',
         '--format=%(refname)',
-        'refs/remotes/origin/card/',
+        named === undefined ? 'refs/remotes/origin/card/' : `refs/remotes/origin/${named}`,
       );
       const ref = refs.stdout
         .split('\n')
         .map((line) => line.trim())
-        .find((r) => r === own || r.startsWith(`${own}-`));
+        .find((r) =>
+          named === undefined
+            ? r === own || r.startsWith(`${own}-`)
+            : r === `refs/remotes/origin/${named}`,
+        );
 
       if (ref === undefined)
         return failed(
           'no-branch',
-          `origin has no card/${card} branch: nothing pushed for it yet${unfetched === null ? '' : ` (${unfetched})`}`,
+          `origin has no ${named ?? `card/${card}`} branch: nothing pushed for it yet${unfetched === null ? '' : ` (${unfetched})`}`,
         );
       const branch = ref.slice('refs/remotes/origin/'.length);
       const tracked = `origin/${branch}`;
