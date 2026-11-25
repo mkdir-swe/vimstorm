@@ -15,13 +15,17 @@ const docOf = (v: unknown): Doc => {
 
 export type ValueRead = { ok: true; value: unknown } | { ok: false; message: string };
 
+/** YAML's null as typed (`null`, `Null`, `NULL`, `~`): a document that parses to no value. */
+const YAML_NULL = /^\s*(?:null|Null|NULL|~)\s*$/;
+
 /**
  * A value as typed: its YAML reading (`true`, `3`, `[a, b]`) when that fits the key, else the
- * text itself (`team 123` is the team named "123").
+ * text itself (`team 123` is the team named "123"). YAML's null is no value for a key that takes
+ * none (`box.profile null`: boxes off), never the text "null".
  */
 export const readValue = (key: SettingKey, parsed: unknown, typed: string): ValueRead => {
   const schema = SETTINGS[key].schema;
-  const read = schema.safeParse(parsed);
+  const read = schema.safeParse(parsed === undefined && YAML_NULL.test(typed) ? null : parsed);
 
   if (read.success) return { ok: true, value: read.data };
   if (schema.safeParse(typed).success) return { ok: true, value: typed };

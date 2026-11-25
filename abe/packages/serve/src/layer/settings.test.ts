@@ -206,6 +206,12 @@ describe('abe settings set --repo | --mine: the file each value goes to (ADR 003
       'machine',
       'limit: 7',
     ],
+    [
+      "YAML's null for a key that takes none: a real null, never the text (boxes off here)",
+      ['box.profile', 'null', '--mine'],
+      'local',
+      'profile: null\n',
+    ],
   ])('%s', async (_, argv, place, line) => {
     const out = await set(...argv);
     const file = {
