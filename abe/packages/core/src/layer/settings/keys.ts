@@ -8,6 +8,7 @@ import { SUBAGENTS_DEFAULT } from '../../skills/instructions';
 import { BOX_SIZES, boxSizeRank } from '../../box/box-sizes';
 import { DONE_ENVIRONMENT } from '../../factory/factory-pr';
 import { addProfiles, BrowserProfile, ProfileName } from '../../browser/browser-profiles';
+import { BrowserLogins } from '../../browser/sign-in';
 import { boardProviderOf, noCardsProviderOf, providerRefusal } from '../../board/board-provider';
 import { addChecks, CheckEntryValue, loweredChecks } from './checks';
 import { Environments, isWriteName, parseReachName } from './reach';
@@ -250,6 +251,8 @@ const SHAPE = {
   'stores.org': StoreUrl.nullable(),
   'browser.profiles': z.array(BrowserProfile),
   'browser.default': ProfileName.nullable(),
+  // Each login's browser profile (`browser/sign-in.ts`): yours on this machine.
+  'browser.logins': BrowserLogins,
   skillsOnTop: z.boolean(),
   'session.mcp': SessionMcp,
   'move.leave': names,
@@ -754,6 +757,14 @@ export const SETTINGS: { readonly [K in SettingKey]: SettingDef<Settings[K]> } =
     add: replace,
     // this Mac's Chrome profiles (#345): the repo's shared ones, yours on this Mac over them
     places: ['repo', 'machine'],
+  },
+  'browser.logins': {
+    summary:
+      "the browser profile each login signs in with (aws:<sso-session>, az, github, source:<id> → a profile name): its sign-in page opens in that profile's Chrome; one not named opens in your default browser",
+    schema: SHAPE['browser.logins'],
+    default: {},
+    add: replace,
+    places: MACHINE,
   },
   skillsOnTop: {
     summary: 'your personal skills and rules on top of a launch',

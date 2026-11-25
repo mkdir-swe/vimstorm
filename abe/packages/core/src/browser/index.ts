@@ -2,3 +2,4 @@ export * from './browser';
 export * from './browser-profiles';
 export * from './browser-state';
 export * from './commands';
+export * from './sign-in';
