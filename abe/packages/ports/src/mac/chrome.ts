@@ -28,6 +28,8 @@ export type ChromeOptions = {
   command?: readonly string[];
   /** Chrome in front; otherwise `-g` after `open -n` keeps it behind the window in front. */
   front?: boolean;
+  /** More of Chrome's flags, after Abe's own. */
+  flags?: readonly string[];
 };
 
 /** The command that starts the Chrome of `dir`, or hands `urls` to the one running on it. */
@@ -37,7 +39,7 @@ export const chromeArgv = (dir: string, urls: readonly string[], o: ChromeOption
 
   if (o.front !== true && n !== -1 && command[0] === 'open') command.splice(n + 1, 0, '-g');
 
-  return [...command, `--user-data-dir=${dir}`, ...FLAGS, ...urls];
+  return [...command, `--user-data-dir=${dir}`, ...FLAGS, ...(o.flags ?? []), ...urls];
 };
 
 /** DevTools' HTTP endpoint the folder's `DevToolsActivePort` names, when it answers. */

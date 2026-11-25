@@ -21,6 +21,7 @@ export * from './mac/browser';
 export * from './mac/browser-devtools';
 export * from './aws/browser-store';
 export * from './mac/chrome';
+export * from './mac/chrome-copies';
 export * from './aws/org-store';
 export * from './mac/sheets';
 export * from './mac/sheet-host';
