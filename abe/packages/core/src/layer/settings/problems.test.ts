@@ -543,6 +543,7 @@ describe('browser profiles (#127, #345)', () => {
     open: null,
     storedAgo: null,
     storeFailed: null,
+    copied: null,
   });
   const list = (
     profiles: ReturnType<typeof row>[],
@@ -560,6 +561,7 @@ describe('browser profiles (#127, #345)', () => {
         open: null,
         storedAgo: null,
         storeFailed: null,
+        copied: null,
       },
     ],
     unlisted: [],

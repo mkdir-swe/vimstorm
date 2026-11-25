@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import type { Layer } from '../layer/settings/keys';
+import { ChromeCopy, copiedText } from './chrome-copies';
 
 /** A profile's name: a folder name as 1.0's Chromes had (`a-z`, `0-9`, `-`). */
 export const PROFILE_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -149,6 +150,8 @@ export const ProfileRow = z.object({
   storedAgo: z.string().nullable().default(null),
   /** Why the last store when its Chrome closed (or its sign-ins changed) failed; `null`: none did. */
   storeFailed: z.string().nullable().default(null),
+  /** Where its Chrome folder was copied from (`abe browser copy`); `null`: not a copy. */
+  copied: ChromeCopy.nullable().default(null),
 });
 export type ProfileRow = z.infer<typeof ProfileRow>;
 
@@ -175,6 +178,8 @@ export type ListInput = {
   failed?: (name: string) => string | null;
   /** How long ago a time was (`3 hours ago`), on serve's clock. */
   ago?: (at: string) => string;
+  /** Where a profile's Chrome folder was copied from (none: not a copy). */
+  copied?: (name: string) => ChromeCopy | null;
 };
 
 /** The list, team's first then yours, the built-in `default` last. */
@@ -199,6 +204,7 @@ export const profileList = (o: ListInput): BrowserListData => {
           open: o.open?.(p.name) ?? null,
           storedAgo: storedAt === null ? null : (o.ago?.(storedAt) ?? null),
           storeFailed: o.failed?.(p.name) ?? null,
+          copied: o.copied?.(p.name) ?? null,
         };
       }),
       {
@@ -211,6 +217,7 @@ export const profileList = (o: ListInput): BrowserListData => {
         open: null,
         storedAgo: null,
         storeFailed: null,
+        copied: null,
       },
     ],
     unlisted: o.folders === null ? [] : unlistedFolders(o.folders, o.profiles),
@@ -235,8 +242,9 @@ export const browserListText = (d: BrowserListData): string => {
   const width = Math.max(...d.profiles.map((p) => p.name.length));
   const rows = d.profiles.map((p) => {
     const stored = storedText(p);
+    const copied = p.copied === null ? '' : ` · ${copiedText(p.copied)}`;
 
-    return `${p.name.padEnd(width)}  ${p.purpose} · ${where(p.layer)}${stored}${p.default ? ' · default' : ''}\n`;
+    return `${p.name.padEnd(width)}  ${p.purpose} · ${where(p.layer)}${copied}${stored}${p.default ? ' · default' : ''}\n`;
   });
   const moved = d.migrated.map(
     (m) => `renamed ${m.from} → ${m.to} (a link is left under ${m.from})\n`,
@@ -259,3 +267,17 @@ export const BrowserWriteData = z.object({
   list: BrowserListData,
 });
 export type BrowserWriteData = z.infer<typeof BrowserWriteData>;
+
+/** What `abe browser copy` answers: a write's answer, and what the copy carried. */
+export const BrowserCopyData = BrowserWriteData.extend({
+  copy: z.object({
+    name: z.string(),
+    folder: z.string(),
+    copied: ChromeCopy,
+    /** Cookies the copy's Chrome reads (set again under its own key). */
+    cookies: z.number().int(),
+    /** Where its sign-ins were stored, or why not (`null`: no store here). */
+    stored: z.string().nullable(),
+  }),
+});
+export type BrowserCopyData = z.infer<typeof BrowserCopyData>;

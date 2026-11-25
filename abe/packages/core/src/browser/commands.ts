@@ -2,7 +2,13 @@
 import { command } from '../command';
 import { PROFILE_FLAG } from '../session';
 import { BrowserData, browserText } from './browser';
-import { BrowserListData, BrowserWriteData, browserListText } from './browser-profiles';
+import {
+  BrowserCopyData,
+  BrowserListData,
+  BrowserWriteData,
+  browserListText,
+} from './browser-profiles';
+import { ChromeProfilesData, chromeProfilesText } from './chrome-copies';
 import {
   BrowserOpenData,
   BrowserStoreData,
@@ -183,5 +189,48 @@ export const BROWSER_COMMANDS = {
     },
     result: BrowserStoreData,
     text: browserStoreText,
+  }),
+  'browser chrome-profiles': command({
+    noun: 'browser',
+    verb: 'chrome-profiles',
+    summary:
+      'locally: your real Chrome profiles (its own folder, as its Local State names them), to copy one with abe browser copy',
+    inSession: false,
+    args: {},
+    result: ChromeProfilesData,
+    text: chromeProfilesText,
+  }),
+  'browser copy': command({
+    noun: 'browser',
+    verb: 'copy',
+    summary:
+      'locally: copy a real Chrome profile (its sign-ins, not its caches) into a browser profile of yours, its own Chrome folder; its sign-ins stored as abe browser store does. Chrome itself is never touched',
+    inSession: false,
+    args: {
+      from: {
+        kind: 'flag',
+        type: 'string',
+        required: true,
+        summary: "the real profile's folder: Default, Profile 3 (abe browser chrome-profiles)",
+      },
+      name: {
+        kind: 'flag',
+        type: 'string',
+        required: true,
+        summary: 'the browser profile it becomes: a-z, 0-9 and -',
+      },
+      purpose: {
+        kind: 'flag',
+        type: 'string',
+        summary: 'one line (default: copy of <its Chrome name>)',
+      },
+      again: {
+        kind: 'flag',
+        type: 'boolean',
+        summary: "replace the profile's copy (its Chrome closed)",
+      },
+    },
+    result: BrowserCopyData,
+    says: 'done',
   }),
 };
