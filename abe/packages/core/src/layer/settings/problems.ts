@@ -22,6 +22,7 @@ import {
   type LoginStatusData,
 } from '../../logins/logins';
 import { type BrowserListData } from '../../browser/browser-profiles';
+import { type BrowserLogins } from '../../browser/sign-in';
 import { toolProblem, type ToolCheck } from '../../install/tools';
 import { checksConfigured, unconfiguredChecks } from '../../factory/checks';
 import { type CheckEntry } from './checks';
@@ -29,7 +30,7 @@ import { ProblemCode, type SettingProblem } from './contract';
 import { proposeCommand } from './override';
 import { type PersonalOverride } from './personal';
 import { isSettingKey, type Layer, SETTINGS } from './keys';
-import { homeRowOf, PAGE_IDS, pageOf, type PageId } from './pages';
+import { homeRowOf, PAGE_IDS, pageOf, type PageId, SIGNS_IN_WITH } from './pages';
 import { placeOfFile } from './places';
 import { SETUP_PROBLEM_CODES, setupProblems, type SetupFacts } from './setup-problems';
 import { type WorkflowProblem } from '../../skills/workflow/load';
@@ -73,6 +74,8 @@ export const CHECK_PROBLEM_CODES = [
   'personal-override',
   'browser-default-missing',
   'browser-not-stored',
+  /** `browser.logins` maps a login to a profile `browser.profiles` doesn't have. */
+  'browser-login-unknown',
   ...SETUP_PROBLEM_CODES,
   'docker-needed',
   'database-url-ignored',
@@ -127,6 +130,11 @@ export type ProblemsInput = {
    * nothing is said of them). `undefined` when not checked (a box).
    */
   browser?: { list: BrowserListData; stored: boolean };
+  /**
+   * `browser.logins` in force and the profiles `browser.profiles` names: a login mapped to none
+   * of them is a problem. `undefined`: not checked.
+   */
+  browserLogins?: { mapped: BrowserLogins; profiles: readonly string[] };
   /**
    * The Mac database (#349): whether the checkout's repo needs one, whether Docker answers, and
    * whether serve's environment has a `DATABASE_URL` (ignored); `undefined` when not checked.
@@ -281,6 +289,19 @@ const browserProblems = (b: NonNullable<ProblemsInput['browser']>): SettingsProb
       : []),
   ];
 };
+
+/** A login whose sign-ins go to a profile no Layer has: its combo, to pick one or none. */
+const browserLoginProblems = (b: NonNullable<ProblemsInput['browserLogins']>): SettingsProblem[] =>
+  Object.entries(b.mapped)
+    .filter(([, profile]) => !b.profiles.includes(profile))
+    .map(([login, profile]) => ({
+      kind: 'browser' as const,
+      code: 'browser-login-unknown' as const,
+      text: `${login} signs in with ${profile}, which no Layer has: its sign-ins open in your default browser — pick a profile for it, or none`,
+      where: `${pageOf('logins-tools').label} › ${SIGNS_IN_WITH} · ${login}`,
+      page: 'logins-tools' as const,
+      way: { kind: 'open' as const, page: 'logins-tools' as const, row: `browser.logins#${login}` },
+    }));
 
 const toolProblems = (tools: readonly ToolCheck[]): SettingsProblem[] =>
   tools.flatMap((t) =>
@@ -487,6 +508,7 @@ export const settingsProblems = (o: ProblemsInput): SettingsProblem[] =>
     ...(o.setup === undefined ? [] : setupProblems(o.setup)),
     ...(o.checks === undefined ? [] : checksProblems(o.checks)),
     ...(o.browser === undefined ? [] : browserProblems(o.browser)),
+    ...(o.browserLogins === undefined ? [] : browserLoginProblems(o.browserLogins)),
     ...o.settings.map((p) => settingProblem(p, o.scope)),
     ...(o.workflows ?? []).map(workflowProblem),
     ...(o.overrides ?? []).map(overrideRow),

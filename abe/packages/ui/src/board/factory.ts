@@ -390,7 +390,8 @@ export type FactoryState = {
    * Launches heard going (`launch.started`), by card, from any screen or the CLI: its checkout,
    * and its session once answered; the card is Launching… until that session is listed.
    */
-  launchesHeard?: Readonly<Record<number, { repo: string; session: string | null }>> | undefined;
+  launchesHeard?:
+    Readonly<Record<number, { repo: string; session: string | null; note?: string }>> | undefined;
   /** Its reads were asked: an `open` again (the view shown anew) reads nothing whole again. */
   opened: boolean;
   /**
@@ -2779,9 +2780,13 @@ const cardRow = (c: CardItem, s: FactoryState): Pick<BoardCard['props'], 'rail' 
   const list = boxesHere(s);
   const live = c.run === undefined ? c.session : sessionsById(s).get(c.run.session);
 
-  // its launch sent (here or anywhere), no session of it yet: Launching, never its last run's row
-  if (launchGoing(s, c.card.id, live) && (live === undefined || live.state === 'ended'))
-    return { rail: LAUNCHING_ROW };
+  // its launch sent (here or anywhere), no session of it yet: Launching (or the sign-in it waits
+  // on), never its last run's row
+  if (launchGoing(s, c.card.id, live) && (live === undefined || live.state === 'ended')) {
+    const note = s.launchesHeard?.[c.card.id]?.note;
+
+    return { rail: note === undefined ? LAUNCHING_ROW : { ...LAUNCHING_ROW, word: note } };
+  }
   if (c.run !== undefined && c.look !== undefined) {
     const own = live;
 

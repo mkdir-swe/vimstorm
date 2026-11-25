@@ -615,4 +615,27 @@ describe('browser profiles (#127, #345)', () => {
     ).toEqual([]);
     expect(settingsProblems(input({ browser: { list: list([]), stored: true } }))).toEqual([]);
   });
+
+  test.each([
+    [
+      'a login mapped to a profile no Layer has: its combo, to pick one or none',
+      { 'aws:abe': 'old', az: 'work' },
+      ['aws:abe'],
+    ],
+    ['every mapped profile named: none', { 'aws:abe': 'work', github: 'admin' }, []],
+    ['nothing mapped: none', {}, []],
+  ])('Signs in with: %s', (_, mapped: Record<string, string>, logins: string[]) => {
+    const ps = settingsProblems(input({ browserLogins: { mapped, profiles: ['work', 'admin'] } }));
+
+    expect(ps).toEqual(
+      logins.map((login) => ({
+        kind: 'browser',
+        code: 'browser-login-unknown',
+        text: `${login} signs in with old, which no Layer has: its sign-ins open in your default browser — pick a profile for it, or none`,
+        where: `Logins & tools › Signs in with · ${login}`,
+        page: 'logins-tools',
+        way: { kind: 'open', page: 'logins-tools', row: `browser.logins#${login}` },
+      })),
+    );
+  });
 });

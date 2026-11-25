@@ -189,6 +189,47 @@
         },
         {
           "kind": "SettingsGroup",
+          "id": "settings:checks:Signs-in-with",
+          "props": {
+            "caption": "Signs in with"
+          },
+          "children": [
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:3",
+              "props": {
+                "label": "Azure",
+                "control": {
+                  "kind": "combo",
+                  "value": "none · your default browser"
+                },
+                "help": "az login · Azure DevOps, the board",
+                "source": {
+                  "text": ""
+                },
+                "scope": "yours"
+              }
+            },
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:4",
+              "props": {
+                "label": "GitHub",
+                "control": {
+                  "kind": "combo",
+                  "value": "none · your default browser"
+                },
+                "help": "gh auth login",
+                "source": {
+                  "text": ""
+                },
+                "scope": "yours"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "SettingsGroup",
           "id": "settings:checks:Tools",
           "props": {
             "caption": "Tools"
@@ -196,7 +237,7 @@
           "children": [
             {
               "kind": "CheckRow",
-              "id": "settings:line:3",
+              "id": "settings:line:5",
               "props": {
                 "label": "node",
                 "check": "command -v node, as abe serve runs it",
@@ -209,7 +250,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:4",
+              "id": "settings:line:6",
               "props": {
                 "label": "tmux",
                 "value": "3.5a",

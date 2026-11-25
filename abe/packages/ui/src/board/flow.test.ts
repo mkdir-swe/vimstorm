@@ -426,6 +426,26 @@ describe('the look of a run', () => {
       'normal',
       'running',
     ],
+    [
+      'waiting quietly on a sign-in serve started: its line',
+      run('checks', 'running', { signingIn: 'SSO · finish in Chrome (work)' }),
+      { state: 'waiting' },
+      'running',
+      'SSO · finish in Chrome (work)',
+      '●',
+      'normal',
+      'running',
+    ],
+    [
+      'its sign-in past the wait: Needs you',
+      run('checks', 'needs-you', { signInAgain: 'aws:shop' }),
+      { state: 'waiting' },
+      'needs-you',
+      'Needs you',
+      '◆',
+      'needs-you',
+      'needs-you',
+    ],
   ])('%s', (_, r, session, state, word, glyph, emphasis, counted) => {
     expect(lookOf(r, session)).toMatchObject({ state, word, glyph, emphasis, counted });
   });

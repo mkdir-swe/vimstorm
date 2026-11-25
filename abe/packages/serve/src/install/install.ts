@@ -179,6 +179,7 @@ import {
   type SettingKey,
   type Settings,
   type WorktreeRecipe,
+  sourceLoginId,
 } from '@abe/core';
 import {
   abeFilesIn,
@@ -197,7 +198,13 @@ import {
   setRepoAt,
 } from '../layer';
 import { type LocalApps, type LocalCtx } from '../local-mode';
-import { repoLoginStatus, type StoredLoginsCtx } from '../logins';
+import {
+  type AwsKeys,
+  type KeysEnsured,
+  repoLoginStatus,
+  type SignInsCtx,
+  type StoredLoginsCtx,
+} from '../logins';
 import { answerQuestions, openHub, type Sessions } from '../session';
 import { loadedWorkflows } from '../skills';
 import { type Prototypes, TRY_ID, tryPrototype } from '../prototype';
@@ -206,6 +213,7 @@ import { type Changed, type InstallRecord, type InstallRecords } from './record'
 
 export type InstallCtx = SettingsCtx &
   StoredLoginsCtx &
+  Pick<SignInsCtx, 'serve'> &
   LocalCtx & {
     /** The Abe chat a request came from (it runs as the person: `session` is undefined then). */
     hub?: string | undefined;
@@ -795,7 +803,7 @@ const signInNow = async (ctx: InstallCtx, h: Here, id: string): Promise<void> =>
   const source = was === undefined ? undefined : addedSources(was).find((s) => s.id === id);
 
   if (source === undefined) return;
-  const r = await signInOf(h, source.server);
+  const r = await signInOf(ctx, h, source);
   const read = await sourceRead(ctx, h, source.server);
   const ended: SignedIn = { kind: 'signed-in', id, ...read, ...(r.signedIn ? {} : { why: r.why }) };
   // recorded on its row, Settings' row told too; one skipped since (or a record reset) keeps none
@@ -884,7 +892,7 @@ const sourcesOf = async (ctx: InstallCtx, h: Here): Promise<SourcesData> => {
 const settingsSignIn = (ctx: InstallCtx, h: Here, s: { id: string; server: string }): void => {
   void h.record
     .startSignIn(s.id, async () => {
-      const r = await signInOf(h, s.server);
+      const r = await signInOf(ctx, h, s);
       const read = await sourceRead(ctx, h, s.server);
 
       return { ...read, why: r.signedIn ? null : r.why };
@@ -896,13 +904,23 @@ const settingsSignIn = (ctx: InstallCtx, h: Here, s: { id: string; server: strin
     .catch(() => undefined);
 };
 
-/** A source's sign-in through the auth adapter; one that throws ended unsigned, said why. */
-const signInOf = (h: Here, server: string) =>
-  h.repo.signInMcp(h.top, server).catch((e: unknown) => ({
+/**
+ * A source's sign-in through the auth adapter, its page in the browser profile its login maps
+ * to (`source:<id>`); one that throws ended unsigned, said why.
+ */
+const signInOf = (ctx: InstallCtx, h: Here, s: { id: string; server: string }) => {
+  const { signIns } = ctx.serve;
+  const open =
+    signIns === undefined
+      ? undefined
+      : (url: string) => signIns.open(url, sourceLoginId(s.id), h.top);
+
+  return h.repo.signInMcp(h.top, s.server, open).catch((e: unknown) => ({
     signedIn: false as const,
     why: e instanceof Error ? e.message : 'the sign-in stopped',
     fallback: false,
   }));
+};
 
 /** The install's session when it runs; none: it has none, or it ended. */
 const runningSession = async (ctx: InstallCtx, i: Install): Promise<string | undefined> => {
@@ -976,13 +994,16 @@ export const abeEnvValues = async (
  * of its Abe env file (`.abe/abe.<env>.env`) and its aws profile's short-lived keys, the profile as
  * your Layer's block for the checkout names it, and their key names. Refused when the environment
  * is none of dev, test and prod (`unknown-env`), or a profile gives no keys (its login expired),
- * naming its sign-in. The values never leave serve but into the process it starts.
+ * naming its sign-in. With `signIn` (serve's `LoginRefresh.awsKeys`) an expired login is signed in
+ * first, waited on quietly; one left open past the wait is `sign-in-late`, its why saying where to
+ * finish it. The values never leave serve but into the process it starts.
  */
 export const credentialsInjection = async (
   repo: InstallRepo,
   settings: Pick<SettingsService, 'at'> | undefined,
   top: string,
   env = 'dev',
+  signIn?: (profile: string) => Promise<KeysEnsured>,
 ): Promise<Outcome<{ env: Record<string, string>; keys: string[] }>> => {
   const known = ABE_ENVS.find((e) => e === env);
 
@@ -993,13 +1014,21 @@ export const credentialsInjection = async (
     return refused('env-off', envNotEnabled(known));
   const values = Object.fromEntries(parseEnvFile((await repo.read(top, abeEnvFile(known))) ?? ''));
   const profile = settings?.at(top).values.credentials[known]?.awsProfile ?? null;
-  const aws = profile === null ? undefined : await repo.awsCredentials(profile);
+  const aws =
+    profile === null
+      ? undefined
+      : await (signIn ?? ((p: string) => repo.awsCredentials(p).then(unsigned)))(profile);
 
-  if (aws !== undefined && !aws.ok) return refused('aws-login-expired', aws.why);
+  if (aws !== undefined && !aws.ok)
+    return refused(aws.landed === null ? 'aws-login-expired' : 'sign-in-late', aws.why);
   const out = { ...values, ...(aws?.ok === true ? aws.env : {}) };
 
   return { ok: true, data: { env: out, keys: Object.keys(out) } };
 };
+
+/** A profile's keys read with no sign-in: an expired one left as it is. */
+const unsigned = (k: AwsKeys): KeysEnsured =>
+  k.ok ? { ...k, signedIn: false } : { ...k, login: null, landed: null };
 
 /**
  * Each environment's aws profile as your Layer keeps it for the checkout (ADR 0028), names only;

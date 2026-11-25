@@ -1043,3 +1043,21 @@ export const awsCacheKey = (text: string, profile: string): string | undefined =
 
   return url === undefined || url === '' ? undefined : url;
 };
+
+/**
+ * `abe login browser`: where a sign-in's page opened, `login` the one it signs in to (null: none
+ * known) and `profile` the browser profile that login maps to (null: the default browser).
+ */
+export const LoginBrowserData = z.object({
+  login: z.string().nullable(),
+  profile: z.string().nullable(),
+});
+export type LoginBrowserData = z.infer<typeof LoginBrowserData>;
+
+export const loginBrowserText = (d: LoginBrowserData): string => {
+  if (d.profile !== null) return `opened in ${d.profile}'s Chrome (${d.login ?? 'sign-in'})`;
+
+  return d.login === null
+    ? 'opened in your default browser'
+    : `opened in your default browser (${d.login} maps to no browser profile)`;
+};

@@ -9,7 +9,9 @@
  * output into the session), follows the session's hook state for running / needs you, and emits
  * `factory.stage` on every move or change of state.
  */
-import { repoLoginsNeedsYou, type StoredLoginsCtx } from '../logins/logins';
+import { type StoredLoginsCtx } from '../logins/logins';
+import { repoLoginsSignedIn } from '../logins/refresh';
+import { awsLoginsReason } from './launch-aws';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
@@ -20,6 +22,7 @@ import {
   branchNameProblem,
   type FactValue,
   intoOf,
+  type LoginId,
   boardColumnsOf,
   boardOf,
   browserRanSince,
@@ -78,6 +81,7 @@ import {
   reportPath,
   Run,
   runData,
+  runState,
   type RunTree,
   type SessionData,
   stageEventOf,
@@ -118,7 +122,7 @@ import {
 import { keepReport, mainCheckout, originUrl, readRuns, writeRun } from '@abe/ports';
 import { cardReference, downloadVersion } from '../sheets/org';
 import { launchSetupOf } from '../session/launch-note';
-import { type Checks, type ChecksRan } from './checks';
+import { type Checks, type ChecksAt, type ChecksRan } from './checks';
 import { type StepSummarizer } from './step-summary';
 import { repoHere } from '../contract/here';
 import {
@@ -140,6 +144,7 @@ import {
   branchSharedOf,
   cloudRepo,
   launchSettings,
+  launchWaiter,
   placement,
   readCard,
   saidLaunch,
@@ -179,7 +184,21 @@ export type FactoryOptions = {
    */
   summarize?: StepSummarizer;
   emitSummary?: (data: EventData<'factory.summary'>) => void;
+  /** The sign-in a run's session waited on past the wait (`LoginRefresh.lateFor`); none: null. */
+  lateSignIn?: (session: string) => LateSignIn | null;
 };
+
+/** A run's sign-in: waited on quietly with its line, or late with its login's Sign in again. */
+export type RunSignIn = { waiting: string } | { late: LoginId };
+
+/** A sign-in past the wait, still open: its login and its landing. */
+export type LateSignIn = { login: LoginId; landed: Promise<void> };
+
+/** What a run's session waiting at its turn is told once the sign-in it waited on landed. */
+export const SIGNED_IN_PROMPT = 'The login this run waited on is signed in now: go on.';
+
+/** Checks refused this way could not get an aws login signed in within the wait. */
+export const SIGN_IN_LATE = 'sign-in-late';
 
 export type Factory = {
   /** A run for the session `factory run` is launching, held until `launched`. */
@@ -197,6 +216,19 @@ export type Factory = {
   rehome: (from: string, to: string) => number;
   /** A `session.state` event: the run's state follows its session's. */
   sessionMoved: (data: EventData<'session.state'>) => void;
+  /**
+   * The run waits on a sign-in serve started: quietly with its line (`SSO · finish in Chrome
+   * (work)`), or past the wait at Needs you with Sign in again for its login, or no longer (null):
+   * its `signingIn` and `signInAgain`, said in a `factory.stage` (cause `sign-in`). Held in memory
+   * only: a serve started again replays no sign-in.
+   */
+  signIn: (id: string, state: RunSignIn | null) => void;
+  /**
+   * The run at Needs you for `reason` (a sign-in past the wait) goes on by itself once `late`
+   * lands: its Needs you answered while it still says `reason`, its checks run again when in
+   * checks. Sign in again offered meanwhile.
+   */
+  resumeOnSignIn: (id: string, reason: string, late: LateSignIn) => void;
   data: (run: Run) => FactoryRunData;
   /**
    * Moves `run`'s card to `column`'s state on its checkout's board and says so (`factory.card`),
@@ -252,6 +284,12 @@ export const runPinnedIn = (
         done: settings.at(repo).values['factory.done'],
       };
 
+/** A run's sign-in as its data says it. */
+const signInData = (s: RunSignIn | null): Pick<FactoryRunData, 'signingIn' | 'signInAgain'> => ({
+  signingIn: s !== null && 'waiting' in s ? s.waiting : null,
+  signInAgain: s !== null && 'late' in s ? s.late : null,
+});
+
 export const startFactory = (o: FactoryOptions): Factory => {
   const runs = new Map<string, Run>();
   /** Each run's session state as last heard, so a change can be told from its last. */
@@ -264,6 +302,8 @@ export const startFactory = (o: FactoryOptions): Factory => {
   const moving = new Map<string, Promise<void>>();
   /** Runs whose session is being stopped at Done (#304): stopped once. */
   const releasing = new Set<string>();
+  /** Each run's sign-in serve started that it waits on. */
+  const signing = new Map<string, RunSignIn>();
 
   /**
    * A run carried to Done past its session (`doneByItsPr`): its session stopped once it waits at
@@ -408,15 +448,32 @@ export const startFactory = (o: FactoryOptions): Factory => {
    * moved on meanwhile (a `decide` rewound it): a result is for the stay in checks it began in.
    * Red types what failed into the session, which is back in build.
    */
-  const check = async (run: Run): Promise<Outcome<Run>> => {
+  const check = async (run: Run, at?: ChecksAt): Promise<Outcome<Run>> => {
     // Checks that cannot run (no worktree, git or the disk failing) are red: the run goes back
     // to build with the reason, never stuck in checks.
     const result = await o
-      .checks(run, 'checks')
+      .checks(run, 'checks', at)
       .catch((err: unknown) =>
         refused('checks-failed', err instanceof Error ? err.message : String(err)),
       );
 
+    // an aws login not signed in past the wait: Needs you in checks, run again once it lands
+    const late =
+      !result.ok && result.error.code === SIGN_IN_LATE
+        ? (o.lateSignIn?.(run.session) ?? null)
+        : null;
+
+    if (!result.ok && late !== null && runs.get(run.session)?.since === run.since) {
+      const waits = await apply(
+        run.session,
+        { type: 'needs-you', reason: result.error.message },
+        'sign-in',
+      );
+
+      if (waits.ok) resumeOnSignIn(run.session, result.error.message, late);
+
+      return waits;
+    }
     if (result.ok) await keepChecks(run, result.data);
     const now = runs.get(run.session);
 
@@ -456,8 +513,48 @@ export const startFactory = (o: FactoryOptions): Factory => {
     return data;
   };
 
-  // A serve stopped while a run's checks ran: they run again.
-  for (const run of runs.values()) if (run.stage === 'checks') void check(run);
+  /** A run's sign-in said: in memory, and in a `factory.stage` (cause `sign-in`). */
+  const signIn = (id: string, state: RunSignIn | null) => {
+    const run = runs.get(id);
+
+    if (state === null) signing.delete(id);
+    else signing.set(id, state);
+    if (run === undefined) return;
+    const now = runState(run, sessionOf(id));
+
+    send({
+      card: run.card,
+      session: run.session,
+      stage: run.stage,
+      from: null,
+      state: now.state,
+      reason: now.reason,
+      since: run.since,
+      cause: 'sign-in',
+      outcome: run.outcome,
+      ...signInData(state),
+    });
+  };
+
+  const resumeOnSignIn = (id: string, reason: string, late: LateSignIn) => {
+    signIn(id, { late: late.login });
+    void late.landed.then(async () => {
+      signIn(id, null);
+      const now = runs.get(id);
+
+      // answered meanwhile, moved on or ended: nothing of it to resume
+      if (now?.needsYou?.reason !== reason) return;
+      const answered = await apply(id, { type: 'answered' }, 'sign-in');
+
+      if (!answered.ok) return;
+      if (answered.data.stage === 'checks') await check(answered.data);
+      // its agent stopped at its turn meanwhile: told to go on, as the person would
+      else if (sessionOf(id) === 'waiting') await o.sessions.send(id, SIGNED_IN_PROMPT);
+    });
+  };
+
+  // A serve stopped while a run's checks ran: they run again, opening no sign-in of their own.
+  for (const run of runs.values()) if (run.stage === 'checks') void check(run, { restored: true });
   // One stopped (or upgraded) with a Done run's session still at its prompt: stopped now (#304).
   for (const run of runs.values()) release(run);
 
@@ -558,7 +655,12 @@ export const startFactory = (o: FactoryOptions): Factory => {
       // a Done run's session that ended its turn is stopped then (#304): `keep` releases it
       keep(run, was, moved?.ok === true ? moved.run : run, data.cause);
     },
-    data: (run) => runData(run, sessionOf(run.session)),
+    signIn,
+    resumeOnSignIn,
+    data: (run) => ({
+      ...runData(run, sessionOf(run.session)),
+      ...signInData(signing.get(run.session) ?? null),
+    }),
     moveBoard,
     stamp,
     report: (id, stage, text) => keepReport(o.stateDir, id, stage, text),
@@ -1664,6 +1766,16 @@ export const runCard = async (
   const reach = await sessionReach({ ...ctx, cwd: repo }, 'local');
 
   if (!reach.ok) return reach;
+  // A teammate's first card here asks for the repo's logins (its logins:) before it builds, an
+  // expired aws or az one of them signed in by serve first; an environment's aws login serve's
+  // sign-in did not land within the wait too: Needs you until they land, then on by itself.
+  const left = placed.data.awsLeft ?? [];
+  const logins = await repoLoginsSignedIn(ctx, repo, launchWaiter(ctx, args.card, args.repo, repo));
+  const loginsReason =
+    [logins.reason, awsLoginsReason(left)].filter((r) => r !== null).join('\n') || null;
+  const lates = [...left, ...(logins.late === null ? [] : [logins.late])];
+  // a login it waits on that no sign-in covers: the person answers, never on by itself
+  const resumes = logins.reason === null || logins.late !== null;
   const held = await holdReference(orgAt(ctx, repo), repo, read.data.id);
 
   if (!held.ok) return held;
@@ -1696,11 +1808,18 @@ export const runCard = async (
       reference,
       setup.data,
       workflow.data,
-      // A teammate's first card here asks for the repo's logins (its logins:) before it builds.
-      await repoLoginsNeedsYou(ctx, repo),
+      loginsReason,
     );
 
     if (!ran.ok) return ran;
+    const first = lates[0];
+
+    // on by itself once they land: Sign in again offered for the first meanwhile
+    if (first !== undefined && loginsReason !== null && resumes)
+      factory.resumeOnSignIn(ran.data.run.session, loginsReason, {
+        login: first.login,
+        landed: Promise.all(lates.map((l) => l.landed)).then(() => undefined),
+      });
     const placed = await placeReference(factory, ran.data.run, reference);
 
     if (!placed.ok) return placed;

@@ -51,6 +51,8 @@ import {
   SETUP_TOKEN_MS,
   setupTokenOf,
   withLogin,
+  awsLoginOfProfile,
+  type LoginId,
 } from '@abe/core';
 import { z } from 'zod';
 import { awsEnv } from './aws';
@@ -617,14 +619,26 @@ export const macBoxes = (
 };
 
 /**
+ * What makes a Mac login's browser step open in its login's browser profile: Abe's opener as
+ * `$BROWSER`, the login named (`ABE_SIGN_IN`). None: the tool's own default browser.
+ */
+export type SignInOpener = (login: LoginId) => Record<string, string>;
+
+const openerFor = (opener: SignInOpener | undefined, login: LoginId | null) =>
+  opener === undefined || login === null ? {} : opener(login);
+
+/**
  * `abe login github|claude` on the Mac: the tool's own browser login (`MAC_LOGIN_ARGV`), kept where
  * the tool keeps it. Nothing is stored: with no boxes there is no one to give it to, and a box
  * signs in to these on its own.
  */
 export const macToolLogin =
-  (o: { env: Env; boxProfile: string | null }) =>
+  (o: { env: Env; boxProfile: string | null; opener?: SignInOpener }) =>
   async (tool: 'github' | 'claude'): Promise<Answered<LoginData>> => {
-    const ran = await onTerminal(MAC_LOGIN_ARGV[tool], childEnv(o.env, o.env.HOME ?? ''));
+    const ran = await onTerminal(MAC_LOGIN_ARGV[tool], {
+      ...childEnv(o.env, o.env.HOME ?? ''),
+      ...openerFor(o.opener, tool === 'github' ? 'github' : null),
+    });
 
     if (!ran.ok) return ran;
     const boxes = macBoxes(o.env, o.boxProfile);
@@ -720,13 +734,15 @@ export const macLogin =
     azureConfigDir?: AzLoginFolder;
     /** The box profile named (`box.profile`, `$ABE_BOX_PROFILE`); none: no boxes. */
     boxProfile: string | null;
+    opener?: SignInOpener;
   }) =>
   async (tenant?: string): Promise<Answered<LoginData>> => {
     const kept = o.azureConfigDir;
     const boxes = macBoxes(o.env, o.boxProfile);
+    const browser = openerFor(o.opener, 'az');
 
     // no boxes: az's own login, in the folder in force (else az's own), and nothing else
-    if (!boxes.ok) return macAzHere(o.env, tenant, kept, boxes.why);
+    if (!boxes.ok) return macAzHere(o.env, tenant, kept, boxes.why, browser);
     const where = await macLoginsSecret(o.env);
 
     // no secret within reach: the board's sign-in alone, in its folder (ADR 0025), else none
@@ -751,7 +767,7 @@ export const macLogin =
     process.once('SIGINT', gone);
     process.once('SIGTERM', gone);
     try {
-      const env = { ...childEnv(o.env, o.env.HOME ?? dir), AZURE_CONFIG_DIR: azDir };
+      const env = { ...childEnv(o.env, o.env.HOME ?? dir), ...browser, AZURE_CONFIG_DIR: azDir };
       const ran = await onTerminal(macAzLoginArgv(tenant), env);
 
       if (!ran.ok) return ran;
@@ -803,9 +819,10 @@ const macAzHere = async (
   tenant: string | undefined,
   kept: AzLoginFolder | undefined,
   why: string,
+  browser: Record<string, string>,
 ): Promise<Answered<LoginData>> => {
   const home = env.HOME ?? '';
-  const run = childEnv(env, home);
+  const run = { ...childEnv(env, home), ...browser };
   const ran = await onTerminal(
     macAzLoginArgv(tenant),
     kept === undefined ? run : { ...run, AZURE_CONFIG_DIR: kept.dir },
@@ -870,7 +887,7 @@ const macAwsKeysLogin = async (env: Env, profile: string): Promise<Answered<Logi
  * only; nothing is printed.
  */
 export const macAwsLogin =
-  (o: { env: Env; now: () => number; boxProfile: string | null }) =>
+  (o: { env: Env; now: () => number; boxProfile: string | null; opener?: SignInOpener }) =>
   async (profile: string): Promise<Answered<LoginData>> => {
     const home = o.env.HOME ?? '';
     const config = (() => {
@@ -894,10 +911,14 @@ export const macAwsLogin =
     if (awsProfileKind(config, credentials, profile) === 'keys')
       return macAwsKeysLogin(o.env, profile);
     const boxes = macBoxes(o.env, o.boxProfile);
+    const browser = openerFor(o.opener, awsLoginOfProfile(config, profile));
 
     // no boxes: SSO's own login for the profile, nothing stored
     if (!boxes.ok) {
-      const ran = await onTerminal(macAwsLoginArgv(profile), childEnv(o.env, o.env.HOME ?? ''));
+      const ran = await onTerminal(macAwsLoginArgv(profile), {
+        ...childEnv(o.env, o.env.HOME ?? ''),
+        ...browser,
+      });
 
       return ran.ok
         ? {
@@ -938,7 +959,10 @@ export const macAwsLogin =
         'aws-token-unpinned',
         `can't tell which SSO token is [profile ${profile}]'s (no sso_session with its [sso-session], nor sso_start_url): nothing stored`,
       );
-    const ran = await onTerminal(macAwsLoginArgv(profile), childEnv(o.env, home));
+    const ran = await onTerminal(macAwsLoginArgv(profile), {
+      ...childEnv(o.env, home),
+      ...browser,
+    });
 
     if (!ran.ok) return ran;
     const rel = `.aws/sso/cache/${createHash('sha1').update(key).digest('hex')}.json`;

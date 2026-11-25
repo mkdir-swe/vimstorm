@@ -21,7 +21,9 @@ import {
   type SettingKey,
 } from './keys';
 import { type Merged } from './layers';
-import { CONTROLS, homeRows, PAGE_IDS, pageOf, type SettingRow } from './pages';
+import { CONTROLS, homeRows, loginRow, PAGE_IDS, pageOf, type SettingRow } from './pages';
+import { signInLogins } from './logins-tools';
+import { sourceName } from '../../install/source-servers';
 import { defaultOf, INPUTS, itemInputOf, SETTING_SCOPES, scopeOfKey } from './input';
 
 export const SOURCE_KINDS = [
@@ -77,6 +79,8 @@ export const ListedRow = z.object({
   problems: z.array(SettingProblem),
   /** The open pull request proposing it for the repo (#108 S3, #175). */
   prs: z.array(z.object({ number: z.number().int().positive(), url: z.string() })),
+  /** A row the list makes (Signs in with's, one per login): its help line, the catalogue has none. */
+  help: z.string().optional(),
 });
 export type ListedRow = z.infer<typeof ListedRow>;
 
@@ -221,12 +225,18 @@ const MODEL_KEYS: ReadonlySet<SettingKey> = new Set([
 
 /**
  * What serve knows on this Mac that a combo offers (`ChoiceSource`): your gh logins, your AWS
- * profiles (names only) and the regions they name. Names only, never a token.
+ * profiles (names only) and the regions they name; and your aws config's SSO logins, Signs in
+ * with's rows (`awsSsoLogins`). Names only, never a token.
  */
 export const KnownChoices = z.object({
   gh: z.array(z.string()).optional(),
   awsProfiles: z.array(z.string()).optional(),
   awsRegions: z.array(z.string()).optional(),
+  awsLogins: z
+    .array(
+      z.object({ id: z.string(), session: z.string().nullable(), profiles: z.array(z.string()) }),
+    )
+    .optional(),
 });
 export type KnownChoices = z.infer<typeof KnownChoices>;
 
@@ -400,6 +410,17 @@ const settingRow = (row: SettingRow, key: SettingKey, c: Ctx): ListedRow => {
   };
 };
 
+/** Signs in with: a combo row per login (`signInLogins`), its help what the login covers. */
+const loginRows = (c: Ctx): ListedRow[] =>
+  signInLogins({
+    aws: c.known.awsLogins ?? [],
+    sources: c.merged.values.sources.map(sourceName),
+    mapped: c.merged.values['browser.logins'],
+  }).map((l) => ({
+    ...settingRow(loginRow(l.id, l.label, l.covers), 'browser.logins', c),
+    help: l.covers,
+  }));
+
 /**
  * Every row with a setting or a fixed value (tables filled from elsewhere are left out), in tree
  * order, from `merged`, the settings in force; the same merge without your Layer says what the
@@ -424,6 +445,7 @@ export const listSettings = (
     rows: homeRows().flatMap((row) => {
       if (row.fixed !== null) return [fixedRow(row, row.fixed)];
       if (row.key === null) return [];
+      if (row.key === 'browser.logins') return loginRows(c);
 
       return [settingRow(row, row.key, c)];
     }),

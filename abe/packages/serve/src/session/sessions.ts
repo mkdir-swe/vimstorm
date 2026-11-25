@@ -157,7 +157,13 @@ import { type ReachCtx, sessionReach } from '../layer/reach';
 import { type Transcripts } from './transcript';
 import { type SessionQueue, sessionQueue } from './queue';
 import { type Factory } from '../factory/factory';
-import { type AwsLoginCheck, awsLoginsRefused, launchEnvs } from '../factory/launch-aws';
+import {
+  type AwsLoginCheck,
+  type AwsLoginLeft,
+  awsLoginsSignedIn,
+  launchEnvs,
+} from '../factory/launch-aws';
+import { type LoginRefresh, type Waiter } from '../logins';
 
 export type SessionsOptions = {
   stateDir: string;
@@ -169,6 +175,11 @@ export type SessionsOptions = {
   clock: Clock;
   /** `serve`'s environment: a session's `HOME`, `PATH` and locale come from it. */
   env: Env;
+  /**
+   * Abe's opener as `$BROWSER` (the Mac's): a local session's sign-in (an agent's `aws sso login`)
+   * opens in its login's browser profile. None: the tools' own default browser.
+   */
+  opener?: Readonly<Record<string, string>>;
   /** `serve`'s own socket: a session's sandbox keeps it out. */
   serveSocket: string;
   /**
@@ -1045,6 +1056,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         }) ?? sessionEnv({ parent: o.env, bin: o.runner.bin, socket: sockets.session, reach });
 
       if (!env.ok) return refused(env.code, env.message);
+      if (extras.env === undefined && o.opener !== undefined) Object.assign(env.env, o.opener);
       // Local mode (#24): nothing of the session's own leaves this Mac but its reads.
       const localMode = localAsked || o.facts?.(repo).localMode !== undefined;
       // Your gh login there: the session's gh goes as it, never printed or logged (redacted). In
@@ -1855,7 +1867,7 @@ export type SessionCtx = BoardCtx &
       /** The sessions' transcripts for Chat (#113, `transcript.ts`); none without a runner. */
       transcripts?: Transcripts | undefined;
       /** Your browser profiles' sign-ins (#103): a launch's `--profile` must have some where it runs. */
-      signIns: SignInStores | undefined;
+      signInStores: SignInStores | undefined;
       /** The Factory's runs, cleared ones too: a session one names is a run's (#332). */
       factory?: Pick<Factory, 'all'> | undefined;
       /**
@@ -1869,6 +1881,11 @@ export type SessionCtx = BoardCtx &
        * environment's is expired (`launch-aws.ts`). The Mac's serve only; none: not read.
        */
       awsLogin?: AwsLoginCheck | undefined;
+      /**
+       * An expired login a run needs signed in by serve, the run waiting quietly (`refresh.ts`):
+       * the Mac's serve with its sign-ins; none: an expired one refuses the launch as before.
+       */
+      loginRefresh?: LoginRefresh | undefined;
       /** Where a card's launch is said (`launch.started`, `launch.ended`); none: not said. */
       emit?: Journal['emit'] | undefined;
     };
@@ -2019,7 +2036,7 @@ export const sourceValuesAt = (main: string): ReadonlyMap<string, string> => {
 };
 
 /** Where a launch on `card` from `--repo <text>` goes: your environment by `serve.target`, or here. */
-export type Placement =
+export type Placement = (
   | { kind: 'local'; path: string }
   | {
       kind: 'cloud';
@@ -2028,20 +2045,71 @@ export type Placement =
       repo: string;
       /** The checkout it was launched from: whose `limits.maxBoxesPerPerson` it is placed under. */
       where: string;
-    };
+    }
+) & {
+  /**
+   * The aws logins it goes on without, each sign-in serve started still open (`launch-aws.ts`):
+   * a Factory run waits at Needs you until they land. Absent: none.
+   */
+  awsLeft?: readonly AwsLoginLeft[];
+};
 
 /**
  * A card's launch from `checkout` while an enabled environment's aws login (prod's too when
- * `prodOn`) is expired: refused now, as a session can't sign in, not at its first step's Needs you.
+ * `prodOn`) is expired: serve signs it in, the launch waiting quietly with its line on the card
+ * (`launch.started`'s `note`); refused only when nothing can sign it in.
  */
-const awsLoginsAt = (ctx: SessionCtx, checkout: string, prodOn: boolean) => {
+const awsLoginsAt = (
+  ctx: SessionCtx,
+  checkout: string,
+  prodOn: boolean,
+  launch: { card: string; repo: string },
+) => {
   const values = ctx.settings?.at(checkout).values;
 
-  return awsLoginsRefused({
+  return awsLoginsSignedIn({
     check: ctx.serve.awsLogin,
+    refresh: ctx.serve.loginRefresh,
     credentials: values?.credentials,
     envs: launchEnvs((env) => values?.[agentEnvKey(env)], prodOn),
+    waiter: launchWaiter(ctx, launch.card, launch.repo, checkout),
   });
+};
+
+/**
+ * A card's launch waiting on a sign-in serve started: its line on the card (`launch.started`'s
+ * `note`, said again without it once the wait ends), at the checkout `checkout`.
+ */
+export const launchWaiter = (
+  ctx: Pick<SessionCtx, 'cwd'> & { serve: Pick<SessionCtx['serve'], 'emit' | 'onBox'> },
+  cardText: string,
+  repoText: string,
+  checkout: string,
+): Waiter => {
+  const card = parseCardId(cardText);
+  const emit = ctx.serve.emit;
+
+  return {
+    cwd: checkout,
+    ...(card === undefined || emit === undefined || ctx.serve.onBox
+      ? {}
+      : {
+          said: (line: string | null) => {
+            emit('launch.started', {
+              card,
+              repo: launchRepo(ctx, repoText),
+              ...(line === null ? {} : { note: line }),
+            });
+          },
+        }),
+  };
+};
+
+/** A launch's repo as `launch.started` names it: the checkout, or `owner/repo` typed. */
+const launchRepo = (ctx: Pick<SessionCtx, 'cwd'>, repoText: string): string => {
+  const path = realPathAt(ctx.cwd, repoText);
+
+  return existsSync(path) || parseRepo(repoText) === undefined ? path : repoText;
 };
 
 /**
@@ -2106,9 +2174,9 @@ export const placement = async (
   const cloud = localMode === undefined && !onMac && asked;
 
   if (!cloud) {
-    const aws = await awsLoginsAt(ctx, path, prodOn);
+    const aws = await awsLoginsAt(ctx, path, prodOn, { card: cardText, repo: repoText });
 
-    return aws.ok ? { ok: true, data: { kind: 'local', path } } : aws;
+    return aws.ok ? { ok: true, data: { kind: 'local', path, ...leftOf(aws.data) } } : aws;
   }
   if (ctx.serve.cloud === undefined)
     return refused(
@@ -2124,7 +2192,7 @@ export const placement = async (
 
   if (!card.ok) return card;
   // a box's keys are synced from here: read on this Mac (prod is never on for a box's session)
-  const aws = await awsLoginsAt(ctx, where, false);
+  const aws = await awsLoginsAt(ctx, where, false, { card: cardText, repo: repoText });
 
   if (!aws.ok) return aws;
 
@@ -2136,9 +2204,13 @@ export const placement = async (
       card: card.data,
       repo: repo.data,
       where,
+      ...leftOf(aws.data),
     },
   };
 };
+
+const leftOf = (left: readonly AwsLoginLeft[]): { awsLeft?: readonly AwsLoginLeft[] } =>
+  left.length === 0 ? {} : { awsLeft: left };
 
 /**
  * A card's launch said from its ask to its answer (`launch.started`, `launch.ended`): Chat, the
@@ -2157,9 +2229,8 @@ export const saidLaunch = async <T>(
   const emit = ctx.serve.emit;
 
   if (card === undefined || emit === undefined || ctx.serve.onBox) return launch();
-  const path = realPathAt(ctx.cwd, repoText);
   // the checkout as a session's `repo` names it, or `owner/repo` typed for your environment
-  const repo = existsSync(path) || parseRepo(repoText) === undefined ? path : repoText;
+  const repo = launchRepo(ctx, repoText);
   let out: Outcome<T> | undefined;
 
   emit('launch.started', { card, repo });

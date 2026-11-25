@@ -496,4 +496,61 @@ describe("a run's checks with the person's credentials", () => {
       rmSync(wt, { recursive: true, force: true });
     }
   });
+
+  // a check red on an expired aws login: serve signs it in and the checks run once more
+  test.each<[string, string, boolean | null, string, number]>([
+    ['expired, signed in: run once more, green', 'ExpiredToken', true, 'green', 2],
+    ['expired, not signed in: the red stands', 'ExpiredToken', false, 'red', 1],
+    ['expired, signed in, expired again: red, run twice only', 'ExpiredToken', null, 'red', 2],
+    ['red for another reason: never run again', 'assertion failed', true, 'red', 1],
+  ])('%s', async (_, says, signs, status, runs) => {
+    const wt = mkdtempSync(join(tmpdir(), 'abe-cred-retry-'));
+    const merged = mergeSettings([
+      {
+        place: 'repo',
+        file: join(wt, 'abe.yaml'),
+        doc: {
+          checks: [
+            {
+              name: 'tests',
+              run: `echo x >> ran; if [ -f signed ]; then echo ok; else echo "${says}"; exit 1; fi`,
+            },
+          ],
+        },
+      },
+    ]);
+    const run = newRun({
+      session: '9-ab',
+      card: 9,
+      title: 'Cart',
+      repo: wt,
+      worktree: wt,
+      at: '2026-10-27T09:00:00.000Z',
+    });
+    const asked: string[] = [];
+    const checks = repoChecks({
+      settings: { at: () => merged },
+      tree: () => localRunTree({ PATH: '/usr/bin:/bin', HOME: wt }),
+      clock: { now: () => 0 },
+      emit: () => undefined,
+      refreshed: (r) => {
+        asked.push(r.session);
+        if (signs === true) writeFileSync(join(wt, 'signed'), '');
+
+        return Promise.resolve(signs !== false);
+      },
+    });
+
+    try {
+      const r = await checks(run, 'on-demand');
+
+      expect(r.ok ? r.data.results.find((x) => x.name === 'tests')?.status : r.error.code).toBe(
+        status,
+      );
+      expect(readFileSync(join(wt, 'ran'), 'utf8').split('\n').filter(Boolean)).toHaveLength(runs);
+      expect(asked).toEqual(says === 'ExpiredToken' ? ['9-ab'] : []);
+    } finally {
+      rmSync(wt, { recursive: true, force: true });
+    }
+  });
 });

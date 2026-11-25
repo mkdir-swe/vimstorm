@@ -322,7 +322,7 @@ export const profileFacts = async (
 export type BrowserStoreCtx = SettingsCtx & {
   serve: {
     /** Your sign-ins where a command runs: this Mac's, your secrets with boxes on. */
-    signIns: SignInStores | undefined;
+    signInStores: SignInStores | undefined;
     /** The Mac's Chrome; none on a box. */
     chrome: Chrome | undefined;
     /** The open profiles' Chromes, stored on their own when they close; none on a box. */
@@ -357,7 +357,7 @@ export const launchProfile = async (
   ctx: {
     settings: SettingsCtx['settings'];
     serve: {
-      signIns: SignInStores | undefined;
+      signInStores: SignInStores | undefined;
     };
   },
   where: string,
@@ -376,7 +376,8 @@ export const launchProfile = async (
   const { name } = chosen;
 
   if (name === DEFAULT_PROFILE) return { ok: true, data: name };
-  const store = on === 'cloud' ? ctx.serve.signIns?.boxes(where) : ctx.serve.signIns?.at(where);
+  const store =
+    on === 'cloud' ? ctx.serve.signInStores?.boxes(where) : ctx.serve.signInStores?.at(where);
 
   if (store === undefined) return noStore();
   const listed = await store.list();
@@ -386,6 +387,55 @@ export const launchProfile = async (
     return refused('profile-not-stored', `${name} has no stored sign-ins: ${storeHint(name)}`);
 
   return { ok: true, data: name };
+};
+
+/**
+ * A profile's Abe Chrome on its folder `dir` with `urls`: the one open on it gets them, else one
+ * starts; `front`: in front, and with no URL the one open raised, never a second window. Watched,
+ * so its sign-ins are stored when it closes. `abe browser open`'s, and a sign-in's page's.
+ */
+export const openProfile = async (
+  o: { chrome: Chrome; watch: ProfileWatch | undefined },
+  p: { name: string; dir: string; urls: readonly string[]; front: boolean },
+): Promise<Outcome<{ folder: string; endpoint: string; started: boolean; fronted: boolean }>> => {
+  const { chrome, watch } = o;
+  const { dir, front } = p;
+  const endpoint = front && p.urls.length === 0 ? await chrome.running(dir) : undefined;
+
+  if (endpoint !== undefined) {
+    const raised = await chrome.front({ dir, endpoint });
+
+    if (!raised.ok) return refused(raised.error.code, raised.error.message);
+    watch?.watch(p.name, dir);
+
+    return { ok: true, data: { folder: dir, endpoint, started: false, fronted: true } };
+  }
+  const opened = await chrome.open({ dir, urls: p.urls, ...(front ? { front } : {}) });
+
+  if (!opened.ok) return refused(opened.error.code, opened.error.message);
+  watch?.watch(p.name, dir);
+
+  return { ok: true, data: { folder: dir, ...opened.data, fronted: false } };
+};
+
+/**
+ * The Chrome folder of the profile `name` in force at `cwd` (any Layer's: the sign-ins are
+ * yours); refused when no Layer there has it.
+ */
+export const profileFolder = (
+  settings: SettingsService,
+  cwd: string,
+  name: string,
+): Outcome<string> => {
+  const merged = settings.at(resolve(cwd));
+  const profiles = sourcedProfiles(merged.explain('browser.profiles').layers);
+
+  return profiles.some((p) => p.name === name)
+    ? { ok: true, data: join(chromeRoot(settings.places), name) }
+    : refused(
+        'no-profile',
+        `${name} is no browser profile here: abe browser add ${name} --purpose …`,
+      );
 };
 
 /** A stored copy moved to its profile's new name: written there, then the old one deleted. */
@@ -403,7 +453,8 @@ const moveStored = async (store: ProfileStore, from: string, to: string) => {
 };
 
 /** Your sign-ins where the command was typed. */
-const storeOf = (ctx: BrowserStoreCtx): ProfileStore | undefined => ctx.serve.signIns?.at(ctx.cwd);
+const storeOf = (ctx: BrowserStoreCtx): ProfileStore | undefined =>
+  ctx.serve.signInStores?.at(ctx.cwd);
 
 const liveOf = (ctx: BrowserStoreCtx): Live => ({
   chrome: ctx.serve.onBox ? undefined : ctx.serve.chrome,
@@ -731,30 +782,12 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
 
       if (bad !== undefined) return refused('usage', `${bad} is no http, https or file URL`, 2);
       const { chrome, dir } = at.data;
-      const front = args.front;
-      const endpoint = front && args.urls.length === 0 ? await chrome.running(dir) : undefined;
+      const opened = await openProfile(
+        { chrome, watch: ctx.serve.profileWatch },
+        { name: args.name, dir, urls: args.urls, front: args.front },
+      );
 
-      // in front: the one open on the folder raised, never a second window
-      if (endpoint !== undefined) {
-        const raised = await chrome.front({ dir, endpoint });
-
-        if (!raised.ok) return refused(raised.error.code, raised.error.message);
-        ctx.serve.profileWatch?.watch(args.name, dir);
-
-        return {
-          ok: true,
-          data: { name: args.name, folder: dir, endpoint, started: false, fronted: true },
-        };
-      }
-      const opened = await chrome.open({ dir, urls: args.urls, ...(front ? { front } : {}) });
-
-      if (!opened.ok) return refused(opened.error.code, opened.error.message);
-      ctx.serve.profileWatch?.watch(args.name, dir);
-
-      return {
-        ok: true,
-        data: { name: args.name, folder: dir, ...opened.data, fronted: false },
-      };
+      return opened.ok ? { ok: true, data: { name: args.name, ...opened.data } } : opened;
     },
     'browser store': async (args, ctx) => {
       const at = await signable(ctx, args.name);

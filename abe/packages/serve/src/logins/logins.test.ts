@@ -17,10 +17,13 @@ import {
   LoginRestoreData,
   LoginStatusData,
   type LoginTool,
+  SessionData,
   type Reply,
   withLogin,
 } from '@abe/core';
 import {
+  card,
+  repoScenario,
   FAKE_CLAUDE_TOKEN,
   FAKE_GITHUB_TOKEN,
   fakeClock,
@@ -552,3 +555,90 @@ describe('abe login status', () => {
     expect(reply.stdout).toContain(`kept in ${SECRET}`);
   });
 });
+
+describe.skipIf(process.platform !== 'darwin')(
+  'from inside a session: serve signs in to aws and az, outside the sandbox',
+  () => {
+    test(
+      'aws by its SSO profile, az with its tenant, its BROWSER the opener; gh refused, an unknown profile too',
+      { timeout: 60_000 },
+      async () => {
+        const ran: { argv: readonly string[]; env: Record<string, string> }[] = [];
+        const home = mkdtempSync(join(tmpdir(), 'home-'));
+        const awsConfig = join(home, 'aws-config');
+
+        writeFileSync(
+          awsConfig,
+          '[sso-session abe]\nsso_start_url = https://abe.awsapps.com/start\n[profile abe-tooling]\nsso_session = abe\n',
+        );
+        await using w = await repoScenario({
+          cards: [card(4, 'Sign in')],
+          mine: "serve.target: local\nbrowser:\n  profiles: [{ name: work, purpose: work }]\n  logins: { 'aws:abe': work }\n",
+          serve: {
+            environment: { AWS_CONFIG_FILE: awsConfig },
+            signIns: {
+              opener: join(home, 'abe-sign-in'),
+              self: ['abe'],
+              defaultBrowser: ['true'],
+              env: { HOME: home, PATH: '/usr/bin:/bin' },
+              tools: {
+                argsOf: () => Promise.resolve(undefined),
+                awsConfig: () => readFileSync(awsConfig, 'utf8'),
+                run: (argv, env) => {
+                  ran.push({ argv, env });
+
+                  return Promise.resolve({ exit: 0, stdout: '', stderr: '' });
+                },
+              },
+            },
+          },
+        });
+        const { s, repo } = w;
+        const session = json(
+          SessionData,
+          await s.request('session', 'launch', '--card', '4', '--repo', repo, '--json'),
+        );
+
+        if (!session.ok) throw new Error(session.error.message);
+        const login = (...argv: string[]) =>
+          s.requestAs(session.data.id, session.data.worktree, 'login', ...argv, '--json');
+
+        expect(json(LoginData, await login('aws', '--profile', 'abe-tooling'))).toEqual({
+          ok: true,
+          data: {
+            tool: 'aws',
+            secret: null,
+            files: [],
+            here: true,
+            unstored: "abe serve signed in for this session, its page in work's Chrome",
+          },
+        });
+        expect(json(LoginData, await login('az', '--tenant', 'contoso.example'))).toMatchObject({
+          ok: true,
+          data: { tool: 'az', here: true },
+        });
+        expect(ran.map((r) => [r.argv, r.env.BROWSER, r.env.ABE_SIGN_IN])).toEqual([
+          [
+            ['aws', 'sso', 'login', '--profile', 'abe-tooling'],
+            join(home, 'abe-sign-in'),
+            'aws:abe',
+          ],
+          [
+            ['az', 'login', '--allow-no-subscriptions', '--tenant', 'contoso.example'],
+            join(home, 'abe-sign-in'),
+            'az',
+          ],
+        ]);
+        expect(json(LoginData, await login('github'))).toMatchObject({
+          ok: false,
+          error: { code: 'not-in-session' },
+        });
+        expect(json(LoginData, await login('aws', '--profile', 'nowhere'))).toMatchObject({
+          ok: false,
+          error: { code: 'no-sso-profile' },
+        });
+        rmSync(home, { recursive: true, force: true });
+      },
+    );
+  },
+);

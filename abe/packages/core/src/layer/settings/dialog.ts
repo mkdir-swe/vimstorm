@@ -13,10 +13,12 @@ import { FEELS, type SettingKey, SETTINGS, type SettingDef } from './keys';
 import { type ListedRow, type SettingsScope, shownValue } from './list';
 import { checkItems } from './logins-tools';
 import {
+  loginRow,
   openPage,
   pageOf,
   type PageId,
   SETTINGS_TREE,
+  type SettingRow,
   type SettingsPage,
   type TreeNode,
 } from './pages';
@@ -79,6 +81,11 @@ export type SettingsDialogRules = {
   readonly actionTitle: (action: string) => string;
   /** A records setting's columns and rows (`views`, `environments`), else `undefined`. */
   readonly records: (key: SettingKey) => RecordsDef | undefined;
+  /**
+   * Signs in with's row for a login `settings list` lists (`browser.logins`' field), its combo of
+   * the browser profiles; `undefined` for any other row.
+   */
+  readonly loginRow: (listed: ListedRow) => SettingRow | undefined;
 };
 
 const fieldOf = (v: unknown, field: string): unknown =>
@@ -185,4 +192,8 @@ export const settingsDialogRules = (
   actionTitle: (action) => (isKeymapAction(action) ? KEYMAP_ACTIONS[action].title : action),
   proposalPath: PROPOSAL_PATH,
   records: recordsOf,
+  loginRow: (listed) =>
+    listed.key === 'browser.logins' && listed.field !== null
+      ? loginRow(listed.field, listed.label, listed.help ?? '')
+      : undefined,
 });

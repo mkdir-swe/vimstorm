@@ -1,22 +1,29 @@
 /** Logins' rows of the command table: `abe login`. */
+import { z } from 'zod';
 import { command } from '../command';
 import {
   LOGIN_TOOLS,
+  LoginBrowserData,
   LoginData,
   LoginRestoreData,
   LoginStatusData,
+  loginBrowserText,
   loginRestoreText,
   loginStatusText,
   loginText,
 } from './logins';
 
+/** `abe login again`: the login whose sign-in was started again. */
+export const LoginAgainData = z.object({ login: z.string() });
+
 export const LOGIN_COMMANDS = {
   login: command({
     noun: 'login',
     summary:
-      "sign in to a tool with its own device or browser login (it prints the URL and code to open locally), then store it in your login secret: on a box; az and aws also locally, for your boxes; on a local machine with no boxes the tool's own login alone, no aws",
-    inSession: false,
-    // The tool's own login runs in the client's terminal.
+      "sign in to a tool with its own device or browser login (it prints the URL and code to open locally), then store it in your login secret: on a box; az and aws also locally, for your boxes; on a local machine with no boxes the tool's own login alone, no aws; from inside a session, aws and az: abe serve signs in, its page in the login's browser profile",
+    // A session's aws or az sign-in: serve runs it, outside the sandbox (`ctx.serve.signIns`).
+    inSession: true,
+    // The tool's own login runs in the client's terminal; a session's is sent to serve.
     only: 'client',
     args: {
       tool: {
@@ -67,5 +74,55 @@ export const LOGIN_COMMANDS = {
     args: {},
     result: LoginRestoreData,
     text: loginRestoreText,
+  }),
+  'login browser': command({
+    noun: 'login',
+    verb: 'browser',
+    summary:
+      "open a sign-in's page in the browser profile its login maps to (browser.logins), else your default browser: what $BROWSER runs for a sign-in Abe or an agent starts",
+    // An agent's own `aws sso login` opens its page through it.
+    inSession: true,
+    args: {
+      url: {
+        kind: 'positional',
+        type: 'string',
+        required: true,
+        summary: 'the sign-in page (http or https)',
+      },
+      login: {
+        kind: 'flag',
+        type: 'string',
+        summary: 'the login it signs in to (aws:<sso-session>, az, github, source:<id>)',
+      },
+      pid: {
+        kind: 'flag',
+        type: 'number',
+        summary: 'the tool that opened it: its command line names the login when --login does not',
+      },
+      awsProfile: {
+        kind: 'flag',
+        type: 'string',
+        summary: "the tool's $AWS_PROFILE, for an aws sso login that names no profile",
+      },
+    },
+    result: LoginBrowserData,
+    text: loginBrowserText,
+  }),
+  'login again': command({
+    noun: 'login',
+    verb: 'again',
+    summary:
+      "start again the sign-in a run waits on at Needs you (its Sign in again): its page in the login's browser profile; the run goes on by itself once it lands",
+    inSession: false,
+    args: {
+      login: {
+        kind: 'positional',
+        type: 'string',
+        required: true,
+        summary: 'the login the run waits on: aws:<sso-session> or az',
+      },
+    },
+    result: LoginAgainData,
+    text: (d) => `signing in to ${d.login} again: finish it in the browser`,
   }),
 };

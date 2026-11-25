@@ -190,6 +190,9 @@ export const NO_ROW: readonly SettingKey[] = [
 /** What a page with no rows says. */
 export const NOTHING_TO_SET = 'Nothing to set here yet';
 
+/** Logins & tools' group of each login's browser profile (`browser.logins`). */
+export const SIGNS_IN_WITH = 'Signs in with';
+
 // The catalogue as written: pages of groups of rows. Labels and help lines are the boards'.
 
 type RowSpec = {
@@ -883,6 +886,15 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
       ],
     },
     {
+      caption: SIGNS_IN_WITH,
+      // listed as a combo per login (`loginRow`): your aws config's SSO logins, az, GitHub, sources
+      rows: [
+        set('browser.logins', SIGNS_IN_WITH, 'table', {
+          help: "the browser profile a login's sign-in page opens in · yours on this machine",
+        }),
+      ],
+    },
+    {
       caption: 'Tools',
       rows: [table('tools', 'Tools', "as abe serve runs them, on serve's PATH")],
     },
@@ -1026,6 +1038,25 @@ const rowOfSpec = (page: PageId, caption: string | null, spec: RowSpec): Setting
     link: spec.link ?? null,
   };
 };
+
+/**
+ * One login's row of Signs in with (`browser.logins`' field `login`), as `settings list` makes it
+ * per login: a combo of the browser profiles, none your default browser.
+ */
+export const loginRow = (login: string, label: string, help: string): SettingRow => ({
+  ...rowOfSpec('logins-tools', SIGNS_IN_WITH, {
+    key: 'browser.logins',
+    field: login,
+    label,
+    control: 'combo',
+    help,
+    known: 'browser-profiles',
+    none: 'your default browser',
+    size: 'short',
+  }),
+  // a login left out of the map is no value: the default browser
+  clearable: true,
+});
 
 const emptyText = (id: PageId) => (id === 'problems' ? 'No problems' : NOTHING_TO_SET);
 

@@ -573,6 +573,9 @@ const loginCommand = async (
         usageText('login'),
       ),
     };
+  // Inside a session (or the Abe chat): serve signs in, outside the sandbox, and says how it went.
+  if (isSessionSocket(o.where.socket))
+    return { kind: 'printed', printed: await remote(argv, json, start, o) };
   const status = await remote(['login', 'status', '--json'], true, start, o);
   const doc = (() => {
     try {

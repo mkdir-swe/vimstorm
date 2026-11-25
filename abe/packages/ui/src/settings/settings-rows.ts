@@ -128,6 +128,14 @@ const otherBoards = (row: CatalogueRow, s: SettingsState): boolean =>
   (boardField(row, AZURE_FIELDS) && boardNotAzure(s)) ||
   (boardField(row, GITHUB_FIELDS) && !boardProviderIs(s, 'github'));
 
+/** Signs in with: a combo per login `settings list` lists (`browser.logins`' fields). */
+const signInLines = (r: SettingsDialogRules, s: SettingsState): Line[] =>
+  (s.list?.rows ?? []).flatMap((listed): Line[] => {
+    const row = r.loginRow(listed);
+
+    return row === undefined ? [] : [{ kind: 'setting', row, listed }];
+  });
+
 export const pageLines = (r: SettingsDialogRules, s: SettingsState, page: PageId): Line[] => {
   if (page === 'problems')
     return (s.problems?.problems ?? []).map((problem, at) => ({ kind: 'problem', problem, at }));
@@ -135,7 +143,12 @@ export const pageLines = (r: SettingsDialogRules, s: SettingsState, page: PageId
   if (page === LOGINS_PAGE) {
     const shown = checksShown(s);
 
-    return shown === undefined ? [] : r.checks(shown).map((item) => ({ kind: 'check', item }));
+    if (shown === undefined) return [];
+    const checks = r.checks(shown).map((item): Line => ({ kind: 'check', item }));
+    const tools = (l: Line) => l.kind === 'check' && l.item.group === 'Tools';
+
+    // Signs in with between the logins and sources and the tools, as the page draws them
+    return [...checks.filter((l) => !tools(l)), ...signInLines(r, s), ...checks.filter(tools)];
   }
 
   return r

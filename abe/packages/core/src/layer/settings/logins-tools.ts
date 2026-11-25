@@ -15,6 +15,7 @@ import {
   MACHINE_LOGINS,
 } from '../../logins/logins';
 import { plainText } from '../../factory/ansi';
+import { type AwsSsoLogin, type BrowserLogins, sourceLoginId } from '../../browser/sign-in';
 import { type SourcesData } from '../../install/source-status';
 import {
   TOOL_SPECS,
@@ -197,3 +198,49 @@ export const checkItems = (o: {
     checking: false,
   })),
 ];
+
+/** One login of Signs in with: its id (`browser.logins`' key), as its row says it, what it covers. */
+export type SignInLogin = { id: string; label: string; covers: string };
+
+/** What an AWS SSO login covers: its profiles, or that it is a legacy profile's own. */
+const awsCovers = (l: AwsSsoLogin): string => {
+  if (l.session === null) return 'a profile of its own (no sso-session)';
+
+  return l.profiles.length === 0 ? 'no profile uses it' : l.profiles.join(', ');
+};
+
+/**
+ * Signs in with's logins, in order: each SSO login your aws config names (a session with the
+ * profiles it covers, a legacy profile on its own), az, GitHub, each source the repo reads, then
+ * any login `browser.logins` maps that is none of these, so it can be unset.
+ */
+export const signInLogins = (o: {
+  aws: readonly AwsSsoLogin[];
+  sources: readonly string[];
+  mapped: BrowserLogins;
+}): SignInLogin[] => {
+  const known: SignInLogin[] = [
+    ...o.aws.map((l) => ({
+      id: l.id,
+      label: `AWS SSO · ${l.session ?? l.id.slice('aws:'.length)}`,
+      covers: awsCovers(l),
+    })),
+    { id: 'az', label: 'Azure', covers: 'az login · Azure DevOps, the board' },
+    { id: 'github', label: 'GitHub', covers: 'gh auth login' },
+    ...o.sources.map((s) => ({
+      id: sourceLoginId(s),
+      label: `Source · ${s}`,
+      covers: "its sign-in · sources: in the repo's abe.yaml",
+    })),
+  ];
+  const ids = new Set(known.map((k) => k.id));
+  const gone = Object.keys(o.mapped)
+    .filter((id) => !ids.has(id))
+    .map((id) => ({
+      id,
+      label: id,
+      covers: "none here now: not in your aws config or this repo's sources",
+    }));
+
+  return [...known, ...gone];
+};

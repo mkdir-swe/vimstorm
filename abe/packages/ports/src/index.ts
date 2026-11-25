@@ -23,6 +23,7 @@ export * from './aws/browser-store';
 export * from './mac/chrome';
 export * from './mac/local-profile-store';
 export * from './mac/chrome-copies';
+export * from './mac/sign-in';
 export * from './aws/org-store';
 export * from './mac/sheets';
 export * from './mac/sheet-host';

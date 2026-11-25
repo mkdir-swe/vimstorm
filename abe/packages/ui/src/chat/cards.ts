@@ -295,6 +295,8 @@ export type HeldCard = Omit<AskCard, 'kind' | 'options' | 'own'> & {
   own: string | null;
   /** A run's Needs you on an ended session: what its Retry (option 1) runs. */
   retry?: string[] | undefined;
+  /** A run's Needs you on a sign-in past its wait: what Sign in again (option 1) runs. */
+  again?: string[] | undefined;
   /** A run's Needs you: the card its End the run… (option 3) ends (#184). */
   ends?: number | undefined;
   /** Its own row is selected first (a run's Needs you that asks a question, #303). */
@@ -646,6 +648,22 @@ export const needsYouCard = (
 
   const last = run.prototype ? 'Stop the run' : 'End the run…';
 
+  // a sign-in serve started, past its wait: it goes on by itself once it lands; Sign in again
+  // opens it anew
+  if (typeof run.signInAgain === 'string')
+    return {
+      ...base,
+      why: `The run waits in ${railWord(run)} until the sign-in lands, then goes on by itself`,
+      options: [
+        { n: 1, label: 'Sign in again', recommended: true },
+        { ...WORKSPACE, n: 2 },
+        { n: 3, label: last, recommended: false, letter: 'e' },
+      ],
+      own: 'Tell it something…',
+      again: ['login', 'again', run.signInAgain],
+      ends: run.prototype ? undefined : run.card,
+    };
+
   // #213: the agent named the answers: those first, nothing recommended, then the two of every one
   if (run.options.length > 0)
     return {
@@ -710,14 +728,16 @@ export const cardsRun = (
   const card = needsYouCard(run, session);
   const was = c.needsYou;
 
-  // the same card, unless its session ended meanwhile: then its Retry form (#317)
+  // the same card, unless its session ended meanwhile (its Retry form, #317) or its sign-in went
+  // past its wait (Sign in again)
   const offers = (x: HeldCard | undefined) => (x?.offers ?? []).join('\n');
 
   if (
     card?.id === was?.id &&
     card?.title === was?.title &&
     card?.own === was?.own &&
-    offers(card) === offers(was)
+    offers(card) === offers(was) &&
+    card?.again?.join(' ') === was?.again?.join(' ')
   )
     return c;
   // the run went on (answered here or elsewhere): its line settles, its pick and place go
@@ -911,6 +931,12 @@ const answerOne = (c: Cards, card: HeldCard, p: CardPick, f: CardFacts): Out => 
       return {
         cards: fold(c, [card], line),
         commands: [{ kind: 'run', id: `${RUN_PREFIX}retry:${card.id}`, argv: card.retry }],
+      };
+    // Sign in again: the sign-in opened anew; the card stays until it lands
+    if (card.again !== undefined && 'option' in p && p.option === 1)
+      return {
+        cards: c,
+        commands: [{ kind: 'run', id: `${RUN_PREFIX}again:${card.id}`, argv: card.again }],
       };
     // Open workspace's jump: the run's workspace in the Editor, Chat beside it; the card stays
     if ('option' in p && p.option === 2)

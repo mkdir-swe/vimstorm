@@ -702,6 +702,17 @@ _Avoid_: Chrome (as the concept), the admin Chrome
 **Copy (of a Chrome profile)**:
 A browser profile's Chrome folder made from one of your real Chrome profiles (`Profile 3` · its name), sign-ins and data without caches, Chrome's own folder only read; it remembers where from and when (`copied from Profile 3 · admin_stena_user · 25 Nov`). Copy again replaces it whole. Its cookies are carried over to its own key, so it signs in as you are signed in, apart from your Chrome from then on.
 _Avoid_: clone, sync, import (nothing flows back or stays in step), real profile (that is Chrome's own)
+**Signs in with**:
+Which browser profile a login's sign-in page opens in (`browser.logins`, yours on this machine): a login is an AWS SSO session (`aws:<session>`), `az`, `github` or a source (`source:<id>`); one not mapped opens in your default browser. Settings › Logins & tools.
+_Avoid_: login browser, SSO browser
+
+**Opener**:
+Abe's `$BROWSER` (`<state>/bin/abe-sign-in`): every sign-in Abe or a session's agent starts hands its page to it, and serve opens it in the login's browser profile's Chrome.
+_Avoid_: browser shim, BROWSER script
+
+**Sign-in wait**:
+A run whose aws or az login expired: serve starts the sign-in itself and the run waits up to a minute, its card saying `SSO · finish in Chrome (<profile>)`; not done by then, Needs you with Sign in again, and the run goes on by itself once the login lands.
+_Avoid_: login refused, expired-login failure
 
 **Implicit context**:
 What Chat sends with your words without being asked: the editor's selection (`@path#L12-18`), else the file and caret line; on the Factory overview, the selected card. Shown as a chip above the prompt; ⌫ drops it for that message. Replaces 2.0's ⌘G.

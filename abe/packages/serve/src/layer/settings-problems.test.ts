@@ -293,8 +293,14 @@ describe('abe settings problems', () => {
     'Browser profiles › Default profile',
     { kind: 'open', page: 'browser-profiles', row: 'browser.default' },
   ];
+  // a login's sign-ins sent to a profile no Layer has: its combo on Logins & tools
+  const LOGIN_UNKNOWN: Said = [
+    'browser-login-unknown',
+    'Logins & tools › Signs in with · aws:abe',
+    { kind: 'open', page: 'logins-tools', row: 'browser.logins#aws:abe' },
+  ];
 
-  /** #345: browser.default naming no profile; a profile opened here a box would start signed out. */
+  /** #345: browser.default naming no profile; a profile opened here a box would start signed out; a login mapped to none. */
   test.each<{ name: string; box: string; local?: string; said: Said[]; asked: boolean }>([
     {
       name: 'boxes on: a profile opened here but not in your secrets is said',
@@ -306,20 +312,21 @@ describe('abe settings problems', () => {
           'Browser profiles › Profiles · shop-buyer',
           { kind: 'fix', command: 'abe browser open shop-buyer' },
         ],
+        LOGIN_UNKNOWN,
       ],
       asked: true,
     },
     {
       name: 'boxes off: no box restores them, so nothing of your secrets is asked or said',
       box: '',
-      said: [DEFAULT_MISSING],
+      said: [DEFAULT_MISSING, LOGIN_UNKNOWN],
       asked: false,
     },
     {
       name: "this checkout's box.profile null: boxes off here over this machine's",
       box: 'box:\n  profile: abe-tooling\n',
       local: 'box:\n  profile: null\n',
-      said: [DEFAULT_MISSING],
+      said: [DEFAULT_MISSING, LOGIN_UNKNOWN],
       asked: false,
     },
   ])('$name', async ({ box, local, said, asked }) => {
@@ -340,6 +347,7 @@ describe('abe settings problems', () => {
         box,
         'browser:',
         '  default: gone',
+        "  logins: { 'aws:abe': old, az: shop-admin }",
         '  profiles:',
         '    - { name: shop-admin, purpose: admin }',
         '    - { name: shop-buyer, purpose: buyer }',

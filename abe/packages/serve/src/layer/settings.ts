@@ -99,6 +99,7 @@ import {
   placeOfFile,
   PROPOSAL_PREFIX,
   PROPOSAL_PATH,
+  awsSsoLogins,
 } from '@abe/core';
 import {
   findLayerFiles,
@@ -310,7 +311,7 @@ export type ProblemsCtx = SettingsCtx &
     serve: {
       clock: Clock;
       /** Your browser sign-ins (#345: one a box would start signed out is a problem, boxes on). */
-      signIns?: SignInStores | undefined;
+      signInStores?: SignInStores | undefined;
       /**
        * The Mac database (#349): what a checkout needs, whether Docker answers, and whether serve's
        * own environment has a `DATABASE_URL` (ignored); `undefined` on a box.
@@ -812,12 +813,25 @@ const knownChoices = async (
   return { ...(accounts === undefined ? {} : { gh: accounts.signedIn }), ...awsKnown(ctx) };
 };
 
-/** Your AWS config's profiles and regions: a file read, no aws run. */
+/**
+ * Your AWS config's profiles and regions, and its SSO logins (Signs in with's rows): a file read
+ * (`$AWS_CONFIG_FILE`, else HOME's `.aws/config`), no aws run.
+ */
 const awsKnown = (ctx: ProblemsCtx & { settings: SettingsService }): KnownChoices => {
   const env = ctx.settings.environment;
 
-  return ctx.serve.onBox || env === undefined ? {} : awsConfigNames(env, ctx.settings.places.home);
+  if (ctx.serve.onBox || env === undefined) return {};
+
+  return {
+    ...awsConfigNames(env, ctx.settings.places.home),
+    awsLogins: awsSsoLogins(awsConfigText(ctx.settings)),
+  };
 };
+
+/** Your aws config's text as serve's environment finds it: `$AWS_CONFIG_FILE`, else HOME's; '' for none. */
+export const awsConfigText = (settings: Pick<SettingsService, 'environment' | 'places'>): string =>
+  readText(settings.environment?.AWS_CONFIG_FILE ?? join(settings.places.home, '.aws', 'config')) ??
+  '';
 
 /**
  * `settings list` with the open pull requests proposing its rows (#108 S3), the checkout's repo
@@ -1042,7 +1056,7 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
         // #345: browser profiles on the Mac (a box restores what the Mac stored)
         ctx.serve.onBox || !checks
           ? undefined
-          : profileFacts(ctx.settings, ctx.cwd, ctx.serve.signIns),
+          : profileFacts(ctx.settings, ctx.cwd, ctx.serve.signInStores),
       ]);
 
       return {
@@ -1071,6 +1085,11 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
             overrides: personalOverrides(merged),
             ...(setup === undefined ? {} : { setup }),
             ...(browser === undefined ? {} : { browser }),
+            // a login's sign-ins sent to a profile no Layer has
+            browserLogins: {
+              mapped: merged.values['browser.logins'],
+              profiles: merged.values['browser.profiles'].map((p) => p.name),
+            },
             // #15: workflow files failing their load check, each at its file and line
             workflows: loadedWorkflows(ctx.settings, repo).problems,
             scope: { repo: scope.repo, home: ctx.settings.places.home },
