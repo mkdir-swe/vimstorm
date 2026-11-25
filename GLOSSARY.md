@@ -696,8 +696,12 @@ _Avoid_: go to workspace, g w, ⌃W
 _Avoid_: fullscreen (that is the window's), zoom
 
 **Browser profile**:
-A named browser identity a session or verify step runs in (name, purpose, default), listed in a layer; its sign-ins live with the logins (Secrets Manager on a box, `~/.config/abe/chrome/<profile>` locally). The 1.0 work / work-admin Chromes become the first two profiles.
+A named browser identity a session or verify step runs in (name, purpose, default), listed in a layer; its sign-ins live with the logins (Secrets Manager on a box, `~/.config/abe/chrome/<profile>` locally). The 1.0 work / work-admin Chromes become the first two profiles. Its Chrome folder may be a copy of one of your real Chrome profiles.
 _Avoid_: Chrome (as the concept), the admin Chrome
+
+**Copy (of a Chrome profile)**:
+A browser profile's Chrome folder made from one of your real Chrome profiles (`Profile 3` · its name), sign-ins and data without caches, Chrome's own folder only read; it remembers where from and when (`copied from Profile 3 · admin_stena_user · 25 Nov`). Copy again replaces it whole. Its cookies are carried over to its own key, so it signs in as you are signed in, apart from your Chrome from then on.
+_Avoid_: clone, sync, import (nothing flows back or stays in step), real profile (that is Chrome's own)
 
 **Implicit context**:
 What Chat sends with your words without being asked: the editor's selection (`@path#L12-18`), else the file and caret line; on the Factory overview, the selected card. Shown as a chip above the prompt; ⌫ drops it for that message. Replaces 2.0's ⌘G.
