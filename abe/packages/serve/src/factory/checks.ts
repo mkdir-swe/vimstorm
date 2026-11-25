@@ -49,7 +49,10 @@ import { AWS_EXPIRED } from '../logins';
 export type ChecksRan = FactoryChecksData & { env: ChecksEnv | null };
 
 /** A run's checks, run now in its worktree. */
-export type Checks = (run: Run, cause: ChecksCause) => Promise<Outcome<ChecksRan>>;
+export type Checks = (run: Run, cause: ChecksCause, at?: ChecksAt) => Promise<Outcome<ChecksRan>>;
+
+/** How a run of checks came about: `restored`, run again as serve started (no sign-in opened for it). */
+export type ChecksAt = { restored?: boolean };
 
 export type ChecksOptions = {
   settings: Pick<SettingsService, 'at'> | undefined;
@@ -79,12 +82,12 @@ export type ChecksOptions = {
    * profile's keys; why not (an expired aws login). Their values are redacted from what the
    * checks say. None: nothing.
    */
-  injected?: (run: Run) => Promise<Outcome<Record<string, string>>>;
+  injected?: (run: Run, at?: ChecksAt) => Promise<Outcome<Record<string, string>>>;
   /**
    * A red check that says the aws login expired (`AWS_EXPIRED`): the run's checks environment's
    * login signed in (serve's `LoginRefresh`); true, the checks run once more. None: never.
    */
-  refreshed?: (run: Run) => Promise<boolean>;
+  refreshed?: (run: Run, at?: ChecksAt) => Promise<boolean>;
   /** The Abe environment whose env file `injected` gives (`dev`); none: null. Its name only. */
   envName?: (run: Run) => Promise<string | null>;
   /**
@@ -111,18 +114,19 @@ const expiredIn = (ran: FactoryChecksData): boolean =>
  */
 export const repoChecks =
   (o: ChecksOptions): Checks =>
-  async (run, cause) => {
-    const ran = await checksOnce(o, run, cause);
+  async (run, cause, at) => {
+    const ran = await checksOnce(o, run, cause, at);
 
     if (!ran.ok || ran.data.green || o.refreshed === undefined || !expiredIn(ran.data)) return ran;
 
-    return (await o.refreshed(run)) ? checksOnce(o, run, cause) : ran;
+    return (await o.refreshed(run, at)) ? checksOnce(o, run, cause, at) : ran;
   };
 
 const checksOnce = async (
   o: ChecksOptions,
   run: Run,
   cause: ChecksCause,
+  at?: ChecksAt,
 ): Promise<Outcome<ChecksRan>> => {
   if (!(await o.tree(run.card).exists(run.worktree)))
     return refused('no-worktree', `AB#${run.card}'s worktree is gone: ${run.worktree}`);
@@ -132,7 +136,7 @@ const checksOnce = async (
   const results: CheckResult[] = [];
   const database = await o.database?.(run);
   const nodeOptions = o.nodeOptions?.(run) ?? null;
-  const injected = (await o.injected?.(run)) ?? { ok: true as const, data: {} };
+  const injected = (await o.injected?.(run, at)) ?? { ok: true as const, data: {} };
 
   if (!injected.ok) return injected;
   const secrets = [...injectedSecrets(injected.data), ...((await o.redacted?.(run)) ?? [])];

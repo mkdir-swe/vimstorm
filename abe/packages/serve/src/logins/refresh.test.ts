@@ -245,6 +245,25 @@ test('two runs on one SSO session join one sign-in; Sign in again starts it anew
   expect((await a).ok && (await b).ok).toBe(true);
 });
 
+test('work picked up at serve’s start opens no sign-in: late at once, resumed when it lands, Sign in again starts one', async () => {
+  const w = world();
+  const got = await w.refresh.awsKeys('dev', { for: 'run-1', start: false });
+
+  if (got.ok || got.landed === null) throw new Error('expected a late sign-in');
+  expect(w.started).toEqual([]);
+  expect(w.refresh.lateFor('run-1')?.login).toBe('aws:corp');
+  let resumed = false;
+
+  void got.landed.then(() => {
+    resumed = true;
+  });
+  expect(w.refresh.again('aws:corp')).toBe(true);
+  expect(w.started).toEqual([{ login: 'aws:corp', awsProfile: 'dev', again: true }]);
+  w.signIn('dev');
+  await w.advance(POLL);
+  expect(resumed).toBe(true);
+});
+
 test('az: signed in by its own sign-in, as aws is', async () => {
   const w = world();
   let az = false;

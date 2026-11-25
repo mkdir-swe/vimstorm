@@ -122,7 +122,7 @@ import {
 import { keepReport, mainCheckout, originUrl, readRuns, writeRun } from '@abe/ports';
 import { cardReference, downloadVersion } from '../sheets/org';
 import { launchSetupOf } from '../session/launch-note';
-import { type Checks, type ChecksRan } from './checks';
+import { type Checks, type ChecksAt, type ChecksRan } from './checks';
 import { type StepSummarizer } from './step-summary';
 import { repoHere } from '../contract/here';
 import {
@@ -448,11 +448,11 @@ export const startFactory = (o: FactoryOptions): Factory => {
    * moved on meanwhile (a `decide` rewound it): a result is for the stay in checks it began in.
    * Red types what failed into the session, which is back in build.
    */
-  const check = async (run: Run): Promise<Outcome<Run>> => {
+  const check = async (run: Run, at?: ChecksAt): Promise<Outcome<Run>> => {
     // Checks that cannot run (no worktree, git or the disk failing) are red: the run goes back
     // to build with the reason, never stuck in checks.
     const result = await o
-      .checks(run, 'checks')
+      .checks(run, 'checks', at)
       .catch((err: unknown) =>
         refused('checks-failed', err instanceof Error ? err.message : String(err)),
       );
@@ -553,8 +553,8 @@ export const startFactory = (o: FactoryOptions): Factory => {
     });
   };
 
-  // A serve stopped while a run's checks ran: they run again.
-  for (const run of runs.values()) if (run.stage === 'checks') void check(run);
+  // A serve stopped while a run's checks ran: they run again, opening no sign-in of their own.
+  for (const run of runs.values()) if (run.stage === 'checks') void check(run, { restored: true });
   // One stopped (or upgraded) with a Done run's session still at its prompt: stopped now (#304).
   for (const run of runs.values()) release(run);
 

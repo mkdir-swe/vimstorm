@@ -80,12 +80,17 @@ export type LoginAsk = {
   for?: string;
   /** Its quiet line as it starts waiting, null once it stops (signed in, or past the wait). */
   said?: (line: string | null) => void;
+  /**
+   * False: no sign-in started for it (work serve picked up again at its start): past the wait at
+   * once, its landing still watched, and Sign in again starts one.
+   */
+  start?: boolean;
   /** Whether the login works now. */
   works: () => Promise<boolean>;
 };
 
 /** Who asks, and where. */
-export type Waiter = Pick<LoginAsk, 'cwd' | 'for' | 'said'>;
+export type Waiter = Pick<LoginAsk, 'cwd' | 'for' | 'said' | 'start'>;
 
 export type LoginRefresh = {
   /** `ask.login` signed in: now, or after a sign-in serve starts and waits on up to the wait. */
@@ -176,12 +181,16 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
     }
   };
 
-  /** The sign-in for `ask.login`: the one going, else one started now. */
+  /** The sign-in for `ask.login`: the one going, else one started now (none when `start` is false). */
   const pendingFor = (ask: LoginAsk): Pending | undefined => {
     const had = pending.get(ask.login);
 
     if (had !== undefined) return had;
-    const run = started(ask);
+    if (o.signIns === undefined) return undefined;
+    const run =
+      ask.start === false
+        ? { profile: null, done: new Promise<never>(() => undefined) }
+        : started(ask);
 
     if (run === undefined) return undefined;
     const kept: Pending['ask'] = {
@@ -211,13 +220,21 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
 
     if (p === undefined) return { ok: false, why, login: ask.login, landed: null };
     if (ask.for !== undefined) p.for.set(ask.for, false);
-    ask.said?.(signInLine(ask.login, p.browser));
-    const inTime = await Promise.race([
-      p.landed.then(() => true),
-      o.sleep(waitMs).then(() => false),
-    ]);
+    const inTime =
+      ask.start === false
+        ? false
+        : await (async () => {
+            ask.said?.(signInLine(ask.login, p.browser));
+            const landed = await Promise.race([
+              p.landed.then(() => true),
+              o.sleep(waitMs).then(() => false),
+            ]);
 
-    ask.said?.(null);
+            ask.said?.(null);
+
+            return landed;
+          })();
+
     if (inTime) return { ok: true, signedIn: true };
     if (ask.for !== undefined) p.for.set(ask.for, true);
 

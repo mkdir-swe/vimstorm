@@ -161,6 +161,7 @@ import {
 } from '../browser';
 import {
   type Checks,
+  type ChecksAt,
   type Factory,
   FACTORY_HANDLERS,
   type PrCtx,
@@ -1137,14 +1138,18 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
           ...o.loginRefresh,
         });
-  /** A run's aws keys, signed in first when expired: the run's quiet line said while it waits. */
-  const runKeys = (run: { repo: string; session: string }) =>
+  /**
+   * A run's aws keys, signed in first when expired: the run's quiet line said while it waits.
+   * `restored` (work picked up again as serve started): no sign-in opened, Needs you at once.
+   */
+  const runKeys = (run: { repo: string; session: string }, restored = false) =>
     loginRefresh === undefined
       ? undefined
       : (profile: string) =>
           loginRefresh.awsKeys(profile, {
             cwd: realPathAt('/', run.repo),
             for: run.session,
+            ...(restored ? { start: false } : {}),
             said: (line) => factory?.signIn(run.session, line === null ? null : { waiting: line }),
           });
   // A box's session tokens: from the stored logins once a secret is named, else as given.
@@ -1912,7 +1917,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
                   : {
                       // an expired aws login signed in first, the run waiting quietly; past
                       // the wait `sign-in-late`: the run at Needs you until it lands
-                      injected: async (run: { repo: string; session: string }) => {
+                      injected: async (run: { repo: string; session: string }, at?: ChecksAt) => {
                         const install = o.install;
 
                         if (install === undefined) return { ok: true as const, data: {} };
@@ -1921,13 +1926,14 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
                           settings,
                           realPathAt('/', run.repo),
                           await checksEnvAt(run.repo),
-                          runKeys(run),
+                          runKeys(run, at?.restored === true),
                         );
 
                         return r.ok ? { ok: true as const, data: r.data.env } : r;
                       },
                       // a check red on an expired aws login: signed in, the checks run once more
-                      refreshed: async (run: { repo: string; session: string }) => {
+                      refreshed: async (run: { repo: string; session: string }, at?: ChecksAt) => {
+                        if (at?.restored === true) return false;
                         const said = await checksEnvAt(run.repo);
                         const env = ABE_ENVS.find((e) => e === said);
                         const profile =

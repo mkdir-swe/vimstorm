@@ -5,7 +5,7 @@ import { endHandlers } from './factory-end';
 import { prHandlers, type PrCtx } from './factory-pr';
 import { runRecordHandlers, type RunRecordCtx } from './run-record';
 
-export { repoChecks, type Checks } from './checks';
+export { repoChecks, type Checks, type ChecksAt } from './checks';
 export { startFactory, type Factory } from './factory';
 export { startPrStage, type PrCtx, type PrStage } from './factory-pr';
 export { recordParts, type RecordParts, runReportText } from './run-record';
