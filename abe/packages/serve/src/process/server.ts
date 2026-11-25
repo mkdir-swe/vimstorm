@@ -830,16 +830,12 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           },
         });
   // Your browser sign-ins: this Mac's, and your secrets only where boxes are on (none on a box,
-  // whose store is its secrets); a command's checkout decides, this machine's Layers elsewhere.
+  // whose store is its secrets); a command's checkout decides, elsewhere this machine's Layers
+  // alone (`/`: in no checkout).
   const signIns = signInStores({
     local: o.browserProfiles?.store,
     secrets: o.box === undefined ? o.browserProfiles?.secrets : undefined,
-    boxesAt: (where) =>
-      boxesIn(
-        settings,
-        where ?? settings?.places.home ?? dirname(o.socket),
-        o.cloud?.profileNamed === true,
-      ),
+    boxesAt: (where) => boxesIn(settings, where ?? '/', o.cloud?.profileNamed === true),
   });
   /** The box's checkout of each repo its sessions name as `owner/name`, made once (ADR 0030). */
   const boxCheckouts = new Map<string, string>();
