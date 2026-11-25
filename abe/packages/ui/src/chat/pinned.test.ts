@@ -709,6 +709,7 @@ describe('the chat screen', () => {
       ['launch-local-sandbox', undefined],
       ['launch-cloud', undefined],
       ['launch-box', '⏎'],
+      ['chat', undefined],
       ['story', undefined],
       ['linked', '⌃L'],
     ]);

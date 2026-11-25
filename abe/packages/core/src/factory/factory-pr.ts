@@ -306,6 +306,21 @@ export const RunPr = z.object({
 export type RunPr = z.infer<typeof RunPr>;
 
 /**
+ * The open pull request of a card's runs, whose branch a chat on the card goes on (`session launch`):
+ * its newest run's that has one, while it is open; none when that one is closed or merged.
+ */
+export const openPrOf = (
+  runs: readonly { card: number; startedAt: string; pr: RunPr | null }[],
+  card: number,
+): Pick<RunPr, 'head' | 'number' | 'url'> | undefined => {
+  const pr = runs
+    .filter((r) => r.card === card && r.pr !== null)
+    .toSorted((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0]?.pr;
+
+  return pr?.state === 'open' ? { head: pr.head, number: pr.number, url: pr.url } : undefined;
+};
+
+/**
  * How many reads in a row (one a minute) a head may show no checks before auto merge needs you:
  * GitHub lists a pull request's checks a few seconds after it opens or a push. The read when the
  * pull request opens is not counted, so it is the third poll after it.

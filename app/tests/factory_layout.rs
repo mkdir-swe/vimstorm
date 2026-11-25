@@ -1203,13 +1203,13 @@ fn action_menu(w: &mut Win) {
     assert_eq!(pick.size.width, px(480.));
     let first = at(w, "factory-pick-row-launch");
     assert_eq!(first.size.height, px(22.));
-    // 12 of its 13 entries shown: a thumb inside the rows' right inset, its length their share
+    // 12 of its 14 entries shown: a thumb inside the rows' right inset, its length their share
     let thumb = at(w, "factory-pick-scrollbar");
     assert!(thumb.right() <= pick.right() && thumb.left() >= pick.right() - px(8.));
     assert!(thumb.top() <= first.top() + px(1.));
-    let rows = at(w, "factory-pick-row-prototype").bottom() - first.top();
+    let rows = at(w, "factory-pick-row-launch-local-sandbox").bottom() - first.top();
     let share = thumb.size.height.as_f32() / rows.as_f32();
-    assert!((share - 12. / 13.).abs() < 0.02, "thumb share {share}");
+    assert!((share - 12. / 14.).abs() < 0.02, "thumb share {share}");
 }
 
 fn launch_box(w: &mut Win) {
@@ -1230,8 +1230,12 @@ fn launch_box(w: &mut Win) {
 
 fn launch_box_picked(w: &mut Win) {
     let b = at(w, "factory-launch");
-    // the workflows grouped by source above the note, the picked one alone lit, inside the box
-    assert_eq!(w.drawn("LaunchWorkflowHead"), ["Repo’s", "Yours", "Abe’s"]);
+    // Chat (no workflow), then the workflows grouped by source above the note, the picked one
+    // alone lit, inside the box
+    assert_eq!(
+        w.drawn("LaunchWorkflowHead"),
+        ["No workflow", "Repo’s", "Yours", "Abe’s"]
+    );
     assert_eq!(w.drawn("LaunchWorkflowPicked"), ["Bug"]);
     let list = at(w, "factory-launch-workflows");
     assert!(list.bottom() <= at(w, "factory-launch-field").top());

@@ -14,6 +14,19 @@
       "rows": [
         {
           "kind": "head",
+          "text": "No workflow"
+        },
+        {
+          "kind": "item",
+          "id": ":chat",
+          "name": "Chat",
+          "desc": "Claude Code on the card’s branch (its pull request’s): you say what to do",
+          "on": "this machine",
+          "takes": false,
+          "picked": false
+        },
+        {
+          "kind": "head",
           "text": "Repo’s"
         },
         {

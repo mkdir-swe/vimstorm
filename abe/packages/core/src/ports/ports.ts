@@ -178,13 +178,14 @@ export type Git = {
 
 /**
  * A card's branch as origin has it, checked out on this Mac (`ports/src/git/worktrees.ts`): origin
- * fetched, its `card/<card>` or `card/<card>-*` branch (the newest commit when there are more), a
- * worktree on it beside the main checkout tracking it, or the one it is checked out in already.
- * None on origin: refused `no-branch`.
+ * fetched, its `card/<card>` or `card/<card>-*` branch (the newest commit when there are more), or
+ * `branch` when given (its pull request's), a worktree on it beside the main checkout tracking it,
+ * or the one it is checked out in already. None on origin: refused `no-branch`; no origin `no-origin`.
  */
 export type CardCheckout = (
   repo: string,
   card: string,
+  branch?: string,
 ) => Promise<Answered<{ path: string; branch: string; made: boolean }>>;
 
 /**

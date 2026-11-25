@@ -254,22 +254,18 @@ export const onThisMachineLine = (id: number): string =>
 export const githubIssueLine = (id: number): string =>
   `This card is the repo's GitHub issue #${id}: name it #${id} in commits, the pull request and comments, never AB#${id}, which GitHub links to Azure Boards' card ${id}.`;
 
-/**
- * The core launch prompt: the card's name and title (`board`: the board it is on, Azure Boards
- * when none), description and criteria, its comments oldest first (the whole card: an answer may
- * be in them), then the person's Launch note and the standing notes in force (#347).
- */
-export const launchPrompt = (
-  card: {
-    id: number;
-    title: string;
-    description: string;
-    acceptanceCriteria: string;
-    comments?: readonly { by: string; at: string; text: string }[] | undefined;
-    board?: Pick<BoardRef, 'provider'> | undefined;
-  },
-  o: PromptNotes = {},
-): string => {
+/** A card as a launch prompt reads it. */
+export type PromptCard = {
+  id: number;
+  title: string;
+  description: string;
+  acceptanceCriteria: string;
+  comments?: readonly { by: string; at: string; text: string }[] | undefined;
+  board?: Pick<BoardRef, 'provider'> | undefined;
+};
+
+/** `head`, then the card: its board's naming line, description, criteria, comments, notes. */
+const cardPrompt = (head: string, card: PromptCard, o: PromptNotes): string => {
   const comments = (card.comments ?? []).filter((c) => c.text.trim() !== '');
   const description = card.description.trim();
   const criteria = card.acceptanceCriteria.trim();
@@ -277,7 +273,7 @@ export const launchPrompt = (
   const board = card.board ?? {};
 
   return [
-    `Work on card ${boardCardName(card.id, board)}: ${card.title}`,
+    head,
     ...(isLocalBoard(board) ? ['', onThisMachineLine(card.id)] : []),
     ...(isGithubBoard(board) ? ['', githubIssueLine(card.id)] : []),
     ...(description === '' ? [] : ['', description]),
@@ -291,6 +287,40 @@ export const launchPrompt = (
         ]),
     ...(notes === '' ? [] : ['', notes]),
   ].join('\n');
+};
+
+/**
+ * The core launch prompt: the card's name and title (`board`: the board it is on, Azure Boards
+ * when none), description and criteria, its comments oldest first (the whole card: an answer may
+ * be in them), then the person's Launch note and the standing notes in force (#347).
+ */
+export const launchPrompt = (card: PromptCard, o: PromptNotes = {}): string =>
+  cardPrompt(`Work on card ${boardCardName(card.id, card.board ?? {})}: ${card.title}`, card, o);
+
+/** Where a chat on a card works: its branch, and the pull request that branch is of when known. */
+export type ChatOn = { branch: string; pr?: { number: number; url: string } | undefined };
+
+/**
+ * A chat on a card's launch prompt (`session launch --chat`): no workflow, the person says what
+ * to do; where it works (its branch, its pull request), then the card as context and the notes as
+ * `launchPrompt`'s. A note is their first ask; with none it says where the branch stands and waits.
+ */
+export const chatLaunchPrompt = (card: PromptCard, on: ChatOn, o: PromptNotes = {}): string => {
+  const pr = on.pr === undefined ? '' : `, pull request #${on.pr.number} (${on.pr.url})`;
+  const asked =
+    o.note === undefined || o.note === null
+      ? 'Read the card below as context, say in a few lines where the branch stands (against origin’s default branch: behind, in conflict; its pull request, if it has one), then wait for what they ask.'
+      : 'Their note below is what they ask first.';
+
+  return cardPrompt(
+    [
+      `Chat on card ${boardCardName(card.id, card.board ?? {})}: ${card.title}`,
+      '',
+      `No workflow runs here: the person says what to do, in this chat. You are in the card’s worktree on ${on.branch}${pr}. ${asked}`,
+    ].join('\n'),
+    card,
+    o,
+  );
 };
 
 /** A run's launch prompt: core's plugin's factory skill, invoked on the card. */

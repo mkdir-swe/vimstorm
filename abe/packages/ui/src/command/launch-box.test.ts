@@ -65,7 +65,7 @@ describe('the Launch box', () => {
       draft: '',
       along: [],
       where: 'Cloud',
-      workflows: { rows: [], note: 'Reading the workflows…' },
+      workflows: { rows: chat(false), note: 'Reading the workflows…' },
       runs: [
         { id: 'local-sandbox', label: 'Local · its card worktree' },
         { id: 'cloud', label: 'A box · your environment' },
@@ -247,6 +247,7 @@ describe('the Launch box', () => {
 
     expect(d.props.workflows).toEqual({
       rows: [
+        ...chat(false),
         { kind: 'head', text: 'Repo’s' },
         item('docs-only', 'Docs only', 'tags docs', false, false),
         item('quick-fix', 'Quick fix', 'type Bug', true, true),
@@ -269,6 +270,46 @@ describe('the Launch box', () => {
     expect(d.props.workflows.warn).toBeUndefined();
     d.send({ kind: 'click', id: 'launch:workflow:spike' }).keys('<CR>');
     expect(d.choices().at(-1)?.values).toEqual(['', 'spike', '', '']);
+  });
+
+  test('Chat, above the workflows: no workflow, on this machine, the note its first ask; a live session warns', () => {
+    const d = open()
+      .keys('<Esc>')
+      .send({ ...ON, type: 'Bug', target: 'cloud', stops: '102-a1b2' })
+      .send(listed())
+      .keys('<Up>', '<Up>', '<Up>');
+
+    expect(d.props.workflows.rows.slice(0, 3)).toEqual([
+      ...chat(true),
+      { kind: 'head', text: 'Repo’s' },
+    ]);
+    expect(d.props.workflows.warn).toBe(
+      'Its session 102-a1b2 runs: Reopen chats in it, or Stop… it first.',
+    );
+    // a chat runs here whatever serve.target says, and stops nothing
+    expect([d.props.ran, d.props.title, d.props.along]).toEqual([
+      'local-sandbox',
+      'Launch #102 Show VAT under the cart total · locally',
+      [],
+    ]);
+    d.type('Merge main, fix the conflicts, push').keys('<C-p>', '<CR>');
+    expect(d.choices().at(-1)?.values).toEqual([
+      'Merge main, fix the conflicts, push',
+      ':chat',
+      '',
+      'prod',
+    ]);
+    // opened on Chat (Chat on this card…), ↓ goes back to the workflows
+    const c = open()
+      .keys('<Esc>')
+      .send({ ...ON, draft: { note: '', workflow: ':chat' } })
+      .send(listed());
+
+    expect(c.props.workflows.rows[1]).toMatchObject({ id: ':chat', picked: true });
+    c.keys('<Down>');
+    expect(c.props.workflows.rows.find((r) => r.kind === 'item' && r.picked)).toMatchObject({
+      id: 'docs-only',
+    });
   });
 
   test('the preselected one untouched: serve picks it by on: too, so none is named', () => {
@@ -364,6 +405,20 @@ const DESCS: Readonly<Record<string, string>> = {
   spike: 'Try it.',
   feature: 'Any card.',
 };
+
+/** Chat's rows, first in the list: its head and itself. */
+const chat = (picked: boolean): LaunchWorkflowRow[] => [
+  { kind: 'head', text: 'No workflow' },
+  {
+    kind: 'item',
+    id: ':chat',
+    name: 'Chat',
+    desc: 'Claude Code on the card’s branch (its pull request’s): you say what to do',
+    on: 'this machine',
+    takes: false,
+    picked,
+  },
+];
 
 const item = (
   id: string,

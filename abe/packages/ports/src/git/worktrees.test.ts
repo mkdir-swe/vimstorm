@@ -480,6 +480,8 @@ describe("a card's branch from origin, checked out on this Mac (`card checkout`,
     /** Done before the checkout; the commit the worktree should be at. */
     given: () => string | undefined;
     card: string;
+    /** The branch asked for by name (a pull request's); none: the card's newest. */
+    named?: string;
     want: { branch: string; made: boolean } | { code: string };
   };
   const rows: Row[] = [
@@ -546,13 +548,38 @@ describe("a card's branch from origin, checked out on this Mac (`card checkout`,
       card: '4',
       want: { code: 'no-branch' },
     },
+    {
+      name: "a pull request's branch named: that one, though the card has a newer one",
+      given: () => {
+        const sha = pushed('fix/sign-in', 'pr.txt');
+
+        Bun.sleepSync(1100);
+        pushed('card/14-newer', 'newer.txt');
+
+        return sha;
+      },
+      card: '14',
+      named: 'fix/sign-in',
+      want: { branch: 'fix/sign-in', made: true },
+    },
+    {
+      name: 'a named branch origin lacks: refused, said why',
+      given: () => {
+        pushed('card/15-x', 'x.txt');
+
+        return undefined;
+      },
+      card: '15',
+      named: 'fix/gone',
+      want: { code: 'no-branch' },
+    },
   ];
 
   test.each(rows)(
     '$name',
-    async ({ given, card, want }) => {
+    async ({ given, card, named, want }) => {
       const at = given();
-      const out = await gitWorktrees({ ...ENV, HOME: root }).fromOrigin(checkout, card);
+      const out = await gitWorktrees({ ...ENV, HOME: root }).fromOrigin(checkout, card, named);
 
       if ('code' in want) {
         expect(out.ok ? 'ok' : out.error.code).toBe(want.code);
@@ -566,7 +593,7 @@ describe("a card's branch from origin, checked out on this Mac (`card checkout`,
         `origin/${want.branch}`,
       );
       if (want.made)
-        expect(out.data.path).toBe(join(root, 'shop-wt', want.branch.slice('card/'.length)));
+        expect(out.data.path).toBe(join(root, 'shop-wt', want.branch.replace(/^card\//, '')));
       else expect(out.data.path).toBe(checkout);
     },
     20_000,

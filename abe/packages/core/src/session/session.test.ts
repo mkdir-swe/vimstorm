@@ -8,6 +8,7 @@ import {
   hookSettings,
   isSessionSocket,
   launchPrompt,
+  chatLaunchPrompt,
   onThisMachineLine,
   MERGE_DENY,
   NO_START,
@@ -32,6 +33,7 @@ import {
   withKind,
 } from './session';
 import type { SessionMcp } from '../layer/settings';
+import type { LaunchNote } from '../factory/launch-words';
 
 /** A Mac session's boundary, for the settings tests that are about something else. */
 const BOUNDARY = sessionBoundary({
@@ -131,6 +133,28 @@ test('launchPrompt: the card title, description and acceptance criteria', () => 
     }),
   ).toBe(`Work on card L-5: Bare\n\n${onThisMachineLine(5)}`);
   expect(onThisMachineLine(5)).toContain('never AB#5');
+});
+
+describe('chatLaunchPrompt: a chat on the card, no workflow, on its branch', () => {
+  const card = { id: 4, title: 'Sign in', description: 'Accounts.', acceptanceCriteria: '' };
+  const where = 'You are in the card’s worktree on card/4-sign-in';
+
+  test.each<[string, Parameters<typeof chatLaunchPrompt>[1], LaunchNote | null, string]>([
+    [
+      'no note: where the branch stands said, then it waits',
+      { branch: 'card/4-sign-in' },
+      null,
+      `Chat on card AB#4: Sign in\n\nNo workflow runs here: the person says what to do, in this chat. ${where}. Read the card below as context, say in a few lines where the branch stands (against origin’s default branch: behind, in conflict; its pull request, if it has one), then wait for what they ask.\n\nAccounts.`,
+    ],
+    [
+      'its pull request named; the note is the first ask',
+      { branch: 'card/4-sign-in', pr: { number: 41, url: 'https://github.com/acme/demo/pull/41' } },
+      { by: 'Kim', text: 'Merge main, fix the conflicts, push.', at: '2026-11-25T10:00:00Z' },
+      `Chat on card AB#4: Sign in\n\nNo workflow runs here: the person says what to do, in this chat. ${where}, pull request #41 (https://github.com/acme/demo/pull/41). Their note below is what they ask first.\n\nAccounts.\n\n## Notes from Kim\nMerge main, fix the conflicts, push.`,
+    ],
+  ])('%s', (_, on, note, want) => {
+    expect(chatLaunchPrompt(card, on, { note })).toBe(want);
+  });
 });
 
 test("factoryLaunchPrompt: core plugin's factory skill invoked on the card", () => {

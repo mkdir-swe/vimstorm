@@ -11,7 +11,13 @@
  * count shows from `NOTE_COUNT_FROM` on.
  */
 import { type LaunchChoices, type LaunchTarget } from '@abe/core';
-import { launchChoices, mismatchWords, SOURCE_WORDS } from '@abe/core/workflow-pick';
+import {
+  CHAT_OPTION,
+  CHAT_PICK,
+  launchChoices,
+  mismatchWords,
+  SOURCE_WORDS,
+} from '@abe/core/workflow-pick';
 import { referenceWords } from '@abe/core/prototype-tag';
 import {
   MAX_NOTE,
@@ -147,8 +153,15 @@ export const openLaunch = (
 
 const runsOf = (v: string | undefined): Runs | undefined => RUNS.find((r) => r === v);
 
-/** Where it runs now: picked, else where `serve.target` says; none while that is not known. */
+/** Chat picked: no workflow, a chat on the card's branch, on this machine. */
+const chatPicked = (l: LaunchLayer): boolean => l.workflow === CHAT_PICK;
+
+/**
+ * Where it runs now: this machine for a chat, else picked, else where `serve.target` says; none
+ * while that is not known.
+ */
 const runsNow = (l: LaunchLayer): Runs | undefined => {
+  if (chatPicked(l)) return 'local-sandbox';
   if (l.runs !== undefined) return l.runs;
   if (l.on.target === undefined) return undefined;
 
@@ -166,7 +179,7 @@ const kindKnown = (l: LaunchLayer) => l.on.type !== undefined;
  * before the list read.
  */
 const workflowNow = (l: LaunchLayer): string | undefined => {
-  if (l.choices === undefined || l.choices === 'failed') return l.workflow;
+  if (chatPicked(l) || l.choices === undefined || l.choices === 'failed') return l.workflow;
   const ids = l.choices.options.map((o) => o.id);
 
   if (l.workflow !== undefined && ids.includes(l.workflow)) return l.workflow;
@@ -186,13 +199,19 @@ export type LaunchStep =
 
 const over = (draft: string): boolean => draft.trim().length > MAX_NOTE;
 
+/**
+ * ↑ / ↓ through Chat, then the workflows; unread or unreadable, Chat or the card's own. None
+ * picked yet: from the first workflow.
+ */
 const nextWorkflow = (l: LaunchLayer, by: 1 | -1): LaunchLayer => {
-  if (l.choices === undefined || l.choices === 'failed') return l;
-  const ids = l.choices.options.map((o) => o.id);
-  const at = ids.indexOf(workflowNow(l) ?? ids[0] ?? '');
+  const read = l.choices === undefined || l.choices === 'failed' ? [] : l.choices.options;
+  const ids = [CHAT_PICK, ...(read.length === 0 ? [''] : read.map((o) => o.id))];
+  const at = ids.indexOf(workflowNow(l) ?? ids[1] ?? '');
   const next = ids[Math.min(ids.length - 1, Math.max(0, at + by))];
 
-  return next === undefined ? l : { ...l, workflow: next };
+  if (next === undefined) return l;
+
+  return next === '' ? { ...l, workflow: undefined } : { ...l, workflow: next };
 };
 
 const otherRuns = (r: Runs | undefined): Runs =>
@@ -302,8 +321,40 @@ export const onReference = (l: LaunchLayer, input: Answer | Refused): LaunchLaye
   return words === undefined ? l : { ...l, reference: words };
 };
 
-/** The workflow rows: each source's head, then its workflows, the picked one marked. */
+/** Chat's rows, first: its head and itself, marked when picked. */
+const chatRows = (l: LaunchLayer): LaunchBox['props']['workflows']['rows'] => [
+  { kind: 'head', text: CHAT_OPTION.head },
+  {
+    kind: 'item',
+    id: CHAT_PICK,
+    name: CHAT_OPTION.name,
+    desc: CHAT_OPTION.description,
+    on: CHAT_OPTION.on,
+    takes: false,
+    picked: chatPicked(l),
+  },
+];
+
+/**
+ * The workflow rows: Chat first (no workflow), then each source's head and its workflows, the
+ * picked one marked. Chat picked: what it is, and why it waits while the card's session runs.
+ */
 const workflowsOf = (l: LaunchLayer): LaunchBox['props']['workflows'] => {
+  const workflows = workflowRows(l);
+
+  if (!chatPicked(l)) return { ...workflows, rows: [...chatRows(l), ...workflows.rows] };
+
+  return {
+    rows: [...chatRows(l), ...workflows.rows],
+    note: 'No workflow: a chat on the card’s branch as origin has it (its pull request’s), on this machine; your note is its first ask.',
+    ...(l.on.stops === undefined
+      ? {}
+      : { warn: `Its session ${l.on.stops} runs: Reopen chats in it, or Stop… it first.` }),
+  };
+};
+
+/** The workflows' own rows: each source's head, then its workflows, the picked one marked. */
+const workflowRows = (l: LaunchLayer): LaunchBox['props']['workflows'] => {
   if (l.choices === undefined) return { rows: [], note: 'Reading the workflows…' };
   if (l.choices === 'failed')
     return { rows: [], note: 'The workflows did not read: it runs the one the card’s on: takes' };
@@ -379,7 +430,8 @@ export const viewLaunch = (l: LaunchLayer): LaunchBox => {
       along: [
         ...(l.standing ?? []).map((n) => `+ standing · ${n.text} · ${standingWords(n)}`),
         ...(l.on.prototype === true ? [`+ reference · ${l.reference ?? SOME_REFERENCE}`] : []),
-        ...(l.on.stops === undefined ? [] : [stopsWords(l.on.stops)]),
+        // a chat stops nothing: its warning says so
+        ...(l.on.stops === undefined || chatPicked(l) ? [] : [stopsWords(l.on.stops)]),
       ],
       where: l.on.where,
       workflows: workflowsOf(l),

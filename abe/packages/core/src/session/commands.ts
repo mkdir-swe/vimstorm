@@ -60,7 +60,7 @@ export const SESSION_COMMANDS = {
     noun: 'session',
     verb: 'launch',
     summary:
-      "start claude on a card where serve.target says: locally a worktree and tmux, in the cloud the card's box",
+      "start claude on a card where serve.target says: locally a worktree and tmux, in the cloud the card's box. Locally on the card's branch as origin has it (its run's open pull request's, else its newest card/<id> one), else a new card branch",
     inSession: false,
     args: {
       card: { kind: 'flag', type: 'string', required: true, summary: 'the card (`4`, `AB#4`)' },
@@ -91,6 +91,18 @@ export const SESSION_COMMANDS = {
         values: SHORT_ANSWERS,
         summary:
           "a cloud launch onto its repo's box short of memory or disk (refused box-short): resize (to the next size, stopping the box first) or anyway",
+      },
+      chat: {
+        kind: 'flag',
+        type: 'boolean',
+        summary:
+          'a chat on the card, no workflow: on this machine whatever serve.target says, told the card as context, its branch and pull request, and to wait for what you ask (your Launch note its first ask)',
+      },
+      prod: {
+        kind: 'flag',
+        type: 'boolean',
+        summary:
+          'prod on for agents in this session alone, whatever agents.prod says (ADR 0029): it reaches prod in full, read and write. Yours alone: never from a session; a local session only',
       },
     },
     result: SessionData,

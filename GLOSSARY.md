@@ -582,8 +582,12 @@ A Launch note a Layer adds to every launch (`launch.notes`): each Layer adds to 
 _Avoid_: default note, template
 
 **Launch box**:
-Where a launch is set up before it starts: the workflow, the Launch note, the standing notes and reference that go along, and where it runs. Opened by `Launch agent…` and ⇧⏎; plain ⏎ launches without it.
+Where a launch is set up before it starts: the workflow (or Chat, none), the Launch note, the standing notes and reference that go along, and where it runs. Opened by `Launch agent…` and ⇧⏎; plain ⏎ launches without it.
 _Avoid_: launch dialog
+
+**Card chat**:
+A session on a card with no workflow (`abe session launch --chat`): Claude Code on this machine on the card's branch as origin has it (its open pull request's), told the card as context and to do what the person asks: merge main, fix the conflicts, push. Started by Chat on this card… or the Launch box's Chat, its Launch note the first ask. No run, so no stages, no Needs you; it shows in Chat and Sessions as any session.
+_Avoid_: free chat, plain session (a `session launch` without `--chat`, which works on the card), Abe chat (the repo's own)
 
 **Reopen**:
 Going back into an ended session of a card: the same session id, the same worktree or workspace, the same Claude Code conversation. A run not over goes on at its stage; a run over is a plain conversation on its own branch (no Factory stage, no new pull request).

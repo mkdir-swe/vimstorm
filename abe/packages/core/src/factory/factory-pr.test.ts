@@ -24,6 +24,7 @@ import {
   branchNameProblem,
   intoOf,
   withIntoLine,
+  openPrOf,
 } from './factory-pr';
 import { loadWorkflows, runWorkflowOf } from '../skills/workflow';
 import { newRun, step } from './factory';
@@ -204,6 +205,39 @@ const PR: RunPr = {
   branch: null,
   done: 'test',
 };
+
+describe("openPrOf: the pull request a chat on the card goes on, its branch's", () => {
+  const run = (card: number, startedAt: string, pr: Partial<RunPr> | null) => ({
+    card,
+    startedAt,
+    pr: pr === null ? null : { ...PR, ...pr },
+  });
+  const OPEN = { head: PR.head, number: PR.number, url: PR.url };
+
+  test.each<[string, ReturnType<typeof run>[], typeof OPEN | undefined]>([
+    ['no run', [], undefined],
+    ['a run with none yet', [run(4, '2026-11-01T10:00:00Z', null)], undefined],
+    ['its run’s, open', [run(4, '2026-11-01T10:00:00Z', {})], OPEN],
+    ['another card’s is not its', [run(5, '2026-11-01T10:00:00Z', {})], undefined],
+    ['merged: none', [run(4, '2026-11-01T10:00:00Z', { state: 'merged' })], undefined],
+    [
+      'the newest run’s with one, a newer run with none yet left out',
+      [
+        run(4, '2026-11-01T10:00:00Z', { state: 'closed', number: 40 }),
+        run(4, '2026-11-02T10:00:00Z', {}),
+        run(4, '2026-11-03T10:00:00Z', null),
+      ],
+      OPEN,
+    ],
+    [
+      'an older open one under a newer closed one: none',
+      [run(4, '2026-11-02T10:00:00Z', { state: 'closed' }), run(4, '2026-11-01T10:00:00Z', {})],
+      undefined,
+    ],
+  ])('%s', (_, runs, want) => {
+    expect(openPrOf(runs, 4)).toEqual(want);
+  });
+});
 
 describe('noChecksAfter: reads in a row of one head that found no checks', () => {
   test.each<[string, Partial<RunPr>, { checks: RunPr['checks']; headSha: string }, number]>([

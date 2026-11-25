@@ -49,6 +49,8 @@ import {
   cardSubject,
   LAUNCH_BOX,
   LAUNCH_BOX_ROW,
+  CHAT_DRAFT,
+  CHAT_ROW,
   launchBox,
   launchRefusal,
   launchedOn,
@@ -365,13 +367,16 @@ const chosenRow = (s: CardPageState, row: string): Out => {
 };
 
 /** The Launch box on the card, where Launch agent goes as its detail says; `runs` picked. */
-const launchBoxOn = (s: CardPageState, runs?: string): Out => {
+const launchBoxOn = (s: CardPageState, draft?: { runs?: string; workflow?: string }): Out => {
   const f = factsOf(s);
 
   if (f === undefined || (launchRefusal(f) !== undefined && !assignsToLaunch(f))) return none(s);
   const box = launchBox(f.card, s.target, replacing(f));
 
-  return { state: s, commands: [runs === undefined ? box : { ...box, draft: { note: '', runs } }] };
+  return {
+    state: s,
+    commands: [draft === undefined ? box : { ...box, draft: { note: '', ...draft } }],
+  };
 };
 
 /** What the card actions go by on the page: the launches heard in the repo shown. */
@@ -490,7 +495,10 @@ const onCardRow = (s: CardPageState, row: string, values?: readonly string[]): O
     case LAUNCH_BOX_ROW:
       return launchBoxOn(s);
     case 'launch-local-sandbox':
-      return launchBoxOn(s, 'local-sandbox');
+      return launchBoxOn(s, { runs: 'local-sandbox' });
+    // Chat on this card…: the Launch box on Chat, no workflow
+    case CHAT_ROW:
+      return launchBoxOn(s, CHAT_DRAFT);
     case 'stop':
       return stopOn(s);
     case 'workspace':
@@ -828,7 +836,7 @@ const onResult = (s0: CardPageState, input: Answer | Refused): Out => {
       commands:
         l === undefined
           ? out.commands
-          : [...out.commands, factsAgain, ...chatOn(l.card, l.run.session)],
+          : [...out.commands, factsAgain, ...chatOn(l.card, l.session)],
     };
   }
   if (id.startsWith('retry:') || id.startsWith('reopen:'))

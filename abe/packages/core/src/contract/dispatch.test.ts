@@ -371,7 +371,7 @@ describe('the command table', () => {
       [
         'session',
         'launch',
-        'abe session launch --card <card> --repo <repo> [--profile <profile>] [--note <note>] [--note-file <note-file>] [--short resize|anyway] [--json]',
+        'abe session launch --card <card> --repo <repo> [--profile <profile>] [--note <note>] [--note-file <note-file>] [--short resize|anyway] [--chat] [--prod] [--json]',
         false,
       ],
       [

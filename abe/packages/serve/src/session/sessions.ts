@@ -69,6 +69,11 @@ import {
   SOURCE_VALUES_PATH,
   homeSecrets,
   launchPrompt,
+  chatLaunchPrompt,
+  type ChatOn,
+  type CardCheckout,
+  isHere,
+  openPrOf,
   nodeAtLaunch,
   baseWorktreePath,
   withSourceRules,
@@ -1871,6 +1876,11 @@ export type SessionCtx = BoardCtx &
       /** The Factory's runs, cleared ones too: a session one names is a run's (#332). */
       factory?: Pick<Factory, 'all'> | undefined;
       /**
+       * The card's branch from origin (`card checkout`'s port), where a local session on the card
+       * goes on (`originBranch`); none (a box's serve): the card's own branch, made or reused.
+       */
+      checkout?: CardCheckout | undefined;
+      /**
        * Whether a card may start in the checkout holding a folder: refused while its install is not
        * done (the Mac's serve, `cardInstallRefusal`); a folder in no checkout is left to the launch.
        * Undefined: cards start anywhere.
@@ -1890,6 +1900,46 @@ export type SessionCtx = BoardCtx &
       emit?: Journal['emit'] | undefined;
     };
   };
+
+/**
+ * The card's branch as origin has it, where a local session on the card goes on: its run's open
+ * pull request's (`openPrOf`; gone from origin, the card's newest), else origin's newest
+ * `card/<id>*`, checked out tracking origin's (`CardCheckout`), its pull request when a run knows
+ * it. None when origin has none or there is no origin (or no port): the card's own branch, made or
+ * reused as before.
+ */
+const originBranch = async (
+  ctx: SessionCtx,
+  card: number,
+  path: string,
+): Promise<Outcome<ChatOn | undefined>> => {
+  const checkout = ctx.serve.checkout;
+
+  if (checkout === undefined) return { ok: true, data: undefined };
+  const { here } = await repoHere(path);
+  const pr = openPrOf(
+    (ctx.serve.factory?.all() ?? []).filter((r) => isHere(here, r.repo)),
+    card,
+  );
+  const asked = await checkout(path, String(card), pr?.head);
+  const out =
+    !asked.ok && asked.error.code === 'no-branch' && pr !== undefined
+      ? await checkout(path, String(card))
+      : asked;
+
+  if (out.ok)
+    return {
+      ok: true,
+      data: {
+        branch: out.data.branch,
+        ...(pr?.head === out.data.branch ? { pr: { number: pr.number, url: pr.url } } : {}),
+      },
+    };
+
+  return out.error.code === 'no-branch' || out.error.code === 'no-origin'
+    ? { ok: true, data: undefined }
+    : refused(out.error.code, out.error.message);
+};
 
 /**
  * A card's local launch shares its branch with another checkout of the same origin: one line why
@@ -2272,9 +2322,22 @@ export const sessionHandlers = <Ctx extends SessionCtx>() =>
         args.repo,
         (s) => s.id,
         async () => {
-          const placed = await placement(ctx, args.card, args.repo);
+          // a chat runs on this machine, whatever serve.target says
+          const placed = await placement(
+            ctx,
+            args.card,
+            args.repo,
+            args.chat ? 'local-sandbox' : undefined,
+            args.prod,
+          );
 
           if (!placed.ok) return placed;
+          if (args.prod && placed.data.kind === 'cloud')
+            return refused(
+              'prod-on-local-only',
+              "--prod turns prod on for a local session: a box's session reaches what its Reach grants",
+              2,
+            );
           // The browser profile it verifies in, refused before anything starts when nothing is stored.
           const profile = await launchProfile(
             ctx,
@@ -2311,18 +2374,23 @@ export const sessionHandlers = <Ctx extends SessionCtx>() =>
           const reach = await sessionReach({ ...ctx, cwd: path }, 'local');
 
           if (!reach.ok) return reach;
+          // the card's branch as origin has it (its pull request's), else its own made or reused
+          const origin = await originBranch(ctx, card.data.id, path);
 
-          const launched = await sessions.launch(
-            card.data,
-            path,
-            reach.data.env,
-            launchSettings(ctx, path),
-            {
-              browserProfile: profile.data,
-              note: setup.data.note ?? null,
-              standing: setup.data.standing ?? [],
-            },
-          );
+          if (!origin.ok) return origin;
+          const settings = launchSettings(ctx, path);
+          const notes = { note: setup.data.note ?? null, standing: setup.data.standing ?? [] };
+          const on = origin.data ?? { branch: cardBranch(String(card.data.id), card.data.title) };
+          const launched = await sessions.launch(card.data, path, reach.data.env, settings, {
+            browserProfile: profile.data,
+            ...notes,
+            ...(origin.data === undefined ? {} : { branch: origin.data.branch }),
+            ...(args.chat
+              ? { prompt: chatLaunchPrompt({ ...card.data, board: settings.board }, on, notes) }
+              : {}),
+            // prod on for this session alone, the person's at launch (ADR 0029)
+            ...(args.prod ? { prodOn: true } : {}),
+          });
 
           if (!launched.ok) return launched;
           const shared = await branchSharedOf(ctx, launched.data);
