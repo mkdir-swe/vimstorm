@@ -145,6 +145,9 @@ export const runMoved = (run: FactoryRunData, d: EventData<'factory.stage'>): Fa
     ...(d.ended === undefined ? {} : { ended: d.ended }),
     // the answers the agent offered with this wait; an older box's serve sends none: kept
     ...(d.options === undefined ? {} : { options: d.options }),
+    // the sign-in it waits on quietly, said as it starts and ends
+    ...(d.signingIn === undefined ? {} : { signingIn: d.signingIn }),
+    ...(d.signInAgain === undefined ? {} : { signInAgain: d.signInAgain }),
   };
 };
 

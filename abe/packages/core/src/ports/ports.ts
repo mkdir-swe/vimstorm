@@ -1015,6 +1015,20 @@ export type Chrome = {
   read: (endpoint: string, o?: { cookiesOnly?: boolean }) => Promise<Answered<SignIns>>;
 };
 
+/**
+ * What serve's sign-ins (`browser/sign-in.ts`) reach on the Mac: which login a tool that called
+ * Abe's opener signs in to (its argv by pid), the aws config that is read with, and a sign-in
+ * tool or the default browser run to its end.
+ */
+export type SignInTools = {
+  /** Process `pid`'s argv as `ps` shows it (split on spaces); `undefined`: no such process. */
+  argsOf: (pid: number) => Promise<string[] | undefined>;
+  /** The aws config (`$AWS_CONFIG_FILE`, else `~/.aws/config`); empty when there is none. */
+  awsConfig: () => string;
+  /** Runs `argv` with exactly `env` to its end, killed after `timeoutMs`. */
+  run: (argv: readonly string[], env: Record<string, string>, timeoutMs: number) => Promise<Ran>;
+};
+
 /** A profile's stored sign-ins: its secret and when it was last written. */
 export type StoredProfile = { name: string; secret: string; storedAt: string };
 
@@ -1823,7 +1837,12 @@ export type InstallRepo = {
    * (core's `source-sign-in.ts`): the server as a session in `top` gets it. The token never
    * passes through Abe. `fallback`: Claude Code has no headless sign-in, the person updates it.
    */
-  signInMcp: (top: string, name: string) => Promise<SignInResult>;
+  signInMcp: (
+    top: string,
+    name: string,
+    /** Opens its sign-in URL (in its login's browser profile); none: the default browser. */
+    open?: (url: string) => Promise<unknown>,
+  ) => Promise<SignInResult>;
   /**
    * An aws profile's short-lived keys for the app and the checks (`aws configure
    * export-credentials`, core's `awsSessionEnv`) and its region (`awsRegionEnv`), never the aws

@@ -542,7 +542,7 @@ export const localInstallRepo = (o: {
         env: { ...env, ...(region?.exit === 0 ? awsRegionEnv(region.stdout) : {}) },
       };
     },
-    signInMcp: async (top, name) => {
+    signInMcp: async (top, name, open) => {
       if (!MCP_NAME.test(name))
         return { signedIn: false, why: `${name}: not a server name`, fallback: false };
       const claude = Bun.which('claude', { PATH: o.env.PATH ?? '' });
@@ -563,6 +563,7 @@ export const localInstallRepo = (o: {
           env: plainEnv(o.env),
           name,
           timeoutMs: o.signInMs ?? SOURCE_SIGN_IN_TIMEOUT_MS,
+          ...(open === undefined ? {} : { open }),
         });
       } finally {
         await rm(config.dir, { recursive: true, force: true });
@@ -627,7 +628,14 @@ const oneServerConfig = async (
  */
 const signInThrough = async (
   argv: readonly string[],
-  o: { cwd: string; env: Record<string, string>; name: string; timeoutMs: number },
+  o: {
+    cwd: string;
+    env: Record<string, string>;
+    name: string;
+    timeoutMs: number;
+    /** Opens the sign-in URL (its login's browser profile); none: the default browser. */
+    open?: (url: string) => Promise<unknown>;
+  },
 ): Promise<SignInResult> => {
   const child = Bun.spawn([...argv], {
     cwd: o.cwd,
@@ -683,8 +691,13 @@ const signInThrough = async (
     if (auth.kind === 'unsupported')
       return { signedIn: false, why: SIGN_IN_FALLBACK, fallback: true };
     if (auth.kind === 'error') return { signedIn: false, why: auth.message, fallback: false };
-    if (auth.kind === 'auth')
-      Bun.spawn(['open', auth.authUrl], { stdout: 'ignore', stderr: 'ignore' });
+    if (auth.kind === 'auth') {
+      const { authUrl } = auth;
+
+      if (o.open === undefined)
+        Bun.spawn(['open', authUrl], { stdout: 'ignore', stderr: 'ignore' });
+      else void o.open(authUrl).catch(() => undefined);
+    }
     for (let n = 0; Date.now() < until; n += 1) {
       await Bun.sleep(SOURCE_SIGN_IN_POLL_MS);
       await child.stdin.write(mcpStatusLine(`status-${n}`));

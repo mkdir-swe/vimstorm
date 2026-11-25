@@ -449,6 +449,8 @@ describe('a session: launch, hooks, state, send, scope', () => {
       MCP_TIMEOUT: '15000',
       // Its servers are Abe's and the sources: a source's sign-in is Settings'.
       SIGN_IN_ON_PAGE_BY_ABE: 'settings',
+      // Abe's opener: an agent's own sign-in opens in its login's browser profile.
+      BROWSER: join(w.abe.state.dir, 'bin', 'abe-sign-in'),
     });
   });
 

@@ -138,6 +138,13 @@ import {
 } from '../improve';
 import {
   LOGIN_HANDLERS,
+  type LoginRefresh,
+  type LoginRefreshOptions,
+  openSignIns,
+  type SignIns,
+  startLoginRefresh,
+  type SignInsCtx,
+  type SignInsOptions,
   startStoredLogins,
   type StoredLogins,
   type StoredLoginsCtx,
@@ -463,6 +470,14 @@ export type ServeOptions = {
     /** How often an open profile's Chrome is read (`PROFILE_WATCH_MS`). */
     watchMs?: number;
   };
+  /**
+   * The Mac's sign-ins (`logins/sign-in.ts`): Abe's opener (`$BROWSER`) written at start, a
+   * sign-in's page in its login's browser profile, a login's own sign-in run by serve; every
+   * local session gets the opener. None on a box: `abe login browser` refused.
+   */
+  signIns?: Pick<SignInsOptions, 'opener' | 'self' | 'defaultBrowser' | 'env' | 'tools'>;
+  /** A run's expired login signed in (`refresh.ts`): its timing, a test's fake sleep and wait. */
+  loginRefresh?: Partial<Pick<LoginRefreshOptions, 'sleep' | 'waitMs' | 'pollMs'>>;
   /** What serve says of a failure nobody waits on (a detached serve's `serve.log`); default stderr. */
   log?: (message: string) => void;
   /** How often its socket file is checked to be its own (default 5 s). */
@@ -505,6 +520,7 @@ type Ctx = TrackingCtx & {
   ImproveCtx &
   RetroCtx &
   StoredLoginsCtx &
+  SignInsCtx &
   ToolsCtx &
   DemoCtx &
   BoxesCtx &
@@ -969,6 +985,10 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               settings,
               realPathAt('/', repo),
               env,
+              // an expired aws login signed in first, waited on quietly
+              loginRefresh === undefined
+                ? undefined
+                : (profile) => loginRefresh.awsKeys(profile, { cwd: realPathAt('/', repo) }),
             );
 
             return r.ok ? { ok: true, data: r.data.env } : r;
@@ -1093,6 +1113,40 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     o.storedLogins === undefined
       ? undefined
       : startStoredLogins({ ...o.storedLogins, clock: o.clock, emit: events.emit });
+  // the Mac's sign-ins in their login's browser profile (none on a box)
+  const signIns: SignIns | undefined =
+    o.signIns === undefined || o.box !== undefined
+      ? undefined
+      : openSignIns({
+          ...o.signIns,
+          socket: o.socket,
+          settings,
+          chrome: chromeOfProfiles,
+          watch: profileWatch,
+          home: o.signIns.env.HOME ?? dirname(o.socket),
+        });
+  // A run's expired aws login signed in by serve, the run waiting quietly (`refresh.ts`): the
+  // Mac's, with its sign-ins and the install's aws reads. Kept in memory only.
+  const loginRefresh: LoginRefresh | undefined =
+    signIns === undefined || o.signIns === undefined || o.install === undefined
+      ? undefined
+      : startLoginRefresh({
+          signIns,
+          awsConfig: o.signIns.tools.awsConfig,
+          keys: o.install.repo.awsCredentials,
+          sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+          ...o.loginRefresh,
+        });
+  /** A run's aws keys, signed in first when expired: the run's quiet line said while it waits. */
+  const runKeys = (run: { repo: string; session: string }) =>
+    loginRefresh === undefined
+      ? undefined
+      : (profile: string) =>
+          loginRefresh.awsKeys(profile, {
+            cwd: realPathAt('/', run.repo),
+            for: run.session,
+            said: (line) => factory?.signIn(run.session, line === null ? null : { waiting: line }),
+          });
   // A box's session tokens: from the stored logins once a secret is named, else as given.
   const boxLogins = storedLogins?.boxLogins ?? o.logins;
   const prototypes: Prototypes | undefined =
@@ -1117,6 +1171,9 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               settings,
               realPathAt('/', repo),
               env,
+              loginRefresh === undefined
+                ? undefined
+                : (profile) => loginRefresh.awsKeys(profile, { cwd: realPathAt('/', repo) }),
             );
 
             return r.ok ? { ok: true, data: r.data.env } : r;
@@ -1439,6 +1496,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
         // an enabled environment's aws login read at launch: the Mac's serve, whose keys a box gets
         awsLogin:
           o.install === undefined || box !== undefined ? undefined : o.install.repo.awsCredentials,
+        loginRefresh,
         macDatabase: macFacts,
         browser,
         profileStore: o.browserProfiles?.store,
@@ -1476,6 +1534,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
         lastEvent: events.last,
         retroDir: o.sessions?.stateDir,
         storedLogins,
+        signIns,
         toolProbe: o.toolProbe,
         demo: o.demo,
         install: installs,
@@ -1630,6 +1689,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
       cloud?.close(),
       storedLogins?.close(),
     ]);
+    loginRefresh?.close();
     o.cloud?.link.close?.();
     await sheets?.host.close().catch(() => undefined);
     throw err;
@@ -1676,6 +1736,8 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               : { database: { start: local.database, stop: local.stopDatabase } }),
             ...(localBrowsers === undefined ? {} : { browsers: localBrowsers }),
             serveSocket: o.socket,
+            // a sign-in an agent starts opens in its login's browser profile
+            ...(signIns === undefined ? {} : { opener: signIns.openerEnv() }),
             ...(settings === undefined ? {} : { facts: (repo: string) => settings.facts(repo) }),
             localGuards: async (repo) => localModeGuards(await installAt(repo)),
             // what no session reads (ADR 0029): repo env files of environments off, other
@@ -1831,6 +1893,8 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               now: () => new Date(o.clock.now()).toISOString(),
             }),
             emitSummary: (data) => events.emit('factory.summary', data),
+            // a run's sign-in past the wait: its Needs you goes on by itself once it lands
+            lateSignIn: (session) => loginRefresh?.lateFor(session) ?? null,
             checks:
               o.checks ??
               repoChecks({
@@ -1846,7 +1910,9 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
                 ...(local === undefined || o.install === undefined
                   ? {}
                   : {
-                      injected: async (run: { repo: string }) => {
+                      // an expired aws login signed in first, the run waiting quietly; past
+                      // the wait `sign-in-late`: the run at Needs you until it lands
+                      injected: async (run: { repo: string; session: string }) => {
                         const install = o.install;
 
                         if (install === undefined) return { ok: true as const, data: {} };
@@ -1855,9 +1921,25 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
                           settings,
                           realPathAt('/', run.repo),
                           await checksEnvAt(run.repo),
+                          runKeys(run),
                         );
 
                         return r.ok ? { ok: true as const, data: r.data.env } : r;
+                      },
+                      // a check red on an expired aws login: signed in, the checks run once more
+                      refreshed: async (run: { repo: string; session: string }) => {
+                        const said = await checksEnvAt(run.repo);
+                        const env = ABE_ENVS.find((e) => e === said);
+                        const profile =
+                          env === undefined
+                            ? undefined
+                            : settings?.at(realPathAt('/', run.repo)).values.credentials[env]
+                                ?.awsProfile;
+                        const keys = runKeys(run);
+
+                        return profile === undefined || profile === null || keys === undefined
+                          ? false
+                          : (await keys(profile)).ok;
                       },
                       // its name only, kept on the run with the names the commands got
                       envName: async (run: { repo: string }) => checksEnvAt(run.repo),
@@ -1957,6 +2039,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     await transcripts?.close();
     await logs?.close();
     await storedLogins?.close();
+    loginRefresh?.close();
     await cloud?.close();
     boxes?.close();
     o.cloud?.link.close?.();
@@ -1981,6 +2064,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     idle?.stop();
     ports?.stop();
     boxes?.close();
+    loginRefresh?.close();
     closing ??= Promise.all([
       workspacePorts?.stop(),
       box?.close(),

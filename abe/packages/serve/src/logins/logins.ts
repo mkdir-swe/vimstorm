@@ -47,10 +47,13 @@ import {
   withLogin,
   type Handlers,
   githubAccountOf,
+  awsLoginOfProfile,
+  SIGN_IN_WAIT_MS,
 } from '@abe/core';
 import { homedIn, type LocalLogin, loginHash, loginHome, mainCheckout } from '@abe/ports';
 import { basename, resolve } from 'node:path';
-import { azureFolderAt, type SettingsService } from '../layer/settings';
+import { awsConfigText, azureFolderAt, type SettingsService } from '../layer/settings';
+import { type SignIns } from './sign-in';
 
 export type StoredLoginsOptions = {
   /** The person's secret (name or ARN); `null`: this serve keeps no logins (the Mac). */
@@ -537,16 +540,110 @@ export const repoLoginsNeedsYou = async (
 
 const NO_STATES = { github: 'unchecked', claude: 'unchecked', az: 'unchecked' } as const;
 
-export const loginHandlers = <Ctx extends StoredLoginsCtx & RepoLoginsCtx & { cwd: string }>() =>
+/** What a session's `abe login` is run with: serve's sign-ins, and whose request it is. */
+export type SessionSignInCtx = {
+  settings?: SettingsService | undefined;
+  serve: { signIns?: SignIns | undefined };
+  /** The session asking (its own socket), or the Abe chat's (`hub`). */
+  session?: string | undefined;
+  hub?: string | undefined;
+  cwd: string;
+};
+
+/**
+ * `abe login aws --profile <p>` or `abe login az [--tenant]` from inside a session: serve runs
+ * the sign-in itself, outside the sandbox, its page in the login's browser profile, and answers
+ * once it ends, or after `SIGN_IN_WAIT_MS` that it waits on you (run again, it joins that one).
+ * gh and claude sign in at your terminal.
+ */
+const sessionSignIn = async (
+  args: { tool: LoginTool; tenant?: string | undefined; profile?: string | undefined },
+  ctx: SessionSignInCtx,
+): Promise<Outcome<LoginData>> => {
+  const signIns = ctx.serve.signIns;
+
+  if (args.tool !== 'aws' && args.tool !== 'az')
+    return refused(
+      'not-in-session',
+      `abe login ${args.tool} runs at your terminal, not inside a session`,
+    );
+  if (signIns === undefined)
+    return refused('no-sign-ins', 'this abe serve runs no sign-ins (they run on your Mac)');
+  const cwd = resolve(ctx.cwd);
+  const folder = azFolderAt(ctx.settings, cwd).azureFolder;
+  const azDir = folder?.dir ?? undefined;
+  const start = ((): Parameters<SignIns['start']>[0] | string => {
+    if (args.tool === 'az')
+      return {
+        login: 'az',
+        cwd,
+        ...(azDir === undefined ? {} : { azureConfigDir: azDir }),
+        ...(args.tenant === undefined ? {} : { tenant: args.tenant }),
+      };
+    if (args.profile === undefined) return 'abe login aws needs --profile <an SSO profile>';
+    const config = ctx.settings === undefined ? '' : awsConfigText(ctx.settings);
+    const login = awsLoginOfProfile(config, args.profile);
+
+    return login === null
+      ? `${args.profile} is no SSO profile in your aws config: nothing to sign in to`
+      : { login, awsProfile: args.profile, cwd };
+  })();
+
+  if (typeof start === 'string') return refused('no-sso-profile', start);
+  const run = signIns.start(start);
+  let timer: Timer | undefined;
+  const ended = await Promise.race([
+    run.done,
+    new Promise<undefined>((done) => {
+      timer = setTimeout(done, SIGN_IN_WAIT_MS);
+    }),
+  ]).finally(() => {
+    clearTimeout(timer);
+  });
+  const where = run.profile === null ? 'your default browser' : `${run.profile}'s Chrome`;
+
+  if (ended === undefined)
+    return refused(
+      'sign-in-waiting',
+      `${start.login}'s sign-in is open in ${where}, waiting on you: finish it there, then run this again (it joins the one open)`,
+    );
+  if (!ended.landed)
+    return refused(
+      'sign-in-failed',
+      `${start.login} did not sign in: ${ended.why ?? 'its tool gave up'}`,
+    );
+
+  return {
+    ok: true,
+    data: {
+      tool: args.tool,
+      secret: null,
+      files: [],
+      here: true,
+      unstored: `abe serve signed in for this session, its page in ${where}`,
+      ...(args.tool === 'az' && folder !== undefined && folder.from !== 'none'
+        ? { azureConfigDir: folder }
+        : {}),
+    },
+  };
+};
+
+export const loginHandlers = <
+  Ctx extends StoredLoginsCtx & RepoLoginsCtx & SessionSignInCtx & { cwd: string },
+>() =>
   ({
-    login: async (args, ctx) =>
-      ctx.serve.storedLogins === undefined
+    login: async (args, ctx) => {
+      // from a session (or the Abe chat): serve signs in, outside the sandbox
+      if (ctx.session !== undefined || ctx.hub !== undefined) return sessionSignIn(args, ctx);
+
+      return ctx.serve.storedLogins === undefined
         ? none()
         : ctx.serve.storedLogins.store(
             args.tool,
             'login',
             azFolderAt(ctx.settings, resolve(ctx.cwd)).azureFolder,
-          ),
+          );
+    },
     'login status': async (args, ctx) => {
       if (args.repo !== undefined) return repoStatus(ctx, resolve(ctx.cwd, args.repo));
 

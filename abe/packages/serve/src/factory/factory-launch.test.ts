@@ -1401,6 +1401,156 @@ describe('a card starts only where the install is done', () => {
   );
 });
 
+// serve signs an expired aws login in itself (`refresh.ts`): the launch waits quietly with its line
+// on the card, then goes on; past the wait a run waits at Needs you and goes on once it lands
+describe('an expired aws login of an enabled environment, with sign-ins here', () => {
+  let root: string;
+  let claude: FakeClaude;
+  let s: ServeScenario;
+  let install: ReturnType<typeof installFakes>;
+  const AT = '2026-10-27T09:00:00.000Z';
+  /** Each `aws sso login` serve ran, and how the row finishes it. */
+  const ran: (readonly string[])[] = [];
+  let finish: 'now' | 'held' = 'now';
+  const held: (() => void)[] = [];
+
+  beforeAll(async () => {
+    root = mkdtempSync(join(tmpdir(), 'abe-fs-'));
+    mkdirSync(join(root, 'mine'), { recursive: true });
+    writeFileSync(join(root, 'mine', 'settings.yaml'), 'serve.target: local\n');
+    claude = fakeClaude();
+    install = installFakes({ env: {}, dir: root });
+    s = await scenario({
+      board: fakeBoard([card(4, 'Sign in'), card(5, 'Cart'), card(6, 'Totals')], {
+        states: ['New', 'Closed'],
+        me: ME,
+      }),
+      install,
+      signIns: {
+        opener: join(root, 'abe-sign-in'),
+        self: ['abe'],
+        defaultBrowser: ['true'],
+        env: { HOME: root, PATH: '/usr/bin:/bin' },
+        tools: {
+          argsOf: () => Promise.resolve(undefined),
+          awsConfig: () =>
+            '[sso-session shop]\nsso_start_url = https://shop.awsapps.com/start\n[profile shop-test]\nsso_session = shop\n',
+          run: (argv) => {
+            ran.push(argv);
+            // the person finishes it in the browser: aws gives keys from then on
+            const signed = () => {
+              install.expired.delete('shop-test');
+            };
+
+            if (finish === 'now') signed();
+
+            return finish === 'now'
+              ? Promise.resolve({ exit: 0, stdout: '', stderr: '' })
+              : new Promise((done) =>
+                  held.push(() => {
+                    signed();
+                    done({ exit: 0, stdout: '', stderr: '' });
+                  }),
+                );
+          },
+        },
+      },
+      loginRefresh: { waitMs: 400, pollMs: 100 },
+      sessions: {
+        env: { ...GIT_ENV, PATH: claude.path, ABE_CONFIG_DIR: join(root, 'mine') },
+      },
+    });
+  }, 30_000);
+  afterAll(async () => {
+    for (const release of held.splice(0)) release();
+    await s.close();
+    claude.remove();
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  test.each<[string, string[], 'now' | 'held', Record<string, unknown>]>([
+    [
+      'factory run, finished within the wait: launched, running',
+      ['factory', 'run', '4'],
+      'now',
+      { state: 'running', reason: null },
+    ],
+    [
+      'factory run, not finished within the wait: Needs you with Sign in again, on by itself once it lands',
+      ['factory', 'run', '5'],
+      'held',
+      { state: 'needs-you', signInAgain: 'aws:shop' },
+    ],
+    [
+      'session launch --card, not finished within the wait: launched all the same',
+      ['session', 'launch', '--card', '6'],
+      'held',
+      { state: 'starting' },
+    ],
+  ])('%s', { timeout: 30_000 }, async (name, launch, how, shown) => {
+    scriptClaude(s.state.dir, [{ say: 'ok' }]);
+    const repo = realpathSync(checkout(join(root, name.replaceAll(/\W+/g, '-'))));
+
+    writeFileSync(
+      join(repo, '.abe', 'settings.local.yaml'),
+      'credentials:\n  test: { awsProfile: shop-test }\n',
+    );
+    await install.store.write(repo, { ...newInstall(repo, AT), finishedAt: AT });
+    install.expired.set('shop-test', 'Token has expired');
+    finish = how;
+    ran.length = 0;
+    const w = watching(s.state.socket, ['watch', '--json', '--since', '0']);
+    const reply: unknown = JSON.parse(
+      (await s.request(...launch, '--repo', repo, '--json')).stdout,
+    );
+    const card = Number(launch.at(launch[0] === 'factory' ? 2 : 3));
+    const notes: unknown[] = [];
+
+    for (;;) {
+      const e = EventLine.parse(JSON.parse(await w.next(10_000)));
+      const d = z
+        .object({ card: z.number(), note: z.string().optional() })
+        .loose()
+        .safeParse(e.data);
+
+      if (e.type === 'launch.started' && d.success && d.data.card === card)
+        notes.push(d.data.note ?? null);
+      if (e.type === 'launch.ended' && d.success && d.data.card === card) break;
+    }
+    w.close();
+
+    // its sign-in ran once, its page through Abe's opener; the card said so while it waited
+    expect(ran).toEqual([['aws', 'sso', 'login', '--profile', 'shop-test']]);
+    expect(notes).toEqual([null, 'SSO · finish in your browser', null]);
+    expect(reply).toMatchObject({ ok: true, data: launch[0] === 'factory' ? shown : {} });
+    if (launch[0] !== 'factory') {
+      for (const release of held.splice(0)) release();
+
+      return;
+    }
+    const data = FactoryRunData.parse(z.object({ data: z.unknown() }).parse(reply).data);
+
+    if (how === 'held') {
+      expect(data.reason).toContain(
+        'test: the aws login of shop-test is not signed in yet: finish the sign-in in your browser and the run goes on by itself',
+      );
+      for (const release of held.splice(0)) release();
+      // landed: its Needs you over the login answered by itself
+      await until('the run went on', async () => {
+        const now = doc(
+          FactoryStatusData,
+          await s.request('factory', 'status', String(card), '--json'),
+        ).runs[0];
+
+        const waits = (now?.reason ?? '').includes('not signed in');
+
+        return now !== undefined && !waits && (now.signInAgain ?? null) === null ? true : undefined;
+      });
+    }
+    await s.request('session', 'stop', data.session, '--json');
+  });
+});
+
 describe('whose a Launch note is from: the board name, else git user, else the login', () => {
   const down = {
     me: () =>

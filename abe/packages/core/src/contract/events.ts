@@ -208,11 +208,17 @@ export const EVENTS = {
   /**
    * A card's launch was asked (`factory run`, `session launch`), from any screen or the CLI: it is
    * Launching on every screen on the card until its session is listed. `repo` is the checkout it
-   * was launched from (`--repo`'s folder), or the GitHub repo typed in its place.
+   * was launched from (`--repo`'s folder), or the GitHub repo typed in its place. Said again with
+   * `note` while it waits quietly on a sign-in serve started (`SSO · finish in Chrome (work)`),
+   * the card's word until it is said without.
    */
   'launch.started': event({
-    data: z.object({ card: z.number().int().positive(), repo: z.string() }),
-    text: (d) => `AB#${d.card} from ${d.repo}`,
+    data: z.object({
+      card: z.number().int().positive(),
+      repo: z.string(),
+      note: z.string().optional(),
+    }),
+    text: (d) => `AB#${d.card} from ${d.repo}${d.note === undefined ? '' : ` · ${d.note}`}`,
   }),
   /**
    * That launch answered: its `session`, listed soon; or none and why (`refused`), so the card is

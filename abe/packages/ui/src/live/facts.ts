@@ -91,8 +91,11 @@ export type ReadState = {
   answers: number;
 };
 
-/** A launch heard going (`launch.started`), and its session once it answered. */
-export type LaunchHeard = { repo: string; session: string | null };
+/**
+ * A launch heard going (`launch.started`), its session once it answered, and while it waits on a
+ * sign-in serve started its quiet line (`SSO · finish in Chrome (work)`).
+ */
+export type LaunchHeard = { repo: string; session: string | null; note?: string };
 
 /** What every screen is handed: the same facts at the same moment. */
 export type Facts = {
@@ -489,7 +492,16 @@ const onEvent = (s: LiveState, event: Event): Out => {
       const d = event.data;
 
       return {
-        state: moved(s, { launches: { ...f.launches, [d.card]: { repo: d.repo, session: null } } }),
+        state: moved(s, {
+          launches: {
+            ...f.launches,
+            [d.card]: {
+              repo: d.repo,
+              session: null,
+              ...(d.note === undefined ? {} : { note: d.note }),
+            },
+          },
+        }),
         commands: [],
       };
     }

@@ -1259,6 +1259,48 @@ describe('a launch runs one factory run, from the shown project', () => {
       },
     ],
     [
+      'waiting on a sign-in serve started: its line on the card, Launching… again once it ends',
+      {
+        steps: [
+          [
+            [
+              eventInput({
+                type: 'launch.started',
+                data: { card: 4, repo: ROOT, note: 'SSO · finish in Chrome (work)' },
+              }),
+            ],
+            {
+              nodes: {
+                'card:4': {
+                  rail: {
+                    segments: ['todo', 'todo', 'todo', 'todo', 'todo'],
+                    glyph: '●',
+                    word: 'SSO · finish in Chrome (work)',
+                    state: 'starting',
+                  },
+                },
+              },
+            },
+          ],
+          [
+            [eventInput({ type: 'launch.started', data: { card: 4, repo: ROOT } })],
+            {
+              nodes: {
+                'card:4': {
+                  rail: {
+                    segments: ['todo', 'todo', 'todo', 'todo', 'todo'],
+                    glyph: '●',
+                    word: 'Launching…',
+                    state: 'starting',
+                  },
+                },
+              },
+            },
+          ],
+        ],
+      },
+    ],
+    [
       'a double launch launches once',
       {
         steps: [

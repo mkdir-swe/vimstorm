@@ -18,6 +18,8 @@ import {
   type ServeData,
   SOCKET_MOUNT,
   PERSONAL_ENV_NAMES,
+  SIGN_IN_OPENER,
+  signInOpenerScript,
   withPersonalEnv,
 } from '@abe/core';
 import { basename, dirname, join } from 'node:path';
@@ -48,6 +50,8 @@ import {
   directDevtools,
   localExec,
   macChrome,
+  macSignInTools,
+  writeSignInOpener,
   profileStoreFrom,
   execIn,
   ghLayerPullsFrom,
@@ -196,6 +200,23 @@ const logs = (): Pick<ServeOptions, 'logs'> => {
 
 /** Where the login tools keep their logins: the person's `HOME`. */
 const home = env.HOME ?? homedir();
+
+/** Abe's opener (`$BROWSER`), beside the `abe` a session runs; what opens a URL by default. */
+const opener = join(where.stateDir, 'bin', SIGN_IN_OPENER);
+const DEFAULT_BROWSER = ['/usr/bin/open'];
+
+/**
+ * A Mac login's browser step through Abe's opener, so its page opens in the browser profile
+ * `login` maps to (`browser.logins`): the opener written first, as serve writes it.
+ */
+const signInOpener = (login: string): Record<string, string> => {
+  writeSignInOpener(
+    opener,
+    signInOpenerScript({ self: selfArgv([]), socket: where.socket, fallback: DEFAULT_BROWSER }),
+  );
+
+  return { BROWSER: opener, ABE_SIGN_IN: login };
+};
 
 /**
  * The person's logins: `$ABE_LOGINS_SECRET` names their secret (the box's service sets it;
@@ -552,6 +573,18 @@ const foreground = async (json: boolean): Promise<number> => {
             },
           }
         : {}),
+      // A sign-in's page in its login's browser profile (`$BROWSER` Abe's opener): the Mac's.
+      ...(onBox === undefined
+        ? {
+            signIns: {
+              opener,
+              self: selfArgv([]),
+              defaultBrowser: DEFAULT_BROWSER,
+              env,
+              tools: macSignInTools(env),
+            },
+          }
+        : {}),
       // Browser profiles' sign-ins: your secrets beside the logins; Chrome on the Mac only.
       browserProfiles: {
         store: profileStoreFrom(env),
@@ -725,6 +758,7 @@ const main = async (): Promise<number> => {
               now: () => Date.now(),
               ...(folder === undefined ? {} : { azureConfigDir: folder }),
               boxProfile: boxProfileIn(process.cwd()),
+              opener: signInOpener,
             })(tenant);
           },
           macAwsLogin: (profile: string) =>
@@ -732,9 +766,14 @@ const main = async (): Promise<number> => {
               env: personalEnv(),
               now: () => Date.now(),
               boxProfile: boxProfileIn(process.cwd()),
+              opener: signInOpener,
             })(profile),
           macToolLogin: (tool: 'github' | 'claude') =>
-            macToolLogin({ env: personalEnv(), boxProfile: boxProfileIn(process.cwd()) })(tool),
+            macToolLogin({
+              env: personalEnv(),
+              boxProfile: boxProfileIn(process.cwd()),
+              opener: signInOpener,
+            })(tool),
         }),
     // a person at a terminal is told what a slow answer waits on; a script or an agent is not
     ...(process.stderr.isTTY ? { slow: (line: string) => void process.stderr.write(line) } : {}),

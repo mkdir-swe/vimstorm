@@ -1703,6 +1703,16 @@ export const FactoryRunData = z.object({
   made: z.array(MadeKept).optional(),
   /** Every run of its checks, each result's output cut to its tail; absent: none kept. */
   checks: z.array(ChecksKept).optional(),
+  /**
+   * The sign-in serve started for it that it waits on quietly (`SSO · finish in Chrome (work)`),
+   * its card's word meanwhile; null or absent: none. Never kept: a serve started again has none.
+   */
+  signingIn: z.string().nullable().optional(),
+  /**
+   * The login (`aws:<sso-session>`, `az`) whose sign-in its Needs you waits on, past the wait:
+   * Sign in again (`abe login again <login>`) starts it anew; null or absent: none. Never kept.
+   */
+  signInAgain: z.string().nullable().optional(),
 });
 export type FactoryRunData = z.infer<typeof FactoryRunData>;
 
@@ -2015,6 +2025,10 @@ export const FactoryStageEvent = z.object({
    * holding the run shows them, not the ones of an earlier wait; absent from a box's older serve.
    */
   options: z.array(z.string()).optional(),
+  /** The sign-in it waits on quietly (`FactoryRunData.signingIn`); absent: unchanged. */
+  signingIn: z.string().nullable().optional(),
+  /** The login its Needs you's Sign in again starts (`FactoryRunData.signInAgain`). */
+  signInAgain: z.string().nullable().optional(),
 });
 export type FactoryStageEvent = z.infer<typeof FactoryStageEvent>;
 

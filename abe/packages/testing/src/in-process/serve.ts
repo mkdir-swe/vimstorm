@@ -176,6 +176,8 @@ export type ScenarioOptions = {
   logs?: ServeOptions['logs'];
   /** Starts serve without the Layers' files, so it refuses `abe settings`. */
   noSettings?: true;
+  /** serve's own environment as started (`$AWS_CONFIG_FILE`: your aws config); none by default. */
+  environment?: ServeOptions['environment'];
   /**
    * How `abe tools check` runs a tool's check (`fakeToolProbe`). None by default, so serve refuses
    * it.
@@ -200,6 +202,10 @@ export type ScenarioOptions = {
   compose?: Compose;
   /** Browser profiles' stored sign-ins and the Mac's Chrome. None by default. */
   browserProfiles?: ServeOptions['browserProfiles'];
+  /** The Mac's sign-ins: Abe's opener, the default browser, the tools (fakes). None by default. */
+  signIns?: ServeOptions['signIns'];
+  /** A run's expired login signed in by serve: its wait and look (`refresh.ts`). Serve's own by default. */
+  loginRefresh?: ServeOptions['loginRefresh'];
   /** The Mac's boxes on EC2 and its link to them, as fakes. None by default. */
   cloud?: ServeOptions['cloud'];
   /** Your AWS on another profile a checkout names, and serve's own profile. None by default. */
@@ -382,6 +388,7 @@ export const scenario = async (o: ScenarioOptions = {}): Promise<ServeScenario> 
     localMerge: localMerge({ env }),
     ...(o.ring === undefined ? {} : { ring: o.ring }),
     ...(o.noSettings === true ? {} : { settings: settingsPlaces(env, state.dir) }),
+    ...(o.environment === undefined ? {} : { environment: o.environment }),
     ...(o.sessions === undefined
       ? {}
       : {
@@ -442,6 +449,8 @@ export const scenario = async (o: ScenarioOptions = {}): Promise<ServeScenario> 
     install: o.install ?? installFakes({ env, dir: state.dir }),
     ...(o.cardsNeedInstall === undefined ? {} : { cardsNeedInstall: true }),
     ...(o.browserProfiles === undefined ? {} : { browserProfiles: o.browserProfiles }),
+    ...(o.signIns === undefined ? {} : { signIns: o.signIns }),
+    ...(o.loginRefresh === undefined ? {} : { loginRefresh: o.loginRefresh }),
     ...(o.cloud === undefined ? {} : { cloud: o.cloud }),
     ...(o.awsAs === undefined ? {} : { awsAs: o.awsAs }),
     ...(o.boxProfile === undefined ? {} : { boxProfile: o.boxProfile }),

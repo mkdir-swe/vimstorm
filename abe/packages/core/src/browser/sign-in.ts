@@ -8,6 +8,7 @@
  * `aws:<profile>`), `az`, `github`, `source:<source id>`. The run browser stays `browser.default`.
  */
 import { z } from 'zod';
+import { macAwsLoginArgv, macAzLoginArgv } from '../logins';
 import { ProfileName } from './browser-profiles';
 
 /** How long a run waits quietly for a sign-in it started before it goes to Needs you. */
@@ -140,4 +141,65 @@ export const loginOfCommand = (
   if (hasRun(names, ['gh', 'auth', 'login'])) return 'github';
 
   return null;
+};
+
+/**
+ * Abe's opener, the one executable `$BROWSER` names (Python's webbrowser, az and gh hand it the
+ * URL as its one argument and take no arguments of their own): in serve's `bin`, beside the `abe`
+ * a session runs, so a sandboxed session may run it too.
+ */
+export const SIGN_IN_OPENER = 'abe-sign-in';
+
+/** How long a sign-in tool serve started may wait on its browser step before it is stopped. */
+export const SIGN_IN_TOOL_MS = 15 * 60_000;
+
+/** A word for `/bin/sh`, single-quoted: nothing in it expanded. */
+const shellWord = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
+
+/**
+ * The opener's script: `abe login browser <url> --pid <the tool>` (its parent: the tool whose
+ * login it is, read by serve), with the login Abe started it for (`$ABE_SIGN_IN`) and the shell's
+ * `$AWS_PROFILE`; on `socket` unless the caller has its own (a session's). Abe not answering: the
+ * page in the default browser (`fallback <url>`), never lost.
+ */
+export const signInOpenerScript = (o: {
+  self: readonly string[];
+  socket: string;
+  fallback: readonly string[];
+}): string =>
+  [
+    '#!/bin/sh',
+    "# Abe's opener ($BROWSER): a sign-in's page in its login's browser profile.",
+    'url=$1',
+    'pid=$PPID',
+    `[ -n "$ABE_SOCKET" ] || ABE_SOCKET=${shellWord(o.socket)}`,
+    'export ABE_SOCKET',
+    'set -- login browser "$url" --pid "$pid"',
+    '[ -n "$ABE_SIGN_IN" ] && set -- "$@" --login "$ABE_SIGN_IN"',
+    '[ -n "$AWS_PROFILE" ] && set -- "$@" --aws-profile "$AWS_PROFILE"',
+    `${o.self.map(shellWord).join(' ')} "$@" && exit 0`,
+    `exec ${o.fallback.map(shellWord).join(' ')} "$url"`,
+    '',
+  ].join('\n');
+
+/**
+ * The command that signs `login` in by itself, its browser step through `$BROWSER`: aws's SSO
+ * login for `awsProfile` when named, else for the login's session (a legacy profile's own name);
+ * az's browser login. Null: Abe runs no sign-in of its own for it (GitHub, a source, an aws login
+ * the config does not name).
+ */
+export const loginSignInArgv = (
+  login: LoginId,
+  o: { awsConfig: string; awsProfile?: string | undefined; tenant?: string | undefined },
+): readonly string[] | null => {
+  if (login === 'az') return macAzLoginArgv(o.tenant);
+  if (!login.startsWith('aws:')) return null;
+  if (o.awsProfile !== undefined) return macAwsLoginArgv(o.awsProfile);
+  const found = awsSsoLogins(o.awsConfig).find((l) => l.id === login);
+
+  if (found === undefined) return null;
+  if (found.session !== null) return ['aws', 'sso', 'login', '--sso-session', found.session];
+  const [profile] = found.profiles;
+
+  return profile === undefined ? null : macAwsLoginArgv(profile);
 };

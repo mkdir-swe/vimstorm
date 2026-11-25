@@ -147,7 +147,7 @@ import {
 export { cardOfBranch };
 
 /** A launch on a card heard going: the checkout it was asked from, and its session once answered. */
-type LaunchHeard = { repo: string; session: string | null };
+type LaunchHeard = { repo: string; session: string | null; note?: string };
 
 export type PinnedState = {
   /** Retry runs and Reopens asked, their argv until answered (`launch-short.ts`, #9). */
@@ -2313,7 +2313,7 @@ const noSession = (s: PinnedState, card: number, starting = launchHeard(s, card)
                   ? {
                       state: look === undefined ? 'starting' : shownState(look),
                       glyph: '●',
-                      word: look?.word ?? LAUNCHING,
+                      word: look?.word ?? s.launchesHeard?.[card]?.note ?? LAUNCHING,
                     }
                   : { state: 'idle', glyph: '○', word: 'no session' }),
               },

@@ -827,6 +827,26 @@ describe("a Factory run's Needs you", () => {
     });
   });
 
+  test('a sign-in past its wait: 1 Sign in again starts it anew, the card stays until it lands', () => {
+    const late = { ...RUN, stage: 'checks' as const, signInAgain: 'aws:shop' };
+    const c = cardsRun(NO_CARDS, late, live);
+
+    expect(needsYouCard(late, live)).toMatchObject({
+      why: 'The run waits in Checks until the sign-in lands, then goes on by itself',
+      options: [
+        { n: 1, label: 'Sign in again', recommended: true },
+        { n: 2, label: 'Open workspace' },
+        { n: 3, label: 'End the run…', letter: 'e' },
+      ],
+    });
+    // the same Needs you once its sign-in went late: Sign in again in place of Done, continue
+    expect(cardsRun(open, late, live).needsYou?.again).toEqual(['login', 'again', 'aws:shop']);
+    const picked = keys(c, '1');
+
+    expect(argvs(picked.commands)).toEqual([['login', 'again', 'aws:shop']]);
+    expect(picked.cards.needsYou?.id).toBe(c.needsYou?.id);
+  });
+
   test('at verify it names Verify, its own step, not the rail stage it lights (Review)', () => {
     expect(needsYouCard({ ...RUN, stage: 'verify' }, live)?.why).toBe(
       'The run waits in Verify until you answer',
