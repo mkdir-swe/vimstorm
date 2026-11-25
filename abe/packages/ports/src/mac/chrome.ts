@@ -4,7 +4,8 @@
  * --remote-debugging-port=0 …`, which hands Chrome to launchd; Chrome picks the debugging port
  * and writes it first in the folder's `DevToolsActivePort`. A second start on a running folder
  * opens its URLs there; `front` raises the running one (its first tab activated through DevTools)
- * instead of a second window. Its sign-ins are read through DevTools (`readSignIns`).
+ * instead of a second window. Its sign-ins are read through DevTools (`readSignIns`); a folder
+ * no Chrome is open on is read by a headless Chrome started on it for the read, quit after.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
@@ -14,6 +15,9 @@ import { z } from 'zod';
 import { readSignIns } from './browser-devtools';
 
 const MAC_APP = '/Applications/Google Chrome.app';
+/** Chrome itself: a folder's read runs it headless here, never handed to launchd. */
+const MAC_BINARY: readonly string[] = [`${MAC_APP}/Contents/MacOS/Google Chrome`];
+const HEADLESS: readonly string[] = ['--headless=new', 'about:blank'];
 const OPEN: readonly string[] = ['open', '-n', '-a', MAC_APP, '--args'];
 const FLAGS: readonly string[] = [
   '--remote-debugging-port=0',
@@ -28,6 +32,8 @@ export type ChromeOptions = {
   command?: readonly string[];
   /** Chrome in front; otherwise `-g` after `open -n` keeps it behind the window in front. */
   front?: boolean;
+  /** What runs Chrome for a folder's headless read, before its flags (default Chrome's binary). */
+  headless?: readonly string[];
 };
 
 /** The command that starts the Chrome of `dir`, or hands `urls` to the one running on it. */
@@ -153,5 +159,44 @@ export const macChrome = (
         : fail(`${argv.slice(0, 4).join(' ')} did not start`);
     },
     read: readSignIns,
+    readFolder: async (dir) => {
+      if (!existsSync(dir)) return fail(`${dir} is no Chrome folder`);
+      const open = await answering(dir);
+
+      // yours open on it: its cookies, no tab opened in your window
+      if (open !== undefined) return readSignIns(open, { cookiesOnly: true });
+      rmSync(join(dir, 'DevToolsActivePort'), { force: true });
+      const [bin, ...args] = [
+        ...(o.headless ?? MAC_BINARY),
+        `--user-data-dir=${dir}`,
+        ...FLAGS,
+        ...HEADLESS,
+      ];
+
+      if (bin === undefined) return fail('no Chrome to read with');
+      let child: ReturnType<typeof Bun.spawn>;
+
+      try {
+        child = Bun.spawn([bin, ...args], { stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' });
+      } catch {
+        return fail(`${bin} did not start`);
+      }
+      try {
+        for (let waited = 0; waited < startMs; waited += pollMs) {
+          const endpoint = await answering(dir);
+
+          if (endpoint !== undefined) return await readSignIns(endpoint);
+          if (child.exitCode !== null) break;
+          await Bun.sleep(pollMs);
+        }
+
+        return fail(`Chrome did not start headless for ${dir}`);
+      } finally {
+        child.kill('SIGTERM');
+        await Promise.race([child.exited, Bun.sleep(5_000)]);
+        if (child.exitCode === null) child.kill('SIGKILL');
+        rmSync(join(dir, 'DevToolsActivePort'), { force: true });
+      }
+    },
   };
 };

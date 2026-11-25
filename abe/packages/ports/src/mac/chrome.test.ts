@@ -191,6 +191,29 @@ describe('macChrome', () => {
     expect(seen.activated).toHaveLength(1);
   });
 
+  test('a folder no Chrome is open on: read by a headless one started for it, quit after', async () => {
+    const dir = temp();
+    const preload = join(temp(), 'state.json');
+
+    writeFileSync(preload, JSON.stringify({ cookies: COOKIES, localStorage: {} }));
+    const chrome = macChrome({
+      headless: [...fakeChromiumArgv(), `--fake-state=${preload}`],
+      startMs: 10_000,
+      pollMs: 50,
+    });
+    const read = await chrome.readFolder(dir);
+
+    if (!read.ok) throw new Error(read.error.message);
+    expect(read.data.cookies).toEqual(COOKIES);
+    // gone once read: no Chrome left on the folder, nor its port file
+    expect(await chrome.running(dir)).toBeUndefined();
+    expect(existsSync(join(dir, 'DevToolsActivePort'))).toBe(false);
+    expect(await chrome.readFolder(join(dir, 'none'))).toMatchObject({
+      ok: false,
+      error: { code: 'chrome-failed' },
+    });
+  });
+
   test('a Chrome that never answers is chrome-failed; a stale DevToolsActivePort is removed', async () => {
     const dir = temp();
 

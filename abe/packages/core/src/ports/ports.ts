@@ -1013,15 +1013,25 @@ export type Chrome = {
    * empty), cheap enough to read every few seconds.
    */
   read: (endpoint: string, o?: { cookiesOnly?: boolean }) => Promise<Answered<SignIns>>;
+  /**
+   * The sign-ins Chrome keeps in `dir` with none of yours open on it: a headless Chrome started
+   * on the folder for the read (its cookies, their origins' local storage), quit after. The one
+   * open on it is read instead, its cookies alone (never a tab opened in your window).
+   */
+  readFolder: (dir: string) => Promise<Answered<SignIns>>;
 };
 
-/** A profile's stored sign-ins: its secret and when it was last written. */
+/**
+ * A profile's stored sign-ins: its secret (on this Mac: the file they are kept in) and when it
+ * was last written.
+ */
 export type StoredProfile = { name: string; secret: string; storedAt: string };
 
 /**
- * Your browser profiles' sign-ins (#103), one secret each beside your logins in the tooling
- * account (`abe/<person>/browser/<name>`). A value goes in on stdin and comes out whole; never
- * on a command line, in a reply, an event or a log.
+ * Your browser profiles' sign-ins (#103): on this Mac beside each profile's Chrome folder
+ * (`localProfileStore`); with boxes on, also one secret each beside your logins in the tooling
+ * account (`abe/<person>/browser/<name>`), what a box restores. A value goes in on stdin and
+ * comes out whole; never on a command line, in a reply, an event or a log.
  */
 export type ProfileStore = {
   /** Every profile of yours with something stored. */
@@ -1034,6 +1044,18 @@ export type ProfileStore = {
   write: (name: string, text: string) => Promise<Answered<{ secret: string }>>;
   /** Deletes its secret (gone already counts). */
   remove: (name: string) => Promise<Answered<null>>;
+};
+
+/**
+ * Your sign-ins where a command runs (`where`: its checkout; none: serve's own, this machine's
+ * Layers). On the Mac they live here; with boxes on there, your secrets hold a copy a box restores.
+ * A box's serve: its secrets, both.
+ */
+export type SignInStores = {
+  /** What a local launch reads and Abe writes at `where`: this Mac's, your secrets too with boxes on. */
+  at: (where: string | undefined) => ProfileStore | undefined;
+  /** What a box launched from `where` restores; none: boxes are off there. */
+  boxes: (where: string | undefined) => ProfileStore | undefined;
 };
 
 /** One object in the org store: its key and size in bytes. */
