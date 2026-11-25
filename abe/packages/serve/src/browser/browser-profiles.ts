@@ -7,14 +7,26 @@
  * into your secret `abe/<person>/browser/<name>` (the value on stdin only), which a box restores;
  * a Chrome opened (or found open) is watched and stored on its own when it closes (`profile-watch`).
  */
-import { existsSync, lstatSync, readdirSync, renameSync, rmSync, symlinkSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   agoText,
   BrowserProfile,
   type BrowserListData,
   type Chrome,
+  type ChromeCopies,
+  type ChromeCopy,
   type ChromeFolder,
+  COPY_FILE,
+  copyPurpose,
   isPageUrl,
   runProfile,
   type Clock,
@@ -27,6 +39,8 @@ import {
   ProfileName,
   type ProfileStore,
   putEntry,
+  readCopy,
+  realProfiles,
   refused,
   type SettingKey,
   sourcedProfiles,
@@ -36,7 +50,7 @@ import {
 import { readYamlFile, runOwn, type SettingsPlaces, writeYamlFile } from '@abe/ports';
 import { z } from 'zod';
 import { loadSettings, type SettingsCtx, type SettingsService } from '../layer/settings';
-import { type ProfileWatch, storeSignIns } from './profile-watch';
+import { NOT_SET_UP, type ProfileWatch, storeSignIns } from './profile-watch';
 
 /** `<config>/chrome`: the Mac's Chrome folders, one per profile (1.0's place). */
 export const chromeRoot = (places: SettingsPlaces): string => join(places.configDir, 'chrome');
@@ -61,6 +75,15 @@ export const chromeRunning: ChromeRunning = async (dir) => {
 };
 
 const Profiles = z.array(BrowserProfile);
+
+/** Where the Chrome folder `dir` was copied from (`abe browser copy`); `null`: not a copy. */
+const copyOf = (dir: string): ChromeCopy | null => {
+  try {
+    return readCopy(readFileSync(join(dir, COPY_FILE), 'utf8'));
+  } catch {
+    return null;
+  }
+};
 
 /** Your Layer's own file and its two browser keys, as written there. */
 const yours = (places: SettingsPlaces) => {
@@ -185,6 +208,9 @@ const listOf = async (
       : { open: (name: string) => open.has(name) }),
     ...(live.watch === undefined ? {} : { failed: live.watch.failed }),
     ...(clock === undefined ? {} : { ago: (at: string) => agoText(at, clock.now()) }),
+    ...(folders === null
+      ? {}
+      : { copied: (name: string) => copyOf(join(chromeRoot(places), name)) }),
   });
 };
 
@@ -213,6 +239,8 @@ export type BrowserStoreCtx = SettingsCtx & {
     chrome: Chrome | undefined;
     /** The open profiles' Chromes, stored on their own when they close; none on a box. */
     profileWatch?: ProfileWatch | undefined;
+    /** Your real Chrome's profiles, to copy into a profile's folder; none on a box. */
+    chromeCopies?: ChromeCopies | undefined;
     onBox: boolean;
     clock: Clock;
   };
@@ -363,7 +391,129 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
     return { ok: true, data: { dir: join(chromeRoot(b.places), name), chrome: ctx.serve.chrome } };
   };
 
+  /** Your real Chrome's profiles, or why they cannot be read (none on a box). */
+  const realOf = (ctx: Ctx) => {
+    const copies = ctx.serve.onBox ? undefined : ctx.serve.chromeCopies;
+
+    if (copies === undefined) return undefined;
+    const text = copies.localState();
+
+    if (text === undefined) return { copies, read: { ok: true as const, profiles: [] } };
+
+    return { copies, read: realProfiles(text) };
+  };
+
   return {
+    'browser chrome-profiles': async (_, ctx) => {
+      const real = realOf(ctx);
+
+      if (real === undefined) return { ok: true, data: { folder: null, profiles: [] } };
+      if (!real.read.ok) return refused('chrome-unreadable', real.read.message);
+      const b = await begin(ctx);
+      const copies = b?.list.profiles ?? [];
+
+      return {
+        ok: true,
+        data: {
+          folder: real.copies.folder,
+          profiles: real.read.profiles.map((p) => ({
+            ...p,
+            copies: copies.filter((c) => c.copied?.from === p.dir).map((c) => c.name),
+          })),
+        },
+      };
+    },
+    'browser copy': async (args, ctx) => {
+      const real = realOf(ctx);
+
+      if (real === undefined)
+        return refused('mac-only', 'a copy is of your Chrome on this Mac: copy it locally');
+      if (!real.read.ok) return refused('chrome-unreadable', real.read.message);
+      const b = await begin(ctx);
+
+      if (b === undefined) return noSettings();
+      const bad = badName(args.name);
+
+      if (bad !== undefined) return bad;
+      const source = real.read.profiles.find((p) => p.dir === args.from);
+
+      if (source === undefined)
+        return refused(
+          'no-chrome-profile',
+          `${args.from} is no Chrome profile here: ${real.read.profiles.map((p) => p.dir).join(', ') || 'none'}`,
+        );
+      const dir = join(chromeRoot(b.places), args.name);
+      const listed = b.list.profiles.some((p) => p.name === args.name);
+
+      if (!args.again && (listed || existsSync(dir)))
+        return refused(
+          'profile-exists',
+          `${args.name} is a profile already: --again replaces its copy`,
+        );
+      const open =
+        existsSync(dir) &&
+        ((await ctx.serve.chrome?.running(dir)) !== undefined || (await running(dir)));
+
+      if (open)
+        return refused(
+          'chrome-running',
+          `${args.name}'s Chrome is open: close it, then copy again`,
+        );
+      const record = {
+        from: source.dir,
+        name: source.name,
+        user: source.user,
+        at: new Date(ctx.serve.clock.now()).toISOString(),
+      };
+      const copied = await real.copies.copy({ from: source.dir, to: dir, record });
+
+      if (!copied.ok) return refused(copied.error.code, copied.error.message);
+      const typed = args.purpose?.trim() ?? '';
+      const purpose = typed === '' ? undefined : typed;
+      const mine = b.own.profiles.some((p) => p.name === args.name);
+
+      if (!listed)
+        write(b.own, {
+          profiles: [
+            ...b.own.profiles,
+            { name: args.name, purpose: purpose ?? copyPurpose(source) },
+          ],
+        });
+      else if (mine && purpose !== undefined)
+        write(b.own, {
+          profiles: b.own.profiles.map((p) => (p.name === args.name ? { ...p, purpose } : p)),
+        });
+      const store = ctx.serve.profileStore;
+      const written =
+        store === undefined
+          ? undefined
+          : await storeSignIns(store, args.name, copied.data.signIns, ctx.serve.clock.now());
+      const stored = (() => {
+        if (written === undefined || (!written.ok && NOT_SET_UP.has(written.error.code)))
+          return null;
+
+        return written.ok
+          ? `stored in ${written.data.secret}`
+          : `not stored: ${written.error.message}`;
+      })();
+      const cookies = copied.data.cookies;
+      const said = [
+        `copied ${source.dir} (${source.name}) into ${args.name}`,
+        cookies === 0
+          ? `no cookies carried over: sign in once in it (abe browser open ${args.name})`
+          : `${String(cookies)} cookies`,
+        stored ?? 'its sign-ins are kept in its folder',
+      ].join(' · ');
+      const answered = await done(b, ctx, said);
+
+      return {
+        ok: true,
+        data: {
+          ...answered.data,
+          copy: { name: args.name, folder: dir, copied: record, cookies, stored },
+        },
+      };
+    },
     'browser list': async (_, ctx) => {
       const b = await begin(ctx);
 

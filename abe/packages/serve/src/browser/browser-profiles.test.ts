@@ -17,10 +17,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  BrowserCopyData,
   BrowserListData,
   BrowserOpenData,
   BrowserStoreData,
   BrowserWriteData,
+  ChromeProfilesData,
   readEnvelope,
   type Reply,
   StorageState,
@@ -28,6 +30,8 @@ import {
 import {
   fakeChrome,
   type FakeChrome,
+  fakeChromeCopies,
+  type FakeChromeCopies,
   fakeProfileStore,
   type FakeProfileStore,
   cli,
@@ -89,6 +93,30 @@ describe('abe browser list', () => {
 
       expect(r.exit).toBe(0);
       expect(r.doc.ok && names(r.doc.data)).toEqual(['default:built-in*']);
+    } finally {
+      await abe.close();
+    }
+  });
+
+  // the CLI contract of the copies: a HOME with no Chrome lists none and copies nothing
+  test('chrome-profiles and copy where there is no Chrome', async () => {
+    const abe = cli();
+
+    try {
+      const listed = await abe.json(ChromeProfilesData, 'browser', 'chrome-profiles');
+
+      expect(listed.exit).toBe(0);
+      expect(listed.doc.ok && listed.doc.data.profiles).toEqual([]);
+      const copied = await abe.json(
+        BrowserCopyData,
+        'browser',
+        'copy',
+        '--from=Default',
+        '--name=mine',
+      );
+
+      expect(copied.exit).toBe(1);
+      expect(copied.doc).toMatchObject({ ok: false, error: { code: 'no-chrome-profile' } });
     } finally {
       await abe.close();
     }
@@ -202,6 +230,17 @@ describe('your profiles', () => {
  * `abe browser open|store` (#103 S3) on the Mac's `serve`: a fake Chrome on the profile's folder
  * (what DevTools would read there) and a fake store of your sign-ins.
  */
+/** Chrome's own `Local State`: three profiles, folder → name and account. */
+const LOCAL_STATE = JSON.stringify({
+  profile: {
+    info_cache: {
+      Default: { name: 'Ada', user_name: 'ada@example.test' },
+      'Profile 2': { name: 'stena_user', user_name: '' },
+      'Profile 3': { name: 'admin_stena_user', user_name: '' },
+    },
+  },
+});
+
 describe('signing in and storing it', () => {
   const PROFILES =
     'browser:\n  profiles:\n    - { name: work, purpose: app user }\n    - { name: po, purpose: product owner }\n';
@@ -231,6 +270,7 @@ describe('signing in and storing it', () => {
     s: ServeScenario;
     chrome: FakeChrome;
     store: FakeProfileStore;
+    copies: FakeChromeCopies;
     config: string;
   };
 
@@ -242,14 +282,20 @@ describe('signing in and storing it', () => {
     writeFileSync(join(config, 'settings.yaml'), PROFILES);
     const chrome = fakeChrome();
     const store = fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z');
+    const copies = fakeChromeCopies(LOCAL_STATE);
     const s = await scenario({
       state,
       ...(o.box === undefined ? {} : { box: o.box }),
       // the watch reads only where a test asks for it
-      browserProfiles: { ...(o.noStore ? {} : { store }), chrome, watchMs: o.watchMs ?? 3_600_000 },
+      browserProfiles: {
+        ...(o.noStore ? {} : { store }),
+        chrome,
+        copies,
+        watchMs: o.watchMs ?? 3_600_000,
+      },
     });
 
-    return { s, chrome, store, config, [Symbol.asyncDispose]: () => s.close() };
+    return { s, chrome, store, copies, config, [Symbol.asyncDispose]: () => s.close() };
   };
 
   const doc = <T extends z.ZodType>(schema: T, reply: Reply) =>
@@ -357,6 +403,132 @@ describe('signing in and storing it', () => {
       ok: false,
       error: { code: 'mac-only' },
     });
+  });
+
+  test('copy: a real Chrome profile becomes a profile of yours, said with where from and when', async () => {
+    await using m = await mac();
+    const { s, copies, store, config } = m;
+
+    copies.signIns = SIGN_INS;
+    const real = doc(ChromeProfilesData, await s.request('browser', 'chrome-profiles', '--json'));
+
+    expect(real.ok && real.data.profiles.map((p) => [p.dir, p.name, p.user])).toEqual([
+      ['Default', 'Ada', 'ada@example.test'],
+      ['Profile 2', 'stena_user', null],
+      ['Profile 3', 'admin_stena_user', null],
+    ]);
+    const reply = await s.request('browser', 'copy', '--from=Profile 3', '--name=admin', '--json');
+    const r = doc(BrowserCopyData, reply);
+    const dir = join(config, 'chrome', 'admin');
+
+    expect(reply.stdout).not.toContain('never-printed');
+    expect(r).toMatchObject({
+      ok: true,
+      data: {
+        done: 'copied Profile 3 (admin_stena_user) into admin · 1 cookies · stored in abe/ada/browser/admin',
+        copy: {
+          name: 'admin',
+          folder: dir,
+          copied: { from: 'Profile 3', name: 'admin_stena_user', user: null },
+          cookies: 1,
+        },
+      },
+    });
+    expect(copies.copied).toEqual([{ from: 'Profile 3', to: dir }]);
+    expect(store.writes.map((w) => w.name)).toEqual(['admin']);
+    expect(readFileSync(join(config, 'settings.yaml'), 'utf8')).toContain(
+      'name: admin\n      purpose: copy of admin_stena_user',
+    );
+    const list = doc(BrowserListData, await s.request('browser', 'list', '--json'));
+
+    expect(list.ok && list.data.profiles.find((p) => p.name === 'admin')?.copied).toMatchObject({
+      from: 'Profile 3',
+      name: 'admin_stena_user',
+    });
+    const again = doc(ChromeProfilesData, await s.request('browser', 'chrome-profiles', '--json'));
+
+    expect(again.ok && again.data.profiles.map((p) => p.copies)).toEqual([[], [], ['admin']]);
+  });
+
+  test.each<{ name: string; argv: string[]; code: string; before?: (m: Mac) => void }>([
+    {
+      name: 'no such Chrome profile',
+      argv: ['--from=Profile 9', '--name=x'],
+      code: 'no-chrome-profile',
+    },
+    { name: 'a bad name', argv: ['--from=Default', '--name=Bad_Name'], code: 'bad-profile-name' },
+    {
+      name: 'a profile there already, no --again',
+      argv: ['--from=Default', '--name=work'],
+      code: 'profile-exists',
+    },
+    {
+      name: 'again while its Chrome is open',
+      argv: ['--from=Default', '--name=work', '--again'],
+      code: 'chrome-running',
+      before: (m) => {
+        const dir = join(m.config, 'chrome', 'work');
+
+        mkdirSync(dir, { recursive: true });
+        m.chrome.runningOn.add(dir);
+      },
+    },
+    {
+      name: 'the copy failed: nothing added',
+      argv: ['--from=Default', '--name=ada'],
+      code: 'copy-failed',
+      before: (m) => {
+        m.copies.fail = { code: 'copy-failed', message: 'Cookies changed while it was copied' };
+      },
+    },
+    {
+      name: "no Chrome's Local State to read",
+      argv: ['--from=Default', '--name=ada'],
+      code: 'chrome-unreadable',
+      before: (m) => {
+        m.copies.state = '{';
+      },
+    },
+  ])('copy refused: $name', async ({ argv, code, before }) => {
+    await using m = await mac();
+
+    before?.(m);
+    const r = doc(BrowserCopyData, await m.s.request('browser', 'copy', ...argv, '--json'));
+
+    expect(r).toMatchObject({ ok: false, error: { code } });
+    expect(m.store.writes).toEqual([]);
+    expect(readFileSync(join(m.config, 'settings.yaml'), 'utf8')).toBe(PROFILES);
+  });
+
+  test('copy again replaces the copy, keeps the profile; a box has no copies', async () => {
+    await using m = await mac({ noStore: true });
+    const first = doc(
+      BrowserCopyData,
+      await m.s.request('browser', 'copy', '--from=Profile 2', '--name=work', '--again', '--json'),
+    );
+
+    expect(first).toMatchObject({
+      ok: true,
+      data: {
+        done: 'copied Profile 2 (stena_user) into work · no cookies carried over: sign in once in it (abe browser open work) · its sign-ins are kept in its folder',
+        copy: { stored: null },
+      },
+    });
+    expect(readFileSync(join(m.config, 'settings.yaml'), 'utf8')).toBe(PROFILES);
+    await using box = await mac({ box: true });
+
+    expect(
+      doc(ChromeProfilesData, await box.s.request('browser', 'chrome-profiles', '--json')),
+    ).toEqual({
+      ok: true,
+      data: { folder: null, profiles: [] },
+    });
+    expect(
+      doc(
+        BrowserCopyData,
+        await box.s.request('browser', 'copy', '--from=Default', '--name=x', '--json'),
+      ),
+    ).toMatchObject({ ok: false, error: { code: 'mac-only' } });
   });
 
   test('rename moves the stored sign-ins; remove --forget deletes them', async () => {

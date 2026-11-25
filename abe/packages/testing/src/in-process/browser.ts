@@ -3,11 +3,15 @@
  * and DevTools clients with `navigate` and `connect`, and `exit()` kills the process as if it
  * died on its own. `starts`, `stops` and `probes` count what `serve` asked.
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   type Answered,
   type Browser,
   type BrowserProbe,
   type Chrome,
+  type ChromeCopies,
+  COPY_FILE,
   type ProfileStore,
   type SignIns,
   type StorageState,
@@ -255,6 +259,45 @@ export const fakeChrome = (): FakeChrome => {
       c.fullReads += 1;
 
       return Promise.resolve({ ok: true, data: found } satisfies Answered<SignIns>);
+    },
+  };
+
+  return c;
+};
+
+/**
+ * A stand-in for your real Chrome and its copies. `localState` is Chrome's `Local State` text
+ * (none: no Chrome here); a copy makes the Chrome folder with its record, keeps the call in
+ * `copied` and answers `signIns` (its cookies counted); `fail` makes the next copy refuse.
+ */
+export type FakeChromeCopies = ChromeCopies & {
+  state: string | undefined;
+  copied: { from: string; to: string }[];
+  signIns: SignIns;
+  fail: { code: string; message: string } | undefined;
+};
+
+export const fakeChromeCopies = (localState?: string): FakeChromeCopies => {
+  const c: FakeChromeCopies = {
+    folder: '/fake/Library/Application Support/Google/Chrome',
+    state: localState,
+    copied: [],
+    signIns: { cookies: [], origins: [] },
+    fail: undefined,
+    localState: () => c.state,
+    copy: ({ from, to, record }) => {
+      const fail = c.fail;
+
+      c.fail = undefined;
+      if (fail !== undefined) return Promise.resolve({ ok: false, error: fail });
+      c.copied.push({ from, to });
+      mkdirSync(join(to, 'Default'), { recursive: true });
+      writeFileSync(join(to, COPY_FILE), JSON.stringify(record));
+
+      return Promise.resolve({
+        ok: true,
+        data: { cookies: c.signIns.cookies.length, signIns: c.signIns },
+      });
     },
   };
 

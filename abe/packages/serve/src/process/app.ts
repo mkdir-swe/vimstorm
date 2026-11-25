@@ -48,6 +48,8 @@ import {
   directDevtools,
   localExec,
   macChrome,
+  macChromeCopies,
+  macChromeFolder,
   profileStoreFrom,
   execIn,
   ghLayerPullsFrom,
@@ -555,7 +557,9 @@ const foreground = async (json: boolean): Promise<number> => {
       // Browser profiles' sign-ins: your secrets beside the logins; Chrome on the Mac only.
       browserProfiles: {
         store: profileStoreFrom(env),
-        ...(onBox === undefined ? { chrome: macChrome() } : {}),
+        ...(onBox === undefined
+          ? { chrome: macChrome(), copies: macChromeCopies({ folder: macChromeFolder(home) }) }
+          : {}),
       },
       oneShot: claudeOneShot(),
       layerPulls: ghLayerPullsFrom(env),

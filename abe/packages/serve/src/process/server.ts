@@ -73,6 +73,7 @@ import {
   type Tracking,
   type ReviewPort,
   type Chrome,
+  type ChromeCopies,
   type ProfileStore,
   type BoxAws,
   type GhAccounts,
@@ -460,6 +461,8 @@ export type ServeOptions = {
   browserProfiles?: {
     store?: ProfileStore;
     chrome?: Chrome;
+    /** Your real Chrome's profiles and copies of them (the Mac only). */
+    copies?: ChromeCopies;
     /** How often an open profile's Chrome is read (`PROFILE_WATCH_MS`). */
     watchMs?: number;
   };
@@ -1454,6 +1457,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               }
             : undefined,
         chrome: o.browserProfiles?.chrome,
+        chromeCopies: o.box === undefined ? o.browserProfiles?.copies : undefined,
         profileWatch,
         localMode,
         ...held,
