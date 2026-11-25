@@ -2859,17 +2859,26 @@ fn settings_profiles(w: &mut Win) {
     let dialog = at(w, "factory-settings");
     assert!(dialog.contains(&table.origin), "{table:?} in {dialog:?}");
     assert_eq!(table.size.height, px(28. + 4. * 30. + 24.));
-    // each profile's Open button at its row's right end, inside the table
+    // each profile's Open button at its row's right end, inside the table; a copy's ↻ and
+    // yours' ✕ after it
     let open = node(w, "settings:open:0");
     let row = node(w, "settings:line:0");
     assert!(within(open, row), "{open:?} in {row:?}");
     assert!(
-        open.right() > row.right() - px(80.),
-        "{open:?} at the end of {row:?}"
+        open.right() > row.right() - px(80. + 2. * 24.),
+        "{open:?} at the end of {row:?}, before the ↻ and ✕ columns"
     );
+    let remove = node(w, "settings:remove:1");
+    let mine = node(w, "settings:line:1");
+    assert!(within(remove, mine), "{remove:?} in {mine:?}");
     assert_eq!(
         w.drawn("TableButton"),
-        ["settings:open:0", "settings:open:1"]
+        [
+            "settings:open:0",
+            "settings:open:1",
+            "settings:again:1",
+            "settings:remove:1"
+        ]
     );
 }
 

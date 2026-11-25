@@ -18,7 +18,15 @@ import {
 import { imported, tickImport } from './settings-import';
 import { localAnswered } from './settings-local';
 import { checked, dropFix } from './settings-logins';
-import { addKey, openProfile, profileKey, profilesAnswered, removeKey } from './settings-profiles';
+import {
+  addKey,
+  copyChoice,
+  copyKey,
+  profileButton,
+  profileKey,
+  profilesAnswered,
+  removeKey,
+} from './settings-profiles';
 import { propose, proposeClick, proposeKey, proposed } from './settings-propose';
 import {
   type Line,
@@ -45,6 +53,7 @@ import {
   type SettingsState,
   UP,
   addingOf,
+  copyingOf,
   editMode,
   editingOf,
   proposeMode,
@@ -234,8 +243,9 @@ export const emptied = (s: SettingsState): SettingsState | undefined => {
 
     return undefined;
   }
-  // Add profile's cells are table text with no field to draw a selection in
-  if (addingOf(s) !== undefined) return undefined;
+  // Add profile's cells are table text with no field to draw a selection in; Copy from Chrome's
+  // filter and name are typed over as Add profile's are
+  if (addingOf(s) !== undefined || copyingOf(s) !== undefined) return undefined;
   const e = editingOf(s);
 
   if (e !== undefined) {
@@ -276,8 +286,9 @@ const onKey = (r: SettingsDialogRules, s0: SettingsState, raw: string): Out => {
   const mode = s0.mode;
 
   if (mode?.kind === 'propose') return proposeKey(r, s0, mode.propose, raw);
-  if (mode?.kind === 'remove') return removeKey(s0, mode.name, raw);
+  if (mode?.kind === 'remove') return removeKey(s0, mode.name, mode.copied !== undefined, raw);
   if (mode?.kind === 'add' && raw !== '<D-s>') return addKey(s0, mode.add, raw);
+  if (mode?.kind === 'copy' && raw !== '<D-s>') return copyKey(s0, mode.copy, raw);
   const e = mode?.kind === 'edit' ? mode.edit : undefined;
 
   // ⌘S takes the field as ⏎ would; a hex ⏎ refuses keeps it open, nothing written
@@ -421,6 +432,18 @@ export const onClick = (r: SettingsDialogRules, s: SettingsState, id: string): O
   // the footer's buttons: as before, a field open is let go (Close), Undo takes the last save
   if (id === 'settings:close') return close(s);
   if (id === 'settings:undo') return undoLast(r, s);
+  const c = copyingOf(s);
+
+  if (c !== undefined) {
+    const choice = /^settings:choice:(\d+)$/.exec(id);
+
+    if (choice !== null) return copyChoice(s, c, Number(choice[1]));
+    const at = lines(r, s).findIndex((l) => l.kind === 'copy-chrome');
+    const own = id === `settings:line:${at}` || id.startsWith(`settings:line:${at}:`);
+
+    // a click anywhere else leaves Copy from Chrome…, then acts
+    if (!own) return clicked(r, { ...s, mode: undefined }, id, true);
+  }
   const e = editingOf(s);
 
   if (e === undefined) return clicked(r, s, id, false);
@@ -468,19 +491,9 @@ const clicked = (r: SettingsDialogRules, s: SettingsState, id: string, left: boo
   const part = partOf(id);
 
   if (part !== undefined) return pressed(r, s, part.at, part.part);
-  const opening = /^settings:open:(\d+)$/.exec(id);
+  const button = profileButton(r, s, id, (at) => lines(r, s)[at]);
 
-  if (opening !== null) {
-    const at = Number(opening[1]);
-    const line = lines(r, s)[at];
-
-    if (line?.kind !== 'profile') return same(s);
-
-    return openProfile(
-      { ...s, focus: 'page', row: at, moved: true, mode: undefined },
-      line.profile,
-    );
-  }
+  if (button !== undefined) return button;
   const rowAt = /^settings:(reset|browse):(\d+)$/.exec(id);
 
   if (rowAt !== null) {
@@ -605,7 +618,8 @@ export const reply = (r: SettingsDialogRules, s: SettingsState, input: Input): O
 
   if (p?.running === input.id) return proposed(s, p, input);
   if (what === 'checks') return checked(s, input);
-  if (what === 'profiles') return profilesAnswered(s, input);
+  // a copy's answer lands closed too (`copy` is no page read): its status says it
+  if (what === 'profiles' || what === 'copy') return profilesAnswered(s, input);
   if (what === 'local') return localAnswered(s, input);
   if (what === 'themes') return themesAnswered(s, input);
   if (what === 'colours') return coloursAnswered(r, s, input);

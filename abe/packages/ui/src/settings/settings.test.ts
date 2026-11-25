@@ -5,6 +5,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   type BrowserListData,
+  type ChromeProfilesData,
   type LayerSource,
   type LoginStatusData,
   type SettingsImportData,
@@ -1556,6 +1557,7 @@ const PROFILES: BrowserListData = {
       open: false,
       storedAgo: '11 days ago',
       storeFailed: null,
+      copied: null,
     },
     {
       name: 'po-review',
@@ -1567,6 +1569,7 @@ const PROFILES: BrowserListData = {
       open: true,
       storedAgo: null,
       storeFailed: null,
+      copied: null,
     },
     {
       name: 'default',
@@ -1578,6 +1581,7 @@ const PROFILES: BrowserListData = {
       open: null,
       storedAgo: null,
       storeFailed: null,
+      copied: null,
     },
   ],
   unlisted: [],
@@ -1585,17 +1589,64 @@ const PROFILES: BrowserListData = {
   missingDefault: null,
 };
 
-/** Browser profiles shown, `browser list` answered. */
-const profilesShown = (l: MountedLayer) => {
-  const [list] = runs(click(l, 'settings:tree:browser-profiles'));
+/** Your po-review a copy of your real Chrome's Profile 3. */
+const COPIED: BrowserListData = {
+  ...PROFILES,
+  profiles: PROFILES.profiles.map((p) =>
+    p.name === 'po-review'
+      ? {
+          ...p,
+          copied: {
+            from: 'Profile 3',
+            name: 'admin_stena_user',
+            user: 'admin@stena.test',
+            at: '2026-11-25T10:00:00.000Z',
+          },
+        }
+      : p,
+  ),
+};
 
-  expect(list?.argv).toEqual(['browser', 'list']);
+/** Your real Chrome profiles: Profile 3 copied as po-review. */
+const CHROME: ChromeProfilesData = {
+  folder: '/home/me/Library/Application Support/Google/Chrome',
+  profiles: [
+    { dir: 'Default', name: 'Person 1', user: 'me@gmail.test', copies: [] },
+    { dir: 'Profile 2', name: 'stena_user', user: 'me@stena.test', copies: [] },
+    {
+      dir: 'Profile 3',
+      name: 'admin_stena_user',
+      user: 'admin@stena.test',
+      copies: ['po-review'],
+    },
+  ],
+};
+
+/** Browser profiles shown, `browser list` answered (and your real Chrome profiles, when given). */
+const profilesShown = (
+  l: MountedLayer,
+  data: BrowserListData = PROFILES,
+  chrome?: ChromeProfilesData,
+) => {
+  const read = runs(click(l, 'settings:tree:browser-profiles'));
+
+  expect(read.map((c) => c.argv)).toEqual([
+    ['browser', 'list'],
+    ['browser', 'chrome-profiles'],
+  ]);
   l.send({
     kind: 'result',
-    id: list?.id ?? '',
+    id: read[0]?.id ?? '',
     command: 'browser list',
-    reply: { ok: true, data: PROFILES },
+    reply: { ok: true, data },
   });
+  if (chrome !== undefined)
+    l.send({
+      kind: 'result',
+      id: read[1]?.id ?? '',
+      command: 'browser chrome-profiles',
+      reply: { ok: true, data: chrome },
+    });
 };
 
 const profilesTable = (l: MountedLayer): Table => {
@@ -1635,6 +1686,8 @@ describe('Browser profiles (#103 S4)', () => {
       'Sign-ins',
       'Default',
       '',
+      '',
+      '',
     ]);
     expect(t.props.rows.map((r) => r.cells[0]?.text)).toEqual([
       'work',
@@ -1655,9 +1708,47 @@ describe('Browser profiles (#103 S4)', () => {
       undefined,
       undefined,
     ]);
+    // ✕ on each of yours; ↻ on none: no profile here is a copy
+    expect(t.props.rows.map((r) => [r.cells[5]?.id, r.cells[6]?.id])).toEqual([
+      [undefined, undefined],
+      [undefined, 'settings:remove:1'],
+      [undefined, undefined],
+      [undefined, undefined],
+    ]);
     expect(t.props.rows[2]?.cells[3]?.mark).toBe('●');
-    // the default's own row follows the table
+    // Copy from Chrome… under it, Chrome's profiles read; the default's own row follows
+    expect(row(l, 'Copy from Chrome').props.control).toEqual({
+      kind: 'combo',
+      value: "reading Chrome's profiles…",
+    });
     expect(row(l, 'Default profile')).toBeDefined();
+  });
+
+  test('a copy says where it came from; ↻ and c copy it again, ⌫ removes it with its folder', () => {
+    const { l } = open();
+
+    profilesShown(l, COPIED, CHROME);
+    const t = profilesTable(l);
+
+    expect(t.props.rows[1]?.cells[2]).toMatchObject({
+      text: 'open now · copied from Profile 3 · admin_stena_user · 25 Nov · not stored',
+      hue: 'accent',
+    });
+    expect(t.props.rows[1]?.cells[5]).toMatchObject({ id: 'settings:again:1', text: '↻' });
+    click(l, 'settings:line:1');
+    expect(profilesTable(l).props.foot?.map((f) => f.keys)).toContain('c');
+    const [again] = runs(key(l, 'c'));
+
+    expect(again?.argv).toEqual([
+      'browser',
+      'copy',
+      '--from=Profile 3',
+      '--name=po-review',
+      '--again',
+    ]);
+    // under way: its Sign-ins say so, a second copy waits for it
+    expect(profilesTable(l).props.rows[1]?.cells[2]?.text).toBe('copying Profile 3 again…');
+    expect(runs(click(l, 'settings:again:1'))).toEqual([]);
   });
 
   test('Space sets the default; ⌫ removes yours after y, the repo’s is refused', () => {
@@ -1682,6 +1773,7 @@ describe('Browser profiles (#103 S4)', () => {
 
   test.each<{
     name: string;
+    list?: BrowserListData;
     act: (l: MountedLayer) => Command[][];
     argv: string[] | null;
     said?: string;
@@ -1723,10 +1815,98 @@ describe('Browser profiles (#103 S4)', () => {
       argv: null,
       said: "work is repo demo-shop's: only yours are renamed here",
     },
-  ])('$name', ({ act, argv, said }) => {
+    {
+      name: 'its ✕ asks, y removes yours from your Layer',
+      act: (l) => [click(l, 'settings:remove:1'), key(l, 'y')],
+      argv: ['browser', 'remove', 'po-review'],
+    },
+    {
+      name: 'a copy of yours removed: its Chrome folder too, as it can be copied again',
+      list: COPIED,
+      act: (l) => {
+        click(l, 'settings:line:1');
+        key(l, '<BS>');
+        expect(JSON.stringify(pageOf(l))).toContain(
+          'Remove po-review from your Layer and delete its Chrome folder? Profile 3 can be copied again.  y / n',
+        );
+
+        return [key(l, 'y')];
+      },
+      argv: ['browser', 'remove', 'po-review', '--forget'],
+    },
+    {
+      name: 'c on a profile that is no copy says so',
+      act: (l) => [click(l, 'settings:line:1'), key(l, 'c')],
+      argv: null,
+      said: 'po-review is no copy of a Chrome profile: Copy from Chrome… makes one',
+    },
+    {
+      name: 'Copy from Chrome…: every letter filters your real profiles, ⏎ names it in place, ⏎ copies',
+      act: (l) => {
+        click(l, 'settings:line:4');
+        key(l, '<CR>');
+        expect(row(l, 'Copy from Chrome').props.control).toMatchObject({
+          open: {
+            choices: [
+              { text: 'Default · Person 1 · me@gmail.test' },
+              { text: 'Profile 2 · stena_user · me@stena.test' },
+              { text: 'Profile 3 · admin_stena_user · admin@stena.test · copied as po-review' },
+            ],
+          },
+        });
+        // l and ö type: a pick filters on every letter; ⌃N moves
+        key(l, 's', 't', 'e', 'n', 'a', '<C-n>');
+        expect(row(l, 'Copy from Chrome').props.control).toMatchObject({
+          open: { filter: 'stena', cursor: 1 },
+        });
+        key(l, '<CR>');
+        expect(row(l, 'Copy Profile 3 as').props.control).toEqual({
+          kind: 'field',
+          text: 'admin-stena-user',
+          editing: true,
+          size: 'short',
+        });
+
+        return [key(l, '<CR>')];
+      },
+      argv: ['browser', 'copy', '--from=Profile 3', '--name=admin-stena-user'],
+      said: 'Copying Profile 3 into admin-stena-user…',
+    },
+    {
+      name: 'a click on its combo and a choice picks it; a name of yours typed over',
+      act: (l) => {
+        click(l, 'settings:line:4:press');
+        click(l, 'settings:choice:0');
+        key(l, '<C-u>');
+        l.send({ kind: 'text', text: 'personal' });
+
+        return [key(l, '<CR>')];
+      },
+      argv: ['browser', 'copy', '--from=Default', '--name=personal'],
+    },
+    {
+      name: 'a name taken is refused in place, nothing copied; Esc leaves',
+      act: (l) => {
+        click(l, 'settings:line:4:press');
+        key(l, '<CR>', '<C-u>');
+        l.send({ kind: 'text', text: 'work' });
+        const refused = key(l, '<CR>');
+
+        expect(row(l, 'Copy Default as').props.error).toBe('work is a profile already');
+        key(l, '<Esc>');
+        expect(row(l, 'Copy from Chrome').props.control).toEqual({
+          kind: 'combo',
+          value: 'Choose a profile…',
+        });
+
+        return [refused];
+      },
+      argv: null,
+    },
+  ])('$name', ({ list, act, argv, said }) => {
     const { l } = open();
 
-    profilesShown(l);
+    profilesShown(l, list ?? PROFILES, CHROME);
     const outs = act(l);
     const ran = outs.flatMap(runs);
 
@@ -1769,6 +1949,57 @@ describe('Browser profiles (#103 S4)', () => {
 
     expect(runs(closed).map((c) => c.argv)).toEqual([['browser', 'list']]);
   });
+
+  test.each([
+    ['open', true, ['browser', 'chrome-profiles']],
+    ['closed', false, []],
+  ])(
+    'a copy shows as under way; its answer, the dialog %s, says what it did',
+    (_, shown, after) => {
+      const { l } = open();
+
+      profilesShown(l, PROFILES, CHROME);
+      click(l, 'settings:line:4:press');
+      key(l, '<CR>');
+      const [copy] = runs(key(l, '<CR>'));
+
+      expect(row(l, 'Copy from Chrome').props.control).toEqual({
+        kind: 'value',
+        text: 'copying Default into person-1…',
+      });
+      if (!shown) key(l, '<Esc>');
+      const done = 'copied Default (Person 1) into person-1 · 12 cookies';
+      const answered = l.send({
+        kind: 'result',
+        id: copy?.id ?? '',
+        command: 'browser copy',
+        reply: {
+          ok: true,
+          data: {
+            file: '/home/me/.config/abe/settings.yaml',
+            done,
+            list: COPIED,
+            copy: {
+              name: 'person-1',
+              folder: '/home/me/.config/abe/chrome/person-1',
+              copied: {
+                from: 'Default',
+                name: 'Person 1',
+                user: 'me@gmail.test',
+                at: '2026-11-25T10:00:00.000Z',
+              },
+              cookies: 12,
+              stored: null,
+            },
+          },
+        },
+      });
+
+      expect(statusOf(answered)).toEqual([done]);
+      expect(runs(answered).map((c) => c.argv)).toEqual(shown ? [after] : []);
+      if (shown) expect(profilesTable(l).props.rows[1]?.cells[5]?.id).toBe('settings:again:1');
+    },
+  );
 
   test('Add profile…: its name, ⏎, its purpose, ⏎ adds it to your Layer', () => {
     const { l } = open();

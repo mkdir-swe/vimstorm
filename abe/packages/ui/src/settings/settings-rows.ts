@@ -53,6 +53,8 @@ export type Line =
   | { kind: 'check'; item: CheckItem }
   | { kind: 'profile'; profile: ProfileLine }
   | { kind: 'add-profile' }
+  /** Copy from Chrome…: one of your real Chrome profiles copied into a profile of yours. */
+  | { kind: 'copy-chrome' }
   | { kind: 'import-source'; source: ImportSource; label: string }
   | { kind: 'import-row'; row: ImportRow }
   | { kind: 'import-go'; count: number; keys: number }
@@ -148,11 +150,17 @@ export const pageLines = (r: SettingsDialogRules, s: SettingsState, page: PageId
     .flatMap((row): Line[] => {
       if (row.id === LOCAL_ROW) return [{ kind: 'local', row }];
       if (row.id === COLOURS_ROW) return colourLines(s, row.id, hitsOn(r, s));
-      if (row.key === PROFILES_KEY && s.profiles?.data !== undefined)
+      if (row.key === PROFILES_KEY && s.profiles?.data !== undefined) {
+        // no Chrome here (a box): nothing to copy from
+        const copy: Line[] =
+          s.profiles.chrome?.data?.folder === null ? [] : [{ kind: 'copy-chrome' }];
+
         return [
           ...s.profiles.data.profiles.map((profile): Line => ({ kind: 'profile', profile })),
           { kind: 'add-profile' },
+          ...copy,
         ];
+      }
       const shown = withSchemes(s, row);
 
       return [{ kind: 'setting', row: shown, listed: listedOf(s, shown) }];
@@ -282,6 +290,7 @@ export const lineKey = (l: Line): string => {
     case 'page-hit':
       return `page-hit:${l.page}`;
     case 'add-profile':
+    case 'copy-chrome':
     case 'local':
     case 'import-go':
     case 'colours-filter':

@@ -24,7 +24,7 @@ import { colourFilter, colourTyped } from './settings-colours';
 import { emptied, onClick, reply, searchTyped, selectKey } from './settings-keys';
 import { readLocal } from './settings-local';
 import { checksDue, fixEnded, fixLeft, sourcesChanged } from './settings-logins';
-import { profilesChanged } from './settings-profiles';
+import { copyText, profilesChanged } from './settings-profiles';
 import { proposeText } from './settings-propose';
 import { lineKey, lines, lookDue, opened, read, readAll, results, without } from './settings-rows';
 import {
@@ -187,6 +187,7 @@ const typedText = (r: SettingsDialogRules, s: SettingsState, text: string): Out 
   if (m?.kind === 'propose') return proposeText(s, m.propose, text);
   if (m?.kind === 'add')
     return same({ ...s, mode: addMode({ ...m.add, text: m.add.text + text }) });
+  if (m?.kind === 'copy') return same(copyText(s, m.copy, text));
   const e = m?.kind === 'edit' ? m.edit : undefined;
 
   if (e?.kind === 'colours-filter') {

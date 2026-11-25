@@ -2107,7 +2107,8 @@ const trees = (): Record<string, Node> => ({
     },
     ...['ö', 'ö', 'ö', 'ö'].map(key),
   ),
-  // Browser profiles (#103 S4, S-Profiles): the team's work, your po-review, the built-in default.
+  // Browser profiles (#103 S4, S-Profiles): the team's work, your po-review (a copy of your real
+  // Chrome's Profile 3), the built-in default; Copy from Chrome… under them.
   'settings-profiles': settingsTree(
     { params: { page: 'browser-profiles' } },
     {
@@ -2128,6 +2129,7 @@ const trees = (): Record<string, Node> => ({
               open: false,
               storedAgo: '11 days ago',
               storeFailed: null,
+              copied: null,
             },
             {
               name: 'po-review',
@@ -2139,6 +2141,12 @@ const trees = (): Record<string, Node> => ({
               open: true,
               storedAgo: null,
               storeFailed: null,
+              copied: {
+                from: 'Profile 3',
+                name: 'admin_stena_user',
+                user: 'admin@stena.test',
+                at: '2026-11-25T10:00:00.000Z',
+              },
             },
             {
               name: 'default',
@@ -2150,11 +2158,32 @@ const trees = (): Record<string, Node> => ({
               open: null,
               storedAgo: null,
               storeFailed: null,
+              copied: null,
             },
           ],
           unlisted: [],
           migrated: [],
           missingDefault: null,
+        },
+      },
+    },
+    {
+      kind: 'result',
+      id: 'settings:profiles:6',
+      command: 'browser chrome-profiles',
+      reply: {
+        ok: true,
+        data: {
+          folder: '/Users/me/Library/Application Support/Google/Chrome',
+          profiles: [
+            { dir: 'Default', name: 'Person 1', user: 'me@gmail.test', copies: [] },
+            {
+              dir: 'Profile 3',
+              name: 'admin_stena_user',
+              user: 'admin@stena.test',
+              copies: ['po-review'],
+            },
+          ],
         },
       },
     },
