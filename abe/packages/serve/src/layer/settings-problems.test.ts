@@ -278,7 +278,7 @@ describe('abe settings problems', () => {
     }
   });
 
-  test('#345: browser.default naming no profile, and a profile opened here but never stored', async () => {
+  test('#345: browser.default naming no profile, a profile opened here but never stored, a login mapped to none', async () => {
     const store = fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z');
 
     store.stored.set('shop-admin', { text: '{}', storedAt: '2026-10-20T08:00:00.000Z' });
@@ -287,6 +287,7 @@ describe('abe settings problems', () => {
       mine: [
         'browser:',
         '  default: gone',
+        "  logins: { 'aws:abe': old, az: shop-admin }",
         '  profiles:',
         '    - { name: shop-admin, purpose: admin }',
         '    - { name: shop-buyer, purpose: buyer }',
@@ -312,6 +313,12 @@ describe('abe settings problems', () => {
         'browser-not-stored',
         'Browser profiles › Profiles · shop-buyer',
         { kind: 'fix', command: 'abe browser open shop-buyer' },
+      ],
+      // a login's sign-ins sent to a profile no Layer has: its combo on Logins & tools
+      [
+        'browser-login-unknown',
+        'Logins & tools › Signs in with · aws:abe',
+        { kind: 'open', page: 'logins-tools', row: 'browser.logins#aws:abe' },
       ],
     ]);
   });

@@ -4,6 +4,10 @@ import { toolCheck } from '../../install/tools';
 import { type LoginStatusData } from '../../logins/logins';
 import { type SourceStatus } from '../../install/source-status';
 import { checkItems } from './logins-tools';
+import { awsSsoLogins } from '../../browser/sign-in';
+import { mergeSettings } from './layers';
+import { listSettings } from './list';
+import { settingsDialogRules } from './dialog';
 
 test("node's row names its manager and where its node is; other rows as they were", () => {
   const volta = [{ manager: 'Volta' as const, home: '/home/ada/.volta' }];
@@ -173,4 +177,91 @@ test.each<[string, SourceStatus, (string | boolean | null)[]]>([
     null,
   ]);
   expect([row?.state ?? null, row?.ok ?? null, row?.signIn ?? null]).toEqual(want);
+});
+
+const AWS_CONFIG = `[sso-session abe]
+sso_start_url = https://abe.awsapps.com/start
+[profile abe-tooling]
+sso_session = abe
+[profile abe-play]
+sso_session = abe
+[profile dev]
+sso_start_url = https://d-1.awsapps.com/start
+[profile keys]
+region = eu-north-1
+`;
+
+test.each([
+  [
+    'your aws config: a session with its profiles, a legacy profile on its own; then az, GitHub',
+    { config: AWS_CONFIG, mine: {}, repo: {} },
+    [
+      ['aws:abe', 'AWS SSO · abe', 'abe-tooling, abe-play', null],
+      ['aws:dev', 'AWS SSO · dev', 'a profile of its own (no sso-session)', null],
+      ['az', 'Azure', 'az login · Azure DevOps, the board', null],
+      ['github', 'GitHub', 'gh auth login', null],
+    ],
+  ],
+  [
+    "the repo's sources; a mapped login none of these, last, to unset",
+    {
+      config: '',
+      mine: { 'browser.logins': { az: 'work', 'aws:gone': 'work' } },
+      repo: {
+        sources: [
+          'figma',
+          { name: 'sentry', transport: 'http', url: 'https://mcp.sentry.dev/mcp' },
+        ],
+      },
+    },
+    [
+      ['az', 'Azure', 'az login · Azure DevOps, the board', 'work'],
+      ['github', 'GitHub', 'gh auth login', null],
+      ['source:figma', 'Source · figma', "its sign-in · sources: in the repo's abe.yaml", null],
+      ['source:sentry', 'Source · sentry', "its sign-in · sources: in the repo's abe.yaml", null],
+      [
+        'aws:gone',
+        'aws:gone',
+        "none here now: not in your aws config or this repo's sources",
+        'work',
+      ],
+    ],
+  ],
+])('Signs in with: a combo per login, of the browser profiles (%s)', (_, o, want) => {
+  const merged = mergeSettings([
+    {
+      place: 'repo',
+      file: '/r/abe.yaml',
+      doc: { 'browser.profiles': [{ name: 'work', purpose: 'work' }], ...o.repo },
+    },
+    { place: 'machine', file: '/me/settings.yaml', doc: o.mine },
+  ]);
+  const rows = listSettings(merged, undefined, { awsLogins: awsSsoLogins(o.config) }).rows.filter(
+    (r) => r.key === 'browser.logins',
+  );
+  const rules = settingsDialogRules((text) => ({ doc: text }));
+
+  expect(rows.map((r) => [r.field, r.label, r.help, r.value])).toEqual(want);
+  for (const r of rows) {
+    expect(r).toMatchObject({
+      id: `browser.logins#${r.field ?? ''}`,
+      page: 'logins-tools',
+      control: 'combo',
+      choices: ['work'],
+      scope: 'yours',
+    });
+    // the dialog's row for it: none is the default browser; a pick reads as that login's profile
+    expect(rules.loginRow(r)).toMatchObject({
+      id: r.id,
+      group: 'Signs in with',
+      known: 'browser-profiles',
+      clearable: true,
+      none: 'your default browser',
+      personalOnly: true,
+    });
+    expect(rules.read('browser.logins', 'work', r.field ?? '')).toEqual({
+      ok: true,
+      value: 'work',
+    });
+  }
 });

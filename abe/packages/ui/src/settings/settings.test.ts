@@ -1244,6 +1244,49 @@ const logins = (
 };
 
 describe('Logins & tools (S-Logins)', () => {
+  test('Signs in with: a combo per login of the browser profiles; a pick writes browser.logins, none takes it out', () => {
+    const { l } = open({}, [
+      ...DEMO_LAYERS,
+      {
+        place: 'machine',
+        file: '/home/me/.config/abe/settings.yaml',
+        doc: {
+          'browser.profiles': [{ name: 'work', purpose: 'work' }],
+          'browser.logins': { az: 'work' },
+        },
+      },
+    ]);
+
+    logins(l);
+    expect(settingRows(l).map((r) => [r.props.label, r.props.help, r.props.control])).toEqual([
+      ['Azure', 'az login · Azure DevOps, the board', { kind: 'combo', value: 'work' }],
+      ['GitHub', 'gh auth login', { kind: 'combo', value: 'none · your default browser' }],
+    ]);
+    click(l, row(l, 'GitHub').id ?? '');
+    key(l, '<CR>');
+    expect(row(l, 'GitHub').props.control).toMatchObject({
+      open: { choices: [{ text: 'none · your default browser' }, { text: 'work' }] },
+    });
+    const [explain] = runs(key(l, '<C-n>', '<CR>'));
+
+    expect(explain?.argv).toEqual(['settings', 'explain', 'browser.logins']);
+    const [set] = runs(l.send(explainAnswer(explain?.id ?? '', 'browser.logins', { az: 'work' })));
+
+    expect(set?.argv).toEqual([
+      'settings',
+      'set',
+      'browser.logins',
+      '{"az":"work","github":"work"}',
+    ]);
+    // none: the login left out of yours, its sign-ins in the default browser
+    click(l, row(l, 'Azure').id ?? '');
+    const [unset] = runs(key(l, '<CR>', '<C-p>', '<CR>'));
+    const [put] = runs(l.send(explainAnswer(unset?.id ?? '', 'browser.logins', { az: 'work' })));
+
+    // the GitHub pick not read back yet is kept
+    expect(put?.argv).toEqual(['settings', 'set', 'browser.logins', '{"github":"work"}']);
+  });
+
   test('a board On this machine: no Azure DevOps login is listed, nor its Board & you fields', () => {
     const { l } = open({}, [
       {
@@ -3092,8 +3135,8 @@ describe('the dialog never jumps under you (#297)', () => {
     expect(ids()).toEqual(before);
     expect(checkRows(l)[0]?.props).toMatchObject({ label: 'GitHub', value: 'octocat' });
     expect(states()[3]).toBe('checking…');
-    // ⏎ on a row still checking says so
-    key(l, 'ä', 'ö', 'ö', 'ö');
+    // ⏎ on a row still checking says so (past Signs in with's Azure and GitHub)
+    key(l, 'ä', 'ö', 'ö', 'ö', 'ö', 'ö');
     expect(checkRows(l).find((r) => r.props.focused === true)?.props.label).toBe('node');
     expect(statusOf(key(l, '<CR>'))).toEqual(['node: checking…']);
     l.send({

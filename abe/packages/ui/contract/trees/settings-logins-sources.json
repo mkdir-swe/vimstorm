@@ -219,6 +219,47 @@
               }
             }
           ]
+        },
+        {
+          "kind": "SettingsGroup",
+          "id": "settings:checks:Signs-in-with",
+          "props": {
+            "caption": "Signs in with"
+          },
+          "children": [
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:5",
+              "props": {
+                "label": "Azure",
+                "control": {
+                  "kind": "combo",
+                  "value": "none · your default browser"
+                },
+                "help": "az login · Azure DevOps, the board",
+                "source": {
+                  "text": ""
+                },
+                "scope": "yours"
+              }
+            },
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:6",
+              "props": {
+                "label": "GitHub",
+                "control": {
+                  "kind": "combo",
+                  "value": "none · your default browser"
+                },
+                "help": "gh auth login",
+                "source": {
+                  "text": ""
+                },
+                "scope": "yours"
+              }
+            }
+          ]
         }
       ]
     }

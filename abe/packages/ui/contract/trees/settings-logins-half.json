@@ -191,6 +191,47 @@
         },
         {
           "kind": "SettingsGroup",
+          "id": "settings:checks:Signs-in-with",
+          "props": {
+            "caption": "Signs in with"
+          },
+          "children": [
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:3",
+              "props": {
+                "label": "Azure",
+                "control": {
+                  "kind": "combo",
+                  "value": "none · your default browser"
+                },
+                "help": "az login · Azure DevOps, the board",
+                "source": {
+                  "text": ""
+                },
+                "scope": "yours"
+              }
+            },
+            {
+              "kind": "SettingRow",
+              "id": "settings:line:4",
+              "props": {
+                "label": "GitHub",
+                "control": {
+                  "kind": "combo",
+                  "value": "none · your default browser"
+                },
+                "help": "gh auth login",
+                "source": {
+                  "text": ""
+                },
+                "scope": "yours"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "SettingsGroup",
           "id": "settings:checks:Tools",
           "props": {
             "caption": "Tools"
@@ -198,7 +239,7 @@
           "children": [
             {
               "kind": "CheckRow",
-              "id": "settings:line:3",
+              "id": "settings:line:5",
               "props": {
                 "label": "node",
                 "check": "node --version",
@@ -210,7 +251,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:4",
+              "id": "settings:line:6",
               "props": {
                 "label": "tmux",
                 "check": "tmux -V",
@@ -222,7 +263,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:5",
+              "id": "settings:line:7",
               "props": {
                 "label": "Docker",
                 "check": "docker info --format {{.ServerVersion}}",
@@ -234,7 +275,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:6",
+              "id": "settings:line:8",
               "props": {
                 "label": "az",
                 "check": "az version --output json",
@@ -246,7 +287,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:7",
+              "id": "settings:line:9",
               "props": {
                 "label": "gh",
                 "check": "gh --version",
@@ -258,7 +299,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:8",
+              "id": "settings:line:10",
               "props": {
                 "label": "claude",
                 "check": "claude --version",
@@ -270,7 +311,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:9",
+              "id": "settings:line:11",
               "props": {
                 "label": "git",
                 "check": "git --version",
@@ -282,7 +323,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:10",
+              "id": "settings:line:12",
               "props": {
                 "label": "rg",
                 "check": "rg --version",
@@ -294,7 +335,7 @@
             },
             {
               "kind": "CheckRow",
-              "id": "settings:line:11",
+              "id": "settings:line:13",
               "props": {
                 "label": "aws",
                 "check": "aws --version",

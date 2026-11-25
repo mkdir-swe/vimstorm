@@ -520,6 +520,30 @@ describe('abe settings list: each factory setting says Repo or Yours', () => {
     expect(source('autoMerge')).toEqual({ kind: 'built-in', layer: 'core', text: 'built-in' });
     expect(out.doc.data.scope.text).toBe(realpathSync(abe.state.dir).split('/').at(-1) ?? '');
   });
+  test("Signs in with: a combo per SSO login of the aws config serve's environment names", async () => {
+    f.write(
+      'aws/config',
+      '[sso-session abe]\nsso_start_url = https://abe.awsapps.com/start\n[profile abe-tooling]\nsso_session = abe\n',
+    );
+    const withAws = await served({
+      env: { ABE_CONFIG_DIR: f.mine },
+      environment: { AWS_CONFIG_FILE: join(f.root, 'aws', 'config') },
+    });
+    const out = await withAws.json(SettingsListData, 'settings', 'list', '--files-only');
+
+    await withAws.close();
+
+    if (!out.doc.ok) throw new Error(out.doc.error.message);
+    expect(
+      out.doc.data.rows
+        .filter((r) => r.key === 'browser.logins')
+        .map((r) => [r.id, r.label, r.help, r.control]),
+    ).toEqual([
+      ['browser.logins#aws:abe', 'AWS SSO · abe', 'abe-tooling', 'combo'],
+      ['browser.logins#az', 'Azure', 'az login · Azure DevOps, the board', 'combo'],
+      ['browser.logins#github', 'GitHub', 'gh auth login', 'combo'],
+    ]);
+  });
 });
 
 describe('abe settings feel', () => {

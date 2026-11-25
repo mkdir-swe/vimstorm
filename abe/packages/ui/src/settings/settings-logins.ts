@@ -44,7 +44,7 @@ import {
   downOf,
 } from './settings-state';
 import { pageShown } from './settings-tree';
-import { captionOf, empty, page } from './settings-view';
+import { captionOf, empty, page, settingNode } from './settings-view';
 
 /** How the screen names `where` (the value stays as serve sends it; core's CLI says the same). */
 const TOOLS_WHERE_WORDS: Readonly<Record<ToolsCheckData['where'], string>> = {
@@ -271,9 +271,13 @@ const checkNode = (
   };
 };
 
-/** Logins & tools' page: the Logins and Tools groups, or why they are not read. */
+/**
+ * Logins & tools' page: the Logins and Sources groups, Signs in with (a combo per login), Tools;
+ * or why they are not read.
+ */
 export const loginsPage = (r: SettingsDialogRules, s: SettingsState, crumbs: string[]): Node => {
-  const ls = pageLines(r, s, LOGINS_PAGE).flatMap((l) => (l.kind === 'check' ? [l.item] : []));
+  const lines = pageLines(r, s, LOGINS_PAGE);
+  const ls = lines.flatMap((l) => (l.kind === 'check' ? [l.item] : []));
   const where = TOOLS_WHERE_WORDS[s.checks?.tools?.where ?? s.checks?.where ?? 'this Mac'];
   const reading = (s.checks?.reading ?? []).length > 0;
   const had = s.checks?.logins !== undefined || s.checks?.tools !== undefined;
@@ -304,23 +308,34 @@ export const loginsPage = (r: SettingsDialogRules, s: SettingsState, crumbs: str
       s.row,
     );
   const focusedAt = s.focus === 'page' ? s.row : -1;
-  const groups = (['Logins', 'Sources', 'Tools'] as const).flatMap((g): SettingsGroup[] => {
-    const rows = ls
-      .map((item, at) => ({ item, at }))
-      .filter((x) => x.item.group === g)
-      .map((x) => checkNode(x.item, x.at, x.at === focusedAt, s.fix));
+  // the lines in their order, each run of one caption a group: a check's group, a login's row's
+  const runs: { caption: string; rows: Node[] }[] = [];
 
-    return rows.length === 0
-      ? []
-      : [
-          {
-            kind: 'SettingsGroup',
-            id: `settings:checks:${g}`,
-            props: captionOf(g, rows),
-            children: rows,
-          },
-        ];
+  const drawn = (l: Line, at: number): { caption: string | null; node: Node } | undefined => {
+    if (l.kind === 'check')
+      return { caption: l.item.group, node: checkNode(l.item, at, at === focusedAt, s.fix) };
+
+    return l.kind === 'setting'
+      ? { caption: l.row.group, node: settingNode(r, s, l, at) }
+      : undefined;
+  };
+
+  lines.forEach((l, at) => {
+    const d = drawn(l, at);
+    const last = runs.at(-1);
+
+    if (d === undefined || d.caption === null) return;
+    const caption = d.caption;
+
+    if (last?.caption === caption) last.rows.push(d.node);
+    else runs.push({ caption, rows: [d.node] });
   });
+  const groups = runs.map((g): SettingsGroup => ({
+    kind: 'SettingsGroup',
+    id: `settings:checks:${g.caption.replace(/\s+/g, '-')}`,
+    props: captionOf(g.caption, g.rows),
+    children: g.rows,
+  }));
 
   return page(crumbs, scope, groups, s.row);
 };

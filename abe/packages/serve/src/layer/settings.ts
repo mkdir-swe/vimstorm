@@ -100,6 +100,7 @@ import {
   placeOfFile,
   PROPOSAL_PREFIX,
   PROPOSAL_PATH,
+  awsSsoLogins,
 } from '@abe/core';
 import {
   findLayerFiles,
@@ -788,12 +789,25 @@ const knownChoices = async (
   return { ...(accounts === undefined ? {} : { gh: accounts.signedIn }), ...awsKnown(ctx) };
 };
 
-/** Your AWS config's profiles and regions: a file read, no aws run. */
+/**
+ * Your AWS config's profiles and regions, and its SSO logins (Signs in with's rows): a file read
+ * (`$AWS_CONFIG_FILE`, else HOME's `.aws/config`), no aws run.
+ */
 const awsKnown = (ctx: ProblemsCtx & { settings: SettingsService }): KnownChoices => {
   const env = ctx.settings.environment;
 
-  return ctx.serve.onBox || env === undefined ? {} : awsConfigNames(env, ctx.settings.places.home);
+  if (ctx.serve.onBox || env === undefined) return {};
+
+  return {
+    ...awsConfigNames(env, ctx.settings.places.home),
+    awsLogins: awsSsoLogins(awsConfigText(ctx.settings)),
+  };
 };
+
+/** Your aws config's text as serve's environment finds it: `$AWS_CONFIG_FILE`, else HOME's; '' for none. */
+export const awsConfigText = (settings: Pick<SettingsService, 'environment' | 'places'>): string =>
+  readText(settings.environment?.AWS_CONFIG_FILE ?? join(settings.places.home, '.aws', 'config')) ??
+  '';
 
 /**
  * `settings list` with the open pull requests proposing its rows (#108 S3), the checkout's repo
@@ -1047,6 +1061,11 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
             overrides: personalOverrides(merged),
             ...(setup === undefined ? {} : { setup }),
             ...(browser === undefined ? {} : { browser }),
+            // a login's sign-ins sent to a profile no Layer has
+            browserLogins: {
+              mapped: merged.values['browser.logins'],
+              profiles: merged.values['browser.profiles'].map((p) => p.name),
+            },
             // #15: workflow files failing their load check, each at its file and line
             workflows: loadedWorkflows(ctx.settings, repo).problems,
             scope: { repo: scope.repo, home: ctx.settings.places.home },
