@@ -21,6 +21,7 @@ import {
 import { join, resolve } from 'node:path';
 import {
   agoText,
+  type Answered,
   BrowserProfile,
   type BrowserListData,
   type Chrome,
@@ -45,6 +46,7 @@ import {
   readCopy,
   realProfiles,
   refused,
+  secretTooLarge,
   type SettingKey,
   sourcedProfiles,
   storeHint,
@@ -88,7 +90,12 @@ const mirrored = (mac: ProfileStore, box: ProfileStore): ProfileStore => ({
     const here = await mac.write(name, text);
 
     if (!here.ok) return here;
-    const there = await box.write(name, text);
+    // a secret holds 60 KB; this Mac keeps them whatever their size
+    const big = secretTooLarge(text);
+    const there: Answered<{ secret: string }> =
+      big === undefined
+        ? await box.write(name, text)
+        : { ok: false, error: { code: 'profile-too-large', message: big } };
 
     return there.ok
       ? here

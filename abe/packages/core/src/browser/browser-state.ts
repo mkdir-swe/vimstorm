@@ -118,29 +118,32 @@ export const storageState = (signIns: SignIns, at: string): StorageState => ({
   origins: signIns.origins.filter((o) => o.localStorage.length > 0),
 });
 
-/** The state's text, or why it cannot be stored: too large, naming the biggest origins. */
-export const stateText = (
-  state: StorageState,
-): { ok: true; text: string } | { ok: false; message: string } => {
-  const text = JSON.stringify(state);
+/** The state's text as stored: on this Mac whatever its size. */
+export const stateText = (state: StorageState): string => JSON.stringify(state);
+
+/**
+ * Why `text` is too large for a secret (Secrets Manager holds `STATE_MAX_BYTES`), naming the
+ * biggest origins; `undefined` when it fits. Only your secrets are bound by it: this Mac keeps
+ * sign-ins of any size.
+ */
+export const secretTooLarge = (text: string): string | undefined => {
   const size = utf8Bytes(text);
 
-  if (size <= STATE_MAX_BYTES) return { ok: true, text };
+  if (size <= STATE_MAX_BYTES) return undefined;
+  const state = readState(text);
   const weight = new Map<string, number>();
   const add = (origin: string, n: number) => weight.set(origin, (weight.get(origin) ?? 0) + n);
 
-  for (const c of state.cookies)
+  for (const c of state?.cookies ?? [])
     add(`cookies of ${c.domain.replace(/^\./, '')}`, utf8Bytes(JSON.stringify(c)));
-  for (const o of state.origins) add(`local storage of ${o.origin}`, utf8Bytes(JSON.stringify(o)));
+  for (const o of state?.origins ?? [])
+    add(`local storage of ${o.origin}`, utf8Bytes(JSON.stringify(o)));
   const biggest = [...weight.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([what, n]) => `${what} ${kb(n)}`);
 
-  return {
-    ok: false,
-    message: `the sign-ins are ${kb(size)}, more than a secret holds (${kb(STATE_MAX_BYTES)}): ${biggest.join(', ')}`,
-  };
+  return `the sign-ins are ${kb(size)}, more than a secret holds (${kb(STATE_MAX_BYTES)}): ${biggest.join(', ')}`;
 };
 
 const kb = (n: number) => `${Math.ceil(n / 1000)} KB`;

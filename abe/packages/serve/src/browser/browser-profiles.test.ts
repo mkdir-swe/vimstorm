@@ -368,7 +368,7 @@ describe('signing in and storing it', () => {
     ]);
   });
 
-  test('too large for a secret: refused naming the biggest origin, nothing written', async () => {
+  test('larger than a secret holds: this Mac keeps them whole', async () => {
     await using m = await mac();
     const { s, chrome, store, config } = m;
     await s.request('browser', 'open', 'work', '--json');
@@ -383,9 +383,8 @@ describe('signing in and storing it', () => {
     });
     const r = doc(BrowserStoreData, await s.request('browser', 'store', 'work', '--json'));
 
-    expect(r.ok ? '' : r.error.code).toBe('profile-too-large');
-    expect(r.ok ? '' : r.error.message).toContain('local storage of https://big.example.test');
-    expect(store.writes).toEqual([]);
+    expect(r.ok).toBe(true);
+    expect(store.writes.map((w) => w.name)).toEqual(['work']);
   });
 
   test('the built-in default has nothing to sign in to; a box never opens or stores', async () => {
@@ -821,6 +820,28 @@ describe('sign-ins on this Mac; your secrets only with boxes on', () => {
         expect(secrets.writes.map((w) => w.name)).toEqual(['work']);
       },
       asked: ['abe-tooling'],
+    },
+    {
+      name: 'boxes on, larger than a secret holds: kept here, the secret refused naming the biggest origin',
+      mine: ON,
+      signedIn: true,
+      run: async ({ s, dir, chrome, secrets, kept }) => {
+        const big = { name: 'cache', value: 'x'.repeat(70_000) };
+
+        chrome.signIns.set(dir, {
+          cookies: [COOKIE],
+          origins: [{ origin: 'https://big.example.test', localStorage: [big] }],
+        });
+        await chrome.open({ dir: dir, urls: [] });
+        const r = doc(BrowserStoreData, await s.request('browser', 'store', 'work', '--json'));
+
+        expect(r.ok ? '' : r.error.code).toBe('profile-too-large');
+        expect(r.ok ? '' : r.error.message).toContain('kept on this Mac');
+        expect(r.ok ? '' : r.error.message).toContain('local storage of https://big.example.test');
+        expect(existsSync(kept)).toBe(true);
+        expect(secrets.writes).toEqual([]);
+      },
+      asked: [],
     },
     {
       name: 'boxes off: a rename reads the closed Chrome folder once and keeps it under the new name',

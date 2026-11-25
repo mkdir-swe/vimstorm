@@ -157,15 +157,13 @@ export const localProfileStore = (o: {
           : (readState(had.text)?.origins ?? []);
       const at = now();
       const text = stateText(storageState({ cookies: read.data.cookies, origins }, iso(at)));
-
-      if (!text.ok) return fail('profile-too-large', `${name}: ${text.message}`);
-      const written = keep(name, text.text);
+      const written = keep(name, text);
 
       if (!written.ok) return written;
 
       return {
         ok: true,
-        data: { secret: written.data.secret, text: text.text, storedAt: iso(at) },
+        data: { secret: written.data.secret, text, storedAt: iso(at) },
       };
     },
     write: (name, text) => Promise.resolve(keep(name, text)),

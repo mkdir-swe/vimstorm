@@ -38,9 +38,7 @@ export const storeSignIns = async (
 ): Promise<Answered<{ secret: string; state: StorageState; bytes: number }>> => {
   const state = storageState(signIns, new Date(now).toISOString());
   const text = stateText(state);
-
-  if (!text.ok) return { ok: false, error: { code: 'profile-too-large', message: text.message } };
-  const written = await store.write(name, text.text);
+  const written = await store.write(name, text);
 
   if (!written.ok) return written;
 
@@ -49,7 +47,7 @@ export const storeSignIns = async (
     data: {
       secret: written.data.secret,
       state,
-      bytes: new TextEncoder().encode(text.text).length,
+      bytes: new TextEncoder().encode(text).length,
     },
   };
 };

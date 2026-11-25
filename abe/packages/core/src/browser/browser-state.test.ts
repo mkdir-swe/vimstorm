@@ -16,6 +16,7 @@ import {
   STATE_MAX_BYTES,
   type StateCookie,
   stateOrigins,
+  secretTooLarge,
   stateText,
   storageState,
   withProfileLine,
@@ -91,12 +92,13 @@ describe('the stored state', () => {
     expect(state.origins.map((o) => o.origin)).toEqual(['https://app.example.test']);
     const text = stateText(state);
 
-    expect(text.ok && readState(text.text)).toEqual(state);
+    expect(readState(text)).toEqual(state);
+    expect(secretTooLarge(text)).toBeUndefined();
     expect(readState('{"v":2}')).toBeUndefined();
     expect(readState('not json')).toBeUndefined();
   });
 
-  test('above the limit it is refused naming the biggest origins, never cut', () => {
+  test("above a secret's limit: kept whole, a secret refusing it names the biggest origins", () => {
     const big = 'x'.repeat(STATE_MAX_BYTES);
     const state = storageState(
       {
@@ -109,12 +111,12 @@ describe('the stored state', () => {
       AT,
     );
     const text = stateText(state);
+    const why = secretTooLarge(text) ?? '';
 
-    expect(text.ok).toBe(false);
-    if (text.ok) return;
-    expect(text.message).toStartWith('the sign-ins are 61 KB, more than a secret holds (60 KB): ');
-    expect(text.message).toContain('local storage of https://big.example.test 61 KB');
-    expect(text.message).not.toContain(big.slice(0, 50));
+    expect(readState(text)).toEqual(state);
+    expect(why).toStartWith('the sign-ins are 61 KB, more than a secret holds (60 KB): ');
+    expect(why).toContain('local storage of https://big.example.test 61 KB');
+    expect(why).not.toContain(big.slice(0, 50));
   });
 });
 
