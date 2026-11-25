@@ -699,7 +699,7 @@ export const SETTINGS: { readonly [K in SettingKey]: SettingDef<Settings[K]> } =
   },
   'box.profile': {
     summary:
-      "the AWS profile your boxes are reached on, yours on this machine or for this repo; $ABE_BOX_PROFILE overrides it (a shell's $AWS_PROFILE does not), unset $AWS_PROFILE, else the config's default profile",
+      "the AWS profile your boxes are reached on, yours on this machine or for this repo; null turns boxes off (a launch, your browser sign-ins and Settings reach no AWS for them; serve.target cloud still reaches them on $AWS_PROFILE, else the config's default profile); $ABE_BOX_PROFILE overrides it (a shell's $AWS_PROFILE does not)",
     schema: SHAPE['box.profile'],
     default: null,
     add: replace,

@@ -132,7 +132,7 @@ export type SettingRow = {
    * typed into its filter is taken as it is, read as `settings set` reads it.
    */
   readonly free: boolean;
-  /** No value is one (`box.profile`: the default profile): its combo offers `none` first. */
+  /** No value is one (`box.profile`: boxes off): its combo offers `none` first. */
   readonly clearable: boolean;
   /**
    * Each choice in words, as the dialog's control and source lines say it (#325): `afterDelay` is
@@ -661,8 +661,8 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
         set('box.profile', 'AWS profile', 'combo', {
           known: 'aws-profiles',
           free: true,
-          none: 'the default profile',
-          help: '$ABE_BOX_PROFILE wins · $AWS_PROFILE, else the default profile, when empty',
+          none: 'boxes off',
+          help: 'none: boxes off, your sign-ins stay on this Mac, nothing reaches AWS · $ABE_BOX_PROFILE wins',
         }),
         set('box.region', 'AWS region', 'combo', {
           known: 'aws-regions',

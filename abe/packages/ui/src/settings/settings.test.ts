@@ -3596,13 +3596,9 @@ describe('typed inputs: each setting by its kind, never raw JSON', () => {
     key(l, '<CR>');
     expect(row(l, 'AWS profile').props.control).toMatchObject({
       kind: 'combo',
-      value: 'none · the default profile',
+      value: 'none · boxes off',
       open: {
-        choices: [
-          { text: 'none · the default profile' },
-          { text: 'demo-dev' },
-          { text: 'demo-tooling' },
-        ],
+        choices: [{ text: 'none · boxes off' }, { text: 'demo-dev' }, { text: 'demo-tooling' }],
         cursor: 0,
       },
     });

@@ -270,7 +270,7 @@
                 "label": "AWS profile",
                 "control": {
                   "kind": "combo",
-                  "value": "none · the default profile",
+                  "value": "none · boxes off",
                   "open": {
                     "choices": [
                       {
@@ -290,7 +290,7 @@
                     "filter": "demo"
                   }
                 },
-                "help": "$ABE_BOX_PROFILE wins · $AWS_PROFILE, else the default profile, when empty",
+                "help": "none: boxes off, your sign-ins stay on this Mac, nothing reaches AWS · $ABE_BOX_PROFILE wins",
                 "source": {
                   "text": "built-in"
                 },

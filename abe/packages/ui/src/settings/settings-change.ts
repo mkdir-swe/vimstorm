@@ -358,7 +358,7 @@ export const comboChoices = (
 /** One choice of an open combo: `typed` a free combo's name typed, not one of its list. */
 export type ComboPick = { choice: string; greyed: string | undefined; typed?: true };
 
-/** No value as a combo says it: `none · the default profile`. */
+/** No value as a combo says it: `none · boxes off`. */
 export const noneWords = (row: Pick<CatalogueRow, 'none'>): string =>
   row.none === null ? 'none' : `none · ${row.none}`;
 

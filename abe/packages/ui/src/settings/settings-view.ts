@@ -154,7 +154,7 @@ const controlOf = (
     case 'checkbox':
       return { kind: 'checkbox', on: value === true };
     case 'combo': {
-      // no value: what none means here (`none · the default profile`)
+      // no value: what none means here (`none · boxes off`)
       const said =
         row.clearable && (value === null || value === undefined || value === '')
           ? noneWords(row)
