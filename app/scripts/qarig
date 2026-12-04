@@ -514,7 +514,7 @@ def cmd_up(a):
 
 
 # core's INSTALL_PARTS (abe/packages/core/src/install/install.ts), Done last
-INSTALL_PARTS = ("logins", "board", "sources", "env-files", "worktree", "checks", "workflows", "skills", "verify", "done")
+INSTALL_PARTS = ("logins", "board", "sources", "env-files", "worktree", "checks", "workflows", "skills", "verify", "prototype", "done")
 
 
 def installed(d, path, seed, github=False):
