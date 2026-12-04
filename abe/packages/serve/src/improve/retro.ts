@@ -1,5 +1,5 @@
 /**
- * `abe improve retro` (ticket #86, ADR 0019): Improve looking back. `improve retro me`
+ * `abe improve retro` (ADR 0019): Improve looking back. `improve retro me`
  * lists the scope's prefixes in the log store (and nothing else), reads each session that moved
  * since the scope's last retro, adds the retro's own sources (each run's pull request comments
  * through `gh`, the Overrides in force) and the pull requests earlier retros opened (by their
@@ -262,7 +262,7 @@ export const retroHandlers = <Ctx extends RetroCtx>() =>
     'improve retro': async (args, ctx): Promise<Outcome<RetroData>> => {
       if (ctx.serve.retroDir === undefined) return noState();
       const checkout = repoRoot(ctx.cwd) ?? ctx.cwd;
-      // local mode (#24): the sessions kept on this Mac (`<state>/local/logs`), never the store's
+      // local mode: the sessions kept on this Mac (`<state>/local/logs`), never the store's
       const store = ctx.serve.logs?.storeAt(checkout);
 
       if (store === undefined) return noStore();
@@ -570,7 +570,7 @@ export const retroHandlers = <Ctx extends RetroCtx>() =>
         return answer('written', { kind: 'written', files: paths });
       }
       if (ctx.ports.layerPulls === undefined) return noLayerPulls();
-      // Local mode (#24) where the retro's checkout is, wherever it was typed: the proposal held.
+      // Local mode where the retro's checkout is, wherever it was typed: the proposal held.
       const layerPulls =
         ctx.serve.localMode?.layerPulls(ctx.ports.layerPulls, record.checkout) ??
         ctx.ports.layerPulls;

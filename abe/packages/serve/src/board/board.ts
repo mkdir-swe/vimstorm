@@ -29,7 +29,7 @@ export type BoardCtx = SettingsCtx &
     ports: { board: Board };
     serve: {
       org: OrgStore | undefined;
-      /** Local mode (#24): where the request's checkout is in it, Sheets are kept on this Mac. */
+      /** Local mode: where the request's checkout is in it, Sheets are kept on this Mac. */
       localMode?: LocalMode | undefined;
     };
   };
@@ -103,7 +103,7 @@ const readComment = async (
 export const boardHandlers = {
   'card list': (args, ctx) =>
     withBoard<CardListData>(ctx, async (board) => {
-      // The sprint names the list, and with --closed picks its done cards (#239): a board without
+      // The sprint names the list, and with --closed picks its done cards: a board without
       // one, or a failed read, lists the cards anyway, the done ones of the last days. Without
       // --closed it is read after the cards, so a refused board answers its error once.
       const sprintOf = async () => {
@@ -164,7 +164,7 @@ export const boardHandlers = {
 
           if (!body.ok) return body;
           const own = ownSession(ctx);
-          // an agent's comment says it is AI's (#187); a person's goes as typed
+          // an agent's comment says it is AI's; a person's goes as typed
           const text =
             own.ok && own.data !== undefined ? agentComment(own.data.id, body.data) : body.data;
 
@@ -178,7 +178,7 @@ export const boardHandlers = {
         ),
   'card move': (args, ctx) =>
     withOwnCard(ctx, args.id, (board, id) => ctx.ports.board.move(board, id, args.state.join(' '))),
-  // `me` and `none` as they are; a teammate found among the team's members first (B2, #213)
+  // `me` and `none` as they are; a teammate found among the team's members first
   'card assign': (args, ctx) =>
     withCard(ctx, args.id, async (board, id) => {
       const who = args.who.trim().toLowerCase();

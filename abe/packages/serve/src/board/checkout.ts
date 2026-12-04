@@ -1,7 +1,7 @@
 /**
- * `abe card checkout` (B1, #4): the card's branch as origin has it, as a worktree on this Mac
+ * `abe card checkout`: the card's branch as origin has it, as a worktree on this Mac
  * beside the checkout, for the person to read or run: a teammate's story, or a box story's second
- * checkout (the box keeps its own). Only a fetch reaches GitHub, so local mode (#24) holds nothing.
+ * checkout (the box keeps its own). Only a fetch reaches GitHub, so local mode holds nothing.
  */
 import {
   type CardCheckout,

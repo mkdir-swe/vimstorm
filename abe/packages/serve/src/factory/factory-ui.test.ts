@@ -1,5 +1,5 @@
 /**
- * The Factory overview (`abe ui render factory`, `abe ui bridge`, ticket #70) through the CLI
+ * The Factory overview (`abe ui render factory`, `abe ui bridge`) through the CLI
  * seam: the real `abe` and its `serve`, the fake Azure DevOps for the cards, a real git checkout,
  * and the fake `claude` in a real `tmux` moving two runs from inside their sessions.
  */
@@ -252,7 +252,7 @@ describe('the Factory overview from fake ports', () => {
       // Building, serve moved card 5 to Active on the board: Active holds 4, 5 and Sam's 8.
       expect(kids(team, 'col:Active')).toContain('card:5');
       expect(node(team, 'col:Active').props).toMatchObject({ count: 3 });
-      // the sprint's closed bug 9 in Closed, dim, done with no run (#239)
+      // the sprint's closed bug 9 in Closed, dim, done with no run
       expect(kids(team, 'col:Closed')).toEqual(['card:9']);
       expect(node(team, 'card:9').props).toMatchObject({ closed: true, note: { text: '✓ Done' } });
       await w.abe.run('session', 'send', five, 'go on');
@@ -323,7 +323,7 @@ describe('the Factory overview from fake ports', () => {
         root: w.repo,
       });
       send({ v: 2, type: 'open', screen: 'factory' });
-      // the Board has the keys (its selection draws `selected`, #330)
+      // the Board has the keys (its selection draws `selected`)
       send({ v: 2, type: 'focus', slot: 'main' });
       send({ v: 2, type: 'input', input: { kind: 'key', key: '<Tab>' } });
       send({ v: 2, type: 'input', input: { kind: 'click', id: 'card:5' } });
@@ -346,10 +346,10 @@ describe('the Factory overview from fake ports', () => {
         kept.push(trees(BridgeFrame.parse(JSON.parse(line))));
       }
       expect(kept.some((f) => pane(f, 'sessions'))).toBe(false);
-      // ⌘5 (no params): Sessions on the Board's card, #4
+      // ⌘5 (no params): Sessions on the Board's card, `#4`
       send({ v: 2, type: 'open', screen: 'sessions', slot: 'pane' });
       await next((f) => pane(f, 'sessions', `"selected":"session:${four}"`));
-      // the Board selects #5: Sessions follows
+      // the Board selects `#5`: Sessions follows
       send({ v: 2, type: 'input', input: { kind: 'click', id: 'card:5' } });
       await next((f) => pane(f, 'sessions', `"selected":"session:${five}"`));
     } finally {
@@ -376,7 +376,7 @@ describe('the Factory overview from fake ports', () => {
     try {
       send({ v: 2, type: 'hello', size: { width: 1440, height: 846 }, version: 'test' });
       send({ v: 2, type: 'open', screen: 'factory' });
-      // what the stripe draws (#20): both runs wait for you, on its Board item
+      // what the stripe draws: both runs wait for you, on its Board item
       const stripe = await next(
         (f) =>
           f.type === 'shell' &&
@@ -393,7 +393,7 @@ describe('the Factory overview from fake ports', () => {
       expect(shown.find((x) => x.id === 'board')?.tooltip).toContain('need you');
       // ⌘⌥A: the shell shows the view and opens the screen again from the Editor
       send({ v: 2, type: 'open', screen: 'factory', params: { from: 'editor' } });
-      // card 4 asked first: the window's Chat column on it holds the keys (2.1 #105)
+      // card 4 asked first: the window's Chat column on it holds the keys
       await next(
         (f) => f.type === 'shell' && f.effect.kind === 'focus' && f.effect.slot === 'chat',
       );

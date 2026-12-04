@@ -1,5 +1,5 @@
 /**
- * A session in your environment, launched from the Mac (#63, #90): the Mac's serve runs in this
+ * A session in your environment, launched from the Mac: the Mac's serve runs in this
  * test as `abe serve` builds it (`macServed`), its boxes are on the fake EC2 (a fake `aws` on disk,
  * reached by the real `ec2Boxes` port as the person), its link reaches the box's `serve` on its
  * socket (`ABE_BOX_LINK=socket:…`).
@@ -170,13 +170,13 @@ type BoxExtra = {
   board?: Board;
   git?: Git;
   factoryPollMs?: number;
-  /** More of the Mac's environment (its sign-ins' store, #103). */
+  /** More of the Mac's environment (its sign-ins' store). */
   macEnv?: Record<string, string>;
-  /** The box's stored sign-ins (#103). */
+  /** The box's stored sign-ins. */
   profiles?: ProfileStore;
-  /** How long EC2's `run-instances` takes to answer (#243). */
+  /** How long EC2's `run-instances` takes to answer. */
   createMs?: number;
-  /** The Mac's org store (#351): where a prototype's card's reference is read. */
+  /** The Mac's org store: where a prototype's card's reference is read. */
   org?: OrgStore;
   /** `abe box attach` the fake, into the stand-in's clone (a copy into the workspace). */
   attach?: true;
@@ -214,7 +214,7 @@ const world = async (local: string, extra: BoxExtra = {}): Promise<World> => {
   mirrors.checkouts.set(REPO, boxCheckout);
   mkdirSync(join(root, 'mine'), { recursive: true });
   writeFileSync(join(root, 'mine', 'settings.yaml'), `serve.target: cloud\n${extra.mine ?? ''}`);
-  // Yours for the repo: each launch hands it to the box (#222), so its Override is in force there too.
+  // Yours for the repo: each launch hands it to the box, so its Override is in force there too.
   checkoutAt(
     shop,
     repoSettings(ado.board),
@@ -334,8 +334,8 @@ const StepEvent = z.object({
 
 /**
  * `[cause, state]` of every `session.state` event on the Mac's watch until `last` says stop;
- * the `box.step`s seen meanwhile (#193), when given, and each `session.step`'s launch into
- * `launches` (#142).
+ * the `box.step`s seen meanwhile, when given, and each `session.step`'s launch into
+ * `launches`.
  */
 const statesUntil = async (
   w: Watching,
@@ -368,7 +368,7 @@ const launch = async (mac: ServedCli) => {
   return out.doc.data;
 };
 
-describe('a launch naming a browser profile (#103): the box keeps it and restores it', () => {
+describe('a launch naming a browser profile: the box keeps it and restores it', () => {
   let w: World;
   let s: SessionData;
   let store: string;
@@ -497,7 +497,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     expect(w.box.box.docker.containersByName.get('abe-ws-4')?.state).toBe('running');
   });
 
-  test("the box's files are the launching person's: what the Mac shows is in force in the box's checkout (#222)", async () => {
+  test("the box's files are the launching person's: what the Mac shows is in force in the box's checkout", async () => {
     const shown = (doc: Envelope<SettingExplainData>) => {
       if (!doc.ok) throw new Error(doc.error.message);
 
@@ -523,7 +523,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     );
   });
 
-  test("while it starts, each launch step reaches the Mac's watch with its time; none once it runs (#142)", async () => {
+  test("while it starts, each launch step reaches the Mac's watch with its time; none once it runs", async () => {
     // the Mac's own steps in order; the box's workspace steps between, as its stream caught them
     const own = launches
       .map((l) => l.step)
@@ -552,9 +552,9 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     expect(seen[0]).toEqual(['launch', 'starting']);
     expect(seen).toContainEqual(['Stop', 'waiting']);
     expect(seen.map(([, state]) => state)).not.toContain('ended');
-    // The Mac's own `starting` and the box's are one event, not two (#56 merges the box's).
+    // The Mac's own `starting` and the box's are one event, not two (the Mac's serve merges the box's).
     expect(seen.filter(([, state]) => state === 'starting')).toEqual([['launch', 'starting']]);
-    // How the new box came along, for the CLI's progress line (#193).
+    // How the new box came along, for the CLI's progress line.
     expect(steps).toEqual(['booting', 'workspace', 'claude']);
   });
 
@@ -709,7 +709,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     expect(onBox.argv.slice(-3)).toEqual(['attach-session', '-t', `=abe-${s.id}`]);
   });
 
-  test("its transcript is read by the box's serve: tagged events on the Mac's watch, session transcript forwarded (#113)", async () => {
+  test("its transcript is read by the box's serve: tagged events on the Mac's watch, session transcript forwarded", async () => {
     const tagged = await until(
       'a transcript event from the box',
       async () => {
@@ -759,13 +759,13 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     expect(code(inside).error?.code).toBe('not-in-session');
   });
 
-  test('stopped from the Mac: ended; the box is left to stop itself when idle (#92)', async () => {
+  test('stopped from the Mac: ended; the box is left to stop itself when idle', async () => {
     const stopped = await w.mac.json(SessionData, 'session', 'stop', s.id);
 
     expect(stopped.doc.ok && stopped.doc.data.state).toBe('ended');
     const listed = await w.mac.json(SessionListData, 'session', 'list');
 
-    // Stopped by you (#205): it reads Stopped, not Failed.
+    // Stopped by you: it reads Stopped, not Failed.
     expect(
       listed.doc.ok && listed.doc.data.sessions.map((x) => [x.id, x.state, x.stopped]),
     ).toEqual([[s.id, 'ended', true]]);
@@ -792,7 +792,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
       [s.id, 'ended'],
       [again.id, 'ended'],
     ]);
-    // #192: it says its box slept while it waited on you, and how to go on.
+    // It says its box slept while it waited on you, and how to go on.
     const ended = listed.doc.ok
       ? listed.doc.data.sessions.find((x) => x.id === again.id)
       : undefined;
@@ -823,7 +823,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     expect(shown.doc.ok && shown.doc.data.state).toBe('ended');
     expect(shown.doc.ok && sleptWhileWaiting(shown.doc.data)).toBe(false);
     expect(shown.doc.ok && shown.doc.data.reason).toStartWith(`its box ${BOX} stopped · `);
-    // #316: the ended event carries the reason, so Chat and the card say why at once
+    // The ended event carries the reason, so Chat and the card say why at once
     const watch = w.mac.watch('--json', '--since', '0');
 
     try {
@@ -881,7 +881,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     return last;
   };
 
-  test('Reopen on a stopped box (#343): it wakes, and the same session goes on in its workspace and conversation', async () => {
+  test('Reopen on a stopped box: it wakes, and the same session goes on in its workspace and conversation', async () => {
     const was = await lastEnded();
 
     reopenedId = was.id;
@@ -912,7 +912,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     );
   });
 
-  test('a new container (a release) keeps the conversation: it lives on the workspace volume (#343)', async () => {
+  test('a new container (a release) keeps the conversation: it lives on the workspace volume', async () => {
     const was = await rowOf(reopenedId, () => true);
 
     await w.mac.run('session', 'stop', was.id);
@@ -926,7 +926,7 @@ describe('a launch into your environment: box, workspace, claude in it', () => {
     expect(z.array(z.string()).parse(claudeOutput(w.standIn.workdir).argv)).toContain('--resume');
   });
 
-  test('a live one is not reopened; a terminated box is refused box-gone, the session left as it ended (#343)', async () => {
+  test('a live one is not reopened; a terminated box is refused box-gone, the session left as it ended', async () => {
     const live = await rowOf(reopenedId, () => true);
 
     expect((await w.mac.json(SessionData, 'session', 'reopen', live.id)).doc).toMatchObject({
@@ -1057,7 +1057,7 @@ describe("a prototype where cards run on boxes: its own workspace on the repo's 
   });
 });
 
-describe("a launch on a card with no box (#243): the Mac follows it through EC2's slow create", () => {
+describe("a launch on a card with no box: the Mac follows it through EC2's slow create", () => {
   let w: World;
 
   beforeAll(async () => {
@@ -1126,7 +1126,7 @@ describe("a launch on a card with no box (#243): the Mac follows it through EC2'
     }
   });
 
-  test('factory run on a card whose session its box still runs opens that one: no second session, no failed run (#213, #343)', async () => {
+  test('factory run on a card whose session its box still runs opens that one: no second session, no failed run', async () => {
     const id = String((await listed())[0]?.[0]);
 
     w.ec2.set(BOX, 'stopped');
@@ -1311,9 +1311,9 @@ describe("a Factory run in your environment: it lives in the box's serve", () =>
     });
 
     expect(argv.at(-1)).toStartWith('/abe:factory Work on card AB#4');
-    // the Launch note went with the card's words (#347)
+    // the Launch note went with the card's words
     expect(argv.at(-1)).toEndWith('\nkeep the change small');
-    // a Factory run's session says so (#332): once its run is cleared it no longer stands alone
+    // a Factory run's session says so: once its run is cleared it no longer stands alone
     const listed = await w.mac.json(SessionListData, 'session', 'list');
 
     expect(
@@ -1715,7 +1715,7 @@ describe("a Factory run in your environment: it lives in the box's serve", () =>
     expect(missing.error?.code).toBe('unreadable-body-file');
   });
 
-  test("factory end on the Mac ends the box's run there (#184): done, its session stopped", async () => {
+  test("factory end on the Mac ends the box's run there: done, its session stopped", async () => {
     const ended = await w.mac.json(
       FactoryEndData,
       'factory',
@@ -1736,7 +1736,7 @@ describe("a Factory run in your environment: it lives in the box's serve", () =>
     });
     const status = await w.mac.json(FactoryStatusData, 'factory', 'status', '4');
 
-    // on the stage it was given up in (#230)
+    // on the stage it was given up in
     expect(
       status.doc.ok && status.doc.data.runs.map((r) => [r.state, r.outcome, r.ended?.from]),
     ).toEqual([['done', 'abandoned', 'pr']]);
@@ -1763,7 +1763,7 @@ describe("a Factory run on a box whose clone's setup fails", () => {
   });
 });
 
-describe("a Factory run of a prototype's card on a box (#351): the Mac reads the reference, the box has no store", () => {
+describe("a Factory run of a prototype's card on a box: the Mac reads the reference, the box has no store", () => {
   const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
   /** The card's newest version in the org store, as Make card puts it. */
   const seed = async (org: OrgStore) => {
@@ -1863,7 +1863,7 @@ describe("a Factory run of a prototype's card on a box (#351): the Mac reads the
 describe('a Factory run past its session: the Mac follows its box to Done', () => {
   test.each([
     ['its merge, deploy and Done still reach abe watch', 'success'],
-    // #361: Needs you with why, a run of the repo read in (the Board's card holds it, End run… ends it)
+    // Needs you with why, a run of the repo read in (the Board's card holds it, End run… ends it)
     ["its deploy failed: Needs you with why, listed as the shown repo's run", 'failure'],
   ] as const)('the session ends with the pull request open; %s', async (_, deployed) => {
     const MERGED = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
@@ -2040,7 +2040,7 @@ describe('Queued at the limit (running and starting boxes count), started when a
 
     expect(s).toMatchObject({ state: 'queued', box: BOX });
     expect(boxNames(w.ec2)).toEqual(['other-9']);
-    // Its text says why it waits and until when (#194).
+    // Its text says why it waits and until when.
     expect((await w.mac.run('session', 'show', s.id)).stdout).toContain(
       ': 1 of 1 boxes running or starting (other-9; limits.maxBoxesPerPerson) · starts when one stops',
     );
@@ -2145,7 +2145,7 @@ describe("a launch onto its repo's running box short of memory asks first (ADR 0
   });
 });
 
-describe('a Factory run Queued at the limit, ended or stopped before its box has it (#234)', () => {
+describe('a Factory run Queued at the limit, ended or stopped before its box has it', () => {
   let w: World;
   let watch: Watching;
   const seen: EventLine[] = [];
@@ -2292,7 +2292,7 @@ describe('a Factory run Queued at the limit, ended or stopped before its box has
     expect(boxNames(w.ec2)).toEqual(['other-9']);
   });
 
-  test('it never got a box (#246): its session says so, no Workspace to attach or download', async () => {
+  test('it never got a box: its session says so, no Workspace to attach or download', async () => {
     const run = await queuedRun();
 
     await w.mac.json(SessionData, 'session', 'stop', run.session);

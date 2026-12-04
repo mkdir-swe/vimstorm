@@ -1,5 +1,5 @@
 /**
- * Which `claude` a local session runs (#179, #190), in a real `serve` with the fake `claude` in a
+ * Which `claude` a local session runs, in a real `serve` with the fake `claude` in a
  * real `tmux`: an old Claude Code first on the session's PATH (Volta's npm 2.1.39) is passed over
  * for the newer one after it; with only the old one the launch is refused, saying which and why.
  */

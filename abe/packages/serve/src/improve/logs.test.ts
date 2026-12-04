@@ -276,7 +276,7 @@ describe("a session's logs, redacted, in the log store", () => {
 
       return shown.doc.ok && shown.doc.data.state === 'waiting' ? true : undefined;
     });
-    // What #46 and #47 write in the worktree, planted.
+    // What checks, review and verify write in the worktree, planted.
     const scratch = join(s.worktree, '.scratch', '4');
 
     mkdirSync(join(scratch, 'review'), { recursive: true });
@@ -597,7 +597,7 @@ describe("on a box the logs are its owner's: <repo>/$ABE_OWNER/<session>/, never
   });
 });
 
-describe("local mode (#24): a session's logs stay on this Mac, never shipped", () => {
+describe("local mode: a session's logs stay on this Mac, never shipped", () => {
   let w: World;
 
   beforeAll(async () => {

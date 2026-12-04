@@ -202,7 +202,7 @@ export type SessionsOptions = {
   githubToken?: (repo: string) => Promise<Tracked<string>> | undefined;
   emit: (data: EventData<'session.state'>) => void;
   emitSubagent: (data: EventData<'session.subagent'>) => void;
-  /** A session's queue changed, or its model (#115). */
+  /** A session's queue changed, or its model. */
   emitQueued?: (data: EventData<'session.queued'>) => void;
   emitModel?: (data: EventData<'session.model'>) => void;
   /** An Abe chat conversation named by your first message to it. */
@@ -211,7 +211,7 @@ export type SessionsOptions = {
   emitAnswered?: (data: EventData<'session.answered'>) => void;
   /** Cards asked, or changed (a pick, a hold run out). */
   emitAsk?: (data: EventData<'session.ask'>) => void;
-  /** Each hook heard (a box's idle stop counts from the last one, #92). */
+  /** Each hook heard (a box's idle stop counts from the last one). */
   heard?: () => void;
   /** What serve says in serve.log: a look for a `claude` that never started that failed. */
   log: (message: string) => void;
@@ -220,7 +220,7 @@ export type SessionsOptions = {
   /** Answers requests on a session's socket as that session (`mode`: the socket file's). */
   listen: (socket: string, id: string, mode: number) => Promise<Listener>;
   /**
-   * A local card session's own database (#146): the repo's `db` hook's `db start` in its
+   * A local card session's own database: the repo's `db` hook's `db start` in its
    * checkout, before `claude` starts (undefined: the repo has none); `stop` when its launch failed.
    */
   database?: {
@@ -228,7 +228,7 @@ export type SessionsOptions = {
     stop: (o: { id: string; repo: string }) => Promise<unknown>;
   };
   /**
-   * Local sessions' browsers (#182): for a launch with `browser`, the MCP config its `claude`
+   * Local sessions' browsers: for a launch with `browser`, the MCP config its `claude`
    * starts with once its worktree is known (undefined: no Chrome or no npx on `path`).
    */
   /**
@@ -297,30 +297,30 @@ export type LaunchExtras = {
   code?: { of: PrototypeChatOf; title?: string };
   /** Files added to core's plugin (the Abe chat's skills). */
   plugin?: readonly PluginFile[];
-  /** Folders the session may read but never write (a prototype chat's checkout, #81). */
+  /** Folders the session may read but never write (a prototype chat's checkout). */
   readOnly?: readonly string[];
-  /** Files it may never write (a developer prototype's `config.worktree`, #83). */
+  /** Files it may never write (a developer prototype's `config.worktree`). */
   readOnlyFiles?: readonly string[];
-  /** Permission rules it is refused (a developer prototype's pushes, #83). */
+  /** Permission rules it is refused (a developer prototype's pushes). */
   deny?: readonly string[];
   /** Permission rules it asks the person each time (a Connected install's outward writes). */
   askRules?: readonly string[];
   instructions?: string;
   /** Instead of the core launch prompt (`launchPrompt`). */
   prompt?: string;
-  /** Your Launch note and the standing notes in force (#347): in its prompt, kept on it. */
+  /** Your Launch note and the standing notes in force: in its prompt, kept on it. */
   note?: LaunchNote | null;
   standing?: readonly StandingNote[];
   /** The permission mode it starts in (a Factory run's); none: the person's own default. */
   permissionMode?: PermissionMode;
   /**
-   * Nobody is at its prompts (#67): a Factory run's session in a box's workspace (with `managed`),
+   * Nobody is at its prompts: a Factory run's session in a box's workspace (with `managed`),
    * whose permission prompts its hook answers (`unattendedAnswer`). Never a person's session.
    */
   unattended?: boolean;
   /** Called once the session has its id, before its `claude` starts (so before any hook). */
   starting?: (id: string) => void;
-  /** The browser profile its verify browser starts in (#103); default: the built-in `default`. */
+  /** The browser profile its verify browser starts in; default: the built-in `default`. */
   browserProfile?: string;
   /**
    * Prod on for this session alone (ADR 0029), the person's at launch: its Abe env file linked,
@@ -328,7 +328,7 @@ export type LaunchExtras = {
    */
   prodOn?: boolean;
   /**
-   * In a box's workspace (#63): its id as the Mac named it, and the clone's branch. Locally, the
+   * In a box's workspace: its id as the Mac named it, and the clone's branch. Locally, the
    * branch it works on in place of the card's own (a pipeline fix's, `abe pipeline fix`).
    */
   id?: string;
@@ -347,10 +347,10 @@ export type LaunchExtras = {
    */
   trees?: readonly string[];
   mcpConfig?: string;
-  /** A local Factory run's own browser (#182): its MCP config made for its worktree. */
+  /** A local Factory run's own browser: its MCP config made for its worktree. */
   browser?: boolean;
   /**
-   * A Factory run (#218): with no database to give it while its pack says the repo needs one,
+   * A Factory run: with no database to give it while its pack says the repo needs one,
    * a local one is refused at its launch rather than left to fail its checks and ask for one.
    */
   factory?: boolean;
@@ -363,12 +363,12 @@ export type LaunchExtras = {
   checkedSources?: readonly string[];
   envFiles?: readonly AbeEnv[];
   /**
-   * A moved session (#88): it goes on as `claudeSession` (`claude --resume`), its transcript
+   * A moved session: it goes on as `claudeSession` (`claude --resume`), its transcript
    * copied into the worktree at `transcript` (relative to it), `from` the folder it ran in before.
    */
   resume?: { claudeSession: string; transcript: string; from: string };
   /**
-   * A reopen (#343) of the ended session `id`: the same id and record go on (`claude --resume` on
+   * A reopen of the ended session `id`: the same id and record go on (`claude --resume` on
    * its Claude Code conversation, the transcript's id after a `/clear`), in its worktree as it is
    * or made again from its branch, never a branch made anew.
    */
@@ -385,13 +385,13 @@ export type LaunchSettings = {
   sessionMcp: SessionMcp;
   /** The repo pack's setup, run in a worktree made at launch before `claude` starts. */
   setup: string | null;
-  /** Claude Code's effort (#115); none: Claude Code's own default. */
+  /** Claude Code's effort; none: Claude Code's own default. */
   effort?: Effort;
-  /** `subagents.max`: the most subagents the session is told to run at once (#108). */
+  /** `subagents.max`: the most subagents the session is told to run at once. */
   subagentsMax?: number;
   /**
    * The models asked for: `models.coordinator`, `models.reader`, `models.writer` (a prototype
-   * chat's `prototype.model` for all three, #350), each held to `allowedModels`.
+   * chat's `prototype.model` for all three), each held to `allowedModels`.
    */
   models?: SessionModels;
   /** The repo's `sources:` (ADR 0031): the team's MCP servers, the main checkout's. */
@@ -456,7 +456,7 @@ export const launchSettings = (ctx: Pick<SessionCtx, 'settings'>, repo: string):
 };
 
 /**
- * A prototype session's launch settings (#350):
+ * A prototype session's launch settings:
  * `prototype.model` for it and its subagents, `prototype.effort`, held to allowedModels (one it
  * leaves out falls to the first allowed, `runsOn.fellBack` in words).
  */
@@ -521,7 +521,7 @@ export type Sessions = {
    * waiting on a dialog then (Esc on it) waits on your turn.
    */
   interrupted: (id: string, at: string) => void;
-  /** The session's meta changed by `change` and kept (its cards, Overrides: #114); undefined for none. */
+  /** The session's meta changed by `change` and kept (its cards, Overrides); undefined for none. */
   amend: (id: string, change: (meta: SessionMeta) => SessionMeta) => SessionMeta | undefined;
   /**
    * Types `text` in now, whatever the session does (a run's checks' output): never queued, but
@@ -535,13 +535,13 @@ export type Sessions = {
    */
   envsChanged: () => Promise<string[]>;
   /**
-   * A person's message with its implicit context (#115, `queue.ts`): typed in now, mid-turn too
-   * (#197); held while the session takes no keys (`queued` its `n`, `held` why).
+   * A person's message with its implicit context (`queue.ts`): typed in now, mid-turn too
+   *; held while the session takes no keys (`queued` its `n`, `held` why).
    */
   message: SessionQueue['message'];
   unqueue: (id: string, n: number) => Outcome<QueuedRow[]>;
   /**
-   * A question or grill card's answer (#114, `queue.ts`): typed in now with the queue after it,
+   * A question or grill card's answer (`queue.ts`): typed in now with the queue after it,
    * as one prompt (the queue waited for it).
    */
   answer: (id: string, prompt: string) => Promise<Outcome<{ prompt: string }>>;
@@ -563,27 +563,27 @@ export type Sessions = {
     ask: { model: string; effort?: Effort; allowed: readonly string[] },
   ) => Promise<Outcome<SessionModelData>>;
   attach: (id: string) => Outcome<string[]>;
-  /** What VimStorm runs to open its worktree (#74): plain argv on this Mac; an ended one too. */
+  /** What VimStorm runs to open its worktree: plain argv on this Mac; an ended one too. */
   attachSpec: (id: string) => Outcome<AttachSpec>;
   stop: (id: string) => Promise<Outcome<SessionData>>;
   /**
-   * The session moved away (#88, Move to cloud): its `claude` stopped, it ended (`moved`) and is
+   * The session moved away (Move to cloud): its `claude` stopped, it ended (`moved`) and is
    * kept as history only, its worktree as it was.
    */
   moveOut: (id: string, moved: Moved) => Promise<Outcome<SessionMeta>>;
   /**
-   * What a launch of a moved session (#88, `id` its own, resumed) on `card` in `repo` would be
+   * What a launch of a moved session (`id` its own, resumed) on `card` in `repo` would be
    * refused for (`card-has-session`, `session-exists`), before anything is stopped or copied.
    */
   admit: (card: number, repo: string, id: string, resume: boolean) => Outcome<null>;
-  /** A session marked moved whose move failed after all (#88): this Mac's again, as it ended. */
+  /** A session marked moved whose move failed after all: this Mac's again, as it ended. */
   unmove: (id: string) => void;
   /** How many have not ended. */
   open: () => number;
   /** What `serve` keeps of the session now (no look at the runner); undefined for none. */
   metaOf: (id: string) => SessionMeta | undefined;
   /**
-   * A local session's fence (#181): where its file tools write and the hosts WebFetch reaches, as
+   * A local session's fence: where its file tools write and the hosts WebFetch reaches, as
    * real paths; undefined for a workspace's (its container is its boundary) or one unknown.
    */
   fence: (id: string) => SessionFence | undefined;
@@ -603,7 +603,7 @@ export type Sessions = {
   hub: (repo: string) => SessionMeta | undefined;
   /** Every Abe chat conversation of the repo, ended ones too. */
   hubs: (repo: string) => SessionMeta[];
-  /** Its sessions run on this Mac, in its sandbox (an Ask's, #346): not a workspace's. */
+  /** Its sessions run on this Mac, in its sandbox (an Ask's): not a workspace's. */
   onTheMac: () => boolean;
   /** Stops listening on the sessions' sockets; the sessions themselves keep running. */
   close: () => Promise<void>;
@@ -658,12 +658,12 @@ const withoutFactory = (m: SessionMeta): SessionMeta => {
   return copy;
 };
 
-/** An environment without `DATABASE_URL`: serve's own is never a local session's (#349). */
+/** An environment without `DATABASE_URL`: serve's own is never a local session's. */
 const withoutDatabase = (env: Readonly<Record<string, string>>): Record<string, string> =>
   Object.fromEntries(Object.entries(env).filter(([name]) => name !== WORKSPACE_DATABASE));
 
 /** A session id: the card and four hex digits (`4-a1b2`). */
-// a card's (`4-a1b2`), or a chat's by its kind (`prototype-9c58`: a prototype chat reopens, #350;
+// a card's (`4-a1b2`), or a chat's by its kind (`prototype-9c58`: a prototype chat reopens;
 // `abe-9c58`: the Abe chat starts again on its kind's settings)
 const SESSION_ID = /^([1-9][0-9]*|prototype|abe|proto-[0-9a-f]{6})-[0-9a-f]{4}$/;
 
@@ -720,7 +720,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
   /** Sessions starting whose `claude` has run a hook already: no start timeout for them. */
   const hooked = new Set<string>();
   /**
-   * Launched by this serve, their `claude` not taking keys yet (#197): no hook yet, or, launched
+   * Launched by this serve, their `claude` not taking keys yet: no hook yet, or, launched
    * with a prompt, only its start's (Claude Code 2.1.310 keeps keys typed before it takes that
    * prompt for after the whole turn, not for its next step). A restarted serve counts one that
    * has no transcript yet (no hook heard), until any hook. Each one's value: whether its launch
@@ -730,7 +730,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
   /** Each session's `ABE_*` values as launched by this serve: kept in memory only, for redaction. */
   const abeValues = new Map<string, Record<string, string>>();
   /**
-   * Reopened with no prompt (#343): its `claude` opens on its conversation and waits there, so its
+   * Reopened with no prompt: its `claude` opens on its conversation and waits there, so its
    * start's hooks mean waiting on you (no Stop comes), until any other hook.
    */
   const quiet = new Set<string>();
@@ -807,7 +807,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
 
     for (const meta of [...known.values()])
       if (!starting.has(meta.id) && startOverdue(meta, now)) {
-        // What it stopped at (#190), read before its terminal goes.
+        // What it stopped at, read before its terminal goes.
         const shown = await o.runner.screen(meta.id);
 
         // Not stopped (tmux failing): tried again on the next look.
@@ -833,7 +833,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
 
     for (const meta of [...known.values()])
       if (meta.state !== 'ended' && !starting.has(meta.id) && !alive.has(meta.id))
-        // Its claude went away with no SessionEnd (#343): it crashed, and says so.
+        // Its claude went away with no SessionEnd: it crashed, and says so.
         await end(meta, 'gone', CRASHED);
 
     return { ok: true, data: null };
@@ -889,7 +889,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
     repo: string,
     id: string | undefined,
     resume: boolean,
-    /** A developer's prototype (#83) and a card's session never hold each other up. */
+    /** A developer's prototype and a card's session never hold each other up. */
     kind: 'card' | 'prototype' = 'card',
   ): Outcome<null> => {
     const busy =
@@ -907,7 +907,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
       return refused('card-has-session', cardHasSession(busy.card ?? '?', busy.id, repo));
     if (id !== undefined && !SESSION_ID.test(id))
       return refused('usage', `not a session id (4-a1b2): ${id}`, 2);
-    // A session that moved away from here may come back (#88): one marked moved, or, moved
+    // A session that moved away from here may come back: one marked moved, or, moved
     // back onto a box that had it, one that ended there (a download stopped it).
     const had = id === undefined ? undefined : known.get(id);
     const wasMoved = had !== undefined && (had.moved !== null || (resume && had.state === 'ended'));
@@ -1015,9 +1015,9 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
 
       if (plugins !== undefined && process.platform !== 'darwin')
         return refused('no-sandbox', 'local sessions run only on macOS, where their sandbox holds');
-      // A reopen (#343): an ended session of this serve's, never one that moved away.
+      // A reopen: an ended session of this serve's, never one that moved away.
       const was = extras.reopen === true ? known.get(extras.id ?? '') : undefined;
-      /** A reopen with no conversation to resume (#355): a new claude conversation on its record. */
+      /** A reopen with no conversation to resume: a new claude conversation on its record. */
       const anew = was?.transcriptPath === null;
 
       if (extras.reopen === true) {
@@ -1028,7 +1028,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
             `session ${was.id} is ${was.state}: attach it (abe session attach ${was.id})`,
           );
         // no hook ever heard: Claude Code kept no conversation to go back into; a chat (a
-        // prototype chat, #355) starts a new one in its folder, a card's session is refused
+        // prototype chat) starts a new one in its folder, a card's session is refused
         if (was.transcriptPath === null && chat === undefined && extras.code === undefined)
           return refused(
             'no-conversation',
@@ -1063,7 +1063,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
 
       if (!env.ok) return refused(env.code, env.message);
       if (extras.env === undefined && o.opener !== undefined) Object.assign(env.env, o.opener);
-      // Local mode (#24): nothing of the session's own leaves this Mac but its reads.
+      // Local mode: nothing of the session's own leaves this Mac but its reads.
       const localMode = localAsked || o.facts?.(repo).localMode !== undefined;
       // Your gh login there: the session's gh goes as it, never printed or logged (redacted). In
       // local mode it gets none: Abe reads GitHub for it.
@@ -1075,7 +1075,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
       // the person's own Claude Code while they are there: no Seatbelt, no fence.
       const jail = plugins !== undefined && extras.abe === undefined;
 
-      // A jailed session's claude: its hook refuses a fenced tool serve could not check (#181).
+      // A jailed session's claude: its hook refuses a fenced tool serve could not check.
       if (jail) env.env[FENCE_ENV] = '1';
       // A stalling MCP server gives up in 15 s, inside serve's 60 s wait for the first hook.
       env.env[MCP_START_TIMEOUT_ENV] = String(MCP_START_TIMEOUT_MS);
@@ -1144,7 +1144,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         mkdirSync(tmp, { recursive: true, mode: 0o700 });
         for (const name of TMP_NAMES) env.env[name] = tmp;
       }
-      // A new local card session whose repo needs node it would not run (#145): said before
+      // A new local card session whose repo needs node it would not run: said before
       // anything starts, with the fix, not as a setup and checks failing `command not found`. A
       // session coming back (moved, resumed) is not held up: its box's end is stopped already.
       const fresh = extras.id === undefined && extras.resume === undefined;
@@ -1162,7 +1162,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
 
         if (noNode !== null) return refused(noNode.code, noNode.message);
       }
-      // A local session never gets serve's own DATABASE_URL (#349): a card session gets its own.
+      // A local session never gets serve's own DATABASE_URL: a card session gets its own.
       if (plugins !== undefined && extras.env === undefined) env.env = withoutDatabase(env.env);
       // A local card session's tests get the memory the repo's CI gives them.
       const nodeOptions =
@@ -1176,7 +1176,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         card !== null && plugins !== undefined && extras.env === undefined
           ? ((await o.worktreeCopies?.(repo, enabled)) ?? [])
           : [];
-      // A local card session's database (#146, #349): its repo's hook's or its own Mac database.
+      // A local card session's database: its repo's hook's or its own Mac database.
       const local = card !== null && plugins !== undefined && extras.env === undefined;
       const db = local ? await o.database?.start({ id, repo }) : undefined;
 
@@ -1225,7 +1225,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
           card === null
             ? (extras.branch ?? '')
             : (extras.branch ?? cardBranch(String(card.id), card.title)),
-        // #190: starting until its claude runs a hook (a dialog before them never says working).
+        // Starting until its claude runs a hook (a dialog before them never says working).
         state: 'starting',
         since: now,
         startedAt: now,
@@ -1264,7 +1264,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         note: extras.note ?? null,
         standing: [...(extras.standing ?? [])],
       };
-      // A reopen keeps its record (#343): its id, start, transcript, subagents and asks go on;
+      // A reopen keeps its record: its id, start, transcript, subagents and asks go on;
       // what this launch decides (its socket, models, state) is new. Its Overrides ended with it.
       const reopened: SessionMeta | undefined =
         was === undefined
@@ -1366,11 +1366,11 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         ...(extras.resume === undefined
           ? {}
           : { resume: { transcript: extras.resume.transcript, from: extras.resume.from } }),
-        // a reopen resumes its conversation; one with none starts a new one (#355)
+        // a reopen resumes its conversation; one with none starts a new one
         ...(extras.reopen === true && !anew ? { reopen: true } : {}),
         ...(chat === undefined ? {} : { folder: chat.folder }),
         prompt: launchedPrompt,
-        // A card's session is no Factory run unless its launch says (#186): a moved one too.
+        // A card's session is no Factory run unless its launch says: a moved one too.
         instructions: [
           withSubagentsMax(
             extras.instructions ?? (card === null ? CORE_INSTRUCTIONS : PLAIN_SESSION_INSTRUCTIONS),
@@ -1786,7 +1786,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
       if (!stopped.ok) return refused(stopped.error.code, stopped.error.message);
       const was = known.get(id) ?? meta;
 
-      // Ended by your hand (#205): Stopped, not Failed. Decided by its state before the stop: one
+      // Ended by your hand: Stopped, not Failed. Decided by its state before the stop: one
       // its own end (or the runner losing it) beat to it while stopping is still yours.
       if (meta.state !== 'ended' && was.state === 'ended') {
         keep({ ...was, stopped: true });
@@ -1837,7 +1837,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         worktree: meta.worktree === '' ? '' : realPath(meta.worktree),
         checkout: realPath(meta.repo),
         home: fenceHomes.get(id) ?? realPath(o.env.HOME ?? '/'),
-        // A card's Before worktree (#182: Run runs there too).
+        // A card's Before worktree (Run runs there too).
         ...(meta.branch === '' ? {} : { base: baseWorktreePath(realPath(meta.repo), meta.branch) }),
       });
     },
@@ -1873,11 +1873,11 @@ export type SessionCtx = BoardCtx &
       sessions: Sessions | undefined;
       /** Sessions on your boxes (the Mac's serve, which fronts them); undefined where no boxes are reached. */
       cloud: CloudSessions | undefined;
-      /** The sessions' transcripts for Chat (#113, `transcript.ts`); none without a runner. */
+      /** The sessions' transcripts for Chat (`transcript.ts`); none without a runner. */
       transcripts?: Transcripts | undefined;
-      /** Your browser profiles' sign-ins (#103): a launch's `--profile` must have some where it runs. */
+      /** Your browser profiles' sign-ins: a launch's `--profile` must have some where it runs. */
       signInStores: SignInStores | undefined;
-      /** The Factory's runs, cleared ones too: a session one names is a run's (#332). */
+      /** The Factory's runs, cleared ones too: a session one names is a run's. */
       factory?: Pick<Factory, 'all'> | undefined;
       /**
        * The card's branch from origin (`card checkout`'s port), where a local session on the card
@@ -2043,7 +2043,7 @@ export const cloudRepo = async (text: string, path: string): Promise<Outcome<str
 };
 
 /**
- * Each session a stored run names (cleared ones too) marked a Factory run's (#332): one launched
+ * Each session a stored run names (cleared ones too) marked a Factory run's: one launched
  * before serve kept `factory` on it, or moved here, says so as a new one does.
  */
 export const markRunSessions = (
@@ -2059,8 +2059,8 @@ export const markRunSessions = (
 
 /**
  * What this `serve` keeps of its cloud sessions, each replaced by its box's own answer when that
- * box answered (it is the newer, unless this `serve` moved it since: a stop, its box gone, #213
- * C7's kept answers), then the box's sessions this `serve` did not launch.
+ * box answered (it is the newer, unless this `serve` moved it since: a stop, its box gone,
+ * its kept answers), then the box's sessions this `serve` did not launch.
  */
 export const mergeBoxSessions = (
   kept: readonly SessionData[],
@@ -2070,7 +2070,7 @@ export const mergeBoxSessions = (
   const merged = kept.map((s) => {
     const f = fresh.get(`${s.box ?? ''} ${s.id}`);
 
-    // a box's older serve says nothing of a Factory run's session (#332): this serve's flag kept
+    // a box's older serve says nothing of a Factory run's session: this serve's flag kept
     if (f === undefined || Date.parse(s.since) > Date.parse(f.since)) return s;
 
     return s.factory === true ? { ...f, factory: true as const } : f;
@@ -2208,7 +2208,7 @@ export const placement = async (
       'no-unsandboxed',
       "a local session always runs in Claude Code's sandbox (ADR 0020 CC6): use --target local-sandbox or --target cloud",
     );
-  // Local mode (#24): agents run on this Mac only; a box or a cloud run is refused.
+  // Local mode: agents run on this Mac only; a box or a cloud run is refused.
   const localMode = ctx.serve.onBox
     ? undefined
     : localCheckoutOf(ctx.settings?.at(where).values.localMode ?? [], where);
@@ -2309,7 +2309,7 @@ export const saidLaunch = async <T>(
 
 /**
  * `session list`'s note on your boxes: why they were not read, else each running box asked that
- * did not answer and where it stands (#143), one after another.
+ * did not answer and where it stands, one after another.
  */
 const boxesNote = (fanned: BoxSessions): { boxes?: string } => {
   if (fanned.unread !== null) return { boxes: boxesUnreadText(fanned.unread.message) };
@@ -2351,7 +2351,7 @@ export const sessionHandlers = <Ctx extends SessionCtx>() =>
           );
 
           if (!profile.ok) return profile;
-          // Your Launch note and the standing notes in force where it launches (#347).
+          // Your Launch note and the standing notes in force where it launches.
           const setup = await launchSetupOf(
             ctx,
             placed.data.kind === 'cloud' ? placed.data.where : placed.data.path,
@@ -2405,7 +2405,7 @@ export const sessionHandlers = <Ctx extends SessionCtx>() =>
         },
       ),
     'session list': async (_, ctx) => {
-      // the repo it is read in: which sessions are the shown repo's (#256), asked meanwhile
+      // the repo it is read in: which sessions are the shown repo's, asked meanwhile
       const asked = ctx.session === undefined ? repoHere(ctx.cwd) : Promise.resolve({});
       const local =
         ctx.serve.sessions === undefined ? undefined : await ctx.serve.sessions.list(ctx.session);
@@ -2418,13 +2418,13 @@ export const sessionHandlers = <Ctx extends SessionCtx>() =>
 
       if (local === undefined && ctx.serve.cloud === undefined) return noSessions();
       const target = serveTargetIn(ctx.settings, ctx.cwd, ctx.serve.onBox);
-      // In your environment: every running box's own list too, each tagged with its box (#56).
+      // In your environment: every running box's own list too, each tagged with its box.
       const fanned =
         ctx.session === undefined && ctx.serve.boxes !== undefined && isCloudTarget(target)
           ? await ctx.serve.boxes.sessions()
           : { sessions: [], unread: null, notes: [] };
 
-      // A session downloaded to this Mac (#88) is this Mac's: its box's old record is not listed.
+      // A session downloaded to this Mac is this Mac's: its box's old record is not listed.
       const here = new Set((local?.data ?? []).map((x) => x.id));
       const repo = await asked;
 

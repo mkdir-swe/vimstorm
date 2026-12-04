@@ -271,7 +271,7 @@ describe('a Feature run: every step, a gate, Needs you', () => {
     expect(first).toMatchObject({
       card: 4,
       title: 'As a visitor I can sign in with email',
-      // by its real path, as git names its worktree (#337)
+      // by its real path, as git names its worktree
       repo: realpathSync(w.repo),
       stage: 'spec',
       step: 'create-specification',
@@ -290,7 +290,7 @@ describe('a Feature run: every step, a gate, Needs you', () => {
     expect(session.doc.ok && session.doc.data.worktree).toBe(first.worktree);
     const argv = z.array(z.string()).parse(claudeOutput(first.worktree).argv);
 
-    // A repo that needs no database: no note of one (#349; Docker's absence is local-verify's).
+    // A repo that needs no database: no note of one (Docker's absence is local-verify's).
     // and which environments it reaches (ADR 0029)
     expect(argv[argv.indexOf('--append-system-prompt') + 1]).toBe(
       `${FACTORY_RUN_INSTRUCTIONS}\n\n${agentEnvsLine(['dev', 'test'])}`,
@@ -357,7 +357,7 @@ describe('a Feature run: every step, a gate, Needs you', () => {
       outcome: null,
       reason: 'waiting on you in Chat',
       judgements: [{ step: 'playbook', kind: 'gate', answer: false }],
-      // #159: demo has no pack, so no check has a command: its checks ran nothing (and typed
+      // Demo has no pack, so no check has a command: its checks ran nothing (and typed
       // nothing in: the turns above have no extra one), on to review all the same.
       noChecks: true,
     });
@@ -481,7 +481,7 @@ describe('a Feature run: every step, a gate, Needs you', () => {
   );
 
   test(
-    "a plain session (#186): told there is no run, and each factory command's refusal says so",
+    "a plain session: told there is no run, and each factory command's refusal says so",
     { timeout: 20_000 },
     async () => {
       scriptClaude(w.abe.state.dir, [
@@ -532,7 +532,7 @@ describe('a Feature run: every step, a gate, Needs you', () => {
   );
 
   test(
-    'ended as Abandoned (#230): its factory.stage says how and the stage it was given up in',
+    'ended as Abandoned: its factory.stage says how and the stage it was given up in',
     { timeout: 20_000 },
     async () => {
       const ended = await w.abe.run(
@@ -852,7 +852,7 @@ describe('review rounds and Verification levels, from inside the session', () =>
       base: first,
       branch,
       against: 'main',
-      // The fixture has no origin, so Before is taken against the checkout's main, said so (#198).
+      // The fixture has no origin, so Before is taken against the checkout's main, said so.
       note: "no origin remote: the checkout's own main",
     });
     expect(git(doc.data.path, 'rev-parse', 'HEAD')).toBe(first);
@@ -875,7 +875,7 @@ describe('review rounds and Verification levels, from inside the session', () =>
       ['before', 'not-reproduced', report(r.worktree, 8, 'verify', '1-before.md')],
     ]);
     expect(existsSync(report(r.worktree, 8, 'verify', '1-after.md'))).toBe(false);
-    // The kept copy's header names the browser profile it ran in (#103).
+    // The kept copy's header names the browser profile it ran in.
     expect(readFileSync(report(r.worktree, 8, 'verify', '1-before.md'), 'utf8')).toBe(
       '# demo\n\nBrowser profile: default\n',
     );

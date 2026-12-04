@@ -1,5 +1,5 @@
 /**
- * The pr stage and Done (#48) in a real `serve` in this test, with the fake `claude` in a real
+ * The pr stage and Done in a real `serve` in this test, with the fake `claude` in a real
  * `tmux`, the fake `gh` for GitHub, an in-memory board, a fake clock, and real git: a bare
  * remote stands in for GitHub (origin is GitHub's URL, rewritten to it by `insteadOf`), so the
  * push is real. Each run is carried to pr by its session; `abe factory pr` then comes from the
@@ -78,7 +78,7 @@ const DAY = 86_400_000;
 /** Done runs clear at the next midnight UTC here, whatever this machine's time zone. */
 const nextUtcMidnight = (ms: number) => (Math.floor(ms / DAY) + 1) * DAY;
 
-/** A check with a command, so these runs' checks run one (#159). */
+/** A check with a command, so these runs' checks run one. */
 const CHECKS = 'checks:\n  - name: tests\n    run: "true"\n';
 
 const BOARD = { organization: 'https://dev.azure.com/demo-org', project: 'Shop', team: 'Web' };
@@ -505,7 +505,7 @@ describe('the pr stage and Done', () => {
       git(five.worktree, 'add', 'signin.txt');
       git(five.worktree, 'commit', '-q', '-m', 'sign in');
       git(five.worktree, 'push', '-q', 'origin', five.branch);
-      // Its merge base worktree, made from its session while it runs (Done stops it, #304).
+      // Its merge base worktree, made from its session while it runs (Done stops it).
       const made = await s.requestAs(five.id, five.worktree, 'factory', 'base-worktree', '--json');
 
       fiveBase = z
@@ -533,7 +533,7 @@ describe('the pr stage and Done', () => {
         pr: { state: 'merged', mergeCommit: 'sha-five', deploy: 'success' },
       });
       expect(done?.stages.at(-1)?.stage).toBe('pr');
-      // #304: its session, idle at its prompt since the pull request, waits on nobody now: it is
+      // Its session, idle at its prompt since the pull request, waits on nobody now: it is
       // stopped, so nothing reads it as waiting on you and its box sleeps as any idle box.
       const session = await readUntil(
         'AB#5 session ended',
@@ -653,7 +653,7 @@ describe('the pr stage and Done', () => {
       );
 
       expect(done?.pr).toMatchObject({
-        // its title as GitHub has it, for the story dialog's PR row (#135)
+        // its title as GitHub has it, for the story dialog's PR row
         title: 'Pull 74',
         state: 'merged',
         mergeCommit: 'sha-seven',
@@ -783,7 +783,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    'a repo with no check that has a command (#159): its Verified line says nothing was run, and auto merge never merges it',
+    'a repo with no check that has a command: its Verified line says nothing was run, and auto merge never merges it',
     { timeout: 30_000 },
     async () => {
       writeRepo(
@@ -829,7 +829,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    "a run's branch starts at origin/main fetched at launch, not the checkout's stale main (#198)",
+    "a run's branch starts at origin/main fetched at launch, not the checkout's stale main",
     { timeout: 30_000 },
     async () => {
       // A pull request merged on GitHub since the checkout last pulled.
@@ -856,7 +856,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    'a conflicting pull request needs you as a conflict, and its session is told to merge the base in (#199)',
+    'a conflicting pull request needs you as a conflict, and its session is told to merge the base in',
     { timeout: 30_000 },
     async () => {
       const eleven = await toPr(11);
@@ -927,7 +927,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    "a spec'd run's pull request closes its spec issue and slices; an issue it opens later stays open (#200)",
+    "a spec'd run's pull request closes its spec issue and slices; an issue it opens later stays open",
     { timeout: 30_000 },
     async () => {
       scriptClaude(s.state.dir, [{ say: 'Specifying.' }]);
@@ -1046,7 +1046,7 @@ describe('the pr stage and Done', () => {
       ?.comments.map((c) => c.text) ?? [];
 
   test(
-    'a failed deploy nobody can fix here (#184): the person ends the run as done, the pull request gets why (the card no comment), the card goes to Done, its session stops',
+    'a failed deploy nobody can fix here: the person ends the run as done, the pull request gets why (the card no comment), the card goes to Done, its session stops',
     { timeout: 30_000 },
     async () => {
       const fourteen = await toPr(14);
@@ -1114,7 +1114,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    "a bug that does not reproduce, said in build (#184): ended not-reproduced with the agent's words; abandoned work goes back to New",
+    "a bug that does not reproduce, said in build: ended not-reproduced with the agent's words; abandoned work goes back to New",
     { timeout: 30_000 },
     async () => {
       scriptClaude(s.state.dir, [
@@ -1140,7 +1140,7 @@ describe('the pr stage and Done', () => {
       expect((await s.request('factory', 'status', '15')).stdout).toContain(
         '\n  next      answer in Chat to go on, or end the run: abe factory end 15 --as not-reproduced --reason <why>\n',
       );
-      // asked in another repo's checkout: its #15 is not this one, nothing ends (#256)
+      // asked in another repo's checkout: its `#15` is not this one, nothing ends
       const other = join(root, 'other-shop');
 
       git(root, 'init', '-q', '-b', 'main', other);
@@ -1216,7 +1216,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    'factory end on a card with several runs ends its live one, its checkout named through a symlink (#336, #337)',
+    'factory end on a card with several runs ends its live one, its checkout named through a symlink',
     { timeout: 30_000 },
     async () => {
       const waitOnYou = (reason: string) => {
@@ -1272,7 +1272,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    'factory.done merged (#184): a repo with no deploy to wait for is Done at its merge',
+    'factory.done merged: a repo with no deploy to wait for is Done at its merge',
     { timeout: 30_000 },
     async () => {
       writeRepo([`board: ${JSON.stringify(BOARD)}`, 'factory.done: merged']);
@@ -1294,7 +1294,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    "a run keeps the end its Layers said at its start (#9): another launch's Layer on its box changes none of it",
+    "a run keeps the end its Layers said at its start: another launch's Layer on its box changes none of it",
     { timeout: 30_000 },
     async () => {
       writeRepo([`board: ${JSON.stringify(BOARD)}`, 'factory.done: merged']);
@@ -1317,7 +1317,7 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    'a Done run reopened (#343): its conversation is never stopped for the run, nor cleared at midnight while open',
+    'a Done run reopened: its conversation is never stopped for the run, nor cleared at midnight while open',
     { timeout: 40_000 },
     async () => {
       writeRepo([`board: ${JSON.stringify(BOARD)}`, 'factory.done: merged']);
@@ -1341,7 +1341,7 @@ describe('the pr stage and Done', () => {
       const show = async () =>
         doc(SessionData, await s.request('session', 'show', twenty.id, '--json'));
 
-      // #304 stops it at Done; Reopen brings its conversation back, waiting for you.
+      // Stops it at Done; Reopen brings its conversation back, waiting for you.
       await readUntil('AB#20 session ended', show, (r) => r.ok && r.data.state === 'ended');
       expect(
         doc(SessionData, await s.request('session', 'reopen', twenty.id, '--json')),

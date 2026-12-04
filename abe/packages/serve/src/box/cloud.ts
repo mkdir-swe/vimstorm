@@ -1,6 +1,6 @@
 /**
- * Sessions in your environment, from the Mac (#63, #90; spec #37, ADR 0021): the card's box made
- * from the box launch template or woken (`Boxes`), placed by core's `placeRepo` (#57, ADR 0022: the
+ * Sessions in your environment, from the Mac (ADR 0021): the card's box made
+ * from the box launch template or woken (`Boxes`), placed by core's `placeRepo` (ADR 0022: the
  * repo's box), or Queued
  * at `limits.maxBoxesPerPerson` (running and starting boxes count, a stopped one never), `abe
  * workspace up` on it, then `abe session run` there, which starts `claude` in the workspace
@@ -135,13 +135,13 @@ export type CloudOptions = {
   /** A session's state, tagged with its box. */
   emit: (data: EventData<'session.state'>, box: string) => void;
   /**
-   * A run's move this Mac made itself, tagged with its box (#234): one taken out of the queue
+   * A run's move this Mac made itself, tagged with its box: one taken out of the queue
    * before any box had it.
    */
   emitStage?: (data: EventData<'factory.stage'>, box: string) => void;
-  /** A launch's box took its next step coming up (`box.step`, #193). */
+  /** A launch's box took its next step coming up (`box.step`). */
   step?: (data: EventData<'box.step'>) => void;
-  /** A starting session's next launch step (#142), tagged with its box. */
+  /** A starting session's next launch step, tagged with its box. */
   emitStep?: (data: EventData<'session.step'>, box: string) => void;
   /** Follows a box's events while it holds a session of ours (`boxes.ts`), merged here. */
   front: BoxFront;
@@ -156,12 +156,12 @@ export type CloudOptions = {
   version?: string;
   /** How often Queued launches look for a freed box (default 15 s). */
   queuePollMs?: number;
-  /** How long one box's `factory status` may take to answer a refresh (default 8 s, #327). */
+  /** How long one box's `factory status` may take to answer a refresh (default 8 s). */
   statusTimeoutMs?: number;
-  /** Move to cloud's copy into the box's clone (#88). */
+  /** Move to cloud's copy into the box's clone. */
   mover: Mover;
   /**
-   * Yours as each launch hands it to its box (`handedLayer`, #222, ADR 0030), read as its claude
+   * Yours as each launch hands it to its box (`handedLayer`, ADR 0030), read as its claude
    * starts for the checkout it was launched from (`where`): the box's runs then follow the
    * settings this Mac shows. None: the box keeps its own.
    */
@@ -179,10 +179,10 @@ export type CloudOptions = {
   log?: (message: string) => void;
 };
 
-/** A cloud run's prototype reference (#351): its run's record, its prompt's words, its files' folder. */
+/** A cloud run's prototype reference: its run's record, its prompt's words, its files' folder. */
 export type CloudReference = { run: RunReference; prompt: string; files: string };
 
-/** What Move to cloud brings (#88): the pack to copy into the clone, the Claude session to resume. */
+/** What Move to cloud brings: the pack to copy into the clone, the Claude session to resume. */
 export type MovedIn = {
   id: string;
   /** The pack file on this Mac, copied into the box's clone before `claude` starts. */
@@ -193,11 +193,11 @@ export type MovedIn = {
   worktree: string;
   /** Null: it had no transcript yet, so its claude starts anew. */
   resume: { claudeSession: string; transcript: string; from: string } | null;
-  /** The browser profile it was launched in (#103): it goes on in it. */
+  /** The browser profile it was launched in: it goes on in it. */
   browserProfile?: string;
 };
 
-/** A cloud session as Download locally reads it (#88). */
+/** A cloud session as Download locally reads it. */
 export type Movable = Pick<
   SessionData,
   'id' | 'title' | 'repo' | 'worktree' | 'branch' | 'state' | 'transcriptPath'
@@ -224,23 +224,23 @@ export type CloudSessions = {
     card: CardDetail,
     repo: string,
     where: string,
-    /** The browser profile its verify browser starts in (#103); default `default`. */
+    /** The browser profile its verify browser starts in; default `default`. */
     profile?: string,
-    /** Your Launch note and the standing notes (#347): to the box with the card's words. */
+    /** Your Launch note and the standing notes: to the box with the card's words. */
     setup?: LaunchSetup,
     /** Onto its repo's box short (ADR 0022): resized first, or as it is; none: asked. */
     short?: ShortAnswer,
   ) => Promise<Outcome<SessionData>>;
-  /** A Factory run on the card's box (#67): launched as a session there, the run in its serve. */
+  /** A Factory run on the card's box: launched as a session there, the run in its serve. */
   factoryRun: (
     card: CardDetail,
     repo: string,
     where: string,
     profile?: string,
-    /** What the person set in the Launch box (#342): it goes to the box with the card's words. */
+    /** What the person set in the Launch box: it goes to the box with the card's words. */
     setup?: LaunchSetup,
     /**
-     * The card's prototype as the Mac read it from the org store (#351; a box has no store):
+     * The card's prototype as the Mac read it from the org store (a box has no store):
      * `files` copied now, into the clone before its claude starts.
      */
     reference?: CloudReference,
@@ -266,10 +266,10 @@ export type CloudSessions = {
   ) => Promise<Outcome<SessionData>>;
   /** A prototype's workspace on `box` removed (`prototype discard`), whatever it holds. */
   dropPrototype: (box: string, id: string) => Promise<Outcome<null>>;
-  /** `abe box place` (#57): the card's box used, woken, made or Queued, by the launches' rules and queue. */
+  /** `abe box place`: the card's box used, woken, made or Queued, by the launches' rules and queue. */
   place: (ask: PlaceAsk) => Promise<Outcome<BoxPlaceData>>;
   /**
-   * `abe box up` (#57): the card's box placed as `place` does, and when it must be made, EC2
+   * `abe box up`: the card's box placed as `place` does, and when it must be made, EC2
    * asked under the same one-at-a-time as every launch (so none passes the limit beside it).
    * Never Queued here: at the limit its action is `queue` and nothing is made. `made`: the box
    * EC2 is making.
@@ -278,7 +278,7 @@ export type CloudSessions = {
     ask: Omit<PlaceAsk, 'apply'>,
   ) => Promise<Outcome<{ placed: BoxPlaceData; made: Box | undefined }>>;
   /**
-   * Room for a wake by name (`box start`, `box keep`, `--on`; #191) under the limit in force at
+   * Room for a wake by name (`box start`, `box keep`, `--on`) under the limit in force at
    * `where` (the checkout the command was typed in), counted as a launch's wake: with the boxes
    * running or starting and those Queued ahead; at the limit refused `box-limit`, never Queued.
    */
@@ -287,35 +287,35 @@ export type CloudSessions = {
   nudge: () => void;
   /**
    * What `abe box list` adds to EC2's boxes, read the moment EC2 answered: the placements Queued
-   * for a box, oldest first (#104), and the boxes made here that EC2 may not list yet. A Queued
+   * for a box, oldest first, and the boxes made here that EC2 may not list yet. A Queued
    * place stays Queued until its box is made, so between the two lists it is always in one.
    */
   listing: BoxListing;
   /** The Factory runs on boxes, or `card`'s: as their box answers, else as last heard. */
   runs: (card?: number) => Promise<FactoryRunData[]>;
   /**
-   * `card`'s checks run again on its box (of the repo `here` names, #256); undefined when no box
+   * `card`'s checks run again on its box (of the repo `here` names); undefined when no box
    * holds a run of it.
    */
   checks: (card: number, here?: RepoHere) => Promise<Outcome<FactoryChecksData> | undefined>;
   /**
-   * `card`'s run ended by you (#184): on its box, or on this Mac when no box had it yet (#234: it
+   * `card`'s run ended by you: on its box, or on this Mac when no box had it yet (it
    * waited in the queue, or was stopped there), its placement cancelled; undefined when you have
-   * no run of it in your environment. Only the repo `here` names (#256): another repo's card of
+   * no run of it in your environment. Only the repo `here` names: another repo's card of
    * the same number is never ended.
    */
   end: (card: number, as: Ending, reason: string, here?: RepoHere) => Promise<CloudEnd | undefined>;
   knows: (id: string) => boolean;
   /**
    * The newest session of yours on `box` (with `card`, of that card's workspace), as last heard
-   * (no read): `box list`'s session (#194).
+   * (no read): `box list`'s session.
    */
   lastOn: (box: string, card?: number) => SessionData | undefined;
   list: () => Promise<SessionData[]>;
   get: (id: string) => Promise<Outcome<SessionData>>;
   /**
    * `abe <argv>` on the serve of the box `id` runs on, its answer read with `schema`: a session's
-   * cards and Overrides live where its hooks land (#114).
+   * cards and Overrides live where its hooks land.
    */
   relay: <T extends z.ZodType>(
     id: string,
@@ -323,7 +323,7 @@ export type CloudSessions = {
     argv: readonly string[],
   ) => Promise<Outcome<z.output<T>>>;
   /**
-   * `abe <argv> --json` on the session's box, read with `schema` (#113: its transcript and
+   * `abe <argv> --json` on the session's box, read with `schema` (its transcript and
    * revert, which the box's own serve answers, an ended session's too); refused while it has not
    * started there.
    */
@@ -332,25 +332,25 @@ export type CloudSessions = {
     schema: T,
     argv: readonly string[],
   ) => Promise<Outcome<z.output<T>>>;
-  /** A person's message, its `--context` JSON as given: the box's serve reads it and queues (#115). */
+  /** A person's message, its `--context` JSON as given: the box's serve reads it and queues. */
   send: (id: string, text: string, context?: string) => Promise<Outcome<SessionSendData>>;
   unqueue: (id: string, n: number) => Promise<Outcome<SessionUnqueueData>>;
   model: (id: string, model: string, effort?: Effort) => Promise<Outcome<SessionModelData>>;
   attach: (id: string) => Outcome<string[]>;
-  /** What VimStorm runs to open its workspace (#74): every argv through `abe box attach`. */
+  /** What VimStorm runs to open its workspace: every argv through `abe box attach`. */
   attachSpec: (id: string) => Outcome<AttachSpec>;
   stop: (id: string) => Promise<Outcome<SessionData>>;
   /**
-   * Reopen (#343): an ended session on its box goes on, the same workspace and Claude Code
+   * Reopen: an ended session on its box goes on, the same workspace and Claude Code
    * conversation, its box woken first when it sleeps; `message` its first prompt.
    */
   reopen: (id: string, message?: string, short?: ShortAnswer) => Promise<Outcome<SessionData>>;
   /**
-   * Whether a Move to cloud of `id` on `card` would be placed (#88): what `moveIn` would refuse
+   * Whether a Move to cloud of `id` on `card` would be placed: what `moveIn` would refuse
    * before anything is stopped or packed (`card-has-session`, `session-exists`).
    */
   admit: (card: number, repo: string, id: string) => Outcome<null>;
-  /** Move to cloud (#88): a launch on the card's box that copies `moved` in and resumes it. */
+  /** Move to cloud: a launch on the card's box that copies `moved` in and resumes it. */
   moveIn: (
     card: CardDetail,
     repo: string,
@@ -364,7 +364,7 @@ export type CloudSessions = {
    * attach, then docker exec).
    */
   execOn: (box: string, card: number | string) => string[];
-  /** Download locally (#88): the session as this Mac knows it, refused when it cannot move. */
+  /** Download locally: the session as this Mac knows it, refused when it cannot move. */
   movable: (id: string) => Outcome<Movable>;
   /** Its `claude` on the box stopped, so its transcript and files hold still while copied. */
   stopOnBox: (id: string) => Promise<Outcome<null>>;
@@ -376,7 +376,7 @@ export type CloudSessions = {
 };
 
 /**
- * A run ended on this Mac (#234): it never reached a box. Its card's move is the caller's
+ * A run ended on this Mac: it never reached a box. Its card's move is the caller's
  * (`factory end`), as a local run's is.
  */
 export type EndedHere = {
@@ -385,7 +385,7 @@ export type EndedHere = {
   session: string;
 };
 
-/** Where `factory end` ended a run in your environment: on its box, or here (#234). */
+/** Where `factory end` ended a run in your environment: on its box, or here. */
 export type CloudEnd =
   { on: 'box'; ended: Outcome<FactoryEndData> } | { on: 'mac'; ended: Outcome<EndedHere> };
 
@@ -403,12 +403,12 @@ const CloudMeta = SessionRecord.extend({
   where: z.string().nullable().default(null),
   /** A record from before `where`: the limit when it was launched. */
   limit: z.number().int().positive().optional(),
-  /** A Factory run's session (`abe factory run`): the run lives in the box's serve (#67). */
+  /** A Factory run's session (`abe factory run`): the run lives in the box's serve. */
   factory: z.boolean().default(false),
-  /** The Launch note and standing notes at launch (#347), sent with the card's words too. */
+  /** The Launch note and standing notes at launch, sent with the card's words too. */
   note: LaunchNote.nullable().default(null),
   standing: z.array(StandingNote).default([]),
-  /** The card's type and tags (#15), sent so the box's run takes the workflow the card's `on:` picks. */
+  /** The card's type and tags, sent so the box's run takes the workflow the card's `on:` picks. */
   type: z.string().default(''),
   tags: z.array(z.string()).default([]),
   /** The workflow its run runs, picked locally (yours are never in the box's clone); null: the box's by type and tags. */
@@ -418,14 +418,14 @@ const CloudMeta = SessionRecord.extend({
   /** The box no longer shows the run (it cleared after its Done). */
   cleared: z.boolean().default(false),
   /**
-   * Taken out of the queue before any box had it (#234, Stop… or End run…): its run is this
+   * Taken out of the queue before any box had it (Stop… or End run…): its run is this
    * Mac's (`run`), no box is asked of it.
    */
   neverPlaced: z.boolean().default(false),
-  /** Moved to this Mac (#88, Download locally): it goes on there, this record is history. */
+  /** Moved to this Mac (Download locally): it goes on there, this record is history. */
   moved: Moved.nullable().default(null),
   /**
-   * Move to cloud (#88): the pack copied into the clone before `claude` starts (`pack` null once
+   * Move to cloud: the pack copied into the clone before `claude` starts (`pack` null once
    * it was), the local worktree it came from.
    */
   moveIn: z
@@ -433,7 +433,7 @@ const CloudMeta = SessionRecord.extend({
     .nullable()
     .default(null),
   /**
-   * A prototype card's run (#351): the reference the Mac read, its files kept in `<state>/cloud`
+   * A prototype card's run: the reference the Mac read, its files kept in `<state>/cloud`
    * until they are in the clone (`files` null once they are), its record and words to the box.
    */
   reference: z
@@ -485,7 +485,7 @@ type Waiting = { kind: 'launch'; meta: CloudMeta } | { kind: 'place'; held: Held
 const byStart = <T extends { startedAt: string }>(a: T, b: T) =>
   a.startedAt < b.startedAt ? -1 : Number(a.startedAt > b.startedAt);
 
-/** A placement's action as a launch's step words say it (#142). */
+/** A placement's action as a launch's step words say it. */
 const HOW: Readonly<Record<Exclude<PlaceAction, 'queue'>, LaunchHow>> = {
   create: 'new',
   wake: 'wake',
@@ -522,7 +522,7 @@ const dataOf = (m: CloudMeta): SessionData => ({
   model: m.model,
   effort: m.effort,
   ...(m.queuedFor === undefined ? {} : { queuedFor: m.queuedFor }),
-  // #246: the box it waited for was never its own
+  // The box it waited for was never its own
   ...(m.neverPlaced ? { neverPlaced: true } : {}),
   launch: m.launch,
   reopened: m.reopened,
@@ -531,14 +531,14 @@ const dataOf = (m: CloudMeta): SessionData => ({
   ...(m.turnEnded === true ? { turnEnded: true as const } : {}),
 });
 
-/** A session that never got a box (#246) has no Workspace to attach, open or download. */
+/** A session that never got a box has no Workspace to attach, open or download. */
 const neverPlacedRefusal = (id: string) =>
   refused('session-never-placed', `session ${id} never got a box: it has no Workspace`);
 
 /**
  * `abe <argv> --json` on a box's serve, its answer read with `schema`: how the Mac reaches a
- * box's Factory run (#67). Kept to this one function on purpose: #56 ("the local serve fronts
- * your boxes") replaces it with its general forwarding.
+ * box's Factory run. Kept to this one function on purpose: general forwarding ("the local serve fronts
+ * your boxes") would replace it.
  */
 const forward = async <T extends z.ZodType>(
   link: BoxLink,
@@ -547,7 +547,7 @@ const forward = async <T extends z.ZodType>(
   argv: readonly string[],
 ): Promise<Outcome<z.output<T>>> => answer(schema, await link.run(box, [...argv, '--json']));
 
-/** How many boxes a refresh asks for their `factory status` at once (#327). */
+/** How many boxes a refresh asks for their `factory status` at once. */
 const STATUS_AT_ONCE = 8;
 /** How long one box may take to answer it: a slow or silent box holds the read no longer. */
 const STATUS_TIMEOUT_MS = 8000;
@@ -586,7 +586,7 @@ const eachAtMost = async <T>(items: readonly T[], n: number, f: (t: T) => Promis
 };
 
 /**
- * How long after its boot a box may still be putting the boxes' release on (#244): its boot
+ * How long after its boot a box may still be putting the boxes' release on: its boot
  * installs it and restarts its serve a minute or two after the wake answered.
  */
 const RELEASE_MS = 3 * 60_000;
@@ -615,7 +615,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   const known = new Map<string, CloudMeta>();
   /**
    * Launches being placed or brought up now: not settled from EC2's view while they are. One is
-   * in it from before its `starting` is kept (#243: EC2's create may answer seconds later, and its
+   * in it from before its `starting` is kept (EC2's create may answer seconds later, and its
    * new box is in no listing until then) until `bringUp` is over.
    */
   const coming = new Set<string>();
@@ -718,7 +718,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   };
 
   /**
-   * A starting launch at its next step (#142), kept and said as `session.step`; a step that
+   * A starting launch at its next step, kept and said as `session.step`; a step that
    * changes nothing is not said.
    */
   const stepTo = (id: string, next: (l: LaunchProgress) => LaunchProgress) => {
@@ -789,9 +789,9 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
           reason: data.data.reason,
           since: data.data.since,
           outcome: data.data.outcome,
-          // its pull request as the move left it (#228); an older box's serve sends none
+          // its pull request as the move left it; an older box's serve sends none
           ...(data.data.pr === undefined ? {} : { pr: data.data.pr }),
-          // how a person ended it (#230): an abandoned run stays on its stage; an older one: none
+          // how a person ended it: an abandoned run stays on its stage; an older one: none
           ...(data.data.ended === undefined ? {} : { ended: data.data.ended }),
         },
       });
@@ -806,19 +806,19 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
   // The box's own `session.state` for a session of ours moves its record and is merged; one
   // saying the state this serve said already (its `starting`, its `ended`) is not, so none is twice.
-  /** The question rounds counted per box session, by round id (#342). */
+  /** The question rounds counted per box session, by round id. */
   const roundsSeen = new Map<string, Set<string>>();
 
   o.front.onEvent((box, event) => {
     if (event.type === 'factory.stage') staged(box, event.data);
-    // The box's own idle stop (#192): its sessions end now, each saying why and how to go on.
+    // The box's own idle stop: its sessions end now, each saying why and how to go on.
     if (
       event.type === 'box.state' &&
       event.data.state === 'stopping' &&
       event.data.cause === 'idle'
     )
       for (const m of holding(box)) if (!coming.has(m.id)) endWithBox(m, true);
-    // The box's workspace up at its next step: the launch waiting on it moves on (#142).
+    // The box's workspace up at its next step: the launch waiting on it moves on.
     if (event.type === 'workspace.step') {
       const at = stamp();
 
@@ -833,7 +833,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
       return true;
     }
-    // An Override on the box's session (#114): `session list` carries it here too.
+    // An Override on the box's session: `session list` carries it here too.
     if (event.type === 'session.override') {
       const m = known.get(event.data.id);
       const o = event.data.override;
@@ -843,7 +843,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
       return true;
     }
-    // A question round on the box's session (#342): the Mac's lists count it too (Grill round N).
+    // A question round on the box's session: the Mac's lists count it too (Grill round N).
     if (event.type === 'session.ask') {
       const m = known.get(event.data.id);
 
@@ -911,7 +911,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
   /**
    * Boxes a placement decided to wake, by name → until when: a wake counts from its decision
-   * (#57 as changed: a stopped box counts once it starts), though EC2 is asked to start it only
+   * (a stopped box counts once it starts), though EC2 is asked to start it only
    * after `serially`. Gone once EC2 lists it running or starting, its start is over, or after the
    * boot timeout.
    */
@@ -984,7 +984,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   const fail = (m: CloudMeta, code: string, why: string) => {
     const launch = known.get(m.id)?.launch ?? null;
     // Given up (its box or serve never there in time): the step it hung at named, and where the
-    // box's log is (#142); any other refusal says only its own why.
+    // box's log is; any other refusal says only its own why.
     const hung = code === 'box-timeout' || NOT_YET.has(code);
     const message = launch === null || !hung ? why : launchFailText(launch, stamp(), why);
     const ended = move(m, 'ended', `launch-failed: ${code}`, stamp(), false, message);
@@ -1105,7 +1105,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   };
 
   /**
-   * The card's session its box runs still though this Mac ended it (#243: ended from a look at EC2
+   * The card's session its box runs still though this Mac ended it (ended from a look at EC2
    * that did not list its box yet, or by a serve restarted while it came up), found when `start`'s
    * `session run` is refused as the card's: this Mac's own again, as the box has it, said on the
    * watch (`picked-up`), and `start` given up for it (said ended, `superseded`, then forgotten).
@@ -1127,7 +1127,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
     if (live === undefined || was?.state !== 'ended' || was.box !== start.box) return undefined;
     // Still ours to show: never a moved or cleared one. A plain one picked up by a Factory run's
-    // launch (or the other way round) is opened as it is, never a second session beside it (#343).
+    // launch (or the other way round) is opened as it is, never a second session beside it.
     if (was.moved !== null || was.cleared) return undefined;
     const back = move(
       {
@@ -1162,11 +1162,11 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     start: CloudMeta,
     made: Answered<Box> | undefined,
     how: 'create' | 'wake' | 'use',
-    /** A Reopen (#343): the box's serve resumes the session it keeps, `message` its first prompt. */
+    /** A Reopen: the box's serve resumes the session it keeps, `message` its first prompt. */
     reopen?: { message?: string | undefined },
   ): Promise<Outcome<SessionData>> => {
     coming.add(start.id);
-    // A Move to cloud that did not land leaves nothing on the box it woke or made (#189): stopped
+    // A Move to cloud that did not land leaves nothing on the box it woke or made: stopped
     // again, its disk kept, as a download stops its box. A box that ran already is left running.
     const failed = (code: string, message: string) => {
       const out = fail(start, code, message);
@@ -1180,7 +1180,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
       const until = o.clock.now() + bootMs;
 
       if (made !== undefined && !made.ok) return fail(start, made.error.code, made.error.message);
-      // The box this launch makes or wakes, said as `box.state` too (#142): the Boxes widget's.
+      // The box this launch makes or wakes, said as `box.state` too: the Boxes widget's.
       if (how !== 'use') o.front.said(start.box, 'starting', 'launch');
       // A woken box started (a stop in progress first); a made one waited for until EC2 lists it.
       if (how === 'wake') await sizeUp(start.box, start.where);
@@ -1189,7 +1189,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
           ? await startBox(settling, start.box, until)
           : await settleBox(settling, start.box, 'running', until, true);
 
-      // A box that did not come up is said failed too, as its `starting` was (#142).
+      // A box that did not come up is said failed too, as its `starting` was.
       const down = (e: { code: string; message: string }) => {
         if (how !== 'use') o.front.said(start.box, 'failed', 'launch');
 
@@ -1202,7 +1202,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         o.step?.({ box: start.box, step: s, session: start.id });
 
       // EC2 runs it: its serve waited for first (boot, a new box's tools), so the progress line
-      // (#193) and the launch's step (#142) say which step it is on.
+      // and the launch's step say which step it is on.
       stepTo(start.id, (l) => launchStepped(l, 'box-booting', stamp()));
       if (how !== 'use') step('booting');
       const served = await o.front.booting(start.box, () =>
@@ -1214,7 +1214,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
       await awaitRelease(box.data, served, until);
       if (how !== 'use') o.front.said(start.box, 'running', 'launch');
       // Followed once its serve answers (before that the stream would retry every second), so its
-      // workspace's steps reach this serve as they happen (#142) and claude's first hooks too.
+      // workspace's steps reach this serve as they happen and claude's first hooks too.
       follow(start.box);
       stepTo(start.id, (l) => launchStepped(l, 'workspace', stamp()));
       step('workspace');
@@ -1235,7 +1235,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
       );
 
       if (!up.ok) return failed(up.error.code, up.error.message);
-      // Move to cloud (#88): the moved work into the clone before claude resumes on it.
+      // Move to cloud: the moved work into the clone before claude resumes on it.
       if (start.moveIn !== null && start.moveIn.pack !== null) {
         const copied = await o.mover.unpack({
           exec: inWorkspace(boxAttach, start.box, containerOn(start.box, keyOf(start))),
@@ -1255,7 +1255,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         rmSync(start.moveIn.pack, { force: true });
         keep({ ...(known.get(start.id) ?? start), moveIn: { ...start.moveIn, pack: null } });
       }
-      // A prototype card's run (#351): its reference in the clone before its first stage.
+      // A prototype card's run: its reference in the clone before its first stage.
       const ref = (known.get(start.id) ?? start).reference;
 
       if (reopen === undefined && ref !== null && ref.files !== null) {
@@ -1316,7 +1316,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
           } satisfies CardText),
           // a reopen's run goes on as its box keeps it: never decided again
           ...(start.factory && reopen === undefined ? ['--factory'] : []),
-          // its files are in the clone already: the run's record and words go with it (#351)
+          // its files are in the clone already: the run's record and words go with it
           ...(start.factory && reopen === undefined && start.reference !== null
             ? [
                 '--reference',
@@ -1360,7 +1360,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         transcriptPath: ran.data.transcriptPath ?? now.transcriptPath,
         models: ran.data.models,
         skillsOnTop: ran.data.skillsOnTop,
-        // a reopen's, as the box's serve kept them (#343)
+        // a reopen's, as the box's serve kept them
         reopened: ran.data.reopened,
       };
 
@@ -1455,7 +1455,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   };
 
   /**
-   * A box woken below its repo's `box.size` (#344) resized first, while it still sleeps (a resize
+   * A box woken below its repo's `box.size` resized first, while it still sleeps (a resize
    * is EC2's while stopped); a box at it or larger, one stopping, or a resize EC2 refuses: woken as
    * it is.
    */
@@ -1501,7 +1501,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     const listed = await placeable();
 
     if (!listed.ok) return undefined;
-    // Stopped or ended while EC2 was asked (#234): out of the queue already, the next one looked at.
+    // Stopped or ended while EC2 was asked: out of the queue already, the next one looked at.
     if (next.kind === 'launch' && known.get(next.meta.id)?.state !== 'queued') return done;
     const ask = next.kind === 'launch' ? next.meta : next.held;
     const limit = next.kind === 'launch' ? limitOf(next.meta) : o.limitAt(next.held.where);
@@ -1577,7 +1577,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   }, o.queuePollMs ?? 15_000);
 
   /**
-   * A session ended with its box (#192): one that waited on you says its box went to sleep
+   * A session ended with its box: one that waited on you says its box went to sleep
    * then, and how to go on (`boxStoppedReason`). `slept`: the box went down on its own, not by
    * a `box stop` / `box terminate` here.
    */
@@ -1586,7 +1586,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     const reason = boxStoppedReason({ id: m.id, box: m.box, waiting: slept, gone });
     const cause = slept ? 'box-slept' : 'box-stopped';
 
-    // the reason rides the event too, so a screen says why at once (#316)
+    // the reason rides the event too, so a screen says why at once
     move({ ...m, reason }, 'ended', gone ? 'box-gone' : cause, stamp(), false, reason);
   };
 
@@ -1789,7 +1789,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     const meta = { ...draft, box: at.box, reference: kept.data };
 
     if (at.kind === 'queue') {
-      // Why, as `box place` says it (#194): the boxes that count and the limit.
+      // Why, as `box place` says it: the boxes that count and the limit.
       const counting = listed.data.filter((b) => BOX_COUNTED.has(b.state)).map((b) => b.name);
       const queued = {
         ...meta,
@@ -1814,7 +1814,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
   /**
    * Its box's session runs: past the queue and brought up (its models are the box's answer). A
-   * box's session is `starting` itself until its claude runs a hook (#190), brought up or not.
+   * box's session is `starting` itself until its claude runs a hook, brought up or not.
    */
   const started = (m: CloudMeta) =>
     !m.neverPlaced && m.state !== 'queued' && (m.state !== 'starting' || m.models !== null);
@@ -1834,7 +1834,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     });
 
   /**
-   * A Factory run taken out of the queue (#234): its session ended by your hand, its run `run`
+   * A Factory run taken out of the queue: its session ended by your hand, its run `run`
    * kept here and said, so the card and Chat say so at once; no box is woken for it.
    */
   const takeOut = (m: CloudMeta, run: Run, cause: string): CloudMeta => {
@@ -1852,7 +1852,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     return next;
   };
 
-  /** Ended on this Mac (#234): the run never reached its box. */
+  /** Ended on this Mac: the run never reached its box. */
   const endHere = (m: CloudMeta, as: Ending, reason: string): Outcome<EndedHere> => {
     if (m.run?.outcome !== null && m.run?.outcome !== undefined)
       return refused('run-done', `AB#${m.card}'s run is done already`);
@@ -1887,7 +1887,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   };
 
   /**
-   * Reopen (#343) on its box: an ended session of a card goes on there, its box woken first when
+   * Reopen on its box: an ended session of a card goes on there, its box woken first when
    * it sleeps (the launch steps, as a launch's), then `workspace up` and the box's `session run
    * --reopen`. Refused for a live one, one that never got a box or never started a conversation,
    * while another session of the card runs, at the limit (`box-limit`), and when its box is gone
@@ -2119,7 +2119,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         });
 
         if (at.kind === 'queue') {
-          // why, as a card's Queued launch says it (#194): the boxes that count and the limit
+          // why, as a card's Queued launch says it: the boxes that count and the limit
           const counting = listed.data.filter((b) => BOX_COUNTED.has(b.state)).map((b) => b.name);
           const queued: CloudMeta = {
             ...meta,
@@ -2266,7 +2266,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         if (woke === undefined) return { ok: true, data: () => undefined };
         // It counts from this decision, as a placement's wake does, until its start is over.
         wakes(woke);
-        // Below its repo's box.size: resized while it still sleeps (#344).
+        // Below its repo's box.size: resized while it still sleeps.
         await sizeUp(woke, where);
 
         return {
@@ -2329,8 +2329,8 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   };
 
   /**
-   * Runs ended here (#234) cleared after the next local midnight, as a box clears its Done runs
-   * (#48): no longer listed.
+   * Runs ended here cleared after the next local midnight, as a box clears its Done runs
+   *: no longer listed.
    */
   const clearEndedHere = () => {
     const today = localDayStart(o.clock.now());
@@ -2346,7 +2346,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         keep({ ...m, cleared: true });
   };
 
-  /** `card`'s run `m` ended on its box (#184); a sleeping box is not woken for it, as checks. */
+  /** `card`'s run `m` ended on its box; a sleeping box is not woken for it, as checks. */
   const endOnBox = async (
     m: CloudMeta,
     card: number,
@@ -2379,7 +2379,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
   /**
    * A run as known here: the box's last answer, else the one a pending launch will have. Its `repo`
-   * is the launch's (`owner/repo`), never the box's checkout folder its serve keeps (#361): the
+   * is the launch's (`owner/repo`), never the box's checkout folder its serve keeps: the
    * Board's card and End run… match a card's run by repo.
    */
   const runOf = (m: CloudMeta): FactoryRunData =>
@@ -2423,7 +2423,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   };
 
   /**
-   * Each running box holding a run of ours asked for its runs, all at once (#327: at most
+   * Each running box holding a run of ours asked for its runs, all at once (at most
    * `STATUS_AT_ONCE`, each given `statusMs`); what each answers is kept as it answers, and the
    * read is over once every box answered or timed out. One that did not keeps its runs as last
    * heard. The boxes that answered.
@@ -2465,7 +2465,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
   /**
    * The runs of ours on boxes, oldest first: not ones that never started there or cleared; only
-   * `here`'s repo's when it is named (#256).
+   * `here`'s repo's when it is named.
    */
   const factoryRuns = (card?: number, here?: RepoHere) =>
     [...known.values()]
@@ -2502,7 +2502,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
       const m = known.get(launched.data.id);
 
       if (m === undefined) return unknown(launched.data.id);
-      // the card's plain session its box ran still, picked up (#213, #343): it goes on, no run
+      // the card's plain session its box ran still, picked up: it goes on, no run
       if (!m.factory) return refused('card-has-session', cardHasSession(card.id, m.id, repo));
       if (started(m)) await refresh([m]);
 
@@ -2534,7 +2534,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
       const m = runs.filter((r) => runOf(r).outcome === null).at(-1) ?? runs.at(-1);
 
       if (m === undefined) return undefined;
-      // Queued, or stopped there (#234): no box has it, so it ends here, its placement cancelled.
+      // Queued, or stopped there: no box has it, so it ends here, its placement cancelled.
       if (m.state === 'queued' || m.neverPlaced)
         return { on: 'mac', ended: endHere(m, as, reason) };
       if (!started(m))
@@ -2780,8 +2780,8 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
           region: o.region ?? null,
           boxAttach,
           container: containerOn(m.box, keyOf(m)),
-          // A box up with its claude still starting (#190) is not waking, nor one building its
-          // workspace (#339: its launch past the box's boot).
+          // A box up with its claude still starting is not waking, nor one building its
+          // workspace (its launch past the box's boot).
           waking: !boxRuns(m) && !(m.state === 'starting' && started(m)),
         }),
       };
@@ -2791,7 +2791,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
       if (m === undefined) return unknown(id);
       if (m.state === 'ended') return { ok: true, data: dataOf(m) };
-      // A Factory run's queued launch (#234): out of the queue, its run says its session ended.
+      // A Factory run's queued launch: out of the queue, its run says its session ended.
       if (m.factory && m.state === 'queued')
         return {
           ok: true,
@@ -2809,8 +2809,8 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
       const was = known.get(id) ?? m;
 
-      // Ended by your hand (#205): Stopped, not Failed, though the box's own end event (stop, or
-      // gone) came in first while it stopped. Still Queued, it never got its box (#246).
+      // Ended by your hand: Stopped, not Failed, though the box's own end event (stop, or
+      // gone) came in first while it stopped. Still Queued, it never got its box.
       if (was.state !== 'ended')
         return {
           ok: true,

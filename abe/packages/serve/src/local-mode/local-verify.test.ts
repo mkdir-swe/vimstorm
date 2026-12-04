@@ -1,5 +1,5 @@
 /**
- * A local session's verify follows the pack (#182, #146) in a real `serve` in this test with the
+ * A local session's verify follows the pack in a real `serve` in this test with the
  * fake `claude` in a real `tmux` and a real git checkout: `abe run` from the session runs the
  * pack's script in its worktree or Before's, outside the sandbox, with no token and the session's
  * database; the repo pack's `.claude/skills/run-app/scripts/db` gives the session that database at its launch; and
@@ -252,7 +252,7 @@ describe.skipIf(process.platform !== 'darwin')("a local session's verify follows
         ),
       );
 
-      // named by its real path, as its session's checkout (#337)
+      // named by its real path, as its session's checkout
       expect(before.cwd).toBe(realpathSync(base));
 
       // Nothing else: another folder, a path out of the trees.
@@ -279,7 +279,7 @@ describe.skipIf(process.platform !== 'darwin')("a local session's verify follows
         Number(readFileSync(join(t, 'app.pid'), 'utf8')),
       );
 
-      // A writer whose work the card branch holds, its folder removed in the sandbox (#183).
+      // A writer whose work the card branch holds, its folder removed in the sandbox.
       const writer = join(session.worktree, '.claude', 'worktrees', 'agent-a1');
 
       git(session.worktree, 'worktree', 'add', '-q', '-b', 'worktree-agent-a1', writer, 'HEAD');
@@ -381,7 +381,7 @@ describe.skipIf(process.platform !== 'darwin')("a local session's verify follows
   );
 
   test(
-    'a Factory run on a repo whose pack needs a database, with no Docker, is refused up front (#218, #349)',
+    'a Factory run on a repo whose pack needs a database, with no Docker, is refused up front',
     { timeout: 30_000 },
     async () => {
       const needs = join(root, 'needs-db');
@@ -421,24 +421,20 @@ describe.skipIf(process.platform !== 'darwin')("a local session's verify follows
     },
   );
 
-  test(
-    'a repo that needs no database: none, and no word of one (#349)',
-    { timeout: 30_000 },
-    async () => {
-      const session = read(SessionData, await launch(6, bare));
+  test('a repo that needs no database: none, and no word of one', { timeout: 30_000 }, async () => {
+    const session = read(SessionData, await launch(6, bare));
 
-      await until('claude started', () =>
-        claudeOutput(session.worktree).argv === undefined ? undefined : true,
-      );
-      const argv = z.array(z.string()).parse(claudeOutput(session.worktree).argv);
+    await until('claude started', () =>
+      claudeOutput(session.worktree).argv === undefined ? undefined : true,
+    );
+    const argv = z.array(z.string()).parse(claudeOutput(session.worktree).argv);
 
-      expect(argv.some((a) => a.includes(NO_DATABASE_NOTE))).toBe(false);
-      expect(
-        z.record(z.string(), z.string()).parse(claudeOutput(session.worktree).env).DATABASE_URL,
-      ).toBeUndefined();
-      read(SessionData, await s.request('session', 'stop', session.id, '--json'));
-    },
-  );
+    expect(argv.some((a) => a.includes(NO_DATABASE_NOTE))).toBe(false);
+    expect(
+      z.record(z.string(), z.string()).parse(claudeOutput(session.worktree).env).DATABASE_URL,
+    ).toBeUndefined();
+    read(SessionData, await s.request('session', 'stop', session.id, '--json'));
+  });
 });
 
 describe.skipIf(process.platform !== 'darwin')("a local Factory run's own browser", () => {

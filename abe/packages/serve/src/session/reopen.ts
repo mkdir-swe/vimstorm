@@ -1,5 +1,5 @@
 /**
- * `abe session reopen <id>` (#343): an ended card session goes on, the same id, worktree and
+ * `abe session reopen <id>`: an ended card session goes on, the same id, worktree and
  * Claude Code conversation (`claude --resume`). Its worktree is made again from its branch when it
  * was cleared; with the branch gone too it is refused (`worktree-gone`). A run not over goes on at
  * its stage (its Needs you answered); a run over is a plain conversation (`abe factory` refuses
@@ -145,7 +145,7 @@ export const reopen = async (
   if (busy !== undefined) return refused('card-has-session', cardRunningText(meta.card, busy.id));
   const run = ctx.serve.factory?.get(id);
   const goesOn = run !== undefined && !runOver(run);
-  // its claude never ran a hook (#355): no conversation to go back into, said with the way on
+  // its claude never ran a hook: no conversation to go back into, said with the way on
   if (meta.transcriptPath === null)
     return refused(
       'no-conversation',

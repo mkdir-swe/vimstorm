@@ -1,6 +1,6 @@
 /**
- * The Mac's side of a dev server on a box (#16): the forwards this `serve` holds, one per
- * workspace and port (`box`, `card`, `port`; a box may hold several cards' workspaces, #9), and
+ * The Mac's side of a dev server on a box: the forwards this `serve` holds, one per
+ * workspace and port (`box`, `card`, `port`; a box may hold several cards' workspaces), and
  * `abe port list|open|close`. A forward asks the box's `serve` for a relay into the workspace
  * (`workspace relay`) and keeps an ssh forward to it (`BoxLink.forward`): the box's port on this
  * Mac when free, else the next free one, said; a port the repo's auth callback fixes only itself.

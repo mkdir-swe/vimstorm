@@ -1,5 +1,5 @@
 /**
- * A box's side of a dev server forwarded to the Mac (#16): `abe workspace ports` looks in each
+ * A box's side of a dev server forwarded to the Mac: `abe workspace ports` looks in each
  * running workspace, `abe workspace relay` keeps the box's own loopback port reaching one, and a
  * watcher says `workspace.ports` when what listens changes. Keyed per workspace (card).
  */

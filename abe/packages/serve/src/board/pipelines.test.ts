@@ -125,7 +125,7 @@ const DEPLOY_YAML = [
   '',
 ].join('\n');
 
-/** GitHub's answers: #103 failed on card 4's branch, #104 failed on main, #105 at the prod gate. */
+/** GitHub's answers: `#103` failed on card 4's branch, `#104` failed on main, `#105` at the prod gate. */
 const answers = (sha: string): Parameters<typeof fakeGh>[0] => {
   const failedJobs = {
     json: {

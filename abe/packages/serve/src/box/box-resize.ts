@@ -1,5 +1,5 @@
 /**
- * `abe box resize <box> <size>` (#59, #90) from the Mac: the box's size is its EC2 instance
+ * `abe box resize <box> <size>` from the Mac: the box's size is its EC2 instance
  * type, so a resize stops the box, changes its type (`Boxes.resize`) and starts it again; a
  * sleeping box starts at its new size. The size must be within the team's `limits.maxBoxSize`;
  * sessions running on the box (the box's own `abe session list`, and this `serve`'s launches
@@ -43,7 +43,7 @@ export type ResizeDeps = {
   stopped: (box: string) => void;
   /**
    * A sleeping box is started at its new size: a wake, so only with room under
-   * `limits.maxBoxesPerPerson` (#191); asked before EC2 is.
+   * `limits.maxBoxesPerPerson`; asked before EC2 is.
    */
   room?: (box: Box) => Promise<Outcome<null>>;
 };
@@ -160,7 +160,7 @@ export type BoxCtx = SettingsCtx & {
 export const boxHandlers = () =>
   ({
     'box resize': async (args, ctx) => {
-      // a resize starts the box again: none for a checkout in local mode (#24)
+      // a resize starts the box again: none for a checkout in local mode
       const local = localModeBoxRefusal(ctx, ctx.cwd);
 
       if (local !== undefined) return local;

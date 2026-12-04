@@ -68,7 +68,7 @@ const LAUNCH_TEXT = JSON.stringify({
   },
 });
 
-/** A `--reference` as the Mac sends it (#351), its files at `dir`. */
+/** A `--reference` as the Mac sends it, its files at `dir`. */
 const reference = (dir: string) =>
   JSON.stringify({
     run: { spec: null, prototype: { kind: 'store', url: 'prototype://demo-shop/4/v1' }, dir },
@@ -219,7 +219,7 @@ const world = async (): Promise<World> => {
   mkdirSync(join(checkout, '.abe', 'workflows'), { recursive: true });
   git(checkout, 'init', '-q', '-b', 'main');
   writeFileSync(join(checkout, 'abe.yaml'), REPO_SETTINGS);
-  // #15: the repo's workflow for cards tagged hotfix: the Factory's steps, by another name
+  // The repo's workflow for cards tagged hotfix: the Factory's steps, by another name
   writeFileSync(
     join(checkout, '.abe', 'workflows', 'tagged.yaml'),
     'name: Tagged\non: { tags: [hotfix] }\nsteps: [create-specification, build, checks, review, verify, pr]\n',
@@ -245,7 +245,7 @@ const world = async (): Promise<World> => {
       me: () => Promise.resolve({ ok: true, data: { login: 'octocat' } }),
     },
     logs: { store: fileLogStore(join(root, 'store')), every: 3_600_000 },
-    // Its idle stop (#92), looked at only through status here (no look in the test's time).
+    // Its idle stop, looked at only through status here (no look in the test's time).
     idle: {
       name: 'demo-shop-4',
       host: {
@@ -332,7 +332,7 @@ describe('abe session run --factory: a Factory run in the workspace', () => {
       ['spike', 'yours'],
     ]);
     expect(argv.some((a) => a.includes('The person asked to be grilled first'))).toBe(false);
-    // the Launch note and standing notes the Mac sent (#347)
+    // the Launch note and standing notes the Mac sent
     expect(status.runs.map((r) => r.note?.text)).toEqual(['use the price helper']);
     expect(
       argv.some((a) =>
@@ -394,7 +394,7 @@ describe('abe session run --factory: a Factory run in the workspace', () => {
     expect(asked?.dirs.map((d) => d.within)).toEqual([w.standIn.workdir, w.standIn.workdir]);
   });
 
-  test("a hook from its session starts the box's idle time again (#92)", async () => {
+  test("a hook from its session starts the box's idle time again", async () => {
     const idle = async () => data(StatusData, await w.box.request('status', '--json')).idle;
     const before = await idle();
 
@@ -430,7 +430,7 @@ describe('abe session run --factory: a Factory run in the workspace', () => {
     expect(JSON.parse(out.stdout)).toMatchObject({ ok: false, error: { code: 'no-board' } });
   });
 
-  test('a permission prompt nobody sees is answered: sandboxed commands, workspace reads and the browser allowed, the rest refused, each answer in its log (#67)', async () => {
+  test('a permission prompt nobody sees is answered: sandboxed commands, workspace reads and the browser allowed, the rest refused, each answer in its log', async () => {
     const before = data(SessionData, await w.box.request('session', 'show', SESSION, '--json'));
     const behavior = async (tool: string, input: Record<string, unknown>, real = {}) =>
       (await permission(w, SESSION, tool, input, real)).answer?.hookSpecificOutput.decision
@@ -494,7 +494,7 @@ describe('abe session run --factory: a Factory run in the workspace', () => {
     [['--repo', REPO, '--card', 'x', '--text', TEXT]],
     [['--repo', REPO, '--card', '4', '--text', '{"words":1}']],
     [['--repo', REPO, '--card', '4']],
-    // #351: the Mac's reference is a run's, at its own card's folder
+    // The Mac's reference is a run's, at its own card's folder
     [['--repo', REPO, '--card', '4', '--text', TEXT, '--factory', '--reference', '{"run":1}']],
     [
       [
@@ -561,11 +561,11 @@ describe("abe session run without --factory: a person's session in the workspace
     rmSync(w.root, { recursive: true, force: true });
   });
 
-  test('a plain session is told it is no Factory run (#186)', async () => {
+  test('a plain session is told it is no Factory run', async () => {
     expect(await instructionsOf(w.standIn.workdir)).toBe(PLAIN_SESSION_INSTRUCTIONS);
   });
 
-  test("its permission prompts are the person's: the hook answers nothing, the session waits (#67)", async () => {
+  test("its permission prompts are the person's: the hook answers nothing, the session waits", async () => {
     const asked = await permission(w, SESSION, 'Bash', { command: 'ls' });
 
     expect(asked.answer).toBeUndefined();
@@ -578,7 +578,7 @@ describe("abe session run without --factory: a person's session in the workspace
     expect(lines.some((line) => line.permission !== undefined)).toBe(false);
   });
 
-  test('--reopen (#343): the session the box keeps goes on, its conversation resumed with the message', async () => {
+  test('--reopen: the session the box keeps goes on, its conversation resumed with the message', async () => {
     const state = async () =>
       data(SessionData, await w.box.request('session', 'show', SESSION, '--json'));
     const run = (...more: string[]) =>
@@ -779,7 +779,7 @@ describe("a box session's sources (3.2.1): the Mac's synced abe.yaml sources:, n
   });
 });
 
-describe("abe session run --layer: the launching person's files are the box's (#222, ADR 0030)", () => {
+describe("abe session run --layer: the launching person's files are the box's (ADR 0030)", () => {
   let w: World;
 
   beforeAll(async () => {

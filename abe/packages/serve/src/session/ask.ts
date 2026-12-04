@@ -1,11 +1,11 @@
 /**
- * The ask channel (#114 S1, S4's held permission): `abe hook` as Claude Code runs it, with the two
+ * The ask channel (S4's held permission): `abe hook` as Claude Code runs it, with the two
  * hooks serve answers; `abe session answer` and `abe session asks`.
  *
  * - AskUserQuestion's PreToolUse: its questions become cards in the session's meta (a grill round
  *   when several), `session.ask` goes out, and the tool is denied with `askDeny`, so the agent
  *   ends its turn; that Stop leaves the session waiting on you (core's `sessionStep`).
- * - A local session's PreToolUse of a fenced tool (#181, core's `fence.ts`): a file tool writing
+ * - A local session's PreToolUse of a fenced tool (core's `fence.ts`): a file tool writing
  *   outside its worktree, or WebFetch to a host it does not reach and no live Override names, is
  *   denied, whatever the permission mode.
  * - A PermissionRequest in the area of a live Override (`inArea`): held for a permission card
@@ -239,7 +239,7 @@ const heldPrompt = (
 };
 
 /**
- * A local session's PreToolUse of a fenced tool (#181): `fenced` whether serve decides on it (no
+ * A local session's PreToolUse of a fenced tool: `fenced` whether serve decides on it (no
  * transcript wait then: the hook's four seconds), `answer` the deny past the fence. While the
  * session starts (no `metaOf` yet) its fence holds already.
  */
@@ -304,7 +304,7 @@ const ALLOW: PermissionAnswer = {
 };
 
 /**
- * The hooks that wait for Chat's transcript to read on (#113), at most `HOOK_WAIT_MS` (their hook
+ * The hooks that wait for Chat's transcript to read on, at most `HOOK_WAIT_MS` (their hook
  * gives up after one second): the JSONL up to a call and its result. UserPromptSubmit waits for
  * the turn's start snapshot however long it takes (behind the last turn's Stop one; its hook waits
  * as long): a write before it would be left out of the turn.
@@ -376,7 +376,7 @@ const answerHook = async (
       : undefined;
 
   // A dialog shows once this hook is answered: a paste on its way in gets its Enter in first, so
-  // that Enter never lands on the dialog (#197). Its check before the paste holds the next ones.
+  // that Enter never lands on the dialog. Its check before the paste holds the next ones.
   if (DIALOG_HOOKS.has(event) && !allowed)
     await sessions.typed(id, event === 'PermissionRequest' ? PASTE_WAIT_MS : HOOK_WAIT_MS);
   // Chat's transcript reads on before the agent does (its order is the JSONL's then), each hook
@@ -547,7 +547,7 @@ type AnswerArgs = {
 };
 
 /**
- * `--pick` (#342): one grill question's pick kept on its card in the session's meta, said as
+ * `--pick`: one grill question's pick kept on its card in the session's meta, said as
  * `session.ask` so every client shows it; nothing is typed until the round is sent.
  */
 const keepPick = (

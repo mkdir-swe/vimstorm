@@ -1,5 +1,5 @@
 /**
- * A box's side of a dev server forwarded to the Mac (#16), through the socket protocol with a fake
+ * A box's side of a dev server forwarded to the Mac, through the socket protocol with a fake
  * Docker: `abe workspace ports` looks in each running workspace, `abe workspace relay` reaches a
  * port in one from the box's own loopback (a real listener, `cat` for `abe port pipe`), and the
  * watcher says `workspace.ports` when what listens changes.

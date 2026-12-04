@@ -1,5 +1,5 @@
 /**
- * Local mode (#24) in a real `serve`: the fake `claude` in a real `tmux`, the fake `gh` (any call
+ * Local mode in a real `serve`: the fake `claude` in a real `tmux`, the fake `gh` (any call
  * is a write or read GitHub would see), an in-memory board and real git with a bare remote. A
  * card's whole run (decide, build, checks, review, pr, merge) with local mode on calls no writing
  * port: each write is held, the pull request is a local one, a person merges it into the local

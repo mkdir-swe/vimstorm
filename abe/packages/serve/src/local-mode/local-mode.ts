@@ -1,5 +1,5 @@
 /**
- * Local mode (#24): the checkouts your Layer's `localMode` lists read the board and GitHub as
+ * Local mode: the checkouts your Layer's `localMode` lists read the board and GitHub as
  * usual and hold every write on this Mac. `serve` keeps the records (`<state>/local/`): the held
  * writes, the local pull requests and issues, and what each would have sent as a file ⏎ opens.
  * The ports a request or a run uses are wrapped here (core's held decorators) where local mode is
@@ -794,7 +794,7 @@ export const cardRoutedBoard = (
   };
 };
 
-/** What a handler that knows its repo needs to write where that repo says (#13, #24). */
+/** What a handler that knows its repo needs to write where that repo says. */
 export type RepoPortsCtx = {
   ports: {
     board: Board;
@@ -820,7 +820,7 @@ export const boardAt = (
     ? ctx.ports.boardAt(repo)
     : ctx.ports.board;
 
-/** The org store for `repo`: this Mac's own folder where `repo` is in local mode (#13, #24). */
+/** The org store for `repo`: this Mac's own folder where `repo` is in local mode. */
 export const orgAt = (
   ctx: {
     serve: {

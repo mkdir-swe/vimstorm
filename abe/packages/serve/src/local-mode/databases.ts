@@ -1,5 +1,5 @@
 /**
- * One database rule for the Mac (#349), for prototypes, developer prototypes, local sessions and
+ * One database rule for the Mac, for prototypes, developer prototypes, local sessions and
  * local Factory runs: a checkout whose repo has the database hook (its `db` hook point) gets the
  * hook's (`start` with `ABE_DB_NAME`, the URL its last line; `stop` to end it); one whose pack
  * names `DATABASE_URL` (or its env example, dev's Abe env file or CI a Postgres one) gets its own

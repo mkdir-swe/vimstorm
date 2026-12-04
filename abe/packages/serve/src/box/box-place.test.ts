@@ -1,5 +1,5 @@
 /**
- * `abe box place` (#57): the Mac's serve in this test as `abe serve` builds it (`macServed`; one
+ * `abe box place`: the Mac's serve in this test as `abe serve` builds it (`macServed`; one
  * contract test through the real `abe`, `cli()`), its boxes on the fake EC2 (a fake `aws`, reached
  * by the real `ec2Boxes` port as the person) and a fake ssh-like link (`ABE_BOX_LINK=exec:…`) whose
  * every box's `abe serve` answers `status`. Commands are typed in the checkout `shop`; yours for it
@@ -305,7 +305,7 @@ describe('a box per repo (ADR 0022): never a second for one repo, a clash named 
   });
 });
 
-describe("a repo box's size (#344): box.size on its make, and on a wake below it", () => {
+describe("a repo box's size: box.size on its make, and on a wake below it", () => {
   const sized = (w: World, size: string) => {
     local(w.root, `limits.maxBoxesPerPerson: 2\nbox.size: ${size}\n`);
   };
@@ -455,7 +455,7 @@ describe('the queue: held by the Mac serve in order, answered when a box stops o
   });
 });
 
-describe('a wake by name counts as a launch’s wake (#191): box start, --on, box keep', () => {
+describe('a wake by name counts as a launch’s wake: box start, --on, box keep', () => {
   /** Every EC2 start asked so far (`start-instances`). */
   const starts = (w: World) => w.ec2.calls().filter((c) => c.includes('start-instances')).length;
 

@@ -1,10 +1,10 @@
 /**
- * `abe story linked <id>` (#109 S1): Linked's nine rows for a story, composed from what the other
+ * `abe story linked <id>`: Linked's nine rows for a story, composed from what the other
  * commands read (its card, its runs, your sessions, Sheets and boxes), GitHub (the spec issue,
  * the pull request and its reviews) and the pipelines (the branch's newest run, from GitHub
  * Actions or Azure Pipelines as the `pipelines` setting says). Each part is read on its
  * own and a failure stays on its row: the answer never fails whole. The rows are `ui`'s
- * `linkedOf`. `--part` (#341) reads one part only, the other rows `Reading…`: the popup asks for
+ * `linkedOf`. `--part` reads one part only, the other rows `Reading…`: the popup asks for
  * each at once and draws each as it lands; the runs and sessions the parts share are read once
  * while one is out and no event came since (`sharing`).
  */
@@ -80,7 +80,7 @@ export type LinkedSources = {
     github: Read<Repo> | undefined;
   }) => Promise<Outcome<PipelineRun | null>>;
   /**
-   * The newest version of the card's prototype in the org store (#351); null: none there. `repo`:
+   * The newest version of the card's prototype in the org store; null: none there. `repo`:
    * its name in the store (a run's reference names it); else the checkout's.
    */
   prototype: (id: number, repo?: string) => Promise<Outcome<number | null>>;
@@ -222,7 +222,7 @@ export const readLinked = async (
   const { run } = ran;
   const cleared = 'cleared' in ran ? ran.cleared : undefined;
   const theRun = run.ok ? run.data : null;
-  // the session the card is on (#335), as its Board card, Chat, ⌃W and the rows read it
+  // the session the card is on, as its Board card, Chat, ⌃W and the rows read it
   const session = linkedSession({
     story,
     run,
@@ -236,7 +236,7 @@ export const readLinked = async (
   const boxed = session?.box !== undefined;
   const specRef = theRun?.reference === null ? undefined : parseRef(theRun?.reference?.spec ?? '');
   // the written spec's first line says the Spec row only when no spec issue is named
-  // (a prototype's reference names no spec issue since #351: its run's own Spec writes it)
+  // (a prototype's reference names no spec issue since ADR 0023: its run's own Spec writes it)
   const specReport =
     theRun === null || specRef !== undefined
       ? null
@@ -266,7 +266,7 @@ export const readLinked = async (
   };
   const says = (k: LinkedKey) =>
     part === undefined || owners[k] === part || (owners[k] === 'run' && !cardOnly);
-  // the store's newest version (#351): beside a run built from one, or a card with no run
+  // the store's newest version: beside a run built from one, or a card with no run
   const readsPrototype =
     says('prototype') && (theRun === null || theRun.reference?.prototype.kind === 'store');
   const [specIssue, specText, pr, pipeline, boxes, prototype] = await Promise.all([
@@ -307,7 +307,7 @@ export const readLinked = async (
 
 /**
  * One read of a key at a time: a caller while one is out gets its answer, the next after it a new
- * read (#341: the parts asked at once share the runs and sessions; `sharing` keys them by the
+ * read (the parts asked at once share the runs and sessions; `sharing` keys them by the
  * newest event, so a part an event asked for never gets an answer from before it).
  */
 export const oneAtATime = <T>() => {
@@ -334,7 +334,7 @@ export type Shared = {
 export const sharedReads = (): Shared => ({ runs: oneAtATime(), sessions: oneAtATime() });
 
 /**
- * `s` with the runs and sessions the parts share read once (#341): a part asked while a read is
+ * `s` with the runs and sessions the parts share read once: a part asked while a read is
  * out joins it, unless an event came since it started (`seen`: the newest event's number), which
  * asked for the part again: then a read of its own, never an answer from before the event.
  * `where`: what the lists depend on.
@@ -425,7 +425,7 @@ export const linkedHandlers = () => {
 
       if (story === undefined) return refused('usage', `not a story id (2, AB#2): ${args.id}`, 2);
       // the story's runs and sessions in the repo it is read in, never another's same number
-      // (#256): what the lists depend on is the folder asked in, and the session asking
+      //: what the lists depend on is the folder asked in, and the session asking
       const where = `${ctx.session ?? ''}\0${ctx.cwd}`;
       const parts = await readLinked(
         sharing(sourcesOf(ctx), shared, where, ctx.serve.lastEvent),

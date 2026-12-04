@@ -57,13 +57,13 @@ export type PrototypesOptions = {
   dir: string;
   apps: PrototypeApps;
   proxy: PrototypeProxy;
-  /** A developer's prototypes' worktrees (#83); without them `prototype start --code` is refused. */
+  /** A developer's prototypes' worktrees; without them `prototype start --code` is refused. */
   worktrees?: ProtoWorktrees;
   /** A page's screenshot by this machine's headless browser (the install's Prototype check). */
   shot?: PageShot;
 };
 
-/** What a serve gives its prototypes beside their options (#349). */
+/** What a serve gives its prototypes beside their options. */
 export type PrototypesShared = {
   clock: Clock;
   emit: Journal['emit'];
@@ -157,9 +157,9 @@ export type PrototypesCtx = OwnCtx &
     cwd: string;
     serve: {
       prototypes: Prototypes | undefined;
-      /** Where Show prototype reads a card's prototype from (#82). */
+      /** Where Show prototype reads a card's prototype from. */
       org: OrgStore | undefined;
-      /** Local mode (#24): a repo in it keeps its prototypes in this Mac's own store. */
+      /** Local mode: a repo in it keeps its prototypes in this Mac's own store. */
       localMode?: LocalMode | undefined;
       /** Where a prototype session runs on this Mac. */
       sessions: Sessions | undefined;
@@ -247,7 +247,7 @@ const moved = async (
   return next;
 };
 
-/** A prototype's names for its database: the Mac database's and its hook's (#349). */
+/** A prototype's names for its database: the Mac database's and its hook's. */
 const dbNames = (id: string) => ({ mac: macDbName.prototype(id), hook: DB_NAME(id) });
 
 /** Its port base, for its stop script as its start had it. */
@@ -371,7 +371,7 @@ export const launch = async (
 };
 
 /**
- * The app started, the proxy put in front of it unless it takes `fixed` ports. In order (#349):
+ * The app started, the proxy put in front of it unless it takes `fixed` ports. In order:
  * its port base held, a card worktree's copies brought in, its database had (its repo's hook's
  * or its own in the Mac database; seeded once when just made), then the start script (the
  * `prototype-start` hook with its env file's values, else the `start`; on fixed ports the
@@ -493,7 +493,7 @@ const startApp = async (
       copy,
       hooks,
       prepare,
-      // A developer's prototype (#83) runs from its own worktree, as its session writes it.
+      // A developer's prototype runs from its own worktree, as its session writes it.
       ...(meta.code === null ? {} : { dir: meta.code.worktree }),
       ...(direct ? { script: 'start' as const } : {}),
     });
@@ -583,7 +583,7 @@ const stopApp = async (p: Parts, meta: PrototypeMeta, cause: string, handBack: b
   } catch (err) {
     failure = err instanceof Error ? err : new Error(String(err));
   }
-  // Its port base goes; its database stays for its next start (#349).
+  // Its port base goes; its database stays for its next start.
   p.ports?.release(meta.id);
   // Stopped whatever went wrong on the way: nothing serves it any more.
   const stopped = await moved(
@@ -604,7 +604,7 @@ const stopApp = async (p: Parts, meta: PrototypeMeta, cause: string, handBack: b
 };
 
 /**
- * Its database's end (#349), once it is discarded or done with: its hook's `stop`, or its own in
+ * Its database's end, once it is discarded or done with: its hook's `stop`, or its own in
  * the Mac database dropped, in its checkout (a developer's prototype's worktree). Kept with none
  * after only once it is gone; what was done, in words.
  */
@@ -672,7 +672,7 @@ export const openPrototypes = (o: PrototypesOptions & PrototypesShared): Prototy
       // One that fails to stop does not keep the others running.
       for (const meta of left)
         await halt(parts, meta, 'serve-restarted', { handBack: false }).catch(() => undefined);
-      // Done with while its database could not be dropped (Docker down): dropped now (#349).
+      // Done with while its database could not be dropped (Docker down): dropped now.
       const undropped = (await parts.local.all()).filter(
         (m) => m.code?.ended === true && m.database !== null,
       );

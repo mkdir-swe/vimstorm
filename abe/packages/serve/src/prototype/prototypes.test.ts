@@ -1,7 +1,7 @@
 /**
  * A prototype's app as a prototype session's starts it (`launch`, `halt`, `dropDatabase`): the real
  * prototype apps and proxy, a small Bun shop in a temporary git repo started by its run-app start
- * script, its database (#349) and the run-app copy of a checkout whose scripts are not committed.
+ * script, its database and the run-app copy of a checkout whose scripts are not committed.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test';
 import {
@@ -45,9 +45,9 @@ import {
 
 const PATH = `${dirname(process.execPath)}:/usr/bin:/bin`;
 
-describe("a prototype's database (#349)", () => {
+describe("a prototype's database", () => {
   const VERIFY = '# Verification pack\n\nEverything needs `$DATABASE_URL`.\n';
-  // its Verification pack's skill (#64), the file that says it needs a database
+  // its Verification pack's skill, the file that says it needs a database
   const VERIFY_SKILL = '.claude/skills/verify-shop/SKILL.md';
   let root: string;
   let p: Prototypes | undefined;

@@ -1,5 +1,5 @@
 /**
- * `abe factory`: a Factory run per session (tickets #45, #47). `factory run` launches the session
+ * `abe factory`: a Factory run per session. `factory run` launches the session
  * and its run in `decide`; the session's own model moves it with `decide`, `stage-done`, `review`,
  * `verify` and `needs-you` on its own socket (`ctx.session`), and nothing outside the session can.
  * Review and verification reports are copied to the card's `.scratch` in the run's worktree;
@@ -236,7 +236,7 @@ export type Factory = {
   data: (run: Run) => FactoryRunData;
   /**
    * Moves `run`'s card to `column`'s state on its checkout's board and says so (`factory.card`),
-   * for a run this Factory does not hold (#234: one ended on the Mac before any box had it).
+   * for a run this Factory does not hold (one ended on the Mac before any box had it).
    * `asked`: where the person asked, the board's checkout when the run's is no folder here.
    */
   moveBoard: (run: Run, column: 'active' | 'done' | 'new', asked?: string) => Promise<CardMove>;
@@ -267,14 +267,14 @@ const sessionMove = (
 };
 
 /**
- * Whether no check in force in the checkout `repo` has a command (#159: a repo with no pack), as
+ * Whether no check in force in the checkout `repo` has a command (a repo with no pack), as
  * its checks would run them.
  */
 export const noChecksIn = (settings: SettingsService | undefined, repo: string): boolean =>
   !checksConfigured(checkEntries((settings?.at(repo).values ?? coreDefaults()).checks));
 
 /**
- * What ends a run as its checkout's Layers say now (#9): read once as it starts and kept on it
+ * What ends a run as its checkout's Layers say now: read once as it starts and kept on it
  * (`Run.pinned`), so another card's launch on the same box never changes a run already going.
  */
 export const runPinnedIn = (
@@ -304,7 +304,7 @@ export const startFactory = (o: FactoryOptions): Factory => {
   const sessionOf = (id: string) => heard.get(id) ?? o.sessions.peek(id);
   /** Each run's card moves, one after another. */
   const moving = new Map<string, Promise<void>>();
-  /** Runs whose session is being stopped at Done (#304): stopped once. */
+  /** Runs whose session is being stopped at Done: stopped once. */
   const releasing = new Set<string>();
   /** Each run's sign-in serve started that it waits on. */
   const signing = new Map<string, RunSignIn>();
@@ -317,7 +317,7 @@ export const startFactory = (o: FactoryOptions): Factory => {
   const release = (run: Run) => {
     if (!doneByItsPr(run) || sessionOf(run.session) !== 'waiting' || releasing.has(run.session))
       return;
-    // Reopened after its Done (#343): a conversation of the person's, never stopped for the run.
+    // Reopened after its Done: a conversation of the person's, never stopped for the run.
     if (reopenedSince(o.sessions.metaOf(run.session)?.reopened ?? [], run.since)) return;
     releasing.add(run.session);
     // a stop that failed is tried again on the next look
@@ -426,7 +426,7 @@ export const startFactory = (o: FactoryOptions): Factory => {
           .catch(() => undefined),
       );
     // A pull request read that moved only its state, checks or deploy is news too: the event
-    // carries the pull request (#228).
+    // carries the pull request.
     const event = stageEventOf(was, wasSession, next, sessionOf(next.session), cause);
 
     if (event !== null) send(event);
@@ -486,7 +486,7 @@ export const startFactory = (o: FactoryOptions): Factory => {
         ? refused('no-run', `no run ${run.session}`)
         : { ok: true, data: now };
     const green = result.ok && result.data.green;
-    // #159: none with a command ran: on to review, the run marked as checked by nothing.
+    // None with a command ran: on to review, the run marked as checked by nothing.
     const none = result.ok && result.data.none;
     const moved = await apply(run.session, { type: 'checks', green, none }, 'checks');
 
@@ -559,16 +559,16 @@ export const startFactory = (o: FactoryOptions): Factory => {
 
   // A serve stopped while a run's checks ran: they run again, opening no sign-in of their own.
   for (const run of runs.values()) if (run.stage === 'checks') void check(run, { restored: true });
-  // One stopped (or upgraded) with a Done run's session still at its prompt: stopped now (#304).
+  // One stopped (or upgraded) with a Done run's session still at its prompt: stopped now.
   for (const run of runs.values()) release(run);
 
   return {
     start: (begun) => {
-      // #159: a checkout with no check with a command is said from the launch on.
+      // A checkout with no check with a command is said from the launch on.
       const run = {
         ...begun,
         noChecks: noChecksIn(o.settings, begun.repo),
-        // #9: what ends it, as its Layers say now; a later launch on its box changes none of it
+        // What ends it, as its Layers say now; a later launch on its box changes none of it
         pinned: begun.pinned ?? runPinnedIn(o.settings, begun.repo),
       };
 
@@ -656,7 +656,7 @@ export const startFactory = (o: FactoryOptions): Factory => {
 
       const moved = stepped === undefined ? undefined : step(run, stepped, stamp());
 
-      // a Done run's session that ended its turn is stopped then (#304): `keep` releases it
+      // a Done run's session that ended its turn is stopped then: `keep` releases it
       keep(run, was, moved?.ok === true ? moved.run : run, data.cause);
     },
     signIn,
@@ -708,13 +708,13 @@ export const factoryLaunch = async (
   card: FactoryCard,
   repo: string,
   launch: (extras: LaunchExtras) => Promise<Outcome<SessionData>>,
-  /** The Overrides in force in `repo` (`runOverridesIn`): the run's hard facts, and yours shown (#168). */
+  /** The Overrides in force in `repo` (`runOverridesIn`): the run's hard facts, and yours shown. */
   overrides: RunOverrides = { keys: [], personal: [] },
-  /** The card's prototype (#82, #351): every stage's reference. */
+  /** The card's prototype: every stage's reference. */
   reference?: { run: RunReference; prompt: string },
-  /** What the person set in the Launch box (#347): the notes. */
+  /** What the person set in the Launch box: the notes. */
   setup: LaunchSetup = {},
-  /** The workflow it runs (#15, `launchWorkflow`); default the built-in Feature. */
+  /** The workflow it runs (`launchWorkflow`); default the built-in Feature. */
   workflow?: RunWorkflow,
   /** Why the repo's logins stop it at Needs you (`repoLoginsNeedsYou`), or null. */
   logins: string | null = null,
@@ -768,7 +768,7 @@ export const factoryLaunch = async (
 };
 
 /**
- * The card's prototype from the org store (#351, ADR 0023: no spec issue needed), its repo's name
+ * The card's prototype from the org store (ADR 0023: no spec issue needed), its repo's name
  * in the store's keys; `undefined` without an org store or a prototype. `repo`: a checkout (its
  * origin names it), or a cloud run's `owner/repo`. Always read on the Mac: a box has no store.
  */
@@ -796,7 +796,7 @@ export type HeldReference = { run: RunReference; prompt: string; files: string }
  * (a refusal launches nothing): `factoryLaunch`'s `reference`, then `placeReference` once the
  * worktree exists, then `dropReference`. Both on the Mac, which has the store: a cloud run's is
  * handed to `factoryRun`, which copies it into the box's clone before its claude starts (a box has
- * no `ABE_ORG_STORE` and no store access, #351). `undefined`: no org store, or no prototype.
+ * no `ABE_ORG_STORE` and no store access). `undefined`: no org store, or no prototype.
  */
 export const holdReference = async (
   org: OrgStore | undefined,
@@ -870,14 +870,14 @@ export type FactoryCtx = SessionCtx &
     /** The request came in from the box's workspace container: its paths are the container's. */
     inside?: boolean;
     serve: {
-      /** Where a card's prototype is found (#82, #351): every stage's reference. */
+      /** Where a card's prototype is found: every stage's reference. */
       org?: OrgStore | undefined;
       factory: Factory | undefined;
       /** Each card's workspace's browser on a box's serve: verification's end stops it. */
       browser?: ByCard<BrowserService> | undefined;
-      /** A local run's own browser (#182): verification's end stops it too. */
+      /** A local run's own browser: verification's end stops it too. */
       localBrowsers?: LocalBrowsers | undefined;
-      /** Clears Done runs past their next local midnight (#48): status runs it first. */
+      /** Clears Done runs past their next local midnight: status runs it first. */
       clearing: { sweep: () => Promise<void> } | undefined;
       /**
        * The environments a run's checkout enables for agents (the repo's own setting); unset: dev
@@ -897,7 +897,7 @@ const noFactory = () =>
 
 /**
  * A session that is no Factory run (a plain launch, a chat): every factory command's refusal says
- * so, and who starts one (#186). `card`, the one asked about: its own card with no run anywhere is
+ * so, and who starts one. `card`, the one asked about: its own card with no run anywhere is
  * `no run on AB#<card>`; any other's run is never named to it.
  */
 export const notARun = async (
@@ -943,7 +943,7 @@ export const ownRun = async <T>(
   const run = ctx.serve.factory.get(ctx.session);
 
   if (run === undefined) return notARun(ctx, ctx.session);
-  // A session reopened after its run was over (#343): a plain conversation, no stage moves.
+  // A session reopened after its run was over: a plain conversation, no stage moves.
   if (runOver(run)) return refused('run-over', runOverText(run.card, run.outcome));
 
   return then(ctx.serve.factory, run);
@@ -951,7 +951,7 @@ export const ownRun = async <T>(
 
 /**
  * Whether the run's session browser (a box's workspace one, or a local run's own) ran during the
- * run, so a not-reproduced is a verdict (#319); undefined when the session has none, it cannot
+ * run, so a not-reproduced is a verdict; undefined when the session has none, it cannot
  * be read now, or this serve started after the run (a restart forgets the stops before it).
  */
 const browserRan = async (ctx: FactoryCtx, run: Run): Promise<boolean | undefined> => {
@@ -1055,7 +1055,7 @@ const NO_REPORT: Missing = { code: 'no-report', what: 'report file' };
 
 /**
  * The text of a `--report` the caller names, or why not: from a local session, relative to its
- * cwd and its own (`ownPath`); from the workspace container (#67), the container's path, which
+ * cwd and its own (`ownPath`); from the workspace container, the container's path, which
  * the run's tree reads there, only inside the worktree. `--made` and `--findings-file` are read
  * the same way.
  */
@@ -1480,7 +1480,7 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
             : null;
 
         if (features !== null) return features;
-        // Its header names the browser profile Before and After ran in (#103); the features the
+        // Its header names the browser profile Before and After ran in; the features the
         // diff does not reach are one line in the copy and the HTML, each kept in the verdicts.
         const profile = ctx.serve.sessions?.metaOf(run.session)?.browserProfile ?? DEFAULT_PROFILE;
         const report = {
@@ -1509,7 +1509,7 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
 
         if (now !== undefined) keepReported(ctx, f, run, now);
         // Verification's end stops the workspace's browser (a box's serve has one), or a local
-        // run's own (#182).
+        // run's own.
         if (moved.ok && endsVerification(args.phase, args.result))
           await (ctx.serve.browser?.(run.card) ?? ctx.serve.localBrowsers?.of(run.session))?.stop(
             'verified',
@@ -1564,9 +1564,9 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
         return { ok: true, data: { runs: own === undefined ? [] : [factory.data(own)] } };
       }
 
-      // the repo it is read in: which runs are the shown repo's (#256), asked meanwhile
+      // the repo it is read in: which runs are the shown repo's, asked meanwhile
       const asked = repoHere(ctx.cwd);
-      // The runs on your boxes too (#67), as each box answers.
+      // The runs on your boxes too, as each box answers.
       const boxed = ctx.serve.cloud === undefined ? [] : await ctx.serve.cloud.runs(card);
 
       return {
@@ -1599,7 +1599,7 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
           'not-your-session',
           `session ${ctx.session} may run only its own run's checks, not AB#${card}'s`,
         );
-      // the card of the repo it is asked in, never another repo's of the same number (#256)
+      // the card of the repo it is asked in, never another repo's of the same number
       const { here } = own === undefined ? await repoHere(ctx.cwd) : {};
       const ofCard = factory.all().filter((r) => r.card === card && isHere(here, r.repo));
       const several = own === undefined ? severalRuns(ofCard, card, here) : undefined;
@@ -1608,13 +1608,13 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
       const run = own ?? ofCard.at(-1);
 
       if (run === undefined) {
-        // A run on one of your boxes: its checks run there (#67).
+        // A run on one of your boxes: its checks run there.
         const boxed =
           ctx.session === undefined ? await ctx.serve.cloud?.checks(card, here) : undefined;
 
         return boxed ?? refused('no-run', `AB#${card} has no Factory run`);
       }
-      // A developer's prototype (#83) has no checks: it never ships.
+      // A developer's prototype has no checks: it never ships.
       if (run.prototype)
         return refused(
           PROTOTYPE_NEVER_SHIPS,
@@ -1625,7 +1625,7 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
     },
   }) satisfies Partial<Handlers<Ctx>>;
 
-/** A prototype's card is built from its prototype: never launched without it, here or on a box (#351). */
+/** A prototype's card is built from its prototype: never launched without it, here or on a box. */
 const noOrgStore = (ctx: FactoryCtx, card: CardDetail, repo: string) =>
   orgAt(ctx, repo) === undefined && hasPrototype(card)
     ? refused(
@@ -1684,7 +1684,7 @@ const boxRepoOf = async (
 
 /**
  * `factory run`: the card launched where `serve.target` (or `target`) says, its prototype from
- * the org store as every stage's reference when it has one (#82, #351).
+ * the org store as every stage's reference when it has one.
  */
 export const runCard = async (
   ctx: FactoryCtx,
@@ -1692,9 +1692,9 @@ export const runCard = async (
     card: string;
     repo: string;
     target?: LaunchTarget | undefined;
-    /** The browser profile it verifies in (#103); default `browser.default`. */
+    /** The browser profile it verifies in; default `browser.default`. */
     profile?: string | undefined;
-    /** Your Launch note (#347), as words or a file where the command was typed. */
+    /** Your Launch note, as words or a file where the command was typed. */
     note?: string | undefined;
     noteFile?: string | undefined;
     /** Onto a short box (ADR 0022): resized first, or launched as it is; none: asked. */
@@ -1708,7 +1708,7 @@ export const runCard = async (
   },
 ): Promise<Outcome<FactoryRunData>> => {
   const { factory, sessions } = ctx.serve;
-  // Your environment (`--target cloud`, else `serve.target`): the run lives in the card's box's serve (#67).
+  // Your environment (`--target cloud`, else `serve.target`): the run lives in the card's box's serve.
   // an expired aws login of an environment it reaches refused there (prod's too with --prod)
   const placed = await placement(ctx, args.card, args.repo, args.target, args.prod === true);
 
@@ -1728,7 +1728,7 @@ export const runCard = async (
   );
 
   if (!profile.ok) return profile;
-  // Your Launch note and the standing notes where it launches (#347).
+  // Your Launch note and the standing notes where it launches.
   const setup = await launchSetupOf(
     ctx,
     placed.data.kind === 'cloud' ? placed.data.where : placed.data.path,
@@ -1764,7 +1764,7 @@ export const runCard = async (
         args.short,
       );
 
-      // #159: the box's run says so once it answers; the launch says it now, from this checkout.
+      // The box's run says so once it answers; the launch says it now, from this checkout.
       return ran.ok && noChecksIn(ctx.settings, where)
         ? { ok: true, data: { ...ran.data, noChecks: true } }
         : ran;
@@ -1819,7 +1819,7 @@ export const runCard = async (
         sessions.launch(card.data, repo, reach.data.env, launchSettings(ctx, repo), {
           ...extras,
           browserProfile: profile.data,
-          // Its own browser for verify, as a box's workspace has one (#182).
+          // Its own browser for verify, as a box's workspace has one.
           browser: true,
           factory: true,
           // prod on for this session alone, the person's at launch (ADR 0029)

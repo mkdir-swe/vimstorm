@@ -282,7 +282,7 @@ export const sheetsHandlers = <C extends SheetsCtx>() =>
       }),
     'sheet attach': (args, ctx) =>
       withSheets(ctx, async (s) => {
-        // Local mode (#24): attached on this Mac, never to the org's store.
+        // Local mode: attached on this Mac, never to the org's store.
         const org = orgAt(ctx, ctx.cwd);
 
         if (org === undefined) return NO_ORG_STORE;

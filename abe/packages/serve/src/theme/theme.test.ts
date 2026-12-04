@@ -1,5 +1,5 @@
 /**
- * `abe theme` (#108 S4) in process on real folders: the themes listed from your folder, one shown, the look in force with a stage over it, a save that writes only yours and
+ * `abe theme` in process on real folders: the themes listed from your folder, one shown, the look in force with a stage over it, a save that writes only yours and
  * never a built-in, and the watch that makes a theme file's change a `settings.changed`.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
@@ -112,7 +112,7 @@ describe('theme show', () => {
     });
   });
 
-  test('the list shows each slug beside its name (#177)', async () => {
+  test('the list shows each slug beside its name', async () => {
     const text = themeListText(ok(await handlers['theme list']({}, ctx())));
 
     expect(text).toContain('Islands Dark          islands-dark        built-in\n');
@@ -144,7 +144,7 @@ describe('theme look', () => {
     });
   });
 
-  test('a stage naming a theme no one has is refused, with the themes there are (#172)', async () => {
+  test('a stage naming a theme no one has is refused, with the themes there are', async () => {
     expect(
       await handlers['theme look']({ stage: JSON.stringify({ theme: 'nope' }) }, ctx()),
     ).toMatchObject({
@@ -213,7 +213,7 @@ describe('theme save', () => {
     });
   });
 
-  test('a colour that is none is said in words (#177)', async () => {
+  test('a colour that is none is said in words', async () => {
     expect(
       await handlers['theme save'](
         {
@@ -233,7 +233,7 @@ describe('theme save', () => {
     });
   });
 
-  test('another theme of yours is never written over unasked; --replace says what it replaced (#177)', async () => {
+  test('another theme of yours is never written over unasked; --replace says what it replaced', async () => {
     const file = join(root, 'mine/themes/islands-dark-yours.json');
     const before = readFileSync(file, 'utf8');
     const save = (replace: boolean) =>
@@ -265,7 +265,7 @@ describe('theme save', () => {
     expect(onto.replaced).toBeNull();
   });
 
-  test('show and save take a theme by its name as the list shows it (#177)', async () => {
+  test('show and save take a theme by its name as the list shows it', async () => {
     const shown = ok(await handlers['theme show']({ theme: 'Islands Dark (yours)' }, ctx()));
 
     expect(shown.theme.slug).toBe('islands-dark-yours');

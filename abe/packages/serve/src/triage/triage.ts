@@ -1,5 +1,5 @@
 /**
- * `abe triage` (ticket #76): verdicts for the backlog. `triage` reads the cards not running (Mine
+ * `abe triage`: verdicts for the backlog. `triage` reads the cards not running (Mine
  * this sprint, or the team's backlog with `--team`) and the repo's open GitHub issues, asks one
  * one-shot with core's triage skill, keeps the verdicts as the last triage and emits
  * `triage.done`; it writes nothing else. `triage apply` asks the last triage's needs-info cards
@@ -60,7 +60,7 @@ const noTriage = () =>
 
 /**
  * What runs now in the repo at `at`: every session as `list` settles it (gone ones ended) and the
- * Factory runs, only that repo's: another checkout's #4 may be another board's card 4.
+ * Factory runs, only that repo's: another checkout's `#4` may be another board's card 4.
  */
 const runningNow = async (
   ctx: TriageCtx,
@@ -169,7 +169,7 @@ export const triageHandlers = <Ctx extends TriageCtx>() =>
 
         if (!now.ok) return now;
         const running = runningCards(now.data);
-        // An answered card's comments since triage asked (#77): the next verdict reads the answer.
+        // An answered card's comments since triage asked: the next verdict reads the answer.
         const last = TriageRecord.safeParse(readLastTriage(triageDir));
         const asked = askedCards(
           cards.data.filter((c) => !running.has(c.id)),

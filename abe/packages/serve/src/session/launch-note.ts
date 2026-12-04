@@ -1,5 +1,5 @@
 /**
- * A launch's setup from the person's flags (#342, #347): the Grill choice, their Launch note
+ * A launch's setup from the person's flags: the Grill choice, their Launch note
  * (`--note`, or `--note-file` read where the command was typed) from their board name (what
  * Assign › Me knows), else their git user, and the
  * standing notes in force in the checkout, each with its Layer.

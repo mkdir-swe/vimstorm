@@ -42,7 +42,7 @@ export type TrackingCtx = OwnCtx & {
   /** The Layers' settings: `githubIdentity` is the login a merge goes as. */
   settings?: SettingsService | undefined;
   serve: {
-    /** The Factory: an issue a run's session opens is told to its run (#200). */
+    /** The Factory: an issue a run's session opens is told to its run. */
     factory?:
       { apply: (id: string, move: Move, cause: string) => Promise<Outcome<Run>> } | undefined;
   };
@@ -122,7 +122,7 @@ const ownWrite = async <T>(
   return ok.ok ? then() : ok;
 };
 
-/** A body from a session with its Overrides' lines in the Notes (#114): a rewrite keeps them. */
+/** A body from a session with its Overrides' lines in the Notes: a rewrite keeps them. */
 const withNotes = (ctx: TrackingCtx, body: string): string => {
   const meta = ctx.session === undefined ? undefined : ctx.serve.sessions?.metaOf(ctx.session);
 
@@ -137,7 +137,7 @@ const withNotes = (ctx: TrackingCtx, body: string): string => {
 const always = () => Promise.resolve<Outcome<null>>({ ok: true, data: null });
 
 /**
- * An issue a session opened, told to its Factory run (#200): the run keeps its spec's issues, for
+ * An issue a session opened, told to its Factory run: the run keeps its spec's issues, for
  * its pull request to close. A session with no run, or a run that keeps none, changes nothing.
  */
 const toldRun = async (

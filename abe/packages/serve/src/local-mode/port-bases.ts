@@ -1,5 +1,5 @@
 /**
- * The port bases this `serve` holds (#349): one per running prototype and per local session,
+ * The port bases this `serve` holds: one per running prototype and per local session,
  * each the first of `PORT_SPAN` free loopback ports (`ABE_PORT_BASE`), never one another holds.
  */
 import { freePortBase, loopbackFree } from '@abe/ports';

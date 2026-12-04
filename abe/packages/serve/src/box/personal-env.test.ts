@@ -1,5 +1,5 @@
 /**
- * Your environment from the Layers (#344, #100), at the CLI seam: the real `abe` and its `serve`
+ * Your environment from the Layers, at the CLI seam: the real `abe` and its `serve`
  * started as VimStorm from the Dock starts it, with `env -i`'s bare environment (a `HOME`, a state
  * folder, a `PATH` with a fake `aws`) and your Layer naming the box profile, region and owner.
  */

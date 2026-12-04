@@ -313,13 +313,13 @@ describe('a session: launch, hooks, state, send, scope', () => {
     expect(s).toMatchObject({
       card: 4,
       title: 'As a visitor I can sign in with email',
-      // the checkout by its real path, as git names its worktree (#337)
+      // the checkout by its real path, as git names its worktree
       repo: realpathSync(w.repo),
       branch: 'card/4-as-a-visitor-i-can',
       // git names the checkout by its real path (/private/var on macOS).
       worktree: join(realpathSync(w.root), 'demo-wt', '4-as-a-visitor-i-can'),
     });
-    // #190: starting until its claude's first hook (which may come before the launch answers).
+    // Starting until its claude's first hook (which may come before the launch answers).
     expect(['starting', 'working']).toContain(s.state);
     expect(s.id).toMatch(/^4-[0-9a-f]{4}$/);
     expect(git(s.worktree, 'branch', '--show-current')).toBe(s.branch);
@@ -328,8 +328,8 @@ describe('a session: launch, hooks, state, send, scope', () => {
     expect(argv.at(-1)).toBe(
       'Work on card AB#4: As a visitor I can sign in with email\n\n### Why\n\nVisitors need an account to see their *orders*.\n\n- email + password\n- remember me\n\n## Acceptance criteria\n\n- A wrong password says so\n- Signed in, the header shows the name\n\n## Comments, oldest first\n\nSam Sample, 2026-09-28:\nShould we support **magic links** too?\n\nAlex Example, 2026-09-29:\nLater, as its own story.',
     );
-    // A plain session: core's sections, and that it is no Factory run (#186); a repo that needs
-    // no database: no note of one (#349; Docker's absence is local-verify's).
+    // A plain session: core's sections, and that it is no Factory run; a repo that needs
+    // no database: no note of one (Docker's absence is local-verify's).
     // A card's session is told which environments it reaches (ADR 0029).
     expect(argv[argv.indexOf('--append-system-prompt') + 1]).toBe(
       `${PLAIN_SESSION_INSTRUCTIONS}\n\n${agentEnvsLine(['dev', 'test'])}`,
@@ -367,7 +367,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
       socket: join(state, 'sessions', s.id, 'session.sock'),
       checkout: realpathSync(w.repo),
       home: state,
-      // A card's: its worktree's `.git` denied by name to the file tools, its settings to all (#181).
+      // A card's: its worktree's `.git` denied by name to the file tools, its settings to all.
       worktree: realpathSync(s.worktree),
       // the person's secrets (ADR 0029)
       secrets: homeSecrets(state),
@@ -456,7 +456,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
       ABE_AWS_READ_PROD: 'abe-read-prod',
       ABE_AWS_READ_TEST: 'abe-read-test',
       ABE_DB_READ_URL_TEST: READ_URL,
-      // Its hook refuses a fenced tool serve could not check (#181).
+      // Its hook refuses a fenced tool serve could not check.
       FENCED_BY_ABE: '1',
       // A stalling MCP server gives up in 15 s, inside serve's 60 s wait for the first hook.
       MCP_TIMEOUT: '15000',
@@ -468,7 +468,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
   });
 
   test('state follows the hooks, each change a session.state event', () => {
-    // #190: starting until SessionStart; heard before the launch answered, the launch says working.
+    // Starting until SessionStart; heard before the launch answered, the launch says working.
     const [first, ...rest] = launched;
 
     expect(first?.[0]).toBe('launch');
@@ -515,7 +515,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
     expect(Date.parse(now.since)).toBeGreaterThanOrEqual(Date.parse(now.startedAt));
   });
 
-  test("where its branch came from is in its log and show: here no origin, so the checkout's main (#198)", async () => {
+  test("where its branch came from is in its log and show: here no origin, so the checkout's main", async () => {
     const head = git(w.repo, 'rev-parse', 'HEAD');
 
     expect(s.base).toEqual({
@@ -664,13 +664,13 @@ describe('a session: launch, hooks, state, send, scope', () => {
     );
 
     expect(again.doc).toMatchObject({ ok: false, error: { code: 'card-has-session' } });
-    // the way on, named (#187)
+    // the way on, named
     expect(again.doc.ok ? '' : again.doc.error.message).toContain(
       `attach it (abe session attach ${s.id}) or stop it first (abe session stop ${s.id})`,
     );
   });
 
-  test('workspace attach-spec: its worktree as a plain local project (#74)', async () => {
+  test('workspace attach-spec: its worktree as a plain local project', async () => {
     const out = await w.abe.json(AttachSpec, 'workspace', 'attach-spec', s.id);
 
     expect(out.doc).toMatchObject({
@@ -742,7 +742,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
   });
 
   test('typed in an attached terminal reaches claude; abe session send shows up in it too', async () => {
-    // Chat's terminal (#71) is `abe session attach` in a PTY: here a pane of another tmux server.
+    // Chat's terminal is `abe session attach` in a PTY: here a pane of another tmux server.
     const outer = join(w.abe.state.dir, 'chat.sock');
     const env = Object.entries({ ...w.abe.state.env, PATH: `${w.claude.dir}:/usr/bin:/bin` }).map(
       ([k, v]) => `${k}=${v}`,
@@ -836,7 +836,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
       data: { id: s.id, state: 'ended', stopped: true },
     });
     expect(await statesUntil(watch, s.id, () => true)).toEqual([['stop', 'ended']]);
-    // Stopped by you, not ended on its own (#205): show says so too.
+    // Stopped by you, not ended on its own: show says so too.
     expect((await shown(w.abe, s.id)).stopped).toBe(true);
     const sessions = Bun.spawnSync([
       tmuxPath(),
@@ -973,7 +973,7 @@ describe('from inside, a session acts on its own card, repo and pull request onl
     const said = await run('card', 'comment', '4', '--body-file', 'note.md');
 
     expect(said.exit).toBe(0);
-    // marked as AI's, naming the session (#187), as triage's comments are
+    // marked as AI's, naming the session, as triage's comments are
     expect(JSON.parse(said.stdout)).toMatchObject({
       ok: true,
       data: { text: `> *This was generated by AI in session ${s.id}.*\n\nFrom the session.` },

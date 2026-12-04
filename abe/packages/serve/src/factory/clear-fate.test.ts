@@ -1,5 +1,5 @@
 /**
- * A Done run's clearing (#48; on a box ADR 0022): the worktree, or on a box the card's whole box
+ * A Done run's clearing (on a box ADR 0022): the worktree, or on a box the card's whole box
  * workspace, removed only when it holds nothing past the merged head and, on a box, its pull
  * request is merged.
  */

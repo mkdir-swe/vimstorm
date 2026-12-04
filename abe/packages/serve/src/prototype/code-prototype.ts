@@ -196,7 +196,7 @@ const keepCode = async (p: Prototypes, meta: PrototypeMeta, code: Partial<CodePr
   const now0 = (await fresh(p, meta.id)) ?? meta;
 
   if (now0.code !== null) await p.local.write({ ...now0, code: { ...now0.code, ...code } });
-  // Done with (discarded, opened again under a new id): its database goes too (#349).
+  // Done with (discarded, opened again under a new id): its database goes too.
   if (code.ended === true) await dropDatabase(p, now0).catch(() => undefined);
 };
 
@@ -822,7 +822,7 @@ const discard = (ctx: CodePrototypeCtx, idArg: string | undefined): Promise<Outc
       const worktrees = p.worktrees;
 
       if (worktrees === undefined) return noSessions();
-      // its database ended while its worktree (with its hook) is still there (#349)
+      // its database ended while its worktree (with its hook) is still there
       await dropDatabase(p, (await fresh(p, meta.id)) ?? meta).catch(() => undefined);
       const there = await worktrees.uncommitted(code.data.worktree);
       const removed = await worktrees.remove(meta.repo, code.data.worktree, {

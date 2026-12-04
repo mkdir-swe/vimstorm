@@ -23,7 +23,7 @@ export type OwnCtx = {
   /** The session whose socket the request came in on; undefined on `serve`'s own socket. */
   session?: string | undefined;
   /**
-   * From a box's workspace container (#67): the session's worktree and the files it names are
+   * From a box's workspace container: the session's worktree and the files it names are
    * the container's, never on the box's disk, and its checkout is named by its GitHub repo.
    */
   inside?: boolean;

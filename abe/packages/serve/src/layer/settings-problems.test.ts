@@ -1,5 +1,5 @@
 /**
- * `abe settings problems` (#108) through the socket: the settings files' problems, the logins' and
+ * `abe settings problems` through the socket: the settings files' problems, the logins' and
  * the tools' checks, worst first, each with its where-line and way out.
  */
 import { afterEach, describe, expect, test } from 'bun:test';
@@ -52,7 +52,7 @@ const BOARD = 'board:\n  organization: https://dev.azure.com/acme\n  project: Sh
 
 /**
  * A serve whose request folder is a checkout (ADR 0030): the repo's `abe.yaml` (`repo`,
- * after the board unless `board` is false: #158's setup done), yours for it
+ * after the board unless `board` is false: its setup done), yours for it
  * (`.abe/settings.local.yaml`, written so no move runs) and yours on this Mac (`mine`).
  */
 const world = async (o: {
@@ -128,7 +128,7 @@ describe('abe settings problems', () => {
         { kind: 'fix', command: 'az login --allow-no-subscriptions' },
       ],
       ['tool', "node not found on serve's PATH", { kind: 'fix', command: 'brew install node' }],
-      // #159: the repo's file gives no check a command
+      // The repo's file gives no check a command
       [
         'checks',
         `repo ${repo} has no checks: tests, types, lint have no command, so a Factory run checks nothing before review — give each a run: command under checks: in abe.yaml (abe settings check . prints one from its scripts)`,
@@ -149,7 +149,7 @@ describe('abe settings problems', () => {
     expect(data.problems[3]?.where).toBe(`Factory policy › Auto merge · abe.yaml in ${repo}`);
   });
 
-  test('a target Abe does not know, a box cap raised plainly, a theme no one has (#166, #165, #172)', async () => {
+  test('a target Abe does not know, a box cap raised plainly, a theme no one has', async () => {
     const s = await world({
       repo: 'checks:\n  - { name: tests, run: bun test }\n',
       local: 'limits:\n  maxBoxesPerPerson: 20\n',
@@ -199,7 +199,7 @@ describe('abe settings problems', () => {
     open.push({ s, dirs: [] });
     const data = await problems(s);
 
-    // #158: a new config has no board: not "No problems".
+    // A new config has no board: not "No problems".
     expect(data).toMatchObject({ checked: { logins: false, tools: false } });
     expect(data.problems.map((p) => p.code)).toEqual(['no-board']);
     expect((await s.request('settings', 'problems')).stdout).toBe(
@@ -217,7 +217,7 @@ describe('abe settings problems', () => {
     });
   });
 
-  test('#158: no board, a board provider without cards, no AWS', async () => {
+  test('no board, a board provider without cards, no AWS', async () => {
     const setup = async (
       o: { board?: false; repo?: string; mine?: string },
       aws?: { profile: string | null; region: string | null },
@@ -300,7 +300,7 @@ describe('abe settings problems', () => {
     { kind: 'open', page: 'logins-tools', row: 'browser.logins#aws:abe' },
   ];
 
-  /** #345: browser.default naming no profile; a profile opened here a box would start signed out; a login mapped to none. */
+  /** Browser.default naming no profile; a profile opened here a box would start signed out; a login mapped to none. */
   test.each<{ name: string; box: string; local?: string; said: Said[]; asked: boolean }>([
     {
       name: 'boxes on: a profile opened here but not in your secrets is said',

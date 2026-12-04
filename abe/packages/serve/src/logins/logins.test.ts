@@ -1,5 +1,5 @@
 /**
- * Logins stored once (#55) in a real `serve` with a fake Secrets Manager and fake tools: restore
+ * Logins stored once in a real `serve` with a fake Secrets Manager and fake tools: restore
  * on start (stored logins, seeds, a newer local login kept), writing back a refreshed login,
  * `abe login <tool>`'s store, `abe login status`, and another owner's secret refused.
  */
@@ -440,7 +440,7 @@ describe('abe login status', () => {
     });
   });
 
-  test('#345: a working login says who it is signed in as; one not working names no one', async () => {
+  test('a working login says who it is signed in as; one not working names no one', async () => {
     const w = await world({
       secret: null,
       before: (home) => {
@@ -463,7 +463,7 @@ describe('abe login status', () => {
     });
   });
 
-  test("#160: a tool not on serve's PATH is unchecked with why, not expired", async () => {
+  test("a tool not on serve's PATH is unchecked with why, not expired", async () => {
     const w = await world({
       secret: null,
       before: (home) => {

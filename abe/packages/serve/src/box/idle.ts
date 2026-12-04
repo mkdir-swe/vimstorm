@@ -1,13 +1,13 @@
 /**
- * A box stops itself when idle (#92, ADR 0021): on a box (`ABE_BOX=1`) this `serve` looks every
+ * A box stops itself when idle (ADR 0021): on a box (`ABE_BOX=1`) this `serve` looks every
  * minute; with no Claude Code hook and nothing keeping it up (`IDLE_KEEPS`) for `box.idleMinutes`
  * it says `box.state` `stopping` and shuts the machine down, which EC2 takes as a stop (the
- * disk is kept; `abe box up` wakes it). Kept awake (`abe box keep`, #104) it never does until
+ * disk is kept; `abe box up` wakes it). Kept awake (`abe box keep`) it never does until
  * `abe box sleep`: the keep is in the box's state file, so a `serve` started again keeps it,
  * and a new boot (the box stopped and woken) does not. Each change of when it stops or what
  * keeps it up is said as `box.idle`. A session waiting on you does not keep it up, but the box
  * sleeps no sooner than `box.waitingMinutes` after the session began to wait, and says so
- * `IDLE_WARN_MS` before (`box.idle` with `soon`, #192).
+ * `IDLE_WARN_MS` before (`box.idle` with `soon`).
  */
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import {

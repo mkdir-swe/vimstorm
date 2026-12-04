@@ -1,5 +1,5 @@
 /**
- * The Mac's uptime log of your boxes (#104), for today's cost: `<state>/box-uptime.jsonl`, one
+ * The Mac's uptime log of your boxes, for today's cost: `<state>/box-uptime.jsonl`, one
  * line each time a box came up or went down as this `serve` saw it (its `box.state` moves, a
  * followed box's own, EC2's state at a list). A box first seen up is counted from its EC2
  * LaunchTime. Lines older than two days go when the log is opened (each box's last one before

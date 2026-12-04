@@ -1,5 +1,5 @@
 /**
- * `abe workflow list` (#15): a real `serve` in this process over disposable Layers (yours: your
+ * `abe workflow list`: a real `serve` in this process over disposable Layers (yours: your
  * skills in your config folder and the checkout's `.abe/workflows/<id>.local.yaml`; the repo's
  * `abe/workflows/<id>.yaml` and `.claude/skills/`) and core's built-in ones.
  */

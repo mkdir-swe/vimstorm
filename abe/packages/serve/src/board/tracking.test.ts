@@ -405,7 +405,7 @@ describe('abe issue create', () => {
 const PR_VIEW = `pr view 3 -R ${REPO} --json number,title,body,url,state,isDraft,headRefName,headRefOid,baseRefName,mergeable,mergeCommit,reviewRequests,latestReviews`;
 
 describe('abe pr show', () => {
-  // A fine-grained token cannot read check runs (#67: GitHub offers no Checks permission for
+  // A fine-grained token cannot read check runs (GitHub offers no Checks permission for
   // one), so the checks are the head's Actions workflow runs and its commit statuses.
   test('state, head, base, mergeable, its reviewers and the checks on its head: its workflow runs and commit statuses', async () => {
     gh.answer([

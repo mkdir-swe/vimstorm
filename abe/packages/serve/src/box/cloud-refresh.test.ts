@@ -1,5 +1,5 @@
 /**
- * The Mac's runs on your boxes read in one go (#327): `runs` asks every running box holding a run
+ * The Mac's runs on your boxes read in one go: `runs` asks every running box holding a run
  * of ours for its `factory status` at once (at most 8 at a time), each on its own timeout, through
  * `startCloud` with a fake `Boxes` and a fake `BoxLink` whose boxes answer after different times
  * (one never). The read takes about the slowest answer within the timeout, not their sum; a box

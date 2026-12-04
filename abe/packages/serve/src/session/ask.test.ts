@@ -1,6 +1,6 @@
 /**
- * The ask channel (#114 S1) in a real `serve` in this test: the fake `claude` in a real `tmux`
- * runs its hooks through the real `abe hook`, with AskUserQuestion's input as the #113 spike saw
+ * The ask channel in a real `serve` in this test: the fake `claude` in a real `tmux`
+ * runs its hooks through the real `abe hook`, with AskUserQuestion's input as a spike saw
  * it. The hook prints serve's deny, the cards are asked, the turn's Stop leaves the session
  * waiting, and `abe session answer` types the answer into the session as its next prompt.
  */
@@ -425,7 +425,7 @@ describe('the ask channel', () => {
   );
 
   test(
-    'picks in a round are kept by serve (#342): half a round picked survives a serve started again, then the rest sends it',
+    'picks in a round are kept by serve: half a round picked survives a serve started again, then the rest sends it',
     { timeout: 30_000 },
     async () => {
       scriptClaude(
@@ -525,7 +525,7 @@ describe('the ask channel', () => {
         ['grill', 1, 2, false],
         ['grill', 2, 2, false],
       ]);
-      // the session counts its rounds: the Board says Grill round 2 (#342)
+      // the session counts its rounds: the Board says Grill round 2
       expect((await show(session.id)).rounds).toBe(2);
       await s.request('session', 'stop', session.id, '--json');
     },

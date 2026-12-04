@@ -132,7 +132,7 @@ describe('abe card on the fake board', () => {
     expect(doc.data.mine).toBe(false);
     // 1–3 are an epic and features, 9 is closed, 10–12 are tasks.
     expect(ids(doc.data.cards)).toEqual([4, 5, 6, 7, 8, 13]);
-    // each card's story points (#135); a bug and an unpointed story have none
+    // each card's story points; a bug and an unpointed story have none
     expect(doc.data.cards.map((c) => [c.id, c.points])).toEqual([
       [4, 5],
       [5, 3],
@@ -154,7 +154,7 @@ describe('abe card on the fake board', () => {
     if (doc.ok) expect(ids(doc.data.cards)).toEqual([4]);
   });
 
-  test('card list --closed: the sprint’s done cards too (#239); tasks and other sprints never', async () => {
+  test('card list --closed: the sprint’s done cards too; tasks and other sprints never', async () => {
     const { exit, doc } = await abe.json(CardListData, 'card', 'list', '--closed');
 
     expect(exit).toBe(0);
@@ -244,7 +244,7 @@ describe('abe card on the fake board', () => {
     );
   });
 
-  test('card images (#238): the org’s attachment kept in the state folder; another host’s refused, unread', async () => {
+  test('card images: the org’s attachment kept in the state folder; another host’s refused, unread', async () => {
     const bug = await abe.json(CardShowData, 'card', 'show', '8');
 
     if (!bug.doc.ok) throw new Error(bug.doc.error.message);
@@ -285,7 +285,7 @@ describe('abe card on the fake board', () => {
     const bad = await abe.json(CardShowData, 'card', 'show', 'four');
 
     expect(missing.exit).toBe(1);
-    // said as such, never Azure DevOps' raw answer (#187)
+    // said as such, never Azure DevOps' raw answer
     expect(missing.doc).toMatchObject({
       ok: false,
       error: {
@@ -406,7 +406,7 @@ describe('abe card on the fake board', () => {
 
     expect(exit).toBe(1);
     expect(doc).toMatchObject({ ok: false, error: { code: 'rejected' } });
-    // with the states its type has (#187), not Azure DevOps' rule error
+    // with the states its type has, not Azure DevOps' rule error
     if (!doc.ok)
       expect(doc.error.message).toMatch(
         /^'Ready for test' is not a state of AB#7 \(a [A-Za-z ]+\): New, Active, .*Closed/,
@@ -563,7 +563,7 @@ describe('abe card on the fake board', () => {
   });
 });
 
-describe('abe card create and draft (New card, #346)', () => {
+describe('abe card create and draft (New card)', () => {
   let w: Awaited<ReturnType<typeof world>>;
   let claude: FakeClaude;
 
@@ -761,7 +761,7 @@ describe('abe card create and draft (New card, #346)', () => {
   });
 });
 
-describe('card list --closed on a board with no current sprint (#239)', () => {
+describe('card list --closed on a board with no current sprint', () => {
   test('the done cards of the last days, Removed never', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'abe-nosprint-'));
     const seed = z

@@ -1,5 +1,5 @@
 /**
- * A box stops itself when idle (#92): the idle stop on a fake clock with a fake box host, and a
+ * A box stops itself when idle: the idle stop on a fake clock with a fake box host, and a
  * box's real `serve` (fake ports) whose `abe status` says when it stops and whose `abe watch`
  * streams `box.state` `stopping` before it shuts the box down.
  */
@@ -150,7 +150,7 @@ describe('the idle stop', () => {
     expect(w.host.shutdowns).toBe(1);
   });
 
-  test('a session waiting on you holds the box box.waitingMinutes after it began to wait, and says so 5 min before (#192)', async () => {
+  test('a session waiting on you holds the box box.waitingMinutes after it began to wait, and says so 5 min before', async () => {
     const w = made({ waitingMinutes: 120 });
     const said = () =>
       w.idles.map((d) => `${d.idle.stopsAt ?? '-'}${d.idle.soon === true ? ' soon' : ''}`);
@@ -258,7 +258,7 @@ describe('the idle stop', () => {
   });
 });
 
-describe('kept awake (#104)', () => {
+describe('kept awake', () => {
   const dirs: string[] = [];
   const keepFile = () => {
     const dir = mkdtempSync(join(tmpdir(), 'keep-'));

@@ -1,8 +1,8 @@
 /**
- * The workspace's browser (#66), run by the box's `serve` through the Browser port: started on
+ * The workspace's browser, run by the box's `serve` through the Browser port: started on
  * demand, one per workspace, read for activity every `every` ms and stopped after
  * `BROWSER.idleMs` with none, by `abe browser stop`, or by verification's end (`stop('verified')`,
- * for the verify flow's command). A start in a browser profile other than `default` (#103) reads
+ * for the verify flow's command). A start in a browser profile other than `default` reads
  * its stored sign-ins first and sets them into the fresh Chromium through DevTools before it
  * answers; Chromium's own profile is still made anew every start.
  */
@@ -45,10 +45,10 @@ export type BrowserServiceOptions = {
   stopped: (data: EventData<'browser.stopped'>) => void;
   /** Whether a browser can start now: the workspace runs. A refusal says why not. */
   ready: () => Promise<Outcome<undefined>>;
-  /** Your profiles' stored sign-ins (#103); without it only `default` starts. */
+  /** Your profiles' stored sign-ins; without it only `default` starts. */
   profiles?: ProfileStore | undefined;
   /**
-   * A local session's browser (#182): its own folder and port, the Mac's Chrome, and the MCP
+   * A local session's browser: its own folder and port, the Mac's Chrome, and the MCP
    * config its session was launched with; default the workspace's (`BROWSER`).
    */
   local?: {
@@ -64,7 +64,7 @@ export type BrowserService = {
   start: (profile?: string) => Promise<Outcome<BrowserData>>;
   stop: (reason: BrowserStopReason) => Promise<Outcome<BrowserData>>;
   status: () => Promise<Outcome<BrowserData>>;
-  /** When this service started watching (#319): stops before it are ones it never saw. */
+  /** When this service started watching: stops before it are ones it never saw. */
   watchedSince: string;
   close: () => void;
 };
@@ -375,7 +375,7 @@ export type BrowserCtx = {
     box: Box | undefined;
     /** On a box: each card's workspace's own browser (ADR 0022). */
     browser: ByCard<BrowserService> | undefined;
-    /** The Mac's serve: each local Factory run's session has its own (#182). */
+    /** The Mac's serve: each local Factory run's session has its own. */
     localBrowsers: LocalBrowsers | undefined;
     sessions: Sessions | undefined;
     factory: Factory | undefined;

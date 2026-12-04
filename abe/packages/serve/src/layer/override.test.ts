@@ -1,5 +1,5 @@
 /**
- * `abe session override` and the held permission (#114 S4) in a real `serve` in this test: the
+ * `abe session override` and the held permission in a real `serve` in this test: the
  * fake `claude` in a real `tmux` runs its hooks through the real `abe hook`, an in-memory board
  * that must get no comment, a fake `gh` holds the open pull request, and the fake clock runs the
  * 600 s hold out.
@@ -348,7 +348,7 @@ describe('session override', () => {
       ]);
       expect(events.filter((e) => e.type === 'session.override')).toHaveLength(1);
 
-      // No pull request open on a plain session: nothing opens one later, so none is promised (#187).
+      // No pull request open on a plain session: nothing opens one later, so none is promised.
       gh.answer([[`head=acme:${session.branch}`, { json: [] }]]);
       const plain = data(SessionOverrideData, await override(session.id, 'aws read test'));
 

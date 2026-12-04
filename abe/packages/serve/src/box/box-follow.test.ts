@@ -1,5 +1,5 @@
 /**
- * A followed box's events merged into the Mac's stream (#56), through `startBoxFront` with a fake
+ * A followed box's events merged into the Mac's stream, through `startBoxFront` with a fake
  * `Boxes` and a fake `BoxLink` whose `watch` sends the lines a box's would: a box that could not
  * hand on every event since the last one the Mac got (its ring moved on during a long drop, or
  * its serve started again) says `watch.gap`, and the Mac's watchers are told so, tagged with the

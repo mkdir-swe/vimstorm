@@ -1,5 +1,5 @@
 /**
- * StoredLogins stored once (#55): `serve` keeps the person's GitHub, Claude Code and `az` logins in
+ * StoredLogins stored once: `serve` keeps the person's GitHub, Claude Code and `az` logins in
  * their one secret. With a secret named (`$ABE_LOGINS_SECRET`, set by the box's service), it
  * restores them where their tools read them when it starts, and every `every` ms writes back a
  * login a tool refreshed (one tool at a time, read-modify-write, so another box's other logins
@@ -88,7 +88,7 @@ export type StoredLogins = {
   /** Resolves once the start's restore (if any) is done. */
   started: Promise<void>;
   /**
-   * A box session's tokens (#63's `Logins`) from the logins restored here: Claude Code's
+   * A box session's tokens (`Logins`) from the logins restored here: Claude Code's
    * credentials file and `gh`'s `hosts.yml`. `undefined` where no secret is named.
    */
   boxLogins: Logins | undefined;
@@ -468,7 +468,7 @@ const none = () => refused('no-logins', 'this abe serve was started without its 
 
 /**
  * The checkout's `logins:`, then each tool of `also` it does not name (what a Factory install's
- * Read found the repo needs, #22), as a plain need; an aws one naming no profile on `awsProfile`
+ * Read found the repo needs), as a plain need; an aws one naming no profile on `awsProfile`
  * (Just this Mac's install: the repo's `box.profile`) when one is given.
  */
 const needsOf = (

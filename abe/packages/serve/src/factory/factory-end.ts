@@ -1,12 +1,12 @@
 /**
- * `abe factory end <card> --as done|not-reproduced|abandoned --reason <why>` (#184): a person ends
+ * `abe factory end <card> --as done|not-reproduced|abandoned --reason <why>`: a person ends
  * a card's Factory run that cannot go on by itself. Core's `end` move carries it to done (its card
  * moved as every outcome moves it: Done, or New when abandoned); the run's pull request gets the
  * reason (a bug that does not reproduce: with Before's report as its evidence), the card no
  * comment (`NOT_COMMENTED`); its session is stopped. From inside a run's session (its coordinator,
  * when the person asks for it in Chat): that session's own run alone, its card left out, ended as
- * the person's End run… ends it. A run on one of your boxes is ended there (#67); one still Queued
- * for a box is ended on the Mac, its placement cancelled (#234).
+ * the person's End run… ends it. A run on one of your boxes is ended there; one still Queued
+ * for a box is ended on the Mac, its placement cancelled.
  */
 import {
   cardMoveOf,
@@ -122,7 +122,7 @@ const endRun = async (
   };
 };
 
-/** A run ended on the Mac before any box had it (#234): its card moved, as every end's. */
+/** A run ended on the Mac before any box had it: its card moved, as every end's. */
 const endedHere = async (ctx: FactoryCtx, here: EndedHere): Promise<Outcome<FactoryEndData>> => {
   const { run, session } = here;
 
@@ -185,7 +185,7 @@ export const endHandlers = () =>
       const card = parseCardId(args.card);
 
       if (card === undefined) return refused('usage', `not a card id (4, AB#4): ${args.card}`, 2);
-      // only the card of the repo it is asked in: never another repo's of the same number (#256)
+      // only the card of the repo it is asked in: never another repo's of the same number
       const { here } = await repoHere(ctx.cwd);
       const runs = factory.all().filter((r) => r.card === card && isHere(here, r.repo));
       // An ended run not cleared yet never hides a newer one on a box.
@@ -196,7 +196,7 @@ export const endHandlers = () =>
       const live = open.at(-1);
 
       if (live !== undefined) return endRun(ctx, factory, live, args.as, args.reason);
-      // A run on one of your boxes: ended there (#67); one no box has yet (Queued): here (#234).
+      // A run on one of your boxes: ended there; one no box has yet (Queued): here.
       const boxed = await ctx.serve.cloud?.end(card, args.as, args.reason, here);
 
       if (boxed?.on === 'box') return boxed.ended;

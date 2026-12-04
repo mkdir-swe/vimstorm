@@ -1,5 +1,5 @@
 /**
- * Your environment from the Mac (#56, #90; ADR 0021): the Mac's serve in this test as `abe serve`
+ * Your environment from the Mac (ADR 0021): the Mac's serve in this test as `abe serve`
  * builds it (`macServed`; the refusals' exit codes through the real `abe`, `cli()`), its boxes a
  * fake EC2 (a fake `aws` with IAM's ABAC in front) reached by the real `ec2Boxes` as the person
  * `octocat`, and its link a fake ssh-like box shell (`ABE_BOX_LINK=exec:`), which runs the box's
@@ -125,7 +125,7 @@ const sessionBox = async (o: {
     logins,
     secrets,
     reachTarget: 'cloud',
-    // Its idle stop (#92), never due here: nobody on it, the clock never moves.
+    // Its idle stop, never due here: nobody on it, the clock never moves.
     ...(o.idle === true
       ? {
           idle: {
@@ -355,7 +355,7 @@ describe('your boxes from the Mac', () => {
         queued: [],
       },
     });
-    // asked in no checkout: no repo of its own to put first (#262)
+    // asked in no checkout: no repo of its own to put first
     expect(out.doc.ok ? out.doc.data.here : 'refused').toBeUndefined();
     const listed = out.doc.ok ? out.doc.data.boxes : [];
 
@@ -374,7 +374,7 @@ describe('your boxes from the Mac', () => {
     ]);
   });
 
-  test('abe box list asked in a checkout names its GitHub repo, so its boxes come first (#262)', async () => {
+  test('abe box list asked in a checkout names its GitHub repo, so its boxes come first', async () => {
     const repo = join(w.root, 'local', 'shop');
 
     mkdirSync(repo, { recursive: true });
@@ -428,7 +428,7 @@ describe('your boxes from the Mac', () => {
     w.ec2.set('demo-shop-6', 'terminated');
   });
 
-  test('a box that runs with its serve not answering yet: said so with the next step, never told to wake (#143)', async () => {
+  test('a box that runs with its serve not answering yet: said so with the next step, never told to wake', async () => {
     // EC2 runs it; the box shell reaches it, but nothing answers on its serve's socket.
     w.ec2.put({ name: 'demo-shop-9', repo: REPO, card: 9 });
     w.shell.box('demo-shop-9', join(w.root, 'no-serve.sock'));
@@ -463,7 +463,7 @@ describe('your boxes from the Mac', () => {
   });
 
   test('abe session list in your environment: every running box asked, each session tagged', async () => {
-    // The first list waits for the boxes only so long (#213 C7): a later one has their answers.
+    // The first list waits for the boxes only so long: a later one has their answers.
     const rows = await until('both boxes answered', async () => {
       const out = await w.mac.json(SessionListData, 'session', 'list');
       const got = out.doc.ok ? out.doc.data.sessions.map((s) => [s.id, s.box, s.state]) : [];
@@ -491,7 +491,7 @@ describe('your boxes from the Mac', () => {
         ? true
         : undefined,
     );
-    // The other Mac's last list asks its boxes behind its answer (#213 C7): that done first.
+    // The other Mac's last list asks its boxes behind its answer: that done first.
     const before = await until('the boxes asked no more', async () => {
       const n = w.shell.calls().length;
 
@@ -597,7 +597,7 @@ describe('your boxes from the Mac', () => {
       ['starting', 'wake'],
       ['running', 'wake'],
     ]);
-    // Between them, EC2 running and its serve waited for: the progress line's step (#193).
+    // Between them, EC2 running and its serve waited for: the progress line's step.
     expect(seen.filter((e) => e.type === 'box.step').map((e) => e.data)).toContainEqual({
       box: B,
       step: 'booting',
@@ -696,7 +696,7 @@ describe('your boxes from the Mac', () => {
   });
 });
 
-describe('keep awake, Stop now, terminate, the Queued rows and the uptime log (#104)', () => {
+describe('keep awake, Stop now, terminate, the Queued rows and the uptime log', () => {
   const D = 'demo-shop-21';
   const F = 'demo-shop-22';
 
@@ -930,7 +930,7 @@ describe('abe box up, status and refusals', () => {
           [name, 'starting', 'up'],
           [name, 'running', 'up'],
         ]);
-        // Between them, EC2 running and its serve waited for: the progress line's step (#320)
+        // Between them, EC2 running and its serve waited for: the progress line's step
         expect(seen.filter((e) => e.type === 'box.step').map((e) => e.data)).toContainEqual({
           box: name,
           step: 'booting',
@@ -1217,7 +1217,7 @@ describe('abe box up, status and refusals', () => {
   });
 });
 
-describe('a box answer the link never got (#194)', () => {
+describe('a box answer the link never got', () => {
   test('an expired AWS login says only that, never that the box answered', () => {
     const login = 'not logged in to AWS (token expired): run `aws sso login --profile abe-tooling`';
     const out = answerOf(StatusData, { exit: 255, stdout: '', stderr: `${login}\n` });

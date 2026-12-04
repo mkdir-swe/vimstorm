@@ -1,5 +1,5 @@
 /**
- * `abe box place <card>` (#57; ADR 0016 as amended, ADR 0021: one Workspace, one box) from the
+ * `abe box place <card>` (ADR 0016 as amended, ADR 0021: one Workspace, one box) from the
  * Mac: where the card's Workspace goes, by the launches' own rules (core's `placeCard`) and queue
  * (`cloud.ts`). `--apply` wakes or makes the box (`box.state` `starting`, then `running`), or holds
  * it Queued in this `serve` until a box stops or is deleted, or
@@ -19,7 +19,7 @@ export type BoxPlaceCtx = SettingsCtx & {
 };
 
 /**
- * Local mode (#24) where `where` is: agents run on this Mac only, so no box is placed, woken or
+ * Local mode where `where` is: agents run on this Mac only, so no box is placed, woken or
  * made for it (ADR 0022's repo box stays as it is). Undefined when local mode is off there.
  */
 export const localModeBoxRefusal = (

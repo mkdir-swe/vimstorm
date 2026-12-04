@@ -1,5 +1,5 @@
 /**
- * A box on another abe than the Mac's (#188), through the CLI seam: the Mac's `abe` is the real
+ * A box on another abe than the Mac's, through the CLI seam: the Mac's `abe` is the real
  * one, its boxes on the fake EC2, its link the fake box shell (`ABE_BOX_LINK=exec:`) onto a box
  * `serve` standing in for each box. Box OLD says abe 2.0.0-alpha.0 and its `abe` has not got the
  * newer commands (as 2.0's says it: `unknown command: box keep`, its help after it); box SAME
@@ -82,7 +82,7 @@ afterAll(async () => {
   rmSync(w.root, { recursive: true, force: true });
 });
 
-/** stderr without the progress lines a wait past a second draws (#193; one per step off a terminal). */
+/** stderr without the progress lines a wait past a second draws (one per step off a terminal). */
 const said = (stderr: string) =>
   stderr
     .split('\n')
@@ -100,7 +100,7 @@ describe('a command the box’s abe has not got is said as that, never “unknow
     expect(out.exit).toBe(1);
   });
 
-  test('--on: a cloud session’s transcript (#154), without the box’s help after it', async () => {
+  test('--on: a cloud session’s transcript, without the box’s help after it', async () => {
     const out = await w.mac.run('--on', OLD, 'session', 'transcript', '3-2329');
 
     expect(said(out.stderr)).toBe(`abe: ${tooOld('session transcript')}\n`);
@@ -144,7 +144,7 @@ test('box list: each running box’s abe, and the one not this Mac’s says so',
   expect(text.stdout).toContain(`${SAME}  running  m8g.large  v12  abe ${VERSION}  $0.00 today\n`);
 });
 
-test('box start on another abe than this Mac’s (#244): its boot may still put the release on it, said', async () => {
+test('box start on another abe than this Mac’s: its boot may still put the release on it, said', async () => {
   const woke = `${OLD} woke on abe ${THEIRS}, this machine ${VERSION}: it stays on ${THEIRS} unless the boxes' release (abe/current) is another, which its boot then installs a minute or two from now · abe box status ${OLD} says which abe runs`;
 
   expect((await w.mac.run('box', 'stop', OLD)).exit).toBe(0);

@@ -1,5 +1,5 @@
 /**
- * `abe box attach` / `abe box forward` at the CLI seam (#91): the real `abe` and its real tunnel
+ * `abe box attach` / `abe box forward` at the CLI seam: the real `abe` and its real tunnel
  * client (`abe box tunnel` as ssh's ProxyCommand), a fake `ssh` and a fake EC2 Instance Connect
  * Endpoint with a box behind it. The fake checks SigV4 as AWS does and lets a key in only once it
  * was pushed; a test cuts the network or the tunnel's time cap.
@@ -221,7 +221,7 @@ describe('abe box attach -- <argv>: a command on the box', () => {
     expect(out.stdout).toBe("a b|it's|$HOME|");
   });
 
-  test('an empty word reaches the box as an empty word (#189: a move without a transcript)', async () => {
+  test('an empty word reaches the box as an empty word (a move without a transcript)', async () => {
     const out = await abe.run('box', 'attach', 'demo-shop-7', '--', 'printf', '%s|', 'a', '', 'b');
 
     expect(out.stderr).toBe('');
@@ -266,7 +266,7 @@ describe('abe box attach -- <argv>: a command on the box', () => {
   });
 });
 
-describe('abe box attach <box> --shared -- <argv>: one SSH connection for many calls (#93)', () => {
+describe('abe box attach <box> --shared -- <argv>: one SSH connection for many calls', () => {
   /** Its own state: the control sockets live there. */
   let mac: Cli;
   const sockets = () => {
@@ -467,7 +467,7 @@ describe('abe box attach: a terminal in a reconnect loop', () => {
     expect((await attach.exited).exit).not.toBe(0);
   });
 
-  test("without --session: a login shell in a workspace container, --card's (#104 Behaviour 5, #244, ADR 0022)", async () => {
+  test("without --session: a login shell in a workspace container, --card's (ADR 0022)", async () => {
     // The box's Docker: two workspaces run (`ps` lists those its card filter lets through);
     // `exec` says where it went, then is that shell.
     writeFileSync(
@@ -667,7 +667,7 @@ describe('abe box forward', () => {
     void dev.stop(true);
   }, 30_000);
 
-  test('in text mode it says at once what it opens (#193)', async () => {
+  test('in text mode it says at once what it opens', async () => {
     const fwd = abe.spawn('box', 'forward', 'demo-shop-7', '22');
 
     expect(await fwd.next(15_000)).toContain('demo-shop-7');
@@ -717,7 +717,7 @@ describe('the link serve reaches a box by (BoxLink over EICE)', () => {
     link.close();
   });
 
-  test('a box read asleep, then woken: read again, never said stopped while it runs (#143)', async () => {
+  test('a box read asleep, then woken: read again, never said stopped while it runs', async () => {
     aws.answer(AWS('stopped'));
     const link = macLink();
     const asleep = await link.run('demo-shop-7', ['status', '--json']);
@@ -850,7 +850,7 @@ describe('the link serve reaches a box by (BoxLink over EICE)', () => {
   }, 40_000);
 });
 
-describe('#338: the app runs abe box attach without AWS in its environment', () => {
+describe('the app runs abe box attach without AWS in its environment', () => {
   /** The Mac's serve, started as the try-out starts it: its box profile and region set. */
   let served: Cli;
   /** VimStorm opened from the Dock: no AWS_PROFILE, no AWS_REGION; the same serve's socket. */

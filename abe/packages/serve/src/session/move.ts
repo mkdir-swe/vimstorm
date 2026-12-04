@@ -1,5 +1,5 @@
 /**
- * Download locally and Move to cloud (#88): recovery only, no flow and no confirm. `abe session
+ * Download locally and Move to cloud: recovery only, no flow and no confirm. `abe session
  * download <id>` copies a cloud session's Workspace from its box to this Mac and the same session
  * goes on here (reads only, its state from hooks as any session's); the box is stopped, its disk
  * kept. `abe session move-to-cloud <id>` is the other way: into a Workspace on the card's own box
@@ -278,7 +278,7 @@ const moveToCloud: Handler<Commands['session move-to-cloud'], MoveCtx> = async (
     return refused('not-a-card', `session ${args.id} is on no card (the Abe chat): it stays here`);
   if (cloud === undefined) return noEnvironment();
   const checkout = meta.repo;
-  // Local mode (#24): agents run on this Mac only.
+  // Local mode: agents run on this Mac only.
   const localMode = localCheckoutOf(ctx.settings?.at(checkout).values.localMode ?? [], checkout);
 
   if (localMode !== undefined)

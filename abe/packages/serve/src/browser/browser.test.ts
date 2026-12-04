@@ -1,5 +1,5 @@
 /**
- * `abe browser start|stop|status` (#66) on a box's `serve` with a fake Chromium behind the Browser
+ * `abe browser start|stop|status` on a box's `serve` with a fake Chromium behind the Browser
  * port: from inside the workspace (the real `abe` on the workspace's socket, as a session runs
  * it), one browser per workspace, the stops (`stop`, verification's end, idle, exited), two boxes
  * side by side, and the session's MCP config.
@@ -109,7 +109,7 @@ describe('abe browser start', () => {
       startedAt: new Date(T0).toISOString(),
       idleStopAt: new Date(T0 + 10 * MIN).toISOString(),
       stopped: null,
-      // No profile named anywhere: the built-in empty one, exactly 2.0's (#103).
+      // No profile named anywhere: the built-in empty one, exactly 2.0's.
       browserProfile: 'default',
       signIns: null,
     });
@@ -365,7 +365,7 @@ const storedProfiles = () => {
   return store;
 };
 
-describe('abe browser start --profile (#103)', () => {
+describe('abe browser start --profile', () => {
   test('a stored profile: a fresh Chromium, its sign-ins set before the answer', async () => {
     await using s = await withWorkspace({ profiles: storedProfiles() });
     const reply = await inside(s, 'browser', 'start', '--profile', 'work-admin');

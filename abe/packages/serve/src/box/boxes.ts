@@ -1,5 +1,5 @@
 /**
- * Your boxes from the Mac (#56, #90; spec #37, ADR 0021: one Workspace, one box, an EC2 instance
+ * Your boxes from the Mac (ADR 0021: one Workspace, one box, an EC2 instance
  * of your own): the local `serve` fronts them. It lists them through the `Boxes` port (each
  * running one's workspace from its own `abe status`), makes, starts and stops them, forwards
  * `abe --on <box> …` to a box's `serve` over the link (waking a sleeping box first, `box.state`
@@ -7,9 +7,9 @@
  * every running box. A box holding an open session has its events followed and merged into this
  * `serve`'s stream, each tagged with its box; a dropped link reconnects with `--since`, so no
  * event is lost. A box is followed only while it holds an open session: an open connection is
- * someone there to its idle stop (#92), so an idle one still sleeps. `box list` says each box's
+ * someone there to its idle stop, so an idle one still sleeps. `box list` says each box's
  * release, uptime and today's cost from the uptime log (`box-uptime.ts`), and `box keep` /
- * `box sleep` set the awake keep on the box's own `serve` (#104); `box terminate` deletes one.
+ * `box sleep` set the awake keep on the box's own `serve`; `box terminate` deletes one.
  */
 import { z } from 'zod';
 import {
@@ -88,7 +88,7 @@ type Held = {
 /** How often a box coming up or going down is looked at. */
 export const BOX_POLL_MS = 2000;
 
-/** Booted this recently, a box's boot may still be installing the boxes' release (#244). */
+/** Booted this recently, a box's boot may still be installing the boxes' release. */
 const WOKE_MS = 5 * 60_000;
 
 /** How long a box may take to come up: a new one installs its tools on its first boot. */
@@ -97,7 +97,7 @@ export const BOX_BOOT_MS = 15 * 60_000;
 /** How often `session list` asks every running box, not only the followed ones (a minute). */
 const SCAN_MS = 60_000;
 
-/** How long the first `session list`, nothing heard from the boxes yet, waits for them (#213 C7). */
+/** How long the first `session list`, nothing heard from the boxes yet, waits for them. */
 const FIRST_MS = 500;
 
 /** `session list`'s note while the boxes' first fan-out is out. */
@@ -125,11 +125,11 @@ export type BoxFrontOptions = {
   uptimeFile?: string;
   /** The local midnight before `ms`, from which today's cost counts (default this Mac's). */
   dayStart?: (ms: number) => number;
-  /** This serve's abe version: a box whose `status` says another is shown with it (#188). */
+  /** This serve's abe version: a box whose `status` says another is shown with it. */
   version?: string;
   /**
    * Whether your boxes are off where `cwd` is: `true` when `serve.target` is local there and no
-   * box profile is named (#344). Off, `box list` asks EC2 nothing (a scan never runs off cloud).
+   * box profile is named. Off, `box list` asks EC2 nothing (a scan never runs off cloud).
    */
   off?: (cwd: string) => boolean;
 };
@@ -147,7 +147,7 @@ export const localDayStart = (ms: number): number => {
 export type FollowReason = 'cloud' | 'open' | 'forward';
 
 /**
- * Room for a wake of `box` (asleep or stopping) under `limits.maxBoxesPerPerson` (#191), asked by
+ * Room for a wake of `box` (asleep or stopping) under `limits.maxBoxesPerPerson`, asked by
  * a wake by name before EC2 is: refused (`box-limit`) at the limit, else held, its `release`
  * called once the start is over.
  */
@@ -176,9 +176,9 @@ export type BoxFront = {
    * `running` once it answers (`failed` when it did not).
    */
   up: (spec: BoxSpec) => Promise<Outcome<BoxData>>;
-  /** `room`: a wake by name counts as a launch's (#191); none, the start is not counted here. */
+  /** `room`: a wake by name counts as a launch's; none, the start is not counted here. */
   start: (name: string, room?: WakeRoom) => Promise<Outcome<BoxData>>;
-  /** The box stopped, its awake keep taken off first (#104). */
+  /** The box stopped, its awake keep taken off first. */
   stop: (name: string) => Promise<Outcome<BoxData>>;
   /**
    * The awake keep set (`box keep`: a sleeping box woken first) or taken off (`box sleep`) on
@@ -199,14 +199,14 @@ export type BoxFront = {
   said: (box: string, state: EventData<'box.state'>['state'], cause: string) => void;
   /**
    * `wait` (its `serve` waited for in its boot, as a launch does), the box listed booting
-   * meanwhile whatever the link says yet (#213 B4): Linked and the Boxes tab say what the launch says.
+   * meanwhile whatever the link says yet: Linked and the Boxes tab say what the launch says.
    */
   booting: <T>(name: string, wait: () => Promise<T>) => Promise<T>;
   /** Whether EC2 says the box runs now (never wakes it). */
   runs: (name: string) => Promise<boolean>;
   /**
    * Whether this `serve` stopped or terminated the box (`box stop`, `box terminate`) since it
-   * last started it: a box down otherwise went to sleep on its own (#192).
+   * last started it: a box down otherwise went to sleep on its own.
    */
   stoppedHere: (name: string) => boolean;
   /** `abe <argv>` on the box's `serve`, woken first: what its `abe` printed and exited with. */
@@ -219,7 +219,7 @@ export type BoxFront = {
   /**
    * Every running box's `session list`, each session tagged with its box; open ones followed.
    * `unread`: why your boxes could not be listed (then none are asked); `notes`: each running box
-   * asked that did not answer, where it stands (`boxReachText`). Never waits on a box (#213 C7):
+   * asked that did not answer, where it stands (`boxReachText`). Never waits on a box:
    * the last fan-out at once (kept up with the followed boxes' events) while the next one runs
    * behind; the first waits for its boxes `FIRST_MS` at most. A session a fan-out finds new or
    * moved since the last answer is said (`session.state`, cause `listed`).
@@ -257,7 +257,7 @@ export const answerOf = <T extends z.ZodType>(schema: T, ran: Ran): Outcome<z.ou
   } catch {
     const said = ran.stderr.trim() || ran.stdout.trim() || `exit ${ran.exit}`;
 
-    // 255 with nothing on stdout: the link never reached the box (an AWS login, ssh), #194.
+    // 255 with nothing on stdout: the link never reached the box (an AWS login, ssh).
     return refused(
       'box-unreachable',
       ran.exit === 255 && ran.stdout.trim() === ''
@@ -294,7 +294,7 @@ const whyOf = (ran: Ran): string => ran.stderr.trim() || ran.stdout.trim() || `e
 
 /**
  * The endpoint got to the box's subnet but nothing listens on its port 22 yet (the tunnel's close
- * reason, `eice-tunnel.ts`): its sshd is not up, as in every boot's first half minute (#244).
+ * reason, `eice-tunnel.ts`): its sshd is not up, as in every boot's first half minute.
  * Said as its `serve` not answering, never the tunnel's words.
  */
 const SSHD_DOWN = 'open-tunnel: closed: Unable to connect to target';
@@ -365,7 +365,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
   const listeners: ((box: string, event: Event) => boolean)[] = [];
   /** When `session list` last asked every running box. */
   let scanned = Number.NEGATIVE_INFINITY;
-  /** Each running box's sessions as it last answered, kept up with its stream (#213 C7). */
+  /** Each running box's sessions as it last answered, kept up with its stream. */
   const rows = new Map<string, SessionData[]>();
   /** Each running box asked that did not answer: where it stands (`boxReachText`). */
   const boxNotes = new Map<string, string>();
@@ -418,7 +418,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
 
   /**
    * A box just woken or made, as `box start` / `box up` answer it: booted under `WOKE_MS` ago on
-   * another abe than this serve's, its boot may still put the boxes' release on it (#244), said.
+   * another abe than this serve's, its boot may still put the boxes' release on it, said.
    * One that ran already is not told.
    */
   const woken = (b: BoxData): BoxData =>
@@ -564,7 +564,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
       return refused('box-deleted', `box ${name} is being terminated`);
     if (box === null && spec === undefined)
       return refused('no-box', `you have no box ${name}: abe box list names yours`);
-    // Asleep: woken only with room, held while it starts (#191). Starting: it counts already.
+    // Asleep: woken only with room, held while it starts. Starting: it counts already.
     const held = box !== null && !BOX_COUNTED.has(box.state) ? await room?.(box) : undefined;
 
     if (held !== undefined && !held.ok) return held;
@@ -594,7 +594,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
 
       at = made.ok ? await settled(name, 'running', true) : made;
     }
-    // EC2 runs it; its serve is not answering yet (#193's progress line says so).
+    // EC2 runs it; its serve is not answering yet (its progress line says so).
     if (at.ok && serve) o.emit('box.step', { box: name, step: 'booting' });
     const ready = at.ok && serve ? await answering(at.data) : undefined;
 
@@ -614,9 +614,9 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
   };
 
   /**
-   * Where `box`, which EC2 said runs, stands after `abe <argv>` on it gave no abe answer (#143):
+   * Where `box`, which EC2 said runs, stands after `abe <argv>` on it gave no abe answer:
    * EC2 is read again first, so a box that went down meanwhile (a stop under way stops its serve
-   * before its link, #235) is said so and one that runs is never told to wake; else exit 3 is the
+   * before its link) is said so and one that runs is never told to wake; else exit 3 is the
    * box's own `abe` finding no `serve` there (silent; its sshd not up yet too, `SSHD_DOWN`), any
    * other the link failing (its words, or
    * `fallback` for an answer that was no abe document).
@@ -627,7 +627,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
     if (went !== undefined) return went;
     if (ran.exit === EXIT.unreachable) return silentOf(box);
     if (ran.exit === 255 && ran.stderr.includes(SSHD_DOWN)) return silentOf(box);
-    // waited for here in its boot: booting, as the launch says it (#213 B4)
+    // waited for here in its boot: booting, as the launch says it
     if (inBoot.has(box.name)) return silentOf(box);
 
     return {
@@ -667,7 +667,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
       ran === null || status?.ok !== false
         ? undefined
         : await reachNow(box, ran, status.error.message);
-    // EC2 read again says it went down meanwhile (a stop or a terminate under way, #235): that
+    // EC2 read again says it went down meanwhile (a stop or a terminate under way): that
     // state, never a problem.
     const wentTo = wentDownTo(found);
     const state = wentTo ?? box.state;
@@ -1075,7 +1075,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
       said(made.name, 'starting', cause);
       const at = await settled(made.name, 'running', true);
 
-      // EC2 runs it; its serve is not answering yet: the progress line says so (#320, as `upNow`)
+      // EC2 runs it; its serve is not answering yet: the progress line says so (as `upNow`)
       if (at.ok) o.emit('box.step', { box: made.name, step: 'booting' });
       const ready = at.ok ? await answering(at.data) : undefined;
 
@@ -1117,7 +1117,7 @@ export const startBoxFront = (o: BoxFrontOptions): BoxFront => {
       // A session started there: followed from now on, so the watch here carries it.
       if (exit === 0 && (id === 'session launch' || id === 'session run')) await look(name);
       // Its abe's answer as it printed it. Its own `serve` not answering (exit 3), an exit no abe
-      // gives, or no JSON document where one was asked for, is where the box stands (#143).
+      // gives, or no JSON document where one was asked for, is where the box stands.
       if (exit !== undefined && exit !== EXIT.unreachable && (!json || isEnvelope(ran.stdout))) {
         heardFrom(name);
 
@@ -1157,10 +1157,10 @@ export type BoxesCtx = SettingsCtx & {
   serve: {
     /** This serve is a box's own (ADR 0021): `serve.target` is the Mac's, so it launches here. */
     onBox: boolean;
-    /** On a box: its idle stop, which holds the awake keep (#104). */
+    /** On a box: its idle stop, which holds the awake keep. */
     idle: Pick<IdleStop, 'name' | 'keep'> | undefined;
     boxes: BoxFront | undefined;
-    /** The launches' placement and queue (`box up` is placed by the same rules, #57). */
+    /** The launches' placement and queue (`box up` is placed by the same rules). */
     cloud: CloudSessions | undefined;
     /** Each other profile the last list of your boxes could not read, said (ADR 0025). */
     unlisted?: () => readonly string[];
@@ -1168,7 +1168,7 @@ export type BoxesCtx = SettingsCtx & {
 };
 
 /**
- * `front` whose wakes by name (`box start`, `box keep`, `--on`'s wake) ask `room` first (#191),
+ * `front` whose wakes by name (`box start`, `box keep`, `--on`'s wake) ask `room` first,
  * as a command typed in a checkout asks that checkout's limit; none: `front` as it is.
  */
 export const withRoom = (front: BoxFront, room: WakeRoom | undefined): BoxFront =>
@@ -1212,7 +1212,7 @@ const keepHandler =
 /** A workspace's session states that count it busy, for its cost share (ADR 0022). */
 const BUSY: ReadonlySet<SessionState> = new Set<SessionState>(['starting', 'working']);
 
-/** A box with the session of yours on it as this Mac last heard (#194: its state, not the container's). */
+/** A box with the session of yours on it as this Mac last heard (its state, not the container's). */
 const withSession = (b: BoxData, ctx: BoxesCtx): BoxData => {
   const cloud = ctx.serve.cloud;
   const s = cloud?.lastOn(b.name);
@@ -1276,7 +1276,7 @@ export const boxesHandlers = <Ctx extends BoxesCtx>() =>
       const listed = await (ctx.serve.boxes?.list(ctx.serve.cloud?.listing) ?? noBoxes());
 
       if (!listed.ok) return listed;
-      // the folder it was asked in: the Boxes tab puts that repo's boxes first (#262)
+      // the folder it was asked in: the Boxes tab puts that repo's boxes first
 
       return {
         ok: true,
@@ -1353,7 +1353,7 @@ export const boxesHandlers = <Ctx extends BoxesCtx>() =>
         (local) => local ?? ctx.serve.boxes?.start(args.box) ?? noBoxes(),
       ),
     'box stop': (args, ctx) => {
-      // a session working there ends mid-turn: asked first (#316)
+      // a session working there ends mid-turn: asked first
       const asks = args.yes
         ? undefined
         : boxStopRefusal(args.box, ctx.serve.cloud?.lastOn(args.box));

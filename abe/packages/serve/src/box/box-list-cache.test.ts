@@ -1,5 +1,5 @@
 /**
- * `session list` never waits on a box (#213 C7): in your environment it answers from what each
+ * `session list` never waits on a box: in your environment it answers from what each
  * box last said at once and asks them again behind it, each box on its own; what that finds shows
  * in the next read, and a session it finds new or moved on a box not followed is said on the
  * watch (`session.state`, cause `listed`; a followed box's stream says its own). Through a real `serve` in this process with a fake `Boxes` and a fake `BoxLink`

@@ -1,12 +1,12 @@
 /**
- * `session list`'s merges (#332): a Factory run's session says so (`SessionData.factory`) whatever
+ * `session list`'s merges: a Factory run's session says so (`SessionData.factory`) whatever
  * answered for it: its box's older serve, or a session launched before serve kept the flag.
  */
 import { describe, expect, test } from 'bun:test';
 import { session } from '@abe/testing';
 import { markRunSessions, mergeBoxSessions } from './sessions';
 
-describe("a Factory run's session keeps saying so (#332)", () => {
+describe("a Factory run's session keeps saying so", () => {
   test("its box's answer replaces what this serve kept, but never drops the flag", () => {
     const kept = { ...session('4-a1b2', 'working', 4), box: 'demo-4', factory: true as const };
     const fromBox = { ...session('4-a1b2', 'waiting', 4), box: 'demo-4' };
@@ -22,7 +22,7 @@ describe("a Factory run's session keeps saying so (#332)", () => {
     expect(plain[0]?.factory).toBeUndefined();
   });
 
-  test("a move this serve said after the box's answer (a stop, its box gone) is kept over it (#213 C7)", () => {
+  test("a move this serve said after the box's answer (a stop, its box gone) is kept over it", () => {
     const ended = {
       ...session('4-a1b2', 'ended', 4),
       box: 'demo-4',

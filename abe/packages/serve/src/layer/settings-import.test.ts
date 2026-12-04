@@ -1,5 +1,5 @@
 /**
- * `abe settings import` (#120) on an in-process `serve` (`served`), one contract test through the
+ * `abe settings import` on an in-process `serve` (`served`), one contract test through the
  * real `abe`: VS Code's files under the run's own HOME, your Layer read back from disk.
  */
 import { afterEach, describe, expect, test } from 'bun:test';
@@ -109,7 +109,7 @@ describe('abe settings import vscode', () => {
     expect(bad.doc).toMatchObject({ ok: false, error: { code: 'unknown-setting' } });
   }, 15_000);
 
-  // #129: the keybindings on the Keymap's actions go to your keys.json, the keys there kept
+  // The keybindings on the Keymap's actions go to your keys.json, the keys there kept
   test('the key bindings into keys.json, and settings feel binds them', async () => {
     const { home } = await withVscode();
     const keys = join(home, '.config', 'abe', 'keys.json');
@@ -220,7 +220,7 @@ describe('abe settings import vscode', () => {
     expect(feel.doc).toMatchObject({ ok: true, data: { written: ['ui.feel'] } });
   }, 15_000);
 
-  test('a value the Feel gives is not written, so switching the Feel moves it (#171)', async () => {
+  test('a value the Feel gives is not written, so switching the Feel moves it', async () => {
     abe = await served();
     const settings = join(abe.state.dir, VSCODE_FILES.settings);
 
@@ -238,7 +238,7 @@ describe('abe settings import vscode', () => {
     const { doc } = await abe.json(SettingsImportData, 'settings', 'import', 'vscode');
 
     if (!doc.ok) throw new Error(doc.error.message);
-    // the theme is no Feel's (#345): VS Code's is written as yours
+    // the theme is no Feel's: VS Code's is written as yours
     expect(doc.data.written).toEqual(['ui.feel', 'ui.theme', 'tabs.limit']);
     expect(doc.data.rows.find((r) => r.id === 'explorer.autoReveal')).toMatchObject({
       ticked: false,
@@ -286,7 +286,7 @@ describe('abe settings import webstorm / vim', () => {
       'options/projectView.xml',
       'keymaps/Example keymap.xml',
     ]);
-    // Darcula Contrast is Islands Dark: written, no Feel gives a theme (#345)
+    // Darcula Contrast is Islands Dark: written, no Feel gives a theme
     expect(doc.data.written).toEqual([
       'ui.feel',
       'ui.font.editorFamily',
@@ -304,13 +304,13 @@ describe('abe settings import webstorm / vim', () => {
       'tree.singleClick',
       'tree.compactFolders',
     ]);
-    // #129: the keymap's ⌘Y Go to File is yours in keys.json
+    // The keymap's ⌘Y Go to File is yours in keys.json
     expect(doc.data.rows.filter((r) => r.group === 'keys')).toHaveLength(6);
     expect(doc.data.keysWritten).toEqual(['⌘Y']);
     expect(JSON.parse(readFileSync(doc.data.keysFile, 'utf8'))).toEqual({ '⌘Y': 'goToFile' });
   }, 15_000);
 
-  test('webstorm with IdeaVim (~/.ideavimrc): the Feel vim, Vim mode on (#131, #214)', async () => {
+  test('webstorm with IdeaVim (~/.ideavimrc): the Feel vim, Vim mode on', async () => {
     abe = await served();
     const root = join(abe.state.dir, 'Library', 'Application Support', 'JetBrains');
 
@@ -345,7 +345,7 @@ describe('abe settings import webstorm / vim', () => {
     expect(ran.stdout).toContain('.config/nvim/init.vim  not found');
   }, 15_000);
 
-  test("vim: a ~/.config/nvim that is VimStorm's own nvim/ (a link to a checkout) is left out (#213)", async () => {
+  test("vim: a ~/.config/nvim that is VimStorm's own nvim/ (a link to a checkout) is left out", async () => {
     abe = await served();
     cpSync(join(ALL, 'vim'), abe.state.dir, { recursive: true });
     // the fixture's init.lua moved into a VimStorm checkout's nvim/, ~/.config/nvim linked to it

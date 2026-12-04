@@ -1,8 +1,8 @@
 /**
- * Sessions on a box (#63): `abe session run`, which the Mac's `serve` sends once the box's
+ * Sessions on a box: `abe session run`, which the Mac's `serve` sends once the box's
  * workspace is up, starts `claude` in the workspace container through the workspace runner with
  * the person's logins, the cloud Reach (AWS names as profiles) and the container's managed
- * settings. (A box stops itself when idle: #92; nothing here keeps it awake.)
+ * settings. (A box stops itself when idle, ADR 0021; nothing here keeps it awake.)
  */
 import { repoLoginsNeedsYou } from '../logins/logins';
 import {
@@ -77,7 +77,7 @@ const cardText = (json: string): CardText | undefined => {
   }
 };
 
-/** `--reference`'s JSON (#351): the run's record of the prototype and its prompt's words. */
+/** `--reference`'s JSON: the run's record of the prototype and its prompt's words. */
 const BoxReference = z.object({ run: RunReference, prompt: z.string().min(1) });
 
 /** `--reference`'s JSON as a reference; `null` when it is none. */
@@ -200,18 +200,18 @@ const run = async (
   const reference = args.reference === undefined ? undefined : referenceOf(args.reference);
 
   if (reference === null) return refused('usage', '--reference is not {"run","prompt"} (JSON)', 2);
-  // Its files are in the clone already, at its own card's folder: never another path (#351).
+  // Its files are in the clone already, at its own card's folder: never another path.
   if (
     reference !== undefined &&
     (!args.factory || card === null || reference.run.dir !== referenceDir(card))
   )
     return refused('usage', "--reference goes with --factory, its dir its card's", 2);
-  // A reopen (#343): the session the box keeps, by its id, never a new one or a moved one.
+  // A reopen: the session the box keeps, by its id, never a new one or a moved one.
   if (args.reopen === true && (args.id === undefined || args.resume !== undefined))
     return refused('usage', '--reopen takes --id, and no --resume', 2);
   if (args.message !== undefined && args.reopen !== true)
     return refused('usage', '--message goes with --reopen', 2);
-  // A moved session (#88, Move to cloud): its transcript is in the clone, its claude resumes it.
+  // A moved session (Move to cloud): its transcript is in the clone, its claude resumes it.
   if (args.resume !== undefined && (args.transcript === undefined || args.from === undefined))
     return refused('usage', '--resume takes --transcript and --from', 2);
   if (args.resume !== undefined && !ClaudeSession.safeParse(args.resume).success)
@@ -246,7 +246,7 @@ const run = async (
   const checkout = await ctx.serve.box.checkout(repo);
 
   if (!checkout.ok) return checkout;
-  // The launching person's files are this box's from now on (#222, ADR 0030), before anything
+  // The launching person's files are this box's from now on (ADR 0030), before anything
   // reads them: yours on the Mac as the box's own, yours for the repo in its checkout.
   if (layer !== undefined) {
     if (ctx.settings === undefined)
@@ -338,7 +338,7 @@ const run = async (
       ...more,
     });
 
-  // Your Launch note and the standing notes, as the Mac read them at launch (#347).
+  // Your Launch note and the standing notes, as the Mac read them at launch.
   const notes = { note: text.note, standing: text.standing };
 
   // a prototype's reopen: its conversation again, as its own (never a run's)
@@ -353,12 +353,12 @@ const run = async (
   if (proto !== undefined || words === null) return launch({});
   if (!args.factory || factory === undefined) return launch(notes);
   // As a local run, its settings read in the box's checkout of the repo.
-  // Nobody is at a Factory run's prompts here: its hook answers them (#67).
+  // Nobody is at a Factory run's prompts here: its hook answers them.
   const ran = await factoryLaunch(
     factory,
     words,
     checkout.data,
-    // `factory`: its session says it is a run's (#332), as a local run's does
+    // `factory`: its session says it is a run's, as a local run's does
     (more) =>
       launch({
         ...more,
@@ -367,7 +367,7 @@ const run = async (
         factory: true,
       }),
     runOverridesIn(ctx.settings, checkout.data),
-    // The Mac read it from the org store and put its files in the clone (#351): the box has no store.
+    // The Mac read it from the org store and put its files in the clone: the box has no store.
     reference,
     notes,
     // the workflow picked locally; from an older serve, the card's in the box's checkout by
@@ -422,7 +422,7 @@ const syncHere = async (
 };
 
 /**
- * A reopen on the box (#343): the ended session this serve keeps goes on in its workspace, its
+ * A reopen on the box: the ended session this serve keeps goes on in its workspace, its
  * Claude Code conversation resumed (`claude --resume`, the conversation on the volume); a run not
  * over goes on at its stage unattended, as it ran, its Needs you answered; a run over, or no run,
  * a plain conversation.

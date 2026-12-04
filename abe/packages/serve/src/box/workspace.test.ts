@@ -197,7 +197,7 @@ describe('abe workspace up', () => {
       limits: { memory: '3g', pids: 1024, shm: '256m' },
       seccomp: join(s.state.dir, 'seccomp-chromium.json'),
       // Docker's AppArmor profile denies every mount, so Claude Code's bwrap could not start; its
-      // own allows only bwrap's (#67, images/box/apparmor).
+      // own allows only bwrap's (images/box/apparmor).
       apparmor: 'abe-workspace',
       // Docker's masked /proc paths stop the jail's bwrap mounting a /proc of its own.
       systemPaths: 'unconfined',
@@ -217,7 +217,7 @@ describe('abe workspace up', () => {
           target: '/run/abe',
           readOnly: true,
         },
-        // Postgres' socket: a sandboxed command reaches no TCP but a unix socket (#67).
+        // Postgres' socket: a sandboxed command reaches no TCP but a unix socket.
         { type: 'volume', source: 'abe-pg-socket', target: '/run/postgresql', readOnly: true },
       ],
     });
@@ -272,7 +272,7 @@ describe('abe workspace up', () => {
     const ws = docker.containersByName.get('abe-ws-101');
 
     if (ws === undefined) throw new Error('no workspace');
-    // As one made before #67: no socket mount, a TCP DATABASE_URL, no socket label.
+    // As one an older abe made: no socket mount, a TCP DATABASE_URL, no socket label.
     const labels = Object.fromEntries(
       Object.entries(ws.spec.labels).filter(([key]) => key !== 'abe.pg.socket'),
     );
@@ -647,7 +647,7 @@ describe('abe workspace up', () => {
       tag: 'abe-base:latest',
       context: '/opt/abe/images/base',
       dockerfile: '/opt/abe/images/base/Dockerfile',
-      // no VimStorm config beside this release: an empty one, Neovim alone (#89)
+      // no VimStorm config beside this release: an empty one, Neovim alone
       contexts: {
         'abe-bin': join(s.state.dir, 'base-bin'),
         'vimstorm-nvim': join(s.state.dir, 'base-nvim'),
@@ -688,7 +688,7 @@ describe('abe workspace up', () => {
     rmSync(bin, { recursive: true, force: true });
   });
 
-  test("up says each step as workspace.step, a build's Docker step count as it moves (#142)", async () => {
+  test("up says each step as workspace.step, a build's Docker step count as it moves", async () => {
     const bin = mkdtempSync(join(tmpdir(), 'abe-bin-'));
 
     writeFileSync(join(bin, 'abe'), 'the installed abe\n');
@@ -730,7 +730,7 @@ describe('abe workspace up', () => {
     rmSync(bin, { recursive: true, force: true });
   });
 
-  test('the release’s VimStorm config goes into the base image as its vimstorm-nvim context (#89)', async () => {
+  test('the release’s VimStorm config goes into the base image as its vimstorm-nvim context', async () => {
     const bin = mkdtempSync(join(tmpdir(), 'abe-bin-'));
     const nvim = mkdtempSync(join(tmpdir(), 'abe-nvim-'));
 
@@ -782,7 +782,7 @@ describe('abe workspace up', () => {
     rmSync(bin, { recursive: true, force: true });
   });
 
-  test("a base image the box's boot built meanwhile is used: its build losing the race to the tag is no failure (#302)", async () => {
+  test("a base image the box's boot built meanwhile is used: its build losing the race to the tag is no failure", async () => {
     const bin = mkdtempSync(join(tmpdir(), 'abe-bin-'));
 
     writeFileSync(join(bin, 'abe'), 'abe\n');
@@ -818,7 +818,7 @@ describe('abe workspace up', () => {
     rmSync(bin, { recursive: true, force: true });
   });
 
-  test("a base image whose build failed with another release's base there is still build-failed (#302)", async () => {
+  test("a base image whose build failed with another release's base there is still build-failed", async () => {
     const bin = mkdtempSync(join(tmpdir(), 'abe-bin-'));
 
     writeFileSync(join(bin, 'abe'), 'abe\n');
@@ -1202,7 +1202,7 @@ describe("the workspace's socket", () => {
       workspaces: 1,
       workspace: { card: '101', branch: 'card/101-cart-total-is-wrong', state: 'running' },
     });
-    // One workspace, one box: the box's own status names it too (`abe box list` reads it, #56).
+    // One workspace, one box: the box's own status names it too (`abe box list` reads it).
     expect(data(StatusData, await s.request('status', '--json'))).toMatchObject({
       workspaces: 1,
       workspace: { card: '101', state: 'running' },

@@ -1,5 +1,5 @@
 /**
- * Fresh data in serve (#236): a look's changed-since reads on the fake board and a fake GitHub,
+ * Fresh data in serve: a look's changed-since reads on the fake board and a fake GitHub,
  * what it says as events, and the clock a hold runs.
  */
 import { describe, expect, test } from 'bun:test';

@@ -1,8 +1,8 @@
 /**
- * `abe browser list|add|rename|remove|default|open|store` (#103): your browser profiles in your
+ * `abe browser list|add|rename|remove|default|open|store`: your browser profiles in your
  * Layer's `browser.profiles` / `browser.default`, the team's read as they merge, and on the Mac
  * the Chrome folders in `<config>/chrome/`, where 1.0's two Chromes become `work` / `work-admin`
- * the first time (links left under the old names, so 1.0 keeps working until #118). `open`
+ * the first time (links left under the old names, so 1.0 keeps working). `open`
  * starts a profile's Chrome on its folder to sign in; `store` reads its sign-ins through DevTools
  * and keeps them on this Mac beside the folder, and with boxes on in your secret
  * `abe/<person>/browser/<name>` too (the value on stdin only), which a box restores; a Chrome
@@ -308,7 +308,7 @@ const listOf = async (
 };
 
 /**
- * Settings' Problems' browser facts (#345): the profiles in force in `cwd` as a box would find
+ * Settings' Problems' browser facts: the profiles in force in `cwd` as a box would find
  * them (what your secrets hold), and whether those were read. Boxes off at `cwd`: no secrets,
  * so nothing is said of them (no AWS asked).
  */
@@ -358,7 +358,7 @@ const noStore = () =>
 /**
  * The profile a launch names (`--profile`, else `browser.default` in force in `where`, else the
  * built-in empty `default`): one no Layer has is refused, one with nothing stored too, never
- * started empty in its place (#103). Where it runs decides where its sign-ins are looked for: a
+ * started empty in its place. Where it runs decides where its sign-ins are looked for: a
  * local launch on this Mac (its Chrome folder counts, no AWS), a box's in your secrets.
  */
 export const launchProfile = async (

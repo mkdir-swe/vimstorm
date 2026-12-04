@@ -1,4 +1,4 @@
-/** What a Factory run keeps of the Overrides in force (#168): never one of a setting it does not read. */
+/** What a Factory run keeps of the Overrides in force: never one of a setting it does not read. */
 import { describe, expect, test } from 'bun:test';
 import { type LayerSource } from '@abe/core';
 import { fixedSettings, runOverridesIn, type SettingsService } from './settings';

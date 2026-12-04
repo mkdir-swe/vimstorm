@@ -1,5 +1,5 @@
 /**
- * Verification's end stops the workspace's browser (#66, #64): a box's `serve` with a fake
+ * Verification's end stops the workspace's browser: a box's `serve` with a fake
  * Chromium and a Factory run whose session (the fake `claude` in a real `tmux`) is carried to
  * verify; `abe factory verify` then comes through its session's socket, as the agent's `abe`
  * sends it, and the browser is read from inside the workspace.
@@ -209,7 +209,7 @@ describe("verification's end stops the workspace's browser", () => {
   });
 
   test(
-    'a Before not reproduced with the browser never started is inconclusive (#319)',
+    'a Before not reproduced with the browser never started is inconclusive',
     { timeout: 30_000 },
     async () => {
       // Past the earlier tests' stops: this run's own browser never ran.
@@ -222,7 +222,7 @@ describe("verification's end stops the workspace's browser", () => {
   );
 
   test(
-    "build's not reproduced: inconclusive with the browser never started, the verdict once it ran (#319)",
+    "build's not reproduced: inconclusive with the browser never started, the verdict once it ran",
     { timeout: 30_000 },
     async () => {
       s.clock.tick(60_000);

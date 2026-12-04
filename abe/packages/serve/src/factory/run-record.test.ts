@@ -1,5 +1,5 @@
 /**
- * `abe factory record <card>` (3.0 #21). `readRunRecord` over stand-in sources for where the run
+ * `abe factory record <card>`. `readRunRecord` over stand-in sources for where the run
  * is (here, on a box, in the store, nowhere); the store's read (`storedRun`) on a folder store,
  * a finished run's page after its session and box are gone; the CLI seam's refusals.
  */

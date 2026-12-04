@@ -1,5 +1,5 @@
 /**
- * `abe --on <box> …` in the Mac's `serve` (#56): the command, `--on` taken out, goes to that box's
+ * `abe --on <box> …` in the Mac's `serve`: the command, `--on` taken out, goes to that box's
  * own `serve` over the link, the box woken first, and its answer comes back as its `abe` printed
  * it, exit code included. `watch` streams the box's own events (tagged with it); `session attach`
  * names the command that attaches this terminal there.

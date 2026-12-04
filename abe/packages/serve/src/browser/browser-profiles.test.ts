@@ -1,5 +1,5 @@
 /**
- * `abe browser list|add|rename|remove|default` (#103 S2) on an in-process `serve` (`served`) on
+ * `abe browser list|add|rename|remove|default` on an in-process `serve` (`served`) on
  * temporary settings (a checkout's `abe.yaml`, yours on this Mac) and a Chrome folder
  * like 1.0's.
  */
@@ -229,7 +229,7 @@ describe('your profiles', () => {
 });
 
 /**
- * `abe browser open|store` (#103 S3) on the Mac's `serve`: a fake Chrome on the profile's folder
+ * `abe browser open|store` on the Mac's `serve`: a fake Chrome on the profile's folder
  * (what DevTools would read there) and a fake store of your sign-ins.
  */
 /** Chrome's own `Local State`: three profiles, folder → name and account. */

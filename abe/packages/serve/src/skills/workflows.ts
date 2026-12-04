@@ -1,5 +1,5 @@
 /**
- * `abe workflow list` (#15): every Layer's workflows and skills through core's load check, for the
+ * `abe workflow list`: every Layer's workflows and skills through core's load check, for the
  * checkout asked in, the Layers that apply and this Mac's recent runs of each; `abe workflow path`:
  * a listed file to open (a built-in one written out read-only); and the workflow a Factory run
  * launches with (`launchWorkflow`): the card's, else the nearest Layer's `on: default` one, else

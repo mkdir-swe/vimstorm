@@ -139,7 +139,7 @@ describe("a Factory run's launch", () => {
         card(8, 'Wish list'),
         card(9, 'Coupon codes'),
         card(10, 'Gift cards'),
-        // #347: plain cards the Launch note launches
+        // Plain cards the Launch note launches
         card(14, 'VAT under every total'),
         card(15, 'Sort by price'),
         card(16, 'Price helper'),
@@ -180,7 +180,7 @@ describe("a Factory run's launch", () => {
     logins = fakeLoginTools(join(root, 'home'));
     s = await scenario({
       board,
-      // a prototype's card launches only where its prototype can be read (#351)
+      // a prototype's card launches only where its prototype can be read
       org: fileOrgStore(join(root, 'org-store')),
       // the Mac's logins: none kept in a secret, each tool's own check
       storedLogins: {
@@ -209,7 +209,7 @@ describe("a Factory run's launch", () => {
     { timeout: 30_000 },
     async () => {
       stuckClaude(s.state.dir, 'There was an error parsing your settings. Press Enter to exit.');
-      // #190: the reason says what its terminal showed.
+      // The reason says what its terminal showed.
       const NO_START = noStartReason(
         'There was an error parsing your settings. Press Enter to exit.',
       );
@@ -635,7 +635,7 @@ describe("a Factory run's launch", () => {
   );
 
   test(
-    "a repo that needs node, and no node on the session's PATH: refused before anything starts (#145)",
+    "a repo that needs node, and no node on the session's PATH: refused before anything starts",
     { timeout: 30_000 },
     async () => {
       const web = checkout(join(root, 'web'), 'npm ci');
@@ -824,7 +824,7 @@ describe("a Factory run's launch", () => {
   );
 
   test(
-    'an Override in force where it launched: the run is a hard one (#87), from the start',
+    'an Override in force where it launched: the run is a hard one, from the start',
     { timeout: 30_000 },
     async () => {
       const lowered = checkout(
@@ -843,7 +843,7 @@ describe("a Factory run's launch", () => {
   );
 
   test(
-    'your Override in force where it launched: the run keeps it, why and since when (#168)',
+    'your Override in force where it launched: the run keeps it, why and since when',
     { timeout: 30_000 },
     async () => {
       const here = checkout(join(root, 'mine-run'));
@@ -871,7 +871,7 @@ describe("a Factory run's launch", () => {
   );
 
   test(
-    'a Launch note from a file and a standing note (#347): in the first prompt after the card, kept on the run and its session',
+    'a Launch note from a file and a standing note: in the first prompt after the card, kept on the run and its session',
     { timeout: 30_000 },
     async () => {
       scriptClaude(s.state.dir, [{ say: 'ok' }]);

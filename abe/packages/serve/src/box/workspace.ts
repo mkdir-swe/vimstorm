@@ -133,13 +133,13 @@ export type BoxOptions = {
   mirrors: Mirrors;
   /** Waits between Postgres readiness checks. */
   sleep: (ms: number) => Promise<void>;
-  /** A workspace container's headless Chromium (#66); without it `abe browser` is refused. */
+  /** A workspace container's headless Chromium; without it `abe browser` is refused. */
   browserOf?: (container: string) => Browser;
   /** How often its DevTools is read for activity (default `BROWSER.pollMs`). */
   browserPollMs?: number;
   /** What serve says in serve.log: a mirror that could not be fetched. */
   log?: (message: string) => void;
-  /** `up` at its next step (#142): said as `workspace.step`, which the Mac's launch follows. */
+  /** `up` at its next step: said as `workspace.step`, which the Mac's launch follows. */
   step?: (data: WorkspaceStepData) => void;
   /** Where the clone is inside the container (the base image's; a test's stand-in names its own). */
   workdir?: string;
@@ -150,9 +150,9 @@ export type BoxOptions = {
   logins?: Logins;
   /**
    * The abe installed on the box, which `up` builds the base image from when it is missing or
-   * labelled with another release (#62): `dir` holds its Dockerfile (`/opt/abe/images/base`),
+   * labelled with another release: `dir` holds its Dockerfile (`/opt/abe/images/base`),
    * `bin` the linux abe baked in as its last layer, `nvim` VimStorm's config the release ships
-   * (`/opt/abe/nvim`, #89; none: the image gets Neovim alone). Without it the base is what is there.
+   * (`/opt/abe/nvim`; none: the image gets Neovim alone). Without it the base is what is there.
    */
   base?: { dir: string; bin: string; nvim?: string; release: AbeRelease };
   /** Which container each card's workspace is, shared with the box serve's routers; kept fresh here. */
@@ -175,7 +175,7 @@ export type BoxOptions = {
   /** Now, in ms (the load's time, the growth's 6 h). */
   now?: () => number;
   /**
-   * Serve's relays into the workspaces (#16, `abe workspace relay`) and how often it looks at
+   * Serve's relays into the workspaces (`abe workspace relay`) and how often it looks at
    * what listens in them (default `PORTS_EVERY_MS`); without relays `abe workspace relay` is refused.
    */
   relays?: WorkspaceRelays;
@@ -202,7 +202,7 @@ export type Box = {
   list: () => Promise<WorkspaceData[]>;
   /** The card's workspace, or `undefined` before its first `up`. */
   get: (card: string) => Promise<WorkspaceData | undefined>;
-  /** Each running workspace's card, container (an old box's `abe-workspace` too) and clone (#16). */
+  /** Each running workspace's card, container (an old box's `abe-workspace` too) and clone. */
   running: () => Promise<{ card: string; container: string; workdir: string }[]>;
   /**
    * What the box has left (ADR 0022), read at most every `loadEveryMs`; a read that finds the
@@ -219,11 +219,11 @@ export type Box = {
   inherited: (card: string, names: readonly string[]) => Promise<Record<string, string>>;
   /**
    * The box's checkout of `repo` at its default branch (fetched first when GitHub answers): where
-   * a run's settings are read, never the workspace's clone, which the agent writes (#67).
+   * a run's settings are read, never the workspace's clone, which the agent writes.
    */
   checkout: (repo: string) => Promise<Outcome<string>>;
   /**
-   * `abe run`: a Verification pack script in the card's workspace as its script user (#67), with
+   * `abe run`: a Verification pack script in the card's workspace as its script user, with
    * `env`'s values the Mac synced there (3.2.1: its Abe env file and aws keys; dev's when none is
    * asked and dev's are there), redacted from what it says. One asked that is not there (off for
    * agents, or nothing on the Mac) is refused.
@@ -537,7 +537,7 @@ export const openBox = async (o: BoxOptions, listenInside: ListenInside): Promis
   };
 
   /**
-   * The base image, built when missing or built by another abe than the one installed (#62): an
+   * The base image, built when missing or built by another abe than the one installed: an
    * upgrade's base has what the new abe needs (its `abe-run` user), and every workspace image
    * built on the old one is built again on it.
    */
@@ -575,7 +575,7 @@ export const openBox = async (o: BoxOptions, listenInside: ListenInside): Promis
       );
 
       if (ran.exit !== 0) {
-        // #302: another build of this release made it meanwhile (the box's boot builds a missing
+        // Another build of this release made it meanwhile (the box's boot builds a missing
         // base outside serve), and this one lost the race to the tag: that one serves.
         const theirs = await docker.image(BASE_IMAGE);
 
@@ -638,7 +638,7 @@ export const openBox = async (o: BoxOptions, listenInside: ListenInside): Promis
   };
 
   /**
-   * The clone's commits authored as the person (#67): their GitHub user read with their token
+   * The clone's commits authored as the person: their GitHub user read with their token
    * (on stdin, in `gh`'s environment only, never on a command line), then git's identity in the
    * clone, which Claude Code commits with. GitHub not answering leaves the clone's as it was.
    */
@@ -676,7 +676,7 @@ export const openBox = async (o: BoxOptions, listenInside: ListenInside): Promis
   };
 
   /**
-   * The container's `gh` as the person (#62), the token on stdin: what the pr stage's push and
+   * The container's `gh` as the person, the token on stdin: what the pr stage's push and
    * `gh` and the deploy poll use there, without waiting for a session's launch. A failure is
    * said in serve.log; the next `up` or launch tries again.
    */
@@ -793,7 +793,7 @@ export const openBox = async (o: BoxOptions, listenInside: ListenInside): Promis
         );
       }),
     );
-    // One made before Postgres' socket (#67) has a TCP DATABASE_URL a sandboxed command cannot
+    // One made before Postgres' socket has a TCP DATABASE_URL a sandboxed command cannot
     // reach, and one under another AppArmor profile (Docker's, where no sandbox starts, or
     // unconfined) is not under abe-workspace, and one with Docker's masked /proc starts no jailed
     // command: made again like one on an old image, once nobody is in it.
@@ -1056,7 +1056,7 @@ export const openBox = async (o: BoxOptions, listenInside: ListenInside): Promis
 
   await directory.refresh().catch(() => undefined);
   // A serve started again (an upgrade, a crash) with workspaces running: their gh logged in
-  // before serve answers, as `up` and a launch do (#62).
+  // before serve answers, as `up` and a launch do.
   // Best effort: a login not read now leaves serve starting all the same.
   const running = was.filter((w) => w.state === 'running');
 
@@ -1492,7 +1492,7 @@ export type WorkspaceCtx = {
   insideCard: string | undefined;
   serve: {
     box: Box | undefined;
-    /** The Mac's serve: a local session's `abe run` (#182). */
+    /** The Mac's serve: a local session's `abe run`. */
     localApps: LocalApps | undefined;
     sessions: Sessions | undefined;
     /** The box owner's logins: their GitHub login authors the clone's commits. */
@@ -1566,7 +1566,7 @@ export const workspaceHandlers = <C extends WorkspaceCtx>() =>
             )
           : ctx.serve.box.script(card, args.script, args.args, args.env);
       }
-      // A local session's (#182): in its worktree or Before's, outside its sandbox, as on a box.
+      // A local session's: in its worktree or Before's, outside its sandbox, as on a box.
       // The Abe chat's in its main checkout: the install's gate starts the app there.
       const id = ctx.session ?? ctx.hub;
       const meta = id === undefined ? undefined : ctx.serve.sessions?.metaOf(id);

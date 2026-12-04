@@ -1,5 +1,5 @@
 /**
- * A local session's database (#146, #349) as `localApps` decides it, over a fake `SessionApps` and
+ * A local session's database as `localApps` decides it, over a fake `SessionApps` and
  * a fake Mac database: serve's own `DATABASE_URL` is never handed on; the repo's hook gives the
  * session its own, else a repo whose pack names `DATABASE_URL` gets its own in the Mac database,
  * dropped at the end; every pack script gets its port base.
@@ -74,7 +74,7 @@ describe("a local session's database", () => {
     rmSync(root, { recursive: true, force: true });
   });
 
-  test("serve's own is never the session's: the hook gives it its own (#349)", async () => {
+  test("serve's own is never the session's: the hook gives it its own", async () => {
     const { apps, calls } = fakeApps();
     const local = localApps({
       apps,
@@ -116,7 +116,7 @@ describe("a local session's database", () => {
     expect(local.leftBehind()).toEqual([]);
   });
 
-  test('no hook and a pack that names DATABASE_URL: its own Mac database and port base, dropped at the end (#349)', async () => {
+  test('no hook and a pack that names DATABASE_URL: its own Mac database and port base, dropped at the end', async () => {
     const { apps, calls } = fakeApps();
     const mac = fakeMacDatabase();
 
@@ -146,7 +146,7 @@ describe("a local session's database", () => {
     expect(local.leftBehind()).toEqual([]);
   });
 
-  test("Docker down: refused in words with the fix, never serve's DATABASE_URL instead (#349)", async () => {
+  test("Docker down: refused in words with the fix, never serve's DATABASE_URL instead", async () => {
     const { apps } = fakeApps();
 
     rmSync(join(repo, '.claude', 'skills', 'run-app', 'scripts', 'db'));
@@ -169,7 +169,7 @@ describe("a local session's database", () => {
     );
   });
 
-  test('the Mac database failing otherwise refuses the session (no-database), never runs it without (#349)', async () => {
+  test('the Mac database failing otherwise refuses the session (no-database), never runs it without', async () => {
     const { apps } = fakeApps();
     const mac = fakeMacDatabase();
 
@@ -192,7 +192,7 @@ describe("a local session's database", () => {
     expect(db.ok ? '' : db.error.message).toContain('no space left on device');
   });
 
-  test('Docker down at the end: its database kept to drop, dropped once Docker is back (#349)', async () => {
+  test('Docker down at the end: its database kept to drop, dropped once Docker is back', async () => {
     const { apps } = fakeApps();
     const mac = fakeMacDatabase();
 
@@ -222,7 +222,7 @@ describe("a local session's database", () => {
     expect(mac.dbs.size).toBe(0);
   });
 
-  test('its port base kept on disk: a serve started again hands the same one on, its hook too (#349)', async () => {
+  test('its port base kept on disk: a serve started again hands the same one on, its hook too', async () => {
     const { apps, calls } = fakeApps();
     const first = openPortBases(() => true);
 

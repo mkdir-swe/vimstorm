@@ -1,4 +1,4 @@
-/** The Mac's uptime log of your boxes (#104): moves only, first seen from LaunchTime, pruned. */
+/** The Mac's uptime log of your boxes: moves only, first seen from LaunchTime, pruned. */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

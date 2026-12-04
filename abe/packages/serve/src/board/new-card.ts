@@ -1,5 +1,5 @@
 /**
- * New card (#346): `abe card create` writes a card from nothing on the board in force (a person
+ * New card: `abe card create` writes a card from nothing on the board in force (a person
  * any; from inside a session only a ticket, a child of its own card), `abe card draft` asks the one-shot for its Why, What and
  * criteria (make-card's card part) from the person's words, an Ask chat's conversation and the
  * earlier draft. Nothing is written by a draft.

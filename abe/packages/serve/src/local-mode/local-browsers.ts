@@ -1,5 +1,5 @@
 /**
- * Local sessions' browsers (#182): one per local Factory run's session, as a box's workspace has
+ * Local sessions' browsers: one per local Factory run's session, as a box's workspace has
  * one, run by the Mac's `serve` outside the session's sandbox (Chrome does not start inside it).
  * Its DevTools port is picked at the launch and kept in `<state>/browsers/<id>/port`, so the MCP
  * config the session's `claude` starts with points at it before any browser runs; `abe browser

@@ -107,7 +107,7 @@ const AFTER = verdicts(
   { id: 'o/shop#14', verdict: 'not-for-agent', reason: 'a decision for people' },
 );
 
-/** After the product owner answered #8 and took its tag off: it may be ready now (#77). */
+/** After the product owner answered `#8` and took its tag off: it may be ready now. */
 const ANSWERED = verdicts(
   { id: 'AB#4', verdict: 'too-big', reason: 'still two features' },
   { id: 'AB#8', verdict: 'ready', reason: 'the answer names 600 px' },
@@ -405,7 +405,7 @@ describe('abe triage on the fake board, gh and claude -p', () => {
     if (!out.doc.ok) throw new Error(JSON.stringify(out.doc.error));
     const l = out.doc.data;
 
-    // on this Mac no box is held: its text names none (#187)
+    // on this Mac no box is held: its text names none
     expect({ limit: l.limit, inUse: l.inUse, local: l.local }).toEqual({
       limit: 3,
       inUse: 0,

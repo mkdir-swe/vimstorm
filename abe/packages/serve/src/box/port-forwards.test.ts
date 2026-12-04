@@ -1,5 +1,5 @@
 /**
- * A dev server on a box, forwarded to this Mac (#16): `abe port list|open|close` through a real
+ * A dev server on a box, forwarded to this Mac: `abe port list|open|close` through a real
  * `serve` in this process with a fake `Boxes` and a fake `BoxLink`, whose boxes answer
  * `workspace ports` and `workspace relay` per workspace (card), whose `forward` takes the first
  * wanted local port not taken here, and whose `watch` stream a test writes `box.state` lines into.

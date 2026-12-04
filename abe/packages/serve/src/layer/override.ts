@@ -1,5 +1,5 @@
 /**
- * `abe session override` (#114 S4, serve's half): an Override on one session, kept in its meta
+ * `abe session override` (serve's half): an Override on one session, kept in its meta
  * (it dies with the session), noted in the pull request's Notes (now through the PR port when one
  * is open, else when `abe factory pr` opens it) and sent as `session.override`; the story gets no
  * comment (`NOT_COMMENTED`). What it lowers: a PermissionRequest in its area is held for a
@@ -35,7 +35,7 @@ export type OverrideCtx = AskCtx & {
   /** A session's worktree's git, by its card. */
   ports: { git: ByCard<Git> | undefined };
   serve: {
-    /** The Factory runs: a session with none has no `abe factory pr` to note it later (#187). */
+    /** The Factory runs: a session with none has no `abe factory pr` to note it later. */
     factory?: Pick<Factory, 'get'> | undefined;
   };
 };

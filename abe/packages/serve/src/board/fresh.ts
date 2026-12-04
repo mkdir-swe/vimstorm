@@ -1,5 +1,5 @@
 /**
- * Fresh data in `serve` (#236, decision #352): `abe fresh` looks at once, `abe fresh --follow`
+ * Fresh data in `serve`: `abe fresh` looks at once, `abe fresh --follow`
  * holds a checkout for as long as its connection stays (the Factory view while it is shown), and
  * every `FRESH_EVERY_MS` while one holds it. A look is one cheap changed-since read per outside
  * system: Azure DevOps' cards after the last look's newest change (`Board.changes`, only the
@@ -285,7 +285,7 @@ export const freshHandlers = () =>
   }) satisfies Partial<Handlers<FreshCtx>>;
 
 /**
- * The streamed answer to `abe fresh --follow` (#236), or `undefined` for any other request: the
+ * The streamed answer to `abe fresh --follow`, or `undefined` for any other request: the
  * checkout held while the connection stays, each `board.changed` / `github.changed` /
  * `pipelines.changed` sent as a
  * `watch` frame. `stopping` says the stream ends because `serve` does.

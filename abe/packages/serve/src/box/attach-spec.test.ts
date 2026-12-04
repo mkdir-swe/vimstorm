@@ -1,5 +1,5 @@
 /**
- * `abe workspace attach-spec` for a cloud session (#74): what VimStorm runs goes through `abe box
+ * `abe workspace attach-spec` for a cloud session: what VimStorm runs goes through `abe box
  * attach <box> -- …` to the Workspace's own box. A fake `abe box attach` runs it here, with the
  * box's clone as a local folder, so each argv is run for real.
  */
@@ -88,8 +88,8 @@ describe('attach-spec in your environment: every argv through abe box attach', (
     expect(spec).toMatchObject({
       where: 'cloud',
       root: ROOT,
-      // on the box's host, then into its workspace container (#89)
-      // its listings and git over the box's one shared SSH connection (#93)
+      // on the box's host, then into its workspace container
+      // its listings and git over the box's one shared SSH connection
       exec: [attach.bin, BOX, '--shared', '--', 'docker', 'exec', '-i', '-u', 'abe', 'abe-ws-4'],
       box: { name: BOX, region: 'eu-west-1' },
       waking: false,

@@ -1,5 +1,5 @@
 /**
- * The Mac's link to its boxes, with the version handshake (#188): a box's answer that is its abe
+ * The Mac's link to its boxes, with the version handshake: a box's answer that is its abe
  * not knowing the command or an argument this Mac sent (core's `tableRefusalOf`) is checked
  * against the box's version (its `abe status`, asked then). When the box runs another abe than
  * this one, the answer becomes a `box-version` refusal that names both versions and what to do

@@ -1,5 +1,5 @@
 /**
- * `abe factory record <card>` (3.0 #21): a card's Run page as one record (core's `runRecordOf`),
+ * `abe factory record <card>`: a card's Run page as one record (core's `runRecordOf`),
  * read where the run is while it goes and from the log store (ADR 0019) once it is gone. In
  * order: the newest run of the card this serve holds (here, in the repo asked in; History's
  * cleared ones too), its transcript (`session transcript`'s entries), its last After report and

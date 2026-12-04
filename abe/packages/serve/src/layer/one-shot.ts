@@ -1,8 +1,8 @@
 /**
  * One-shots for `serve`'s handlers: a small ask answered by `claude -p` through the `OneShot` port,
  * as a role (its model lowered by the `allowedModels` in force where it runs) and in the clean
- * environment a session gets, without its socket (core's `oneShotEnv`). Triage (#76) is the first
- * user; improve (#84), retro (#86) and Make card (#82) ask the same way.
+ * environment a session gets, without its socket (core's `oneShotEnv`). Triage is the first
+ * user; improve, retro and Make card ask the same way.
  */
 import {
   type Env,

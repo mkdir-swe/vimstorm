@@ -1,5 +1,5 @@
 /**
- * `abe login` through the CLI seam (#55): the real `abe` and a detached `serve` with fake `gh`,
+ * `abe login` through the CLI seam: the real `abe` and a detached `serve` with fake `gh`,
  * `az` and `claude` on `PATH` and a folder standing in for Secrets Manager. A box starts with only
  * a GitHub seed, the person logs in to Claude Code and `az`, a refresh is written back, the box is
  * destroyed and made again and needs no login, and no value reaches `serve`'s log or its events.
@@ -38,7 +38,7 @@ const home = () => abe.state.dir;
 beforeAll(() => {
   clis = fakeLoginClis();
   store = mkdtempSync(join(tmpdir(), 'secrets-'));
-  // Only GitHub's seed, as put in Secrets Manager before #55.
+  // Only GitHub's seed, as an older abe put it in Secrets Manager.
   mkdirSync(dirname(secretPath('abe/octo/github-token')), { recursive: true });
   writeFileSync(secretPath('abe/octo/github-token'), `${FAKE_GITHUB_TOKEN}\n`);
   abe = cli({

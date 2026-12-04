@@ -1,5 +1,5 @@
 /**
- * A local session's apps and database (#182, #146, #349), by the Mac's `serve`, outside the
+ * A local session's apps and database, by the Mac's `serve`, outside the
  * session's sandbox: `abe run <script>` from a session runs the Verification pack's script in its
  * worktree (or Before's, `<worktree>-base`) as a box's `abe run` does in its workspace, with
  * `APP_ENV` of `serve`'s environment (no token, as a check's, never `serve`'s own `DATABASE_URL`),
@@ -487,7 +487,7 @@ export const localApps = (o: {
     },
     run: async (meta, named, args, envName = 'dev') => {
       const taken = await inTurn(meta.id, async () => {
-        // Before's script by its absolute path, as its worktree is named: through any symlink (#337)
+        // Before's script by its absolute path, as its worktree is named: through any symlink
         const path = isAbsolute(named) ? realPathAt('/', named) : named;
         const trees = { workdir: meta.worktree, base: baseWorktreePath(meta.repo, meta.branch) };
         // what an agent may run: the main checkout's committed abe.yaml's, as a box is handed

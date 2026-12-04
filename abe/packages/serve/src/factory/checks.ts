@@ -1,12 +1,12 @@
 /**
- * A Factory run's checks (ticket #46): `serve` runs them itself in the run's worktree once build
+ * A Factory run's checks: `serve` runs them itself in the run's worktree once build
  * says it is done, before any review, and again on `abe factory checks`. The settings in force in
  * the run's checkout say which (never its worktree's, which the agent writes): each `checks`
  * command in order, then the built-ins on the diff against the merge base (`testFiles` says what
  * a test is); they run in the worktree. Every result is written to
  * `.scratch/<card>/checks.md` (`.scratch/` is git-excluded where Abe makes worktrees) and sent as
  * `factory.checks`. A check no Layer gives a command is not configured; none with one ran (a
- * repo with no pack) is `none`, never green (#159). What the result does to the run is the
+ * repo with no pack) is `none`, never green. What the result does to the run is the
  * factory's (`factory.ts`).
  */
 import { join } from 'node:path';
@@ -181,7 +181,7 @@ const checksOnce = async (
         status: ran.exit === 0 ? 'green' : 'red',
         exit: ran.exit,
         durationMs: took(),
-        // a tool's colours (vitest's, CI=true or not) are no markdown to read (#187)
+        // a tool's colours (vitest's, CI=true or not) are no markdown to read
         output: redactText(withoutAnsi(ran.output), secrets),
       });
     } else {

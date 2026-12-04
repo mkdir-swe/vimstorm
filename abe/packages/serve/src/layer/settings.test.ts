@@ -420,7 +420,7 @@ describe('a factory setting set on one repo does not change another', () => {
   });
 });
 
-describe("a box is handed yours: on this Mac and for the repo, but this Mac's alone (#222)", () => {
+describe("a box is handed yours: on this Mac and for the repo, but this Mac's alone", () => {
   test('yourHandedLayer', () => {
     const root = mkdtempSync(join(tmpdir(), 'abe-handed-'));
     const repo = join(root, 'shop');
@@ -636,7 +636,7 @@ describe('abe settings feel', () => {
     );
   }, 15_000);
 
-  // #129: your keys.json's keys, each as the shell binds it; one that names no action is left out
+  // Your keys.json's keys, each as the shell binds it; one that names no action is left out
   test('your keys.json’s keys ride with the Feel', async () => {
     abe = await inRepo(f, '');
     f.write('mine/keys.json', '{ "⌘Y": "goToFile", "⌘U": "nothing" }\n');
@@ -776,7 +776,7 @@ describe('abe settings propose on a fake gh: one pull request per setting, on th
     );
 
     expect(made.tree).toEqual([{ path: 'abe.yaml', content: `${REPO_TEXT}setup: npm ci\n` }]);
-    // #175: the repo as GitHub names it, never the checkout's folder.
+    // The repo as GitHub names it, never the checkout's folder.
     const asked = Body.parse(
       JSON.parse(calls(before, '-X POST repos/o/demo-shop/pulls')[0]?.stdin ?? '{}'),
     );
@@ -787,7 +787,7 @@ describe('abe settings propose on a fake gh: one pull request per setting, on th
     expect(readFileSync(join(abe.state.dir, 'abe.yaml'), 'utf8')).toBe(REPO_TEXT);
   });
 
-  test('settings list fills the row’s pr from the open pull request, the repo by its GitHub name (#175)', async () => {
+  test('settings list fills the row’s pr from the open pull request, the repo by its GitHub name', async () => {
     answer(['settings/repo/setup']);
     const out = await abe.json(SettingsListData, 'settings', 'list');
 
@@ -798,7 +798,7 @@ describe('abe settings propose on a fake gh: one pull request per setting, on th
     ]);
   });
 
-  test('a checks cut is proposed as an Override (#168)', async () => {
+  test('a checks cut is proposed as an Override', async () => {
     answer();
     const before = gh.calls().length;
     const out = await propose('checks', '[tests]', '--reason', 'only tests');
@@ -842,7 +842,7 @@ describe('abe settings propose on a fake gh: one pull request per setting, on th
     if (out.doc.ok) expect(out.doc.data.rows.every((r) => r.prs.length === 0)).toBe(true);
   });
 
-  test('settings check and problems in a GitHub repo never ask for branch protection (#196: not required)', async () => {
+  test('settings check and problems in a GitHub repo never ask for branch protection (not required)', async () => {
     answer();
     const before = gh.calls().length;
     const checked = await abe.json(SettingsCheckData, 'settings', 'check', abe.state.dir);

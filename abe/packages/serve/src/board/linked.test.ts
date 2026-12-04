@@ -1,5 +1,5 @@
 /**
- * `abe story linked <id>` (#109 S1). Through the CLI seam: a real `serve` with a session and its
+ * `abe story linked <id>`. Through the CLI seam: a real `serve` with a session and its
  * Factory run kept from before (its worktree a real git checkout with GitHub as origin), the
  * in-memory Board, Tracking through the real adapter on the fake `gh`. Then `readLinked` over
  * stand-in sources for what the seam does not reach: a box, a spec issue, a run History keeps.
@@ -115,7 +115,7 @@ describe('abe story linked through the CLI seam', () => {
     mkdirSync(join(root, 'demo-shop-wt', '2-the-cart-total-ignores-quantity', '.abe'), {
       recursive: true,
     });
-    // its real path: commands are typed in it, and a request's folder is resolved (#337)
+    // its real path: commands are typed in it, and a request's folder is resolved
     worktree = realpathSync(join(root, 'demo-shop-wt', '2-the-cart-total-ignores-quantity'));
     writeFileSync(join(root, 'mine', 'settings.yaml'), 'serve.target: local\n');
     git(worktree, 'init', '-q', '-b', BRANCH);
@@ -128,7 +128,7 @@ describe('abe story linked through the CLI seam', () => {
     writeFileSync(join(worktree, '.git', 'info', 'exclude'), '.abe/settings.local.yaml\n');
     writeFileSync(join(worktree, '.abe', 'settings.local.yaml'), '');
     // A local session waiting on you and its run in Build, kept by an earlier serve: in Build since
-    // 0, waiting since 20, so at 21 the run says `1 min`, Chat's header's clock (#147).
+    // 0, waiting since 20, so at 21 the run says `1 min`, Chat's header's clock.
     writeSessionMeta(
       state.dir,
       SessionMeta.parse({
@@ -196,7 +196,7 @@ describe('abe story linked through the CLI seam', () => {
     gh.remove();
   });
 
-  test('#2: the nine rows with their states, as --json', async () => {
+  test('card 2: the nine rows with their states, as --json', async () => {
     const reply = await s.requestIn(worktree, 'story', 'linked', String(STORY), '--json');
     const answer = doc(reply);
 
@@ -264,14 +264,14 @@ describe('abe story linked through the CLI seam', () => {
     expect(answer.data.rows[0]?.words).toBe('not read · TF401232: Work item 9 does not exist.');
   });
 
-  test('read in its checkout: the lists name the repo they were read in (#256)', async () => {
+  test('read in its checkout: the lists name the repo they were read in', async () => {
     const sessions = await s.requestIn(worktree, 'session', 'list', '--json');
     const runs = await s.requestIn(worktree, 'factory', 'status', '--json');
 
     for (const reply of [sessions, runs])
       expect(JSON.parse(reply.stdout)).toMatchObject({
         ok: true,
-        // its real path: a request's folder is resolved as it comes in (#337)
+        // its real path: a request's folder is resolved as it comes in
         data: { here: { root: realpathSync(worktree), github: REPO } },
       });
     const listed = z.object({ data: SessionListData }).parse(JSON.parse(sessions.stdout));
@@ -279,7 +279,7 @@ describe('abe story linked through the CLI seam', () => {
     expect(listed.data.here?.checkouts).toEqual([realpathSync(worktree)]);
   });
 
-  test('read in another repo: its #2 has none of this repo’s run or session (#256)', async () => {
+  test('read in another repo: its card 2 has none of this repo’s run or session', async () => {
     const other = join(worktree, '..', '..', 'other-shop');
 
     mkdirSync(other, { recursive: true });
@@ -292,7 +292,7 @@ describe('abe story linked through the CLI seam', () => {
     expect(answer.data.run).toBeNull();
   });
 
-  test('--part: only that part read, the other rows Reading… and listed (#341)', async () => {
+  test('--part: only that part read, the other rows Reading… and listed', async () => {
     const answer = doc(
       await s.requestIn(
         worktree,
@@ -420,14 +420,14 @@ describe('readLinked: which parts it reads, each on its own', () => {
       STORY,
     );
 
-    // no run: the store's prototype asked for too (#351: a card asking "can we do this?")
+    // no run: the store's prototype asked for too (a card asking "can we do this?")
     expect(asked).toEqual(['origin', 'pipeline card/2-x in (no origin)', 'prototype']);
     expect(parts.boxes).toBeUndefined();
     expect(parts.pr).toEqual({ ok: false, error: 'no origin' });
     expect(parts.pipeline).toEqual({ ok: false, error: 'no origin' });
   });
 
-  test('the session the card is on (#335): a failed run waiting on you, not an older live plain one', async () => {
+  test('the session the card is on: a failed run waiting on you, not an older live plain one', async () => {
     asked.length = 0;
     const waiting = {
       ...run,
@@ -497,7 +497,7 @@ describe('readLinked: which parts it reads, each on its own', () => {
 
     expect(issue.specIssue).toEqual({ ok: false, error: '404' });
     expect(report.specLine).toBe('Each line counts price × quantity');
-    // a prototype's run since #351: no spec issue, its own Spec's report read, the store asked
+    // a prototype's run since ADR 0023: no spec issue, its own Spec's report read, the store asked
     const prototyped = await readLinked(
       sources({
         runs: () =>
@@ -563,7 +563,7 @@ describe('readLinked: which parts it reads, each on its own', () => {
     ]);
   });
 
-  test('a part reads only its own: card asks the run alone, run no GitHub nor box (#341)', async () => {
+  test('a part reads only its own: card asks the run alone, run no GitHub nor box', async () => {
     const reads: string[] = [];
     const noted = sources({
       runs: (_, cleared) => {
@@ -624,7 +624,7 @@ describe('readLinked: which parts it reads, each on its own', () => {
     expect(asked).toEqual(where);
   });
 
-  test('a part always says its own row: no pull request to read now is the pr part’s none (#341)', async () => {
+  test('a part always says its own row: no pull request to read now is the pr part’s none', async () => {
     const none = sources({
       runs: () => Promise.resolve(ok([])),
       sessions: () => Promise.resolve(ok([])),
@@ -636,7 +636,7 @@ describe('readLinked: which parts it reads, each on its own', () => {
     expect(boxPart.reading).toEqual(['story', 'sheets']);
   });
 
-  test('a part never waits for another’s read: the pull request in while the boxes are not (#341)', async () => {
+  test('a part never waits for another’s read: the pull request in while the boxes are not', async () => {
     const never = new Promise<never>(() => undefined);
     const slow = sources({ boxes: () => never, card: () => never });
     const pr = await readLinked(slow, STORY, 'pr');
@@ -668,7 +668,7 @@ describe('readLinked: which parts it reads, each on its own', () => {
     expect(await shared('other', () => Promise.resolve(9))).toBe(9);
   });
 
-  test('a part asked after an event never joins a runs read from before it (#341)', async () => {
+  test('a part asked after an event never joins a runs read from before it', async () => {
     const pending: ((o: Outcome<FactoryRunData[]>) => void)[] = [];
     let seq = 4;
     const shared = sharing(
@@ -703,7 +703,7 @@ describe('readLinked: which parts it reads, each on its own', () => {
     expect((await pipelinesPart).run).toEqual({ ok: true, data: reviewing });
   });
 
-  test('the spec report is read only where the spec row is said from it (#341)', async () => {
+  test('the spec report is read only where the spec row is said from it', async () => {
     const reports: string[] = [];
     const written: FactoryRunData = {
       ...run,

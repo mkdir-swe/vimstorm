@@ -1,5 +1,5 @@
 /**
- * The Factory's pr stage and Done (ticket #48). `abe factory pr` from inside the run's session
+ * The Factory's pr stage and Done. `abe factory pr` from inside the run's session
  * checks the body (core's `prBodyProblems`), pushes the card's branch, and opens the pull request
  * (or updates the open one on that branch) with the card's link line; the card gets no comment
  * (`NOT_COMMENTED`).
@@ -77,7 +77,7 @@ const AGAIN: ReadonlySet<string> = new Set([
 export type PrCtx = FactoryCtx & { ports: { git: ByCard<Git> | undefined } };
 
 /**
- * Whether the run's checkout is in local mode (#24): its pull request is a local one, which a
+ * Whether the run's checkout is in local mode: its pull request is a local one, which a
  * person merges into the local base (never `serve`), and Done is that merge (nothing deploys it).
  */
 const localIn = (settings: SettingsService | undefined, run: Run): boolean =>
@@ -87,7 +87,7 @@ const localIn = (settings: SettingsService | undefined, run: Run): boolean =>
 /**
  * Whether `serve` merges the run's pull request: read in the run's checkout, never its worktree;
  * never for a run whose checks ran nothing, nor while its checkout has no check with a command
- * (#159: a run kept from before `noChecks`, or a pack removed since).
+ * (a run kept from before `noChecks`, or a pack removed since).
  */
 const autoMergeIn = (settings: SettingsService | undefined, run: Run): boolean =>
   !run.noChecks &&
@@ -99,7 +99,7 @@ const autoMergeIn = (settings: SettingsService | undefined, run: Run): boolean =
   (run.pinned?.autoMerge ?? autoMergeOf(settings.at(checkoutOf(run))));
 
 /**
- * What is Done for the run (#184): `factory.done` in its checkout, never its worktree: the
+ * What is Done for the run: `factory.done` in its checkout, never its worktree: the
  * environment whose deploy of the merge commit is Done, or `merged`.
  */
 const doneIn = (settings: SettingsService | undefined, run: Run): string =>
@@ -148,9 +148,9 @@ const openPr = async (
 
   if (!pushed.ok) return pushed;
   const meta = ctx.serve.sessions?.metaOf(run.session);
-  // The session's Overrides go in the Notes (#114), then the line closing its spec's issues
-  // (#200) and the card's link line; a run whose checks ran nothing says so first on its
-  // Verified line (#159).
+  // The session's Overrides go in the Notes, then the line closing its spec's issues
+  // and the card's link line; a run whose checks ran nothing says so first on its
+  // Verified line.
   const own = run.noChecks ? withNoChecksVerified(o.body) : o.body;
   const body = withCardLine(
     withClosesLine(
@@ -192,7 +192,7 @@ const openPr = async (
 };
 
 /**
- * The body with the Run page's Verify rows (3.0 #21): the last After report's steps, each with
+ * The body with the Run page's Verify rows: the last After report's steps, each with
  * how it was checked, its evidence and chapter, under `## Proof`, then where each feature was
  * driven (its HTML report's env, accounts and pages); as it is when none can be read.
  */
@@ -226,7 +226,7 @@ export const prHandlers = () =>
         const not = prRefusal(run);
 
         if (not !== undefined) return refused(not.code, not.message);
-        // From the workspace container (#67) the file is the container's: read there, in the worktree.
+        // From the workspace container the file is the container's: read there, in the worktree.
         const body =
           ctx.inside === true
             ? await workspaceBody(f, run, args.bodyFile)
@@ -393,7 +393,7 @@ export const startPrStage = (o: PrStageOptions): PrStage => {
 
     if (mergesNow({ ...pr, ...next }, seen.data)) {
       // The branch on origin goes with the merge only when the worktree holds nothing past the
-      // head merged (work nobody pushed keeps its branch), the same check clearing makes (#48).
+      // head merged (work nobody pushed keeps its branch), the same check clearing makes.
       const work = await o.git(run).work(run.worktree);
       const kept = branchKept(work.ok ? work.data : undefined, seen.data.head.sha);
       // Only while the head is the commit whose checks are green.
@@ -426,7 +426,7 @@ export const startPrStage = (o: PrStageOptions): PrStage => {
     if (sameSeen(pr, next)) return;
     const moved = await o.factory.apply(run.session, { type: 'pr-seen', pr: next }, cause);
 
-    // #199: a conflict is the agent's to fix, as a red check is: origin fetched first, so
+    // A conflict is the agent's to fix, as a red check is: origin fetched first, so
     // `origin/<base>` is what GitHub merges into; told once per conflicting head.
     if (moved.ok && newlyConflicting(pr, next)) {
       const fetched = await o.git(run).fetchOrigin(run.worktree);
@@ -442,7 +442,7 @@ export const startPrStage = (o: PrStageOptions): PrStage => {
     o.factory.all().filter((r) => r.stage === 'pr' && r.pr !== null && r.outcome === null);
 
   /**
-   * A merged run's Done setting changed (#184: a repo with no deploy set to `merged`): kept on
+   * A merged run's Done setting changed (a repo with no deploy set to `merged`): kept on
    * the run, which is done at once where the merge is Done.
    */
   const redone = async (run: Run, pr: RunPr): Promise<boolean> => {
@@ -544,7 +544,7 @@ export const startPrStage = (o: PrStageOptions): PrStage => {
         run.outcome !== null &&
         run.cleared === null &&
         now >= o.midnightAfter(Date.parse(run.since)) &&
-        // Reopened after its Done and still open (#343): its conversation and worktree stay.
+        // Reopened after its Done and still open: its conversation and worktree stay.
         !(
           o.sessions.peek(run.session) !== 'ended' &&
           reopenedSince(o.sessions.metaOf(run.session)?.reopened ?? [], run.since)

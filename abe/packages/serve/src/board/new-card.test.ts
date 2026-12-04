@@ -1,5 +1,5 @@
 /**
- * New card end to end (#346): the real `abe ui bridge` and its `serve`, the real Azure DevOps
+ * New card end to end: the real `abe ui bridge` and its `serve`, the real Azure DevOps
  * adapter on the fake Azure DevOps and a fake `az`, this test as the app. `:new <title>` on the
  * Board opens the dialog; Create makes the card, the status line says so, and the Board selects
  * it on Mine. (A refusal kept in the dialog: `ui/src/command/new-card.test.ts`; Azure's words for it:
@@ -26,7 +26,7 @@ const text = (f: BridgeFrame) => JSON.stringify(f);
 const isLayer = (f: BridgeFrame, has: string) => f.type === 'layer' && text(f).includes(has);
 const isTree = (f: BridgeFrame, has: string) => f.type === 'tree' && text(f).includes(has);
 
-describe('New card over the bridge (#346)', () => {
+describe('New card over the bridge', () => {
   let ado: FakeAdo;
   let az: FakeAz;
   let files: BoardLayers;

@@ -1,10 +1,10 @@
 /**
- * `abe settings import <source>` (#120): another editor's config read from this Mac's listed paths
+ * `abe settings import <source>`: another editor's config read from this Mac's listed paths
  * only, as rows (core's mappers), and the ticked ones written to your Layer alone, each as a plain
- * entry; the key bindings' (#129) into your Layer's keys.json, a key → its Keymap action, the
+ * entry; the key bindings' into your Layer's keys.json, a key → its Keymap action, the
  * keys already there kept. A ticked row the merge refuses (lowering a team's value takes an Override) is not
- * written and is named. A row the picked Feel already gives is not written (#171); a source whose
- * config is not there or does not read writes nothing, not even the Feel (#170), unless `--only`
+ * written and is named. A row the picked Feel already gives is not written; a source whose
+ * config is not there or does not read writes nothing, not even the Feel, unless `--only`
  * names what to take.
  */
 import { existsSync, readdirSync } from 'node:fs';
@@ -121,7 +121,7 @@ const readJetbrainsFiles = (home: string): Read => {
   };
 };
 
-/** Why a Vim file is left out: VimStorm's own nvim/ (#213, as the Feel loader's #226 rule). */
+/** Why a Vim file is left out: VimStorm's own nvim/ (as the Feel loader's rule). */
 const OWN_NVIM = "VimStorm's own nvim/ config";
 
 /**
@@ -173,7 +173,7 @@ export const settingsImportHandlers = () =>
           refused('no-settings', 'this abe serve was started without its settings'),
         );
       const only = args.only === undefined ? undefined : onlyNames(args.only);
-      // a setting's key, or `key:<the key>` for a key binding's row (#129)
+      // a setting's key, or `key:<the key>` for a key binding's row
       const stranger = only?.find(
         (k) => !isSettingKey(k) && !(k.startsWith('key:') && chordOfText(k.slice(4)) !== undefined),
       );
@@ -227,7 +227,7 @@ export const settingsImportHandlers = () =>
       const out = new Set<SettingKey>(refusals.map((r) => r.key));
       const kept = ticked.filter((e) => !out.has(e.key));
 
-      // your keys.json (#129): the key bindings' rows go there, a key → its action
+      // your keys.json: the key bindings' rows go there, a key → its action
       const keysFile = join(places.configDir, KEYS_FILE);
       const keysDoc = keysDocOf(readText(keysFile));
       const binds = rows.flatMap((r) => (r.ticked && r.bind !== null ? [r.bind] : []));

@@ -213,7 +213,7 @@ export const boxesIn = (
 /** A write's note, when it has one. */
 const noteOf = (note: string | undefined) => (note === undefined ? {} : { note });
 
-/** The settings an Override sets in force in `dir`'s checkout (a Factory run's hard facts, #87). */
+/** The settings an Override sets in force in `dir`'s checkout (a Factory run's hard facts). */
 export const overridesIn = (settings: SettingsService | undefined, dir: string): string[] => {
   if (settings === undefined) return [];
   const merged = settings.at(dir);
@@ -224,7 +224,7 @@ export const overridesIn = (settings: SettingsService | undefined, dir: string):
 };
 
 /**
- * Yours as a cloud launch from `where` hands it to its box (#222, ADR 0030): your file on this Mac,
+ * Yours as a cloud launch from `where` hands it to its box (ADR 0030): your file on this Mac,
  * and yours for the repo launched from but what is this Mac's alone.
  */
 export const yourHandedLayer = (places: SettingsPlaces, where?: string | null): HandedLayer => {
@@ -242,7 +242,7 @@ export const yourHandedLayer = (places: SettingsPlaces, where?: string | null): 
   );
 };
 
-/** What a Factory run launched in `dir` keeps of the Overrides there: the keys, and yours (#168). */
+/** What a Factory run launched in `dir` keeps of the Overrides there: the keys, and yours. */
 export type RunOverrides = { keys: readonly string[]; personal: readonly PersonalOverride[] };
 
 /** Settings a Factory run does not read: an Override of one is no fact of the run. */
@@ -259,7 +259,7 @@ export const runOverridesIn = (
       : personalOverrides(settings.at(dir)).filter((o) => !RUN_IGNORES.includes(o.key)),
 });
 
-/** Your Layer's keys.json as the shell binds it (#129); none when it is not there or not JSON. */
+/** Your Layer's keys.json as the shell binds it; none when it is not there or not JSON. */
 const yourKeys = (configDir: string): KeyBind[] => {
   const text = readText(join(configDir, KEYS_FILE));
 
@@ -274,7 +274,7 @@ const yourKeys = (configDir: string): KeyBind[] => {
 const noSettings = () =>
   Promise.resolve(refused('no-settings', 'this abe serve was started without its settings'));
 
-/** `ui.theme` (#172) or `editor.scheme` (#345) in force naming no theme yours or a built-in has. */
+/** `ui.theme` or `editor.scheme` in force naming no theme yours or a built-in has. */
 const themeProblems = (merged: Merged, settings: SettingsService): SettingProblem[] => {
   const { catalogue } = readThemes(settings.places);
 
@@ -305,15 +305,15 @@ export type ProblemsCtx = SettingsCtx &
       tracking: Tracking;
       /** Your gh logins (Settings' account combos offer them); none: not known. */
       github?: { accounts?: (() => Promise<GhAccounts>) | undefined } | undefined;
-      /** The Mac's AWS profile and region for boxes (#158); `undefined`: not checked. */
+      /** The Mac's AWS profile and region for boxes; `undefined`: not checked. */
       awsReach?: (() => BoxAws) | undefined;
     };
     serve: {
       clock: Clock;
-      /** Your browser sign-ins (#345: one a box would start signed out is a problem, boxes on). */
+      /** Your browser sign-ins (one a box would start signed out is a problem, boxes on). */
       signInStores?: SignInStores | undefined;
       /**
-       * The Mac database (#349): what a checkout needs, whether Docker answers, and whether serve's
+       * The Mac database: what a checkout needs, whether Docker answers, and whether serve's
        * own environment has a `DATABASE_URL` (ignored); `undefined` on a box.
        */
       macDatabase?:
@@ -327,7 +327,7 @@ export type ProblemsCtx = SettingsCtx &
   };
 
 /**
- * The setup as Problems reads it (#158): the board and, on the Mac, the AWS boxes are reached on.
+ * The setup as Problems reads it: the board and, on the Mac, the AWS boxes are reached on.
  * Not on a box (its serve is that environment).
  */
 const setupFacts = (merged: Merged, ctx: ProblemsCtx & { settings: SettingsService }) => {
@@ -413,7 +413,7 @@ const PLACE_CODES: ReadonlySet<string> = new Set(['personal-only', 'not-in-repo'
 /**
  * `change` applied to the file at `place`, checked by the merge, then written: refused when the
  * file may not hold the key (`problemKey`'s problem), when yours loosens a value above without an
- * Override (#168), or when a plain list entry adds nothing (#173).
+ * Override, or when a plain list entry adds nothing.
  */
 const writeAt = (
   o: {
@@ -451,13 +451,13 @@ const writeAt = (
   const problem = merged.problems.find((p) => p.file === file && p.key === o.problemKey);
   const layer = layerOfPlace(o.place);
 
-  // Yours loosening a value above (#168): allowed, as an Override with its reason.
+  // Yours loosening a value above: allowed, as an Override with its reason.
   if (problem?.code === 'override-required' && layer === 'individual' && o.typed !== undefined)
     return refused('reason-required', yourOverrideText(o.key, o.typed, problem));
   if (problem !== undefined) return refused(problem.code, problem.message);
   if (o.entry === 'plain' && o.typed !== undefined && isSettingKey(o.key)) {
     const key = o.key;
-    // what this file adds to the ones above it: yours left out of the repo's (#173)
+    // what this file adds to the ones above it: yours left out of the repo's
     const upTo = layer === 'repo' ? merged.without('individual') : merged;
     const nothing = addsNothing({
       key,
@@ -724,7 +724,7 @@ const packageScripts = (dir: string): Record<string, unknown> => {
 };
 
 /**
- * `settings check` on a folder with no layer file (#159): what the repo Layer is, that it is
+ * `settings check` on a folder with no layer file: what the repo Layer is, that it is
  * optional, what is lost without one, and a minimal one from the checkout's scripts.
  */
 export const noLayerFileText = (dir: string): string => {
@@ -834,8 +834,8 @@ export const awsConfigText = (settings: Pick<SettingsService, 'environment' | 'p
   '';
 
 /**
- * `settings list` with the open pull requests proposing its rows (#108 S3), the checkout's repo
- * named as GitHub names it (#175: never a clone's or worktree's folder).
+ * `settings list` with the open pull requests proposing its rows, the checkout's repo
+ * named as GitHub names it (never a clone's or worktree's folder).
  */
 const listed = async (
   merged: Merged,
@@ -913,7 +913,7 @@ const propose = async (
     const problemOf = (next: unknown) =>
       merge(next).problems.find((p) => p.file === local && p.key === key);
     const plain = putEntry(doc, key, { kind: 'plain', value: value.value });
-    // A plain checks entry never drops a check (#168: a cut is proposed as the Override it needs).
+    // A plain checks entry never drops a check (a cut is proposed as the Override it needs).
     const typedChecks = SettingsSchema.shape.checks.safeParse(value.value);
     const cuts =
       key === 'checks' &&
@@ -934,7 +934,7 @@ const propose = async (
       ? { ok: true as const, data: { value: value.value, next, needsOverride } }
       : refused(problem.code, problem.message);
   };
-  // Checked on the file here first (#175): a value that cannot be proposed is told before GitHub.
+  // Checked on the file here first: a value that cannot be proposed is told before GitHub.
   const localDoc = readYamlFile(local);
   const early = put('doc' in localDoc ? localDoc.doc : undefined);
 
@@ -1004,7 +1004,7 @@ const propose = async (
 };
 
 /**
- * A plain entry of yours that loosens a value above, refused (#168): it is yours to set, as an
+ * A plain entry of yours that loosens a value above, refused: it is yours to set, as an
  * Override with the reason why; the command that does it.
  */
 const yourOverrideText = (key: string, typed: string, p: SettingProblem): string => {
@@ -1053,7 +1053,7 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
           ? undefined
           : checkTools(ctx.serve.toolProbe, ctx.serve.onBox, toolsNeededIn(ctx.settings, ctx.cwd)),
         needs && mac !== undefined ? mac.docker() : Promise.resolve('up' as const),
-        // #345: browser profiles on the Mac (a box restores what the Mac stored)
+        // Browser profiles on the Mac (a box restores what the Mac stored)
         ctx.serve.onBox || !checks
           ? undefined
           : profileFacts(ctx.settings, ctx.cwd, ctx.serve.signInStores),
@@ -1066,11 +1066,11 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
             settings: [...merged.problems, ...themeProblems(merged, ctx.settings)],
             ...(logins === undefined ? {} : { logins }),
             ...(tools === undefined ? {} : { tools: tools.tools }),
-            // #159: the checkout's repo with no check that has a command, pack or not
+            // The checkout's repo with no check that has a command, pack or not
             ...(repo === undefined
               ? {}
               : { checks: { repo: basename(repo), entries: checkEntries(merged.values.checks) } }),
-            // #349: Docker for a repo that needs a database; serve's own DATABASE_URL ignored
+            // Docker for a repo that needs a database; serve's own DATABASE_URL ignored
             ...(mac === undefined
               ? {}
               : {
@@ -1081,7 +1081,7 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
                     served: mac.served,
                   },
                 }),
-            // #168: each of your Overrides in force, an info row
+            // Each of your Overrides in force, an info row
             overrides: personalOverrides(merged),
             ...(setup === undefined ? {} : { setup }),
             ...(browser === undefined ? {} : { browser }),
@@ -1090,7 +1090,7 @@ export const settingsHandlers = <Ctx extends ProblemsCtx>() =>
               mapped: merged.values['browser.logins'],
               profiles: merged.values['browser.profiles'].map((p) => p.name),
             },
-            // #15: workflow files failing their load check, each at its file and line
+            // Workflow files failing their load check, each at its file and line
             workflows: loadedWorkflows(ctx.settings, repo).problems,
             scope: { repo: scope.repo, home: ctx.settings.places.home },
           }),

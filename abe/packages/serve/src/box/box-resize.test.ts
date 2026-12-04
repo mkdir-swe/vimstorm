@@ -1,5 +1,5 @@
 /**
- * `abe box resize` (#59, #90): the Mac's serve in this test as `abe serve` builds it (`macServed`;
+ * `abe box resize`: the Mac's serve in this test as `abe serve` builds it (`macServed`;
  * one contract test through the real `abe`, `cli()`), the fake EC2 (a fake `aws` on disk, reached
  * by the real `ec2Boxes` port as the person) and a fake ssh-like command as the link
  * (`ABE_BOX_LINK=exec:…`), answering the box's `abe session list`. Commands are typed in the
@@ -138,7 +138,7 @@ const moves = (w: World) =>
 const box = (w: World) => w.ec2.instance(BOX);
 const tagsOf = (w: World) => Object.fromEntries((box(w)?.Tags ?? []).map((t) => [t.Key, t.Value]));
 
-describe('abe box resize of a sleeping box starts it: counted as a wake (#191)', () => {
+describe('abe box resize of a sleeping box starts it: counted as a wake', () => {
   test('at limits.maxBoxesPerPerson: box-limit, nothing asked of EC2', async () => {
     const w = await world({ limit: 1 });
 

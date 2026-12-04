@@ -1,10 +1,10 @@
 /**
- * `abe improve` (ticket #84): an agent proposes changes to your personal Layer. `improve <wish>`
+ * `abe improve`: an agent proposes changes to your personal Layer. `improve <wish>`
  * asks one one-shot with core's improve skill and keeps its proposal (nothing written), or files a
  * wish that needs VimStorm's code as a VimStorm issue; `apply` writes a proposal and keeps the
  * state before it; `undo` puts back the last one (up to 20); `suggest` asks for one change by itself, opted in, once a
  * day. The rules are core's (`core/src/improve/improve.ts`). `makePersonalProposal` is the one way a
- * proposal is made, also for retro's personal findings (#86).
+ * proposal is made, also for retro's personal findings.
  */
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import {
@@ -258,7 +258,7 @@ const contentProblem = (
   if (problems.length === 0) return undefined;
 
   return {
-    // a view tweak naming a node no screen has keeps its own code (#85)
+    // a view tweak naming a node no screen has keeps its own code
     code: problems.some((p) => p.code === 'unknown-node') ? 'unknown-node' : 'invalid-proposal',
     message: `${basename(file)}: ${problems.map((p) => p.message).join('; ')}`,
   };
@@ -303,7 +303,7 @@ const pathsRefused = (layer: Layer, all: readonly { path: string }[]): Outcome<n
  * A proposal to your personal Layer from whole files (`after` null: delete it): every path inside
  * the Layer (the Neovim config a developer's only), each file's before read now, a settings or
  * commands file that does not read refused (`invalid-proposal`), one that changes nothing refused
- * (`no-change`). Kept for `apply`; nothing is written to the Layer. Retro (#86) makes its
+ * (`no-change`). Kept for `apply`; nothing is written to the Layer. Retro makes its
  * personal findings' proposals with it.
  */
 export const makePersonalProposal = (

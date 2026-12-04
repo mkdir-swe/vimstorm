@@ -1,5 +1,5 @@
 /**
- * `abe session reopen` (#343) on a real `serve` in this process (its requests as the client sends
+ * `abe session reopen` on a real `serve` in this process (its requests as the client sends
  * them), the fake Azure DevOps for the cards through the real board port, a real git checkout,
  * and the fake `claude` in a real `tmux` (its `abe` this checkout's, as a process), which
  * resumes only a conversation it kept (`--resume <id>` with no transcript fails as Claude Code's
@@ -160,7 +160,7 @@ const reopenedEvent = (abe: ServedCli, id: string) =>
         .find((e) => e.success && e.data.data.id === id)?.data?.data,
   );
 
-describe('Reopen a plain session (#343)', () => {
+describe('Reopen a plain session', () => {
   let w: World;
 
   beforeAll(async () => {
@@ -350,7 +350,7 @@ describe('Reopen a plain session (#343)', () => {
       const ended = await reaches(w.abe, first.id, 'ended');
 
       expect(ended.transcriptPath).toBeNull();
-      // said with the way on (#355): a plain session has no run to retry
+      // said with the way on: a plain session has no run to retry
       expect((await reopen(w.abe, first.id)).doc).toEqual({
         ok: false,
         error: {
@@ -425,7 +425,7 @@ const factoryRan = (worktree: string) =>
     return doc.error?.code ?? 'ok';
   });
 
-describe('Reopen a Factory run (#343)', () => {
+describe('Reopen a Factory run', () => {
   let w: World;
 
   beforeAll(async () => {
@@ -526,7 +526,7 @@ describe('Reopen a Factory run (#343)', () => {
   );
 });
 
-describe("Reopen reads a session's kind from what it is on (#213 D2)", () => {
+describe("Reopen reads a session's kind from what it is on", () => {
   let w: World;
 
   /** A meta.json as serve wrote it before it kept `kind`: none in the file. */

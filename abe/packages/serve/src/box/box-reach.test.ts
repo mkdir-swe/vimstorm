@@ -1,5 +1,5 @@
 /**
- * Where a box stands when a command does not get through to its `serve` (#143), through
+ * Where a box stands when a command does not get through to its `serve`, through
  * `startBoxFront` with a fake `Boxes` and a fake `BoxLink`: a box EC2 says runs whose `serve`
  * does not answer yet is said running with its serve not answering (never told to wake), one
  * the link cannot reach is said so with the link's words, and one that went to sleep meanwhile
@@ -91,7 +91,7 @@ const Failure = z.object({
 const SILENT =
   'box demo-shop-1 is running · serve not answering · 2 min · still booting? try again in a minute; abe box status demo-shop-1 says when it answers';
 
-describe('abe --on <box> to a box whose serve does not answer yet (#143)', () => {
+describe('abe --on <box> to a box whose serve does not answer yet', () => {
   test('said running, its serve not answering, how long, and the next step; exit 3', async () => {
     const f = front(NO_SERVE);
     const json = await f.forward('demo-shop-1', ['session', 'list', '--json'], true);
@@ -194,7 +194,7 @@ describe('abe box status and session list say the same', () => {
     f.close();
   });
 
-  test('box list while a stop is under way: EC2 read again says stopping, so the box is stopping, no problem (#235)', async () => {
+  test('box list while a stop is under way: EC2 read again says stopping, so the box is stopping, no problem', async () => {
     // Listed running; its serve already gone with the stop, EC2 read again: stopping.
     const f = front({ exit: 255, stdout: '', stderr: 'ssh: connection closed\n' }, [
       'running',
@@ -211,7 +211,7 @@ describe('abe box status and session list say the same', () => {
     f.close();
   });
 
-  test('box list while a stop is under way and its serve went first (exit 3): stopping, its time up kept (#235)', async () => {
+  test('box list while a stop is under way and its serve went first (exit 3): stopping, its time up kept', async () => {
     // Its link still answers, its serve is already gone: the box's own abe exits 3.
     const f = front(NO_SERVE, ['running', 'stopping']);
     const listed = await f.list();
@@ -250,7 +250,7 @@ describe('abe box status and session list say the same', () => {
     f.close();
   });
 
-  test("its sshd not up yet (the endpoint's `Unable to connect to target`): booting, never the tunnel's words (#244)", async () => {
+  test("its sshd not up yet (the endpoint's `Unable to connect to target`): booting, never the tunnel's words", async () => {
     const SSHD_DOWN: Ran = {
       exit: 255,
       stdout: '',
@@ -284,7 +284,7 @@ describe('abe box status and session list say the same', () => {
     f.close();
   });
 
-  // #213 B4: a launch waiting for its serve says `Box booting`; the list (Linked, the Boxes tab) agrees
+  // A launch waiting for its serve says `Box booting`; the list (Linked, the Boxes tab) agrees
   test.each([
     [
       'while this serve waits for it in its boot: booting',

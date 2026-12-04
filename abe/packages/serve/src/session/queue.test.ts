@@ -1,5 +1,5 @@
 /**
- * What `serve` does with what you send from Chat (#115): queued messages while a session works and sent as one
+ * What `serve` does with what you send from Chat: queued messages while a session works and sent as one
  * prompt when its turn ends, the implicit context built into the prompt, and `/model` / `/effort`.
  * `startSessions` with a fake runner (what it types in, which sessions run) and real `meta.json`
  * files in a temporary state directory; hooks come as Claude Code's payloads. Then once through
@@ -61,7 +61,7 @@ type Fake = {
   /** The keys pressed in the session's terminal (`runner.keys`). */
   keys: string[];
   /**
-   * Claude Code's `/model` picker (#180): whether `/model` opens it (`opens`), whether it is open,
+   * Claude Code's `/model` picker: whether `/model` opens it (`opens`), whether it is open,
    * its focused row (the model in use when it opens) and effort level, what Claude Code said.
    */
   picker: { opens: boolean; open: boolean; focus: number; effort: number; said: string[] };
@@ -286,7 +286,7 @@ describe('startSessions with a fake runner', () => {
     rmSync(f.root, { recursive: true, force: true });
   });
 
-  describe("mid-turn, a message goes into Claude Code's own queue at once (#197)", () => {
+  describe("mid-turn, a message goes into Claude Code's own queue at once", () => {
     test('typed in now, nothing held: Claude Code takes it at the next step', async () => {
       expect(await s.message(id, 'Also handle a zero quantity', null)).toEqual({
         ok: true,
@@ -355,7 +355,7 @@ describe('startSessions with a fake runner', () => {
     });
   });
 
-  describe('held while its claude has not started: typed in once it runs (#197)', () => {
+  describe('held while its claude has not started: typed in once it runs', () => {
     let fresh: string;
 
     beforeEach(async () => {
@@ -431,7 +431,7 @@ describe('startSessions with a fake runner', () => {
     });
   });
 
-  describe('held while a dialog asks in its terminal: keys would answer it (#197)', () => {
+  describe('held while a dialog asks in its terminal: keys would answer it', () => {
     test('a permission prompt: held, and said so; typed in once it is answered', async () => {
       expect(hook(s, id, 'PermissionRequest', { tool_name: 'Edit' })).toBe('waiting');
 
@@ -785,7 +785,7 @@ describe('startSessions with a fake runner', () => {
     });
   });
 
-  describe('an open question card holds the queue for its answer (#114)', () => {
+  describe('an open question card holds the queue for its answer', () => {
     // Messages held while its claude starts; the card opens before they could go.
     beforeEach(async () => {
       const launched = await s.launch({ ...CARD, id: 3 }, join(f.root, 'repo3'), {}, AT);
@@ -858,7 +858,7 @@ describe('startSessions with a fake runner', () => {
       expect(f.typed).toEqual([{ id, text: 'Answer: 1\n\nalso the badge' }]);
     });
 
-    test("another card's answer while it works and a card is still open: typed in now, never lost (#326)", async () => {
+    test("another card's answer while it works and a card is still open: typed in now, never lost", async () => {
       const other = askCards(ASKED, { session: id, base: 'q-2', at: '2026-10-25T03:00:00.000Z' });
 
       if (other === null) throw new Error('no cards');
@@ -969,7 +969,7 @@ describe('startSessions with a fake runner', () => {
     expect(f.typed).toEqual([{ id, text: 'kept' }]);
   });
 
-  test("a Factory run's session says so, a restarted serve too; a plain one does not (#332)", async () => {
+  test("a Factory run's session says so, a restarted serve too; a plain one does not", async () => {
     const launched = await s.launch({ ...CARD, id: 3 }, join(f.root, 'repo3'), {}, AT, {
       factory: true,
     });
@@ -1016,14 +1016,14 @@ describe('startSessions with a fake runner', () => {
     expect((await shown(s, id)).queue).toEqual([]);
   });
 
-  describe('the model and effort (#115)', () => {
+  describe('the model and effort', () => {
     test('launched on the coordinator model and the effort setting, shown and in its settings', async () => {
       expect(await shown(s, id)).toMatchObject({ model: 'opus', effort: 'medium' });
       expect(SETTINGS.effort.default).toBe('medium');
       expect(f.settings.map((x) => [x.model, x.effortLevel])).toEqual([['opus', 'medium']]);
     });
 
-    test("a Layer's models.coordinator is the launch's model; one allowedModels leaves out falls to the first allowed (#350)", async () => {
+    test("a Layer's models.coordinator is the launch's model; one allowedModels leaves out falls to the first allowed", async () => {
       const models = { coordinator: 'sonnet', reader: 'sonnet', writer: 'haiku' };
       const launched = await s.launch(
         { ...CARD, id: 3 },
@@ -1052,7 +1052,7 @@ describe('startSessions with a fake runner', () => {
         ok: true,
         data: { id, model: 'sonnet', effort: 'high', effortPending: false },
       });
-      // `/model sonnet` and `/effort high` would save both as the person's default (#180)
+      // `/model sonnet` and `/effort high` would save both as the person's default
       expect(f.typed).toEqual([{ id, text: '/model' }]);
       expect(f.keys).toEqual(['Down', 'Left', 'Left', 'Left', 'Left', 'Right', 'Right', 's']);
       expect(f.picker.said.at(-1)).toBe(
@@ -1202,7 +1202,7 @@ describe('through the CLI: abe, its serve, a fake claude in a real tmux', () => 
     rmSync(root, { recursive: true, force: true });
   });
 
-  test("typed in mid-turn: Claude Code's own queue takes it at the next step, shown once where it took it (#197)", async () => {
+  test("typed in mid-turn: Claude Code's own queue takes it at the next step, shown once where it took it", async () => {
     // Its first turn runs (its launch's prompt taken): what you send now goes in at once.
     await until('the first turn', () =>
       claudeOutput(s.worktree).hooks.some((h) => hookName(h) === 'PreToolUse') ? true : undefined,
@@ -1281,7 +1281,7 @@ describe('through the CLI: abe, its serve, a fake claude in a real tmux', () => 
     expect(back.doc).toMatchObject({ ok: false, error: { code: 'not-queued' } });
   });
 
-  test("model: picked in /model's picker for this session only, shown as the session's model; the person's settings untouched (#180)", async () => {
+  test("model: picked in /model's picker for this session only, shown as the session's model; the person's settings untouched", async () => {
     const out = await abe.json(
       SessionModelData,
       'session',

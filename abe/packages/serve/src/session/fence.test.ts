@@ -1,5 +1,5 @@
 /**
- * A local session's fence (#181) in a real `serve`: the fake `claude` in a real `tmux` runs its
+ * A local session's fence in a real `serve`: the fake `claude` in a real `tmux` runs its
  * PreToolUse hooks through the real `abe hook`, in auto mode. A file tool writing outside the
  * worktree and a WebFetch to a host the session does not reach are denied with serve's reason;
  * a write in the worktree and a fetch from GitHub are left to Claude Code; a `network <host>`
@@ -89,7 +89,7 @@ const pre = (tool: string, input: Record<string, unknown>) => ({
   payload: { tool_name: tool, tool_input: input, permission_mode: 'auto' },
 });
 
-describe("a local session's fence, through the real hook (#181)", () => {
+describe("a local session's fence, through the real hook", () => {
   let root: string;
   let repo: string;
   let claude: FakeClaude;
@@ -130,7 +130,7 @@ describe("a local session's fence, through the real hook (#181)", () => {
     { timeout: 40_000 },
     async () => {
       const desktop = join(root, 'Desktop', 'probe.txt');
-      // Its card's Before worktree (#182), and a file in the worktree hard linked to one outside.
+      // Its card's Before worktree, and a file in the worktree hard linked to one outside.
       const before = `${worktreePath(repo, cardBranch('2', 'Cart total 2'))}-base`;
       const outside = join(root, 'Desktop', 'zshrc');
 
@@ -222,7 +222,7 @@ describe("a local session's fence, through the real hook (#181)", () => {
   );
 });
 
-describe("a local session's fence while it starts: serve answers its hook before the launch returns (#181)", () => {
+describe("a local session's fence while it starts: serve answers its hook before the launch returns", () => {
   test('a Write outside, heard while the launch is still under way: denied, never let through', async () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'abe-fence-start-')));
     const repo = join(root, 'demo');

@@ -1,5 +1,5 @@
 /**
- * `abe box attach` and `abe box forward` in the client (#91): the EC2 Instance Connect link from
+ * `abe box attach` and `abe box forward` in the client: the EC2 Instance Connect link from
  * this environment, the attach loop on this terminal, a forward kept up until Ctrl-C.
  */
 import {
@@ -87,7 +87,7 @@ export const runBoxForward = async (
   };
 
   try {
-    // Its tunnel takes seconds (#193): said at once, on stderr, so stdout stays the answer.
+    // Its tunnel takes seconds: said at once, on stderr, so stdout stays the answer.
     if (!json)
       io.write('', `${box}: opening a tunnel to its port ${port} (EC2 Instance Connect)…\n`);
     const up = await link.forward(box, port);

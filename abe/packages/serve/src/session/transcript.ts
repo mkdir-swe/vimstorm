@@ -1,5 +1,5 @@
 /**
- * A session's transcript for Chat (#113, slice t113b): `serve` follows each session's Claude Code
+ * A session's transcript for Chat (slice t113b): `serve` follows each session's Claude Code
  * transcript JSONL (the hooks' `transcript_path`, kept in its meta) and its subagents' own files
  * beside it, from the byte offset each reached (a partial last line waits), on every hook and on
  * a slow timer, plus the hooks' own entries that come before the JSONL has them (`entriesOfHook`:
@@ -9,7 +9,7 @@
  * its number; `abe session transcript <id> --since <n>` answers the same numbers. Kept in memory
  * (the newest `ENTRIES_MAX`), read again from the files after a `serve` restart.
  *
- * Each turn's changes come from git (#113's M1 comment): the worktree is snapshotted at the
+ * Each turn's changes come from git: the worktree is snapshotted at the
  * turn's start (UserPromptSubmit), after each tool that may have written and at Stop, without
  * touching it (`TranscriptFiles.snapshot`), and the turn's files go out as a `changes` entry.
  * The snapshots are kept in `<state>/sessions/<id>/turns.json`, so `abe session revert` puts a
@@ -115,7 +115,7 @@ type Kept = {
   offsets: Map<string, number>;
   /**
    * The numbers of your messages put from a UserPromptSubmit hook whose JSONL line has not come
-   * yet: the line replaces it, by its id or, under another id, by its words (#185).
+   * yet: the line replaces it, by its id or, under another id, by its words.
    */
   hooked: Set<number>;
   /** The number of the last message of yours a hook put or found: a later hook's is past it. */
@@ -279,7 +279,7 @@ export const startTranscripts = (o: TranscriptsOptions): Transcripts => {
 
   /**
    * A hook's entry put. Your message (UserPromptSubmit) never replaces one the JSONL gave: Claude
-   * Code gives a message sent mid-turn the running turn's prompt_id (#185). One whose line was read
+   * Code gives a message sent mid-turn the running turn's prompt_id. One whose line was read
    * already (under its own id) is that one; another goes after the rest, unkeyed, found again by
    * its words when its line comes.
    */
@@ -320,7 +320,7 @@ export const startTranscripts = (o: TranscriptsOptions): Transcripts => {
   /**
    * A JSONL line's entry put: in its own place (your message there only with the same words),
    * else your message instead of a hook's of the same words waiting for its line. That one leaves
-   * its place for the end, where the line has it (the same list a restart reads, #185). Your
+   * its place for the end, where the line has it (the same list a restart reads). Your
    * message under an id that has other words already is one more, after the rest.
    */
   const putRead = (k: Kept, e: TranscriptEntry, touched: Set<number>) => {
@@ -495,7 +495,7 @@ export const startTranscripts = (o: TranscriptsOptions): Transcripts => {
   /**
    * The session's transcript and its subagents' files read on, their new entries put in time order
    * (each file's own order kept): a subagent's work goes where it happened, read live or all of it
-   * after a restart (#185).
+   * after a restart.
    */
   const catchUp = async (meta: SessionMeta, k: Kept, touched: Set<number>, tell = true) => {
     const files = o.files(meta.card);

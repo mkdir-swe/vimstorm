@@ -1,7 +1,7 @@
 /**
- * Download locally and Move to cloud (#88). The Mac's serve runs in this test as `abe serve` builds
+ * Download locally and Move to cloud. The Mac's serve runs in this test as `abe serve` builds
  * it (`macServed`); its EC2 the fake `aws`; the box a real `serve` in this test (the second serve
- * standing in for the Workspace's box, as #63's tests) with the fake Docker port and the stand-in
+ * standing in for the Workspace's box, as the box tests do) with the fake Docker port and the stand-in
  * workspace (the fake `claude` in a real `tmux`); `abe box attach <box> -- …` the fake
  * (`$ABE_BOX_ATTACH`), which runs the copy's commands in the stand-in's clone, a real git repo
  * here. A session launched into your environment is downloaded to this Mac, worked on, and moved
@@ -921,7 +921,7 @@ describe('Move to cloud queued, then a box frees: unpacked into the clone, resum
     expect(queued).toMatchObject({ id: '4-ab12', to: 'cloud', box: BOX, state: 'queued' });
     expect(queued.copied).toMatchObject({ files: ['here.md'], transcript: true });
     expect(existsSync(join(w.mac.state.dir, 'moves', '4-ab12.tar'))).toBe(true);
-    // The other box runs, so it counts (#57); its deletion makes room.
+    // The other box runs, so it counts; its deletion makes room.
     w.ec2.set('other-9', 'terminated');
     const shown = await until('the moved session running on its box', async () => {
       const out = await w.mac.json(SessionData, 'session', 'show', '4-ab12');
@@ -957,7 +957,7 @@ describe('Move to cloud queued, then a box frees: unpacked into the clone, resum
     expect(existsSync(join(w.mac.state.dir, 'moves', '4-ab12.tar'))).toBe(false);
   });
 
-  test('stopped, then reopened (#343): it goes on on its box, never moved back nor its pack asked for again', async () => {
+  test('stopped, then reopened: it goes on on its box, never moved back nor its pack asked for again', async () => {
     await until('it waits or works', async () => {
       const out = await w.mac.json(SessionData, 'session', 'show', '4-ab12');
 
@@ -996,7 +996,7 @@ describe('Move to cloud queued, then a box frees: unpacked into the clone, resum
   });
 });
 
-describe('Move to cloud that the box cannot take (#189): one line, the box it woke stopped again', () => {
+describe('Move to cloud that the box cannot take: one line, the box it woke stopped again', () => {
   let w: World;
   let worktree: string;
   let failed: { code: string; message: string };

@@ -1,5 +1,5 @@
 /**
- * `abe theme` (#108 S4): the themes there are (built-in, yours in `<config>/themes`), one theme's
+ * `abe theme`: the themes there are (built-in, yours in `<config>/themes`), one theme's
  * tokens, the look in force (what the shell
  * draws with, `ui bridge`'s `look` effect) and saving changed colours to a theme file of yours. The
  * rules are `core/src/theme/theme.ts`'; the files' IO `ports/src/mac/themes.ts`'.
@@ -128,7 +128,7 @@ export const themeHandlers = <Ctx extends SettingsCtx>() =>
         const read = json(args.stage, LookStage, '--stage');
 
         if (!read.ok) return Promise.resolve(refused('bad-stage', read.message));
-        // A stage is a theme picked from the list: one no one has is no stage (#172, #345).
+        // A stage is a theme picked from the list: one no one has is no stage.
         for (const wanted of [read.value.theme, read.value.scheme])
           if (
             wanted !== undefined &&
@@ -159,7 +159,7 @@ export const themeHandlers = <Ctx extends SettingsCtx>() =>
 
       if (!planned.ok) return Promise.resolve(refused(planned.code, planned.message));
       const { slug, name } = planned.plan;
-      // Another theme of yours at that file is never written over unasked (#177).
+      // Another theme of yours at that file is never written over unasked.
       const there = catalogue.find((t) => t.source.kind === 'yours' && t.slug === slug);
       const replaced = there === undefined || there === from ? undefined : there;
 
@@ -191,7 +191,7 @@ export const themeHandlers = <Ctx extends SettingsCtx>() =>
   }) satisfies Partial<Handlers<Ctx>>;
 
 /**
- * Watches your theme folder, and your Layer's keys.json (#129: the Feel's keys): a file
+ * Watches your theme folder, and your Layer's keys.json (the Feel's keys): a file
  * written, changed or removed is a `settings.changed` naming it (keys none), so the bridge sends
  * the look and the Feel again.
  */

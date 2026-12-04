@@ -1,11 +1,11 @@
 /**
- * What you send a session from Chat (#115): your message with its implicit context
+ * What you send a session from Chat: your message with its implicit context
  * (`core/src/session/context.ts`), typed into the session's terminal; and its model and effort, switched in
- * Claude Code's own `/model` picker for this session only (#180: `/model <name>` and `/effort
+ * Claude Code's own `/model` picker for this session only (`/model <name>` and `/effort
  * <level>` save what they set in the person's `~/.claude/settings.json`; `core/src/session/model-pick.ts`
  * reads the picker).
  *
- * A message is typed in as you send it, mid-turn too (#197): Claude Code keeps one typed while it
+ * A message is typed in as you send it, mid-turn too: Claude Code keeps one typed while it
  * works in its own queue and takes it at the agent's next step (with the next tool result), as it
  * does what you type in its terminal; so a Factory run hears you while it runs, not after its turn.
  * The transcript shows it once, where Claude Code took it (`transcript.ts`, its `queued_command`
@@ -13,7 +13,7 @@
  * `claude` has not started, or not taken its launch's prompt (keys would land in its trust
  * dialog, or be kept for after its whole first turn); a dialog of Claude Code's asks in its
  * terminal (a permission prompt: keys would answer it); or a question card waits for its answer
- * while the agent ends its turn (#114, below). What it holds goes as one prompt at the first hook
+ * while the agent ends its turn (below). What it holds goes as one prompt at the first hook
  * after that, unless you take one back (`unqueue`). A dialog answered by its Esc runs no hook: its
  * hold goes once its screen shows no dialog (`escaped`; a message sent while it holds looks too).
  *
@@ -28,11 +28,11 @@
  * opened while it waited holds it. A dialog's own hook waits for a paste on its way in (`typed`),
  * so Claude Code draws no dialog under that paste's Enter.
  *
- * A question or grill card open (#114: AskUserQuestion denied, its turn ended) holds the queue:
+ * A question or grill card open (AskUserQuestion denied, its turn ended) holds the queue:
  * the turn's end does not send it, since the agent waits for the card's answer. The answer goes
  * first, the queue after it, as one prompt (`answer`); a message you type then goes at once, the
  * queue before it, as answering does. An answer is never held by a card still open: answering one
- * while another waits and the agent works goes in now (#326).
+ * while another waits and the agent works goes in now.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -184,7 +184,7 @@ export type SessionQueue = {
    */
   deliver: (id: string) => Promise<void>;
   /**
-   * A card's answer (#114) typed in now, the queue after it, as one prompt; not typed in (tmux
+   * A card's answer typed in now, the queue after it, as one prompt; not typed in (tmux
    * failing): refused, the queue kept.
    */
   answer: (id: string, prompt: string) => Promise<Outcome<{ prompt: string }>>;
@@ -195,7 +195,7 @@ export type SessionQueue = {
   /**
    * Once everything asked to be typed into the session so far is in (its Enter pressed), at most
    * `ms`: a dialog's hook waits for it, so Claude Code never draws the dialog under a paste's
-   * Enter (#197).
+   * Enter.
    */
   typed: (id: string, ms: number) => Promise<void>;
   /**
@@ -237,7 +237,7 @@ export const sessionQueue = (o: QueueOptions): SessionQueue => {
     inLane(id, () => o.runner.send(id, text));
   /**
    * Why the session takes no message now; null: it does. A question card asked while it still
-   * works holds one for the card's answer (#114); once its turn has ended, one you type is yours
+   * works holds one for the card's answer; once its turn has ended, one you type is yours
    * in your own words and goes (`deliver`'s `asked`).
    */
   const holdOf = (meta: SessionMeta): Hold | null => {
@@ -270,7 +270,7 @@ export const sessionQueue = (o: QueueOptions): SessionQueue => {
    * `text` typed in once everything before it is, if the session takes keys then (looked at just
    * before the paste); else not, as `HELD`. A card's answer (`answer`) is what an open question
    * card holds the rest for, so that hold never holds it: answering one card while another is
-   * still open and the agent works goes in now, Claude Code's own queue taking it (#326).
+   * still open and the agent works goes in now, Claude Code's own queue taking it.
    */
   const typeWhenFree = (
     id: string,
@@ -306,7 +306,7 @@ export const sessionQueue = (o: QueueOptions): SessionQueue => {
   };
   /**
    * `/model` alone, then the picker's keys to `model` (and `effort`) and `s`, "use this session
-   * only": nothing saved as the person's default (#180). The picker left open (no row for it, an
+   * only": nothing saved as the person's default. The picker left open (no row for it, an
    * answer that never came) is closed with Esc; Esc is never pressed once it is gone (it would
    * stop the agent's turn).
    */
@@ -447,7 +447,7 @@ export const sessionQueue = (o: QueueOptions): SessionQueue => {
       const command = text.startsWith('/');
       const hold = holdOf(meta);
 
-      // Never held, so never typed into what would take it as an answer or lose it (#197).
+      // Never held, so never typed into what would take it as an answer or lose it.
       if (command && (hold === 'starting' || hold === 'dialog'))
         return refused(
           hold === 'starting' ? 'session-starting' : 'session-asking',

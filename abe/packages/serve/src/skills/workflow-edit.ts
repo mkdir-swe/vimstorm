@@ -1,5 +1,5 @@
 /**
- * A Layer's file opened and changed (#15, spec #19 stories 24, 26, 27, 28, 36): `abe workflow
+ * A Layer's file opened and changed: `abe workflow
  * read` (the readable side, read-only or yours, the problems with their ⌥⏎ fixes, on the text the
  * Editor has now), `copy` (Edit my copy), `propose` (your copy as one pull request on its Layer's
  * repo, through the Git Data API: no checkout touched), `change` (Change with AI, a one-shot)
@@ -65,7 +65,7 @@ export type WorkflowEditCtx = WorkflowCtx &
     ports: { tracking: Tracking; layerPulls: LayerPulls | undefined };
     serve: {
       emit: Journal['emit'];
-      /** Local mode (#24): a proposal from or to a checkout in it is held, never sent. */
+      /** Local mode: a proposal from or to a checkout in it is held, never sent. */
       localMode?: LocalMode | undefined;
     };
   };

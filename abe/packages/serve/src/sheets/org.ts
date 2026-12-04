@@ -1,6 +1,6 @@
 /**
  * What `serve` reads of the org store: a Sheet attached to a card, a card's attached Sheets, and
- * a card's prototype (#82): its record, or a version copied as a run's reference.
+ * a card's prototype: its record, or a version copied as a run's reference.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -101,7 +101,7 @@ export const readOrgPrototype = (
 
 /**
  * Every file of a version copied from the store into `dir` (`meta.json`, `changes/`, `mocks/`,
- * `screenshots/`, a developer's `prototype.diff`), then `PROTOTYPE.md` beside them (#351), as a
+ * `screenshots/`, a developer's `prototype.diff`), then `PROTOTYPE.md` beside them, as a
  * Factory run's reference: its `meta.json`, or why not. Where the run runs reads it (the Mac for
  * a local run, the box's serve for a cloud one).
  */
@@ -162,7 +162,7 @@ export const downloadVersion = async (
 };
 
 /**
- * What a Factory run on `card` is handed (#351, ADR 0023): its prototype's newest version in the
+ * What a Factory run on `card` is handed (ADR 0023): its prototype's newest version in the
  * store, a question for every stage to read (no spec issue needed); `undefined` when it has none.
  */
 export const cardReference = async (
@@ -189,7 +189,7 @@ export const cardReference = async (
 
 /**
  * A version's upload put whole (each object, `meta.json` last), then the card's `prototype.json`
- * with it: Make card's (#82) and To the Factory's (#83). `screenshot` reads one of the prototype's
+ * with it: Make card's and To the Factory's. `screenshot` reads one of the prototype's
  * PNGs by file; one that is gone puts no `meta.json`.
  */
 export const putVersion = async (

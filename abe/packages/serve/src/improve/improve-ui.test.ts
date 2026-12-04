@@ -1,5 +1,5 @@
 /**
- * View tweaks and Improve's one-shot (ticket #85) through the CLI seam: the real `abe` and its
+ * View tweaks and Improve's one-shot through the CLI seam: the real `abe` and its
  * `serve`, the fake `claude -p` answering Improve's one-shot, a temporary personal Layer. A tweak
  * naming no node is refused at write time, and so is a proposal naming one.
  */

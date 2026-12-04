@@ -1,5 +1,5 @@
 /**
- * `abe log` and the shipping of session logs (ticket #49, ADR 0019): each session's files read
+ * `abe log` and the shipping of session logs (ADR 0019): each session's files read
  * where they are (core's `logSourcesOf`), redacted by core (`redactLog`, with the session's
  * `ABE_*` values) and written whole to the log store under `<repo>/<github-login>/<session>/`.
  * `serve` ships every running session every five minutes and once more when it ends; `abe log
@@ -32,7 +32,7 @@ import { type ReachCtx, sessionReach } from '../layer/reach';
 import { githubOf } from '../layer/settings';
 import { type Sessions } from '../session/sessions';
 
-/** An Improve retro chat's refusal: its log is no card session's (#87). */
+/** An Improve retro chat's refusal: its log is no card session's. */
 const NOT_A_CARD_SESSION = 'not-a-card-session';
 
 const NO_LOG_STORE = 'no-log-store';
@@ -46,7 +46,7 @@ export type LogShipperOptions = {
   /** The log store (`$ABE_LOG_STORE`); none: only local mode's sessions are shipped. */
   store: LogStore | undefined;
   /**
-   * Where a session of `repo` is shipped instead (local mode, #24: a folder on this Mac, never
+   * Where a session of `repo` is shipped instead (local mode: a folder on this Mac, never
    * the log store); none: `store`.
    */
   storeFor?: (repo: string) => LogStore | undefined;
@@ -155,7 +155,7 @@ export const startLogShipper = (o: LogShipperOptions): LogShipper => {
     const meta = (await o.sessions)?.metaOf(id);
 
     if (meta === undefined) return refused('no-session', `no session ${id}`);
-    // An Improve retro chat (#87) talks about logs already shipped: its own is not a card's log.
+    // An Improve retro chat talks about logs already shipped: its own is not a card's log.
     if (meta.card === null)
       return refused(NOT_A_CARD_SESSION, `session ${id} is an Improve retro chat: no card's log`);
     const card = meta.card;

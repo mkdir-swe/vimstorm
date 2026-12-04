@@ -1,5 +1,5 @@
 /**
- * `abe login az` where Microsoft Entra refuses a device-code sign-in from a box (#237): the real
+ * `abe login az` where Microsoft Entra refuses a device-code sign-in from a box: the real
  * `abe` and a detached `serve` with a fake `az` and a folder standing in for Secrets Manager. On a
  * box the refusal (`AADSTS530035`) is named in plain words with what to do; on the Mac `az`'s own
  * browser login runs in a folder of its own and is stored in the person's secret for their boxes,

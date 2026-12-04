@@ -1,5 +1,5 @@
 /**
- * Chat's transcript in `serve` (#113, slice t113b). `startTranscripts` on the real port
+ * Chat's transcript in `serve` (slice t113b). `startTranscripts` on the real port
  * (`transcriptFiles` with `sh` and `git` on this machine): t113a's real session lines appended to
  * a transcript file as Claude Code writes them, its real hook payloads, and a real git worktree
  * whose files a Bash-style write changes. Then the CLI seam: a launched session (the fake
@@ -402,7 +402,7 @@ describe('the transcript file followed, with the hooks before it', () => {
     }
   });
 
-  test("a message sent mid-turn under the turn's prompt id (#185): the first prompt kept, the message once, where the JSONL has it", async () => {
+  test("a message sent mid-turn under the turn's prompt id: the first prompt kept, the message once, where the JSONL has it", async () => {
     try {
       // As 103-9dbd's run had it (Claude Code 2.1.310): `/compact` and a message typed while the
       // first turn ran. The message's UserPromptSubmit came with the first turn's prompt_id; its
@@ -466,7 +466,7 @@ describe('the transcript file followed, with the hooks before it', () => {
     }
   });
 
-  test("a message sent mid-turn whose line keeps the turn's prompt id (#185): both kept, in the JSONL's order", async () => {
+  test("a message sent mid-turn whose line keeps the turn's prompt id: both kept, in the JSONL's order", async () => {
     try {
       const first = 'Fix the cart';
       const also = 'And the badge.';
@@ -499,7 +499,7 @@ describe('the transcript file followed, with the hooks before it', () => {
     }
   });
 
-  test('a mid-turn message whose line was read before its hook (#185): once', async () => {
+  test('a mid-turn message whose line was read before its hook: once', async () => {
     try {
       await t.hook(p.meta.id, 'UserPromptSubmit', {
         hook_event_name: 'UserPromptSubmit',
@@ -528,7 +528,7 @@ describe('the transcript file followed, with the hooks before it', () => {
     }
   });
 
-  test('a message typed mid-turn (#197): shown once, where Claude Code took it with the tool result, after a restart too', async () => {
+  test('a message typed mid-turn: shown once, where Claude Code took it with the tool result, after a restart too', async () => {
     try {
       // As Claude Code 2.1.310 had it in tmux: the message's UserPromptSubmit as it is typed (the
       // turn's prompt_id), its queued_command line once the running tool's result is in, under the
@@ -624,7 +624,7 @@ describe('the transcript file followed, with the hooks before it', () => {
     }
   });
 
-  test("after a restart a subagent's entries go where they happened, as they did before it (#185)", async () => {
+  test("after a restart a subagent's entries go where they happened, as they did before it", async () => {
     try {
       const dir = join(p.transcript.replace(/\.jsonl$/, ''), 'subagents');
       const sub = join(dir, 'agent-a1.jsonl');

@@ -1,5 +1,5 @@
 /**
- * A Layer's file opened and changed (#15 stories 24, 26–28, 36) on an in-process `serve`: the
+ * A Layer's file opened and changed on an in-process `serve`: the
  * readable side and problems (`workflow read`), Edit my copy (`copy`), Propose (a fake `gh` for
  * the repo's Git Data API), Change with AI and Retro on a file (the fake `claude -p`).
  */
