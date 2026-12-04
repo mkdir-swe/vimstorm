@@ -23,7 +23,7 @@ local M = {}
 ---@field autoSave FeelAutoSave
 
 ---@class FeelEditor
----@field vim boolean Vim mode (#131); off: always typing, arrows, the Feel's keymap, no modes (config/vimmode.lua)
+---@field vim boolean Vim mode; off: always typing, arrows, the Feel's keymap, no modes (config/vimmode.lua)
 
 ---@class FeelKey
 ---@field key string as keys.json writes it, "⌘Y"
@@ -37,7 +37,7 @@ local M = {}
 ---@field tabs FeelTabs
 ---@field files FeelFiles
 ---@field editor FeelEditor
----@field keys FeelKey[] your keys (#129, config/keys.lua)
+---@field keys FeelKey[] your keys (config/keys.lua)
 
 ---@return Feel
 local function defaults()
@@ -131,7 +131,7 @@ function M.auto_reveal() return current.tree.autoReveal end
 ---@return boolean
 function M.vim() return current.editor.vim end
 
--- Stock Vim's keys (#214): Vim mode on under any Feel but vimstorm (Feel vim's; webstorm / vscode with Vim
+-- Stock Vim's keys: Vim mode on under any Feel but vimstorm (Feel vim's; webstorm / vscode with Vim
 -- mode turned on too). VimStorm's own (k l ö ä, leader `,`) are Feel vimstorm's.
 ---@param f Feel?
 ---@return boolean

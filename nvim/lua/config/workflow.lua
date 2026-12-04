@@ -1,4 +1,4 @@
--- A Layer's workflow or skill file in the Editor (#19 stories 24, 26, 27, 28, 36): `abe workflow read` says what it
+-- A Layer's workflow or skill file in the Editor: `abe workflow read` says what it
 -- is (abe/packages/core/src/skills/workflow/edit.ts). Its readable side is the preview beside the source
 -- (config/markdown.lua, config/app/markdown.lua send `markdown` instead of the file's text; a workflow's `preview`
 -- too, which the app's workflow preview draws in its place, ADR 0033), its problems are

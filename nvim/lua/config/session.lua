@@ -203,7 +203,7 @@ local function restore_layout(l, ed)
     event = "restore", open = l.tree ~= false, width = l.tree_width, dirs = l.tree_dirs or {},
     focus = l.focus == "tree" and not away,
   })
-  -- the bottom tool window's height (sessions before #156: the Git / Abe tool window's rows)
+  -- the bottom tool window's height (older sessions: the Git / Abe tool window's rows)
   local legacy = l.git or l.abe
   if l.bottom then
     require("config.bottom").restore(l.bottom)

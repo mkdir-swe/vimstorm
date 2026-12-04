@@ -1,4 +1,4 @@
--- Feel vscode (#121): VS Code's macOS chords over the WebStorm keymap (config/webstorm.lua), each bound to the
+-- Feel vscode: VS Code's macOS chords over the WebStorm keymap (config/webstorm.lua), each bound to the
 -- VimStorm action that does it. Applied when `config.feel` turns vscode, taken off again (the WebStorm maps it
 -- covered put back exactly) under any other Feel. Vim mode stays on: only Cmd / Ctrl / Alt / F-key chords
 -- change. Which of them reach nvim from a native surface is Rust's (app/src/editor/input/keymap.rs `VSCODE`).
@@ -155,7 +155,7 @@ local function chords()
     { all, "<M-S-Up>", function() copy(-1) end, "Copy line up" },
     { all, "<M-S-Down>", function() copy(1) end, "Copy line down" },
     { all, { "<D-S-k>", "<D-K>" }, delete, "Delete line" },
-    -- multi-cursor (#123, config/multicursor.lua "VS Code"): ⌘D the word, then its next occurrence; ⌥click a caret
+    -- multi-cursor (config/multicursor.lua "VS Code"): ⌘D the word, then its next occurrence; ⌥click a caret
     { { "n", "x", "s" }, "<D-d>", mc("add_next"), "Add next occurrence" },
     { "i", "<D-d>", typing("add_next_typing"), "Add next occurrence" },
     -- (a quick second ⌥click on the same spot is a double click: the same)
@@ -177,7 +177,7 @@ local function chords()
     { "n", "<F2>", function() vim.lsp.buf.rename() end, "Rename" },
     { "i", "<F2>", insert_too(function() vim.lsp.buf.rename() end), "Rename" },
     { all, "<D-.>", context.code_actions, "Quick fix" },
-    -- VS Code's keys for what VimStorm does on a WebStorm key (#129; the menu bar shows them): that key's action
+    -- VS Code's keys for what VimStorm does on a WebStorm key (the menu bar shows them): that key's action
     { all, "<M-D-s>", as("<D-s>"), "Save all" },
     { all, "<M-D-r>", as("<C-D-S-o>"), "Reveal in Finder" },
     { all, "<M-D-f>", as("<D-r>"), "Replace" },
@@ -288,7 +288,7 @@ function M.key_label(label, key)
   return k ~= "" and k or nil
 end
 
--- The Activity bar's items (#131, app/src/shell/activity.rs): Explorer the Project tree shown / hidden (VS Code's
+-- The Activity bar's items (app/src/shell/activity.rs): Explorer the Project tree shown / hidden (VS Code's
 -- side bar), Search Find in Files (⌘⇧F's popup), Source Control the Git tool window (⌘⇧G)
 ---@param item "explorer"|"search"|"scm"
 function M.activity(item)

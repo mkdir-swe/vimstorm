@@ -1,4 +1,4 @@
--- VS Code's minimap (#122, `editor.minimap`): the app draws it at each code split's right (app/src/editor/minimap); this
+-- VS Code's minimap (`editor.minimap`): the app draws it at each code split's right (app/src/editor/minimap); this
 -- module only reports what to draw. The app asks for the lines a window's minimap shows (`want`, as its layout
 -- picks them from nvim's viewport) and gets them back as `lines`: one byte a column (at most VS Code's 120), " "
 -- blank, else "!" + i for colour palette[i] (0xRRGGBB), coloured as the editor's treesitter highlights colour

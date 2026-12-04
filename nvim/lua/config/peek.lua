@@ -68,11 +68,11 @@ local function show(s)
   local cur = vim.api.nvim_win_get_cursor(s.from)
   local wl = vim.api.nvim_win_call(s.from, vim.fn.winline)
   -- winheight / winwidth: the grid the app sized to its island (nvim_ui_try_resize_grid); nvim_win_get_* stay the
-  -- window's logical size, wider than the island while the Chat column takes its pixels (#216)
+  -- window's logical size, wider than the island while the Chat column takes its pixels
   local below = vim.fn.winheight(s.from) - wl
   local above = below < h + 2 and wl - 1 > below
   if above then h = math.max(math.min(h, wl - 3), 1) else h = math.max(math.min(h, below - 2), 1) end
-  -- kept inside its split (#211): the islands beside it (the Chat column) are drawn over a float that pokes out,
+  -- kept inside its split: the islands beside it (the Chat column) are drawn over a float that pokes out,
   -- and the native frame would stand over them; 2 left of the caret when it fits, else shifted left, narrowed
   -- to the split at most (a column each side for the frame)
   local fw = vim.fn.winwidth(s.from)

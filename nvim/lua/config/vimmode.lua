@@ -1,4 +1,4 @@
--- Vim mode off (#131, the Feel's `editor.vim` false: Feel webstorm / vscode): the editor is always typing, as in
+-- Vim mode off (the Feel's `editor.vim` false: Feel webstorm / vscode): the editor is always typing, as in
 -- WebStorm without IdeaVim or VS Code. A file you can edit is in Insert mode whenever it has the caret (back in
 -- it after anything that left it: a picker, a jump, a tab click, a search), Esc closes what is up (hover, the
 -- error popup, the search highlight) and stays typing, Shift+arrows and the mouse select (Select mode: typing
@@ -71,7 +71,7 @@ end
 local function later() vim.schedule(M.ensure) end
 
 -- Esc while typing: closes the hover / error popup and the search highlight, stays typing; with nothing up the
--- app hears it (a maximized split restores, #102), as Vim mode's Normal-mode Esc
+-- app hears it (a maximized split restores), as Vim mode's Normal-mode Esc
 local function esc()
   local ok, blink = pcall(require, "blink.cmp")
   if ok and blink.is_visible() then return blink.hide() end

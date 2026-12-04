@@ -3,7 +3,7 @@
 -- first start (network). Run by app/scripts/warmup.sh on a Mac and the workspace image's build
 -- (abe/images/base/vimstorm-warmup.lua). Only what is missing is installed, so a re-run retries what failed.
 -- Mason's packages go straight through its registry: mason-lspconfig's ensure_installed (plugins/lsp.lua's
--- path) does nothing while no UI is attached (#163).
+-- path) does nothing while no UI is attached.
 local M = {}
 
 ---@param msg string

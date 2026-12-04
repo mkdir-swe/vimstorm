@@ -1,4 +1,4 @@
--- The editor's key layers the Feel puts on (#131, #214), over VimStorm's own (config/keymaps.lua, config/webstorm.lua,
+-- The editor's key layers the Feel puts on, over VimStorm's own (config/keymaps.lua, config/webstorm.lua,
 -- config/app.lua; Feel vscode's chords are config/keymap_vscode.lua's):
 --   Vim mode off  editor.vim false (Feel webstorm / vscode): always typing (config/vimmode.lua)
 --   stock keys    Vim mode on under any Feel but vimstorm: Vim's own keys, no leader `,` (config/stockvim.lua)
@@ -40,7 +40,7 @@ local function apply(w)
 end
 
 -- lazy.nvim's change check warns "set vim.g.mapleader BEFORE loading lazy" when the leader is not the one it started
--- with (#229): a switch changes it on purpose (stock keys' `\`, your config's own, `,` back), so lazy is told it
+-- with: a switch changes it on purpose (stock keys' `\`, your config's own, `,` back), so lazy is told it
 local function tell_lazy()
   local ok, lazy = pcall(require, "lazy.core.config")
   if ok then lazy.mapleader, lazy.maplocalleader = vim.g.mapleader, vim.g.maplocalleader end

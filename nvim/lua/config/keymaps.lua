@@ -40,7 +40,7 @@ map("n", "<C-d>", "<C-d>zz")
 map("n", "<C-u>", "<C-u>zz")
 
 -- Esc clears search highlight and closes the hover / error popup (gh, ,e), like WebStorm; with
--- nothing to do the app hears it (a maximized split restores, #102)
+-- nothing to do the app hears it (a maximized split restores)
 map("n", "<Esc>", "<Cmd>lua require('config.editing').esc()<CR><Cmd>nohlsearch<CR><Esc>")
 
 -- Better find

@@ -40,7 +40,7 @@ function M.hide(id)
   bridge.notify("popups", { event = "balloon_hide", id = id ~= nil and tostring(id) or nil })
 end
 
--- Lines nothing can be done about, shown on every cloud workspace's attach (#320): no balloon
+-- Lines nothing can be done about, shown on every cloud workspace's attach: no balloon
 local QUIET = {
   "^%[Copilot%.lua%] Downloading Copilot server ",
   "^%[Copilot%.lua%] Copilot server %S+ ready",

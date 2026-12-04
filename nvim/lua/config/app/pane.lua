@@ -1,4 +1,4 @@
--- The bottom pane (2.1 #116; Rust side: app/src/shell/pane.rs, "PaneHost"). 3.5: Code's bottom panel is
+-- The bottom pane (Rust side: app/src/shell/pane.rs, "PaneHost"). 3.5: Code's bottom panel is
 -- Terminal · Git · Problems (app/src/shell/panel.rs): this window draws Problems; `show`, `panel` and
 -- `restore_panel` reach the three. Sessions, Boxes and Pipelines draw over ONE placeholder window in the bottom tool window (config/bottom.lua:
 -- shares the bottom with Git, one height, a third of the body by default), an empty scratch buffer (b:ws_tool,
@@ -7,10 +7,10 @@
 -- the PaneHost has the keyboard (focus.target() == "pane"). Hidden by default and not kept in the session.
 --
 -- Keys (config/webstorm.lua): Cmd+5 Sessions, Cmd+6 Boxes, Cmd+7 Pipelines: `toggle(tab)` shows the pane on that tab
--- with the keyboard; the same key while that tab has the keyboard hides it. Cmd+3 (3.0 #20): `toggle_last()`, the
+-- with the keyboard; the same key while that tab has the keyboard hides it. Cmd+3: `toggle_last()`, the
 -- last tool window shown (Git too, which has no key of its own), Sessions before any was. Esc gives the keys back.
 --
--- Feel vscode (#128): Problems first, VS Code's Problems panel (Cmd+Shift+M): the workspace's diagnostics by file,
+-- Feel vscode: Problems first, VS Code's Problems panel (Cmd+Shift+M): the workspace's diagnostics by file,
 -- sent while the pane is open on it and whenever they change; ⏎ / a click opens the file at the problem.
 --
 -- Lua -> Rust (`vimstorm.pane`): open {tab, enter} / hide / focus / blur / problems {files}.

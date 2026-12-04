@@ -1,5 +1,5 @@
 -- Empty editor (no file open, e.g. after closing the last tab): no line number / caret row / gutter; the app draws
--- Abe's face in the middle while config/app/layout.lua says the split is empty (#110: no key tips). It can't be edited:
+-- Abe's face in the middle while config/app/layout.lua says the split is empty (no key tips). It can't be edited:
 -- typing / pasting do nothing.
 local focus = require("config.focus")
 local M = {}

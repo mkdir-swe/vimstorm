@@ -254,7 +254,7 @@ local function live_carets(S)
 end
 
 -- Carets drawn at the anchors while typing (the plugin draws its cursors at their last Normal-mode spot); none
--- while its cursor highlight shows nothing (the app's colors: the app draws them from M.carets, #225)
+-- while its cursor highlight shows nothing (the app's colors: the app draws them from M.carets)
 local function draw(S)
   if not S.draws then return end
   api.nvim_buf_clear_namespace(S.buf, DRAW, 0, -1)
@@ -431,7 +431,7 @@ local function apply_change(S, old, new, c0, c1, keys, stopping)
   end
 end
 
--- fn's edits of buf told to the language servers as one change spanning them all (#225): nvim's change tracking
+-- fn's edits of buf told to the language servers as one change spanning them all: nvim's change tracking
 -- takes each nvim_buf_set_text on its own (copies the buffer's lines, diffs them, rearms a timer), ~25 µs per
 -- edit and client group, so 50 carets cost more than the rest of the keystroke. Plain fn() if its internals moved.
 local function one_lsp_change(buf, fn)
@@ -926,7 +926,7 @@ local function live_setup()
   })
 end
 
--- VS Code (Feel vscode, #123; config/keymap_vscode.lua maps the keys) ----------------------------------------
+-- VS Code (Feel vscode; config/keymap_vscode.lua maps the keys) ----------------------------------------------
 -- ⌘D with no selection selects the word at each caret (VS Code's word at a position: the caret in it or just
 -- after it); with one it adds a selection at the next occurrence after the newest one (wrapping; nothing once
 -- every occurrence is selected). Text ⌘D selected as a word matches whole words, case sensitive; text you

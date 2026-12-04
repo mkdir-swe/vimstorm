@@ -169,7 +169,7 @@ local function symbols(win, buf)
   if sym_cache.key == key then return sym_cache.value end
   local out = {}
   -- only with a parser already running for the buffer (highlighting): never parse a file just for this, nor look
-  -- for a parser a file without highlighting has none of (each look searches the runtimepath: #225)
+  -- for a parser a file without highlighting has none of (each look searches the runtimepath)
   local ok, parser = false, nil
   if vim.treesitter.highlighter.active[buf] then ok, parser = pcall(vim.treesitter.get_parser, buf, nil, { error = false }) end
   if ok and parser and parser:trees()[1] then
@@ -186,7 +186,7 @@ local function symbols(win, buf)
   return out
 end
 
--- Feel vscode's breadcrumbs under a split's tabs (#128, the app's tabs surface draws them): the file's folders
+-- Feel vscode's breadcrumbs under a split's tabs (the app's tabs surface draws them): the file's folders
 -- from the project down (no project name, as VS Code), its name, the declarations around that split's caret.
 -- nil for a split showing no file.
 ---@param win integer
@@ -210,7 +210,7 @@ end
 ---@field readonly boolean
 ---@field branch string git branch, "" outside a repo
 ---@field symbols {name: string, kind: string}[] declarations around the caret after the file, outermost first
----@field caret {file: string, line: integer, from?: integer, to?: integer}? the caret: its file relative to the project, its line, the selected lines (#119: Chat's implicit context)
+---@field caret {file: string, line: integer, from?: integer, to?: integer}? the caret: its file relative to the project, its line, the selected lines (Chat's implicit context)
 
 -- The caret as Chat's implicit context: the file relative to the project, the 1-based line, the selected lines
 -- while a Visual selection is up in that split

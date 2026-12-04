@@ -463,7 +463,7 @@ end
 
 --- Normal mode's Esc (keymaps.lua): closes a popup, clears the search highlight; with nothing of
 --- that, no count typed and a single caret (several carets have their own Esc), it tells the app,
---- whose maximized split restores then (#102: Esc restores only where it has nothing else to do).
+--- whose maximized split restores then (Esc restores only where it has nothing else to do).
 function M.esc()
   local searching = vim.v.hlsearch == 1 and vim.fn.getreg("/") ~= ""
   local closed = M.close_popup()

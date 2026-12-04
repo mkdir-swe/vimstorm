@@ -11,7 +11,7 @@ local M = {}
 ---@field win integer window handle
 ---@field kind "split"|"viewer"|"tool"|"other"
 ---@field empty boolean the empty editor (no file open)
----@field crumbs boolean? Feel vscode (#128): the app keeps the breadcrumbs strip under the split's tab bar
+---@field crumbs boolean? Feel vscode: the app keeps the breadcrumbs strip under the split's tab bar
 ---@field role? "git"|"terminal"|"pane"|"markdown" a native surface is drawn over it (its grid isn't): the Git tool
 ---  window's host window, the terminal's host window, a markdown preview (see M.role_provider)
 ---@field sync? integer sync group: windows presented together (diff / merge panes, git/scrollsync.lua)
@@ -144,7 +144,7 @@ end
 
 function M.setup()
   local group = vim.api.nvim_create_augroup("ws_app_layout_digits", { clear = true })
-  -- Feel vscode keeps a breadcrumbs strip under each split's tab bar (#128)
+  -- Feel vscode keeps a breadcrumbs strip under each split's tab bar
   require("config.feel").on_change(function(now, before)
     if now.feel ~= before.feel then later() end
   end)

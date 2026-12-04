@@ -1,4 +1,4 @@
--- Stock Vim's keys (#214, config/feel.lua `stock_keys`: Feel vim, and webstorm / vscode with Vim mode turned on):
+-- Stock Vim's keys (config/feel.lua `stock_keys`: Feel vim, and webstorm / vscode with Vim mode turned on):
 -- VimStorm's own Vim keys come off the editor (config/keymaps.lua's ideavimrc port: k l ö ä, h / j / the arrows
 -- turned off, s, the z register, Tab indents ...; Esc stays: it closes the app's hover / error popups) and so does
 -- every map on VimStorm's leader `,`, global or a buffer's (Snacks' ,f…, gitsigns' ,c…, ,v ...), and its caret keys

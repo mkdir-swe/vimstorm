@@ -5,10 +5,10 @@
 -- Keys typed right after `:` (`:w⏎` typed fast) are held (config/app/typeahead.lua, surface "toolbar") until
 -- Command mode has the keyboard, then typed into it (or into Neovim's command line).
 --
--- Lua -> Rust (`vimstorm.toolbar`): {event = "colon", key?, here}, then the typeahead answer. `here` (#346)
+-- Lua -> Rust (`vimstorm.toolbar`): {event = "colon", key?, here}, then the typeahead answer. `here`
 -- is where the keys are: Neovim's Ex command names (`Run in Neovim`), the file at the caret with its line and
 -- selection (`Ask about cart.ts:42`), and the caret's context menu items (what ⌘⏎ shows there), `:`'s rows.
--- Rust -> Lua: cmdline() (Neovim's own command line), ex(text) (Command mode's Run in Neovim, #346),
+-- Rust -> Lua: cmdline() (Neovim's own command line), ex(text) (Command mode's Run in Neovim),
 -- item(index) (one of those items chosen in `:`), workflows() (`:workflows`: the tree's abe/workflows).
 local M = {}
 
@@ -61,7 +61,7 @@ function M.open(key)
   require("config.app.bridge").notify("toolbar", { event = "colon", key = key == true or nil, here = here() })
 end
 
---- One of the context menu's items chosen in `:` (#346), by its index in the `here` last sent: run as
+--- One of the context menu's items chosen in `:`, by its index in the `here` last sent: run as
 --- the menu would run it (Visual mode left first, so its '< '> marks are set).
 ---@param index integer
 function M.item(index)
@@ -78,7 +78,7 @@ function M.cmdline()
   if #held > 0 then vim.api.nvim_feedkeys(vim.keycode(table.concat(held)), "n", false) end
 end
 
---- Command mode's `Run in Neovim` (#346): `text` on Neovim's own command line as if typed after its `:`
+--- Command mode's `Run in Neovim`: `text` on Neovim's own command line as if typed after its `:`
 --- (past the `:` map), then Enter: `w` saves, `%s/a/b/g` replaces, `42` goes to the line, a message as usual.
 ---@param text string
 function M.ex(text)

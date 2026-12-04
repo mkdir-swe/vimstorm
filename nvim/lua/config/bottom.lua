@@ -2,7 +2,7 @@
 -- (config/app/terminal.lua) like in WebStorm: opening one hides the others, all keep the same height.
 local M = {}
 
--- A bottom tool window opens at least this many rows tall (#156: one restored at 3 rows showed the Sessions and
+-- A bottom tool window opens at least this many rows tall (one restored at 3 rows showed the Sessions and
 -- Boxes tables' header and key line, no rows); its height is kept as a share of nvim's rows
 local MIN_ROWS = 8
 
@@ -31,7 +31,7 @@ end
 ---@return string?
 function M.last() return last end
 
--- Feel vscode's ⌘J (Toggle Panel, #128: the terminal too, as VS Code's panel holds it): the shown bottom tool
+-- Feel vscode's ⌘J (Toggle Panel: the terminal too, as VS Code's panel holds it): the shown bottom tool
 -- window hides, else the last one shown opens (Git the first time)
 function M.toggle()
   for name, p in pairs(tools) do

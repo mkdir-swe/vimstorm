@@ -22,7 +22,6 @@ export const ROOTS = [
   'app/src',
   'app/tests',
   'docs',
-  'nvim',
   'tests',
 ] as const;
 
@@ -32,7 +31,6 @@ export const UNSWEPT: readonly string[] = [
   'abe/packages/core/skills',
   'abe/scripts',
   'docs',
-  'nvim',
   'tests',
 ];
 

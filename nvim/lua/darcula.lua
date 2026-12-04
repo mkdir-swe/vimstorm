@@ -1,5 +1,5 @@
 -- Darcula Contrast palette (shared by colors/darcula-contrast.lua and plugin highlights). In the app a
--- look (config/app/look.lua, #108 S4) puts a theme's colours over these.
+-- look (config/app/look.lua) puts a theme's colours over these.
 return {
   bg = "#1e1f22",
   bg_alt = "#2b2d30", -- caret row, popups, docs

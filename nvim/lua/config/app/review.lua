@@ -314,7 +314,7 @@ function M.render_threads()
     local list = cards[side]
     local win, other = wins[side], wins[side == "LEFT" and "RIGHT" or "LEFT"]
     local buf, obuf = vim.api.nvim_win_get_buf(win), vim.api.nvim_win_get_buf(other)
-    -- winwidth: the grid the app drew the pane at (narrower with the Chat column, #213); nvim_win_get_width stays
+    -- winwidth: the grid the app drew the pane at (narrower with the Chat column); nvim_win_get_width stays
     -- the window's logical width
     local width = vim.fn.winwidth(win) - 10
     local changes = scrollsync.win_changes(win, other)

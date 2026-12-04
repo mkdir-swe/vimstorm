@@ -1,4 +1,4 @@
--- Your own Neovim config on top of VimStorm's (#214). Two overlays, each a Neovim config folder (init.lua or
+-- Your own Neovim config on top of VimStorm's. Two overlays, each a Neovim config folder (init.lua or
 -- init.vim, lua/, plugin/, after/, colors/ ...), loaded after VimStorm's config when the Feel says
 -- (config/feel_keys.lua):
 --   user      your own ~/.config/nvim ($XDG_CONFIG_HOME/nvim): Feel vim, over stock Vim keys
@@ -701,7 +701,7 @@ function pack_add(o, specs)
   end
 end
 
--- VimStorm's own nvim/ (#226): the app's config (its link's target) or another checkout of this repo, by the files
+-- VimStorm's own nvim/: the app's config (its link's target) or another checkout of this repo, by the files
 -- only VimStorm's config has. Loading it on top would run VimStorm's modules a second time (its keys, its surfaces'
 -- bridges), so it is never a config of yours.
 ---@param dir string

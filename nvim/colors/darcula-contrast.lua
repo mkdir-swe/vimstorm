@@ -400,7 +400,7 @@ local groups = {
   BlinkCmpSignatureHelpBorder = { link = "FloatBorder" },
 }
 
--- VS Code's capture mapping (#129: Dark Modern's look, config/app/look.lua `syntax`), from Dark+'s tokenColors and
+-- VS Code's capture mapping (Dark Modern's look, config/app/look.lua `syntax`), from Dark+'s tokenColors and
 -- semantic token rules: every function name, calls and methods too, is entity.name.function (the function colour,
 -- no italic for statics), every type name, primitives, classes, interfaces and constructors too, is
 -- entity.name.type / support.type.primitive (the type colour: Dark Modern's syntax-type-param, #4ec9b0)

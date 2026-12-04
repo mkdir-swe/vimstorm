@@ -131,7 +131,7 @@ function M.provider(priority, items)
   table.sort(providers, function(a, b) return a.priority > b.priority end)
 end
 
---- The context menu's items here (the first provider that has some), not opened: `:`'s rows (#346).
+--- The context menu's items here (the first provider that has some), not opened: `:`'s rows.
 ---@param visual? boolean
 ---@return MenuEntry[]?
 function M.items(visual)

@@ -1,4 +1,4 @@
--- Your keys (#129): your Layer's keys.json (`abe settings import` writes it, Keymap later), sent with the Feel as
+-- Your keys: your Layer's keys.json (`abe settings import` writes it, Keymap later), sent with the Feel as
 -- `keys` = { {key = "⌘Y", action = "goToFile", lhs = {"<D-y>"}, does = "<D-o>"}, ... }. Each key does what VimStorm's
 -- key for its action does (`does`: that key's map before any key of yours or the Feel vscode covered it), in Normal,
 -- Insert and Visual mode, over the Feel's keys. A new set takes the last one off first, the maps it covered put back

@@ -1,4 +1,4 @@
--- The Terminal tool window's Lua side (Rust: app/src/terminal "TerminalView"; 3.0 #20 / #17): ONE placeholder
+-- The Terminal tool window's Lua side (Rust: app/src/terminal "TerminalView"): ONE placeholder
 -- window in the bottom tool window (config/bottom.lua: shares the bottom with the pane and Git, one height, the
 -- session) showing an empty scratch buffer (b:ws_tool, filetype wsterminal). config/app/layout.lua reports it with
 -- role = "terminal" (role_provider below) and the native TerminalView is drawn over its island. Rust owns the

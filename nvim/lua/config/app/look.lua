@@ -1,7 +1,7 @@
--- The look (#108 S4): a theme's editor colours over darcula.lua's palette. Rust sends the look in
+-- The look: a theme's editor colours over darcula.lua's palette. Rust sends the look in
 -- force (`app/src/look/mod.rs` `tell_nvim`: when the bridge sends one, and to each project's nvim as it
 -- starts) as {dark, syntax, tokens = {<DS token> = "#rrggbb"}}; `syntax` is whose capture mapping the
--- colours follow ("darcula" or Dark Modern's "vscode", #129: colors/darcula-contrast.lua); the design system's tokens name the
+-- colours follow ("darcula" or Dark Modern's "vscode": colors/darcula-contrast.lua); the design system's tokens name the
 -- palette key each one is (`abe/packages/core/src/theme/theme-tokens.ts` usage notes). The colorscheme
 -- is applied again with the palette changed in place, so every group and every ColorScheme
 -- listener follows. A token a look lacks keeps darcula.lua's own colour.
