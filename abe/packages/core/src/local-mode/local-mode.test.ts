@@ -453,6 +453,19 @@ describe('held ports: every write recorded, none sent', () => {
     );
   });
 
+  test("Abe's own issue repo: its issues and comments go out, the checkout's held", async () => {
+    const calls: string[] = [];
+    const { store, held } = memoryStore();
+    const t = heldTracking(recorded(refusingTracking(), calls), store, 'Mkdir-SWE/vimstorm');
+    const abe = 'mkdir-swe/vimstorm' as Repo; // eslint-disable-line @typescript-eslint/consistent-type-assertions -- a fixed test name
+
+    await t.issueCreate({ repo: abe, title: 'Bug', body: 'b', labels: [] });
+    await t.issueComment({ repo: abe, number: 3 }, 'more');
+    await t.issueCreate({ repo: REPO, title: 'Spec', body: 'b', labels: [] });
+    expect(calls.filter((c) => WRITE_NAMES.has(c))).toEqual(['issueCreate', 'issueComment']);
+    expect(held.map((w) => w.kind)).toEqual(['issue-create']);
+  });
+
   test('a local pull request reads back, merged here', async () => {
     const { store } = memoryStore();
     const t = heldTracking(refusingTracking(), store);

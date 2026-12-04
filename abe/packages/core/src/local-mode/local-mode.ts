@@ -374,12 +374,17 @@ const gone = (what: string, number: number) => ({
 
 const onGithub = (repo: string) => `${repo} on GitHub`;
 
+/** `repo` is Abe's own issue repo, whose issues local mode sends. */
+const isSent = (sent: string | undefined, repo: string) =>
+  sent?.toLowerCase() === repo.toLowerCase();
+
 /**
  * GitHub held (local mode): reads pass through, except local issues and pull requests, answered
  * from the records; every write is recorded and answered as if it had happened. `prFind` answers
- * only a local pull request, so the pr stage never updates one on GitHub.
+ * only a local pull request, so the pr stage never updates one on GitHub. Abe's own issue repo
+ * (`sent`, `improve.issueRepo`) is not the checkout's tracker: its issues and their comments go out.
  */
-export const heldTracking = (inner: Tracking, hold: HeldStore): Tracking => ({
+export const heldTracking = (inner: Tracking, hold: HeldStore, sent?: string): Tracking => ({
   ...inner,
   issueShow: async (ref) => {
     if (!isLocalNumber(ref.number)) return inner.issueShow(ref);
@@ -388,6 +393,7 @@ export const heldTracking = (inner: Tracking, hold: HeldStore): Tracking => ({
     return i === undefined ? gone('issue', ref.number) : { ok: true, data: localIssueData(i) };
   },
   issueCreate: async (input) => {
+    if (isSent(sent, input.repo)) return inner.issueCreate(input);
     const i = await hold.issueCreate({
       repo: input.repo,
       title: input.title,
@@ -406,6 +412,7 @@ export const heldTracking = (inner: Tracking, hold: HeldStore): Tracking => ({
     return { ok: true, data: localIssueData(i) };
   },
   issueComment: async (ref, body) => {
+    if (isSent(sent, ref.repo) && !isLocalNumber(ref.number)) return inner.issueComment(ref, body);
     const w = await hold.record({
       kind: 'issue-comment',
       what: `comment on ${isLocalNumber(ref.number) ? localName(ref.number) : `#${ref.number}`}`,

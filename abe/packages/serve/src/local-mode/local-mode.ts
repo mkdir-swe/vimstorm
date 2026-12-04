@@ -454,7 +454,18 @@ export const openLocalMode = (o: LocalModeOptions): LocalMode => {
     at,
     boardHeldAt,
     localNumbers,
-    tracking: (inner, dir) => held(inner, dir, heldTracking),
+    // Abe's own issue repo is not the checkout's tracker: its issues go out
+    tracking: (inner, dir) =>
+      held(inner, dir, (p, h) =>
+        heldTracking(
+          p,
+          h,
+          dir === undefined
+            ? undefined
+            : (o.settings?.at(dir).values['improve.issueRepo'] ??
+                SETTINGS['improve.issueRepo'].default),
+        ),
+      ),
     board: (inner, dir) => held(inner, dir, heldBoard, boardHeldAt),
     heldCardAt: (id) => records.heldCards.find((c) => c.card.id === id)?.checkout,
     git: (inner, dir) => held(inner, dir, heldGit),

@@ -466,7 +466,7 @@ The person's own computer, where VimStorm and the local `abe serve` run, as oppo
 _Avoid_: this Mac, your Mac (macOS only where it is macOS's: Keychain, the Dock, Homebrew)
 
 **Local mode**:
-Your setting per checkout (yours alone): Abe reads the board and GitHub as usual but holds every write on this machine, and agents run here only. Its board is read-only. Turning it off sends nothing held.
+Your setting per checkout (yours alone): Abe reads the board and GitHub as usual but holds every write on this machine, and agents run here only. Issues to Abe's own repo (`improve.issueRepo`) still go to GitHub. Its board is read-only. Turning it off sends nothing held.
 _Avoid_: dry run, offline mode, sandbox (that is Claude Code's)
 
 **Read-only board**:

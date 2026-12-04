@@ -26,6 +26,7 @@ import {
   CardShowData,
   FactoryRunData,
   FactoryStatusData,
+  IssueData,
   LOCAL_MODE_ENV,
   LocalModeView,
   LocalPrData,
@@ -48,6 +49,7 @@ import {
   fakeClaude,
   type FakeClaude,
   fakeGh,
+  ghIssue,
   type FakeGh,
   heldEvents,
   scenario,
@@ -618,5 +620,48 @@ describe('local mode', () => {
       'boardReadOnly',
     );
     expect(sent()).toEqual([]);
+  });
+
+  test("Abe's own issue repo (improve.issueRepo): its issues go to GitHub, the repo's are held", async () => {
+    await s.requestIn(repo, 'local', 'on', '--json');
+    const abe = 'mkdir-swe/vimstorm';
+
+    gh.answer([
+      ['issues/41/sub_issues', { json: [] }],
+      [
+        'issues/41/parent',
+        {
+          stdout: '{"message":"No parent issue found"}',
+          stderr: 'gh: No parent issue found (HTTP 404)',
+          exit: 1,
+        },
+      ],
+      [`repos/${abe}/issues`, { json: ghIssue(abe, 41) }],
+    ]);
+    writeFileSync(join(root, 'issue.md'), 'b\n');
+    const file = (to: string) =>
+      s.requestIn(
+        repo,
+        'issue',
+        'create',
+        '--repo',
+        to,
+        '--title',
+        'Held in local mode',
+        '--body-file',
+        join(root, 'issue.md'),
+        '--json',
+      );
+    const filed = doc(IssueData, await file(abe));
+    const kept = doc(IssueData, await file(REPO));
+
+    expect([
+      filed.ok && filed.data.url,
+      kept.ok && kept.data.url.startsWith(`local:${REPO}#L`),
+    ]).toEqual([`https://github.com/${abe}/issues/41`, true]);
+    // the issue made on Abe's repo, read back: nothing of the checkout's own repo
+    expect(sent().filter((c) => c.argv.join(' ').includes(REPO))).toEqual([]);
+    expect(sent()[0]?.argv).toEqual(['api', '-X', 'POST', `repos/${abe}/issues`, '--input', '-']);
+    await s.requestIn(repo, 'local', 'off', '--json');
   });
 });
