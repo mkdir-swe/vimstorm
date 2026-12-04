@@ -40,7 +40,7 @@ local state = nil ---@type GitMergeState?
 -- The sides' shares the last merge window was left at (a divider dragged; this Neovim session)
 local last_shares = nil ---@type number[]?
 
-local SAVED = { "statuscolumn", "number", "signcolumn", "foldcolumn", "fillchars", "winhighlight", "winbar", "foldenable", "foldmethod", "foldtext", "foldlevel", "cursorline", "scrollbind", "cursorbind" }
+local SAVED = diff.SAVED -- the code window options the merge window changes
 
 local function split(text)
   return vim.split((text or ""):gsub("\n$", ""), "\n", { plain = true })
@@ -584,13 +584,14 @@ function M.open(file)
   scrollsync.add(s.sync)
   for name, w in pairs(s.wins) do
     vim.api.nvim_win_call(w, function() vim.cmd("diffthis") end)
-    local wo = vim.wo[w]
-    wo.number, wo.signcolumn, wo.foldcolumn, wo.cursorline = false, "no", "0", false
-    wo.scrollbind, wo.cursorbind = false, false -- git/scrollsync.lua scrolls the sides together
-    -- whole file shown; zM / the menu folds unchanged code to a wavy line
-    wo.foldenable, wo.foldlevel, wo.foldtext = false, 0, "v:lua.require'git.diff'.foldtext()"
-    wo.fillchars = diff.FILL
-    wo.winhighlight = WINHL
+    diff.set_local(w, {
+      number = false, signcolumn = "no", foldcolumn = "0", cursorline = false,
+      scrollbind = false, cursorbind = false, -- git/scrollsync.lua scrolls the sides together
+      -- whole file shown; zM / the menu folds unchanged code to a wavy line
+      foldenable = false, foldlevel = 0, foldtext = "v:lua.require'git.diff'.foldtext()",
+      fillchars = diff.FILL,
+      winhighlight = WINHL,
+    })
     vim.keymap.set("n", "<M-CR>", M.menu, { buffer = bufs[name], desc = "Resolve conflict" })
     -- Cmd+S saves the result also when it has no edits (conflicts only marked resolved): `wall` skips an
     -- unmodified buffer
@@ -607,7 +608,7 @@ function M.open(file)
   gutter.attach(yours_win, { only_hl = "GitDiffInsertedNr", conflict = conflict("yours") })
   gutter.attach(code, { only_hl = "GitDiffInsertedNr", conflict = conflict("result") })
   gutter.attach(theirs_win, { only_hl = "GitDiffInsertedNr", conflict = conflict("theirs") })
-  for _, w in ipairs({ yours_win, code, theirs_win }) do vim.wo[w].winbar = "" end -- native headers
+  for _, w in ipairs({ yours_win, code, theirs_win }) do diff.set_local(w, { winbar = "" }) end -- native headers
   vim.api.nvim_set_current_win(code)
   paint()
   local first = s.conflicts[1]
@@ -642,7 +643,7 @@ function M.close(force)
     gutter.detach(code)
     gutter.detach(s.wins.yours)
     gutter.detach(s.wins.theirs)
-    for o, v in pairs(s.saved_wo) do vim.wo[code][o] = v end
+    diff.set_local(code, s.saved_wo)
     if vim.api.nvim_buf_is_valid(s.prev_buf) then
       vim.api.nvim_win_set_buf(code, s.prev_buf)
     else

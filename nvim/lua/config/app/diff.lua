@@ -321,7 +321,7 @@ function M.changed()
     if cells[w] ~= n then
       cells[w] = n
       -- nvim keeps a statuscolumn's width until the option is set again (or the line count's digits change)
-      if vim.wo[w].statuscolumn == M.COLUMN then vim.wo[w].statuscolumn = M.COLUMN end
+      if vim.wo[w].statuscolumn == M.COLUMN then vim.wo[w][0].statuscolumn = M.COLUMN end
     end
   end
   pcall(function() require("config.app.layout").sync() end)
@@ -391,7 +391,7 @@ function M.action(g, name, ...)
     collapse = function()
       local collapsed = view_state(s)
       for _, w in ipairs(s.sync or {}) do
-        if valid(w) then vim.wo[w].foldenable, vim.wo[w].foldlevel = not collapsed, 0 end
+        if valid(w) then vim.wo[w][0].foldenable, vim.wo[w][0].foldlevel = not collapsed, 0 end
       end
     end,
     sync_scroll = function()

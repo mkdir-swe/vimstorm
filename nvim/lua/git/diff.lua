@@ -39,7 +39,34 @@ local NEW_HL = "Folded:GitDiffFolded,DiffAdd:GitDiffInserted,DiffDelete:GitDiffF
 -- blank pane separator, so no junctions on it either
 local FILL = "diff: ,eob: ,vert: ,fold: ,horiz:▁,horizdown: ,horizup:▁,vertleft: ,vertright: ,verthoriz:▁"
 local SAVED = { "statuscolumn", "number", "signcolumn", "foldcolumn", "fillchars", "winhighlight", "winbar", "foldenable", "foldmethod", "foldtext", "foldlevel", "cursorline", "scrollbind", "cursorbind" }
-M.OLD_HL, M.NEW_HL, M.FILL = OLD_HL, NEW_HL, FILL
+M.OLD_HL, M.NEW_HL, M.FILL, M.SAVED = OLD_HL, NEW_HL, FILL, SAVED
+
+-- A pane's look, for the buffer it shows only (`:setlocal`). `vim.wo[w].x = v` is `:set`: it also becomes the
+-- window's default for every file it shows later (a diff closed over the empty editor left files without line numbers)
+---@param w integer
+---@param opts table<string, any>
+function M.set_local(w, opts)
+  for o, v in pairs(opts) do vim.wo[w][0][o] = v end
+end
+
+-- The window's defaults back for the buffer it shows (`:setlocal o<`)
+---@param w integer
+function M.reset_local(w)
+  vim.api.nvim_win_call(w, function()
+    vim.cmd("setlocal " .. table.concat(vim.tbl_map(function(o) return o .. "<" end, SAVED), " "))
+  end)
+end
+
+-- The code window's own look back before it shows something else (the next file, the diff closing): the one from
+-- before the diff on the buffer it showed then, else the window's defaults
+---@param s GitDiffState
+local function unstyle(s)
+  if vim.api.nvim_win_get_buf(s.new_win) == s.prev_buf then
+    M.set_local(s.new_win, s.saved_wo)
+  else
+    M.reset_local(s.new_win)
+  end
+end
 
 -- The app's description of the viewer (toolbar, headers, gutters) is out of date
 local function changed() require("config.app.diff").changed() end
@@ -305,11 +332,13 @@ local function show()
   -- bufhidden=wipe drop it in between
   local hidden = {}
   for _, b in ipairs({ old_buf, new_buf }) do hidden[b] = vim.bo[b].bufhidden; vim.bo[b].bufhidden = "hide" end
+  -- a real file leaving (the next of Local Changes' files) keeps its own look for when it is shown again
+  unstyle(s)
   vim.api.nvim_win_set_buf(s.old_win, old_buf)
   -- no winbar (native headers), right away: a buffer brings back its own window options
-  vim.wo[s.old_win].winbar = ""
+  vim.wo[s.old_win][0].winbar = ""
   vim.api.nvim_win_set_buf(s.new_win, new_buf)
-  vim.wo[s.new_win].winbar = ""
+  vim.wo[s.new_win][0].winbar = ""
   for b, v in pairs(hidden) do vim.bo[b].bufhidden = v end
   local keep = { [old_buf] = true, [new_buf] = true }
   unmap_all(s, keep)
@@ -319,15 +348,15 @@ local function show()
   end
   for _, w in ipairs({ s.old_win, s.new_win }) do
     vim.api.nvim_win_call(w, function() vim.cmd("diffthis") end)
-    local wo = vim.wo[w]
-    wo.number, wo.signcolumn, wo.foldcolumn, wo.cursorline = false, "no", "0", false
-    wo.scrollbind, wo.cursorbind = false, false -- git/scrollsync.lua scrolls the panes together
-    -- whole file shown; zM / the menu folds unchanged code to a wavy line
-    wo.foldenable, wo.foldlevel, wo.foldtext = false, 0, "v:lua.require'git.diff'.foldtext()"
-    wo.fillchars = FILL
+    M.set_local(w, {
+      number = false, signcolumn = "no", foldcolumn = "0", cursorline = false,
+      scrollbind = false, cursorbind = false, -- git/scrollsync.lua scrolls the panes together
+      -- whole file shown; zM / the menu folds unchanged code to a wavy line
+      foldenable = false, foldlevel = 0, foldtext = "v:lua.require'git.diff'.foldtext()",
+      fillchars = FILL,
+      winhighlight = w == s.old_win and OLD_HL or NEW_HL,
+    })
   end
-  vim.wo[s.old_win].winhighlight = OLD_HL
-  vim.wo[s.new_win].winhighlight = NEW_HL
   gutter.attach(s.old_win, { only_hl = "GitDiffDeletedNr" })
   gutter.attach(s.new_win, { only_hl = "GitDiffInsertedNr" })
   s.count = differences(s)
@@ -422,7 +451,7 @@ local function restore(s)
   scrollsync.remove(s.sync)
   gutter.detach(s.new_win)
   gutter.detach(s.old_win)
-  for o, v in pairs(s.saved_wo) do vim.wo[s.new_win][o] = v end
+  require("config.gutter").sync_all()
 end
 
 -- Cmd+R: put the old text back for the change under the cursor
@@ -489,6 +518,7 @@ function M.close()
   if vim.api.nvim_win_is_valid(s.old_win) then vim.api.nvim_win_close(s.old_win, true) end
   if width then vim.api.nvim_win_set_width(s.new_win, width) end
   if vim.api.nvim_win_is_valid(s.new_win) then
+    unstyle(s)
     restore(s)
     -- back to the file shown before the diff
     if vim.api.nvim_buf_is_valid(s.prev_buf) then
@@ -547,8 +577,8 @@ function M.menu_items(win)
     { "Whitespace: " .. M.ignore_mode() .. "…", function() M.choose(IGNORE, M.ignore_mode(), M.set_ignore) end },
     { M.highlight_mode() .. "…", function() M.choose(HIGHLIGHT, M.highlight_mode(), M.set_highlight) end },
     vim.wo[win].foldenable
-      and { "Show Whole File", function() for _, w in ipairs(s.sync) do vim.wo[w].foldenable = false end end, key = "zR" }
-      or { "Collapse Unchanged", function() for _, w in ipairs(s.sync) do vim.wo[w].foldenable, vim.wo[w].foldlevel = true, 0 end end, key = "zM" },
+      and { "Show Whole File", function() for _, w in ipairs(s.sync) do M.set_local(w, { foldenable = false }) end end, key = "zR" }
+      or { "Collapse Unchanged", function() for _, w in ipairs(s.sync) do M.set_local(w, { foldenable = true, foldlevel = 0 }) end end, key = "zM" },
     "-",
     { "Copy", function() vim.api.nvim_feedkeys(vim.keycode('"+yy'), "n", false) end, key = "⌘C" },
     { "Close", M.close, key = ",w" },
@@ -559,6 +589,10 @@ menu.provider(20, function(win) return M.menu_items(win) end)
 -- Leave diff mode when the code window switches to another file or a diff window closes
 vim.api.nvim_create_autocmd("BufWinEnter", {
   callback = function()
+    -- a file that left the code window while the diff showed it (another one opened over the diff): Neovim gives it
+    -- back the pane's look it kept for that window; the window's defaults instead
+    local win = vim.api.nvim_get_current_win()
+    if not gutter.wins[win] and vim.wo[win].statuscolumn == require("config.app.diff").COLUMN then M.reset_local(win) end
     vim.schedule(function()
       local s = state
       if not s or not vim.api.nvim_win_is_valid(s.new_win) then return end

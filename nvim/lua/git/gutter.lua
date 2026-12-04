@@ -63,7 +63,7 @@ end
 function M.attach(win, opts)
   M.wins[win] = opts
   -- cells the app's native gutter / scrollbar marks paint over, the line number coded in the first one
-  vim.wo[win].statuscolumn = require("config.app.diff").COLUMN
+  vim.wo[win][0].statuscolumn = require("config.app.diff").COLUMN -- this buffer only (git/diff.lua set_local)
   M.update(win)
 end
 

@@ -1313,6 +1313,107 @@ fn the_diff_takes_over_one_split() {
     no_errors(&v);
 }
 
+/// Opens `path` the way the tree does (a click on its row).
+fn open_from_tree(v: &mut View, path: &str) {
+    v.lua(&format!(
+        "require('config.app.tree').open_files({{ vim.fn.fnamemodify('{path}', ':p') }}) return true"
+    ));
+}
+
+fn close_viewer(v: &mut View) {
+    v.focus_code();
+    v.keystrokes(", w");
+    v.wait_until("viewer closed", |v| viewer(v).is_none());
+}
+
+/// After the viewer a file in its split has line numbers and the change bars' column, also when
+/// the viewer opened over the empty editor (its look then has none) or showed that file itself.
+/// Rows: (what happened in the split, repo, files at start, steps, the file opened after).
+#[test]
+fn files_after_the_viewer_have_line_numbers() {
+    type Steps = fn(&mut View);
+    let rows: [(&str, &str, &[&str], Steps, &str); 5] = [
+        (
+            "a commit diff over the empty editor, closed",
+            "grepo",
+            &[],
+            |v| {
+                v.lua("local f = { path = 'diff.ts', status = 'M' } require('git.diff').open({ f }, f, { old = 'HEAD~1', new = 'HEAD' }) return true");
+                wait_viewer(v, "commit diff", |x| x.panes[1].title.hash.is_some());
+                close_viewer(v);
+            },
+            "src/a.ts",
+        ),
+        (
+            "a file opened from the tree over a diff on the empty editor",
+            "grepo",
+            &[],
+            |v| {
+                open_from_changes(v, "diff.ts");
+                wait_viewer(v, "3 differences", |x| x.toolbar.differences == Some(3));
+            },
+            "src/a.ts",
+        ),
+        (
+            "a file opened from the tree over a diff of a file in Local Changes",
+            "grepo",
+            &["blame.ts"],
+            |v| {
+                open_from_changes(v, "diff.ts");
+                wait_viewer(v, "3 differences", |x| x.toolbar.differences == Some(3));
+                open_from_tree(v, "src/a.ts");
+                v.wait_until("diff closed", |v| viewer(v).is_none());
+            },
+            "diff.ts",
+        ),
+        (
+            "the file's diff, then Local Changes' next file, closed",
+            "grepo",
+            &["blame.ts"],
+            |v| {
+                open_from_changes(v, "src/a.ts");
+                wait_viewer(v, "src/a.ts diff", |x| x.toolbar.differences == Some(1));
+                v.lua("require('git.diff').cycle(1) return true");
+                wait_viewer(v, "diff.ts diff", |x| x.toolbar.differences == Some(3));
+                close_viewer(v);
+            },
+            "src/a.ts",
+        ),
+        (
+            "a merge over the empty editor, closed",
+            "mrepo",
+            &[],
+            |v| {
+                open_merge(v);
+                close_viewer(v);
+            },
+            "conflict.ts",
+        ),
+    ];
+    for (label, repo, files, steps, file) in rows {
+        let (mut v, _fx) = start(repo, files);
+        v.settle();
+        steps(&mut v);
+        open_from_tree(&mut v, file);
+        let name = file.rsplit('/').next().unwrap();
+        let look = |v: &View| {
+            lua_str(
+                v,
+                "local w = require('config.focus').split_win() \
+                 return table.concat({ vim.fn.fnamemodify(vim.api.nvim_buf_get_name(vim.api.nvim_win_get_buf(w)), ':t'), \
+                 tostring(vim.wo[w].number), vim.wo[w].signcolumn, \
+                 tostring(vim.wo[w].statuscolumn == require('config.gutter').COLUMN) }, ' ')",
+            )
+        };
+        v.wait_until(&format!("{label}: {name} in the split"), |v| {
+            viewer(v).is_none() && look(v).starts_with(&format!("{name} "))
+        });
+        v.settle();
+        assert_eq!(look(&v), format!("{name} true yes true"), "{label}");
+        no_errors(&v);
+    }
+}
+
 /// Local Changes' own rollback and commit of the open diff's file: the diff follows (0
 /// differences; after the commit its old side is the new HEAD).
 #[test]
