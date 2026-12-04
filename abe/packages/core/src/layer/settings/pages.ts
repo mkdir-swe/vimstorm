@@ -921,6 +921,12 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
       rows: [
         set('improve.suggest', 'Suggest by itself', 'checkbox', { help: 'at most once a day' }),
         set('improve.issueRepo', 'VimStorm issues go to', 'text'),
+        set('improve.issueLogin', 'Filed as', 'combo', {
+          known: 'gh-accounts',
+          free: true,
+          none: "this repo's GitHub account",
+          help: "VimStorm issues go as this gh login, without switching gh · this repo's when empty",
+        }),
       ],
     },
     {

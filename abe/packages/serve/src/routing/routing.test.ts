@@ -104,7 +104,7 @@ beforeAll(() => {
   write('a-wt/7/.git', `gitdir: ${join(root, 'a', '.git', 'worktrees', '7')}\n`);
   write(
     'mine/settings.yaml',
-    `localMode: [${['held', 'a', 'b'].map((d) => join(root, d)).join(', ')}]\nboardReadOnly: [${join(root, 'readonly')}]\n`,
+    `localMode: [${['held', 'a', 'b'].map((d) => join(root, d)).join(', ')}]\nboardReadOnly: [${join(root, 'readonly')}]\nimprove.issueLogin: abe-me\n`,
   );
   // card 9's run is in the checkout in local mode; two checkouts (one board) each run card 7
   runs = [
@@ -164,6 +164,8 @@ const fate = (r: { ok: boolean; error?: { code: string; message: string } }) => 
 
 type Fates = {
   issue: string;
+  /** A comment on Abe's own issue repo (`improve.issueRepo`). */
+  abeIssue: string;
   card: string;
   push: string;
   pipeline: string;
@@ -181,43 +183,43 @@ describe('which writes are held, per checkout and Local mode', () => {
       'a checkout in no local mode: all go out, as gh',
       'plain',
       4,
-      { issue: 'as gh', card: 'sent', ...ALL_SENT, aws: 'own' },
+      { issue: 'as gh', abeIssue: 'as abe-me', card: 'sent', ...ALL_SENT, aws: 'own' },
     ],
     [
       'a checkout in local mode: all held',
       'held',
       4,
-      { issue: 'held', card: 'held', ...ALL_HELD, aws: 'own' },
+      { issue: 'held', abeIssue: 'as abe-me', card: 'held', ...ALL_HELD, aws: 'own' },
     ],
     [
       "a card's worktree beside it: its checkout's, held",
       'held-wt/7',
       4,
-      { issue: 'held', card: 'held', ...ALL_HELD, aws: 'own' },
+      { issue: 'held', abeIssue: 'as abe-me', card: 'held', ...ALL_HELD, aws: 'own' },
     ],
     [
       'a read-only board alone: the board held, the rest out',
       'readonly',
       4,
-      { issue: 'as gh', card: 'held', ...ALL_SENT, aws: 'own' },
+      { issue: 'as gh', abeIssue: 'as abe-me', card: 'held', ...ALL_SENT, aws: 'own' },
     ],
     [
       "a card whose run is in local mode, typed outside any checkout: its card's board held",
       'elsewhere',
       9,
-      { issue: 'as gh', card: 'held', ...ALL_SENT, aws: 'own' },
+      { issue: 'as gh', abeIssue: 'as abe-me', card: 'held', ...ALL_SENT, aws: 'own' },
     ],
     [
       'your gh login and box profile there: out as them',
       'mine-gh',
       4,
-      { issue: 'as me-work', card: 'sent', ...ALL_SENT, aws: 'shop' },
+      { issue: 'as me-work', abeIssue: 'as abe-me', card: 'sent', ...ALL_SENT, aws: 'shop' },
     ],
     [
       'inside a workspace (no checkout): out as serve',
       undefined,
       4,
-      { issue: 'as gh', card: 'sent', ...ALL_SENT, aws: 'own' },
+      { issue: 'as gh', abeIssue: 'as abe-me', card: 'sent', ...ALL_SENT, aws: 'own' },
     ],
   ])('%s', async (_, here, card, want) => {
     const ports = routing.at({
@@ -230,6 +232,10 @@ describe('which writes are held, per checkout and Local mode', () => {
     const writes = (n: number, then: () => number) => (then() > n ? 'sent' : 'held');
     const issue = await ports.tracking.issueComment(
       { repo: Repo.parse('acme/shop'), number: 3 },
+      'hi',
+    );
+    const abeIssue = await ports.tracking.issueComment(
+      { repo: Repo.parse('mkdir-swe/vimstorm'), number: 3 },
       'hi',
     );
     const comment = await ports.board.comment(BOARD, card, 'hi');
@@ -271,6 +277,7 @@ describe('which writes are held, per checkout and Local mode', () => {
     });
     expect({
       issue: fate(issue),
+      abeIssue: fate(abeIssue),
       card: fate(comment),
       push,
       pipeline,

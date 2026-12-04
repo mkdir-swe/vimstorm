@@ -39,6 +39,22 @@ export type AwsAs = {
   cloud?: ProfileBoxes;
 };
 
+/**
+ * `tracking` with Abe's own issue repo's issues (shown, filed, commented on) going as `as`, the
+ * `improve.issueLogin` gh login: the checkout's login may not reach that repo (a company's
+ * managed account).
+ */
+const abeIssuesAs = (tracking: Tracking, repo: string, as: Tracking): Tracking => {
+  const by = (r: string) => (r.toLowerCase() === repo.toLowerCase() ? as : tracking);
+
+  return {
+    ...tracking,
+    issueShow: (ref) => by(ref.repo).issueShow(ref),
+    issueCreate: (input) => by(input.repo).issueCreate(input),
+    issueComment: (ref, body) => by(ref.repo).issueComment(ref, body),
+  };
+};
+
 /** serve's own ports and how it reaches them as you elsewhere. */
 export type RoutingOptions = {
   settings: SettingsService | undefined;
@@ -187,10 +203,25 @@ export const openRouting = (o: RoutingOptions): Routing => {
 
     return account === null ? undefined : o.githubAs?.(account);
   };
-  const trackingFor = (card: string | undefined, dir?: string): Tracking =>
-    card !== undefined && o.trackingOf !== undefined
-      ? o.trackingOf(card)
-      : (githubAt(dir)?.tracking ?? o.tracking);
+  /** Abe's own issue repo and the gh login its issues go as (`improve.issueLogin`), if set. */
+  const abeIssuesAt = (dir: string | undefined): { repo: string; as: Tracking } | undefined => {
+    const values = settings?.at(dir ?? '/').values;
+    const login = values?.['improve.issueLogin'] ?? null;
+    const as = login === null ? undefined : o.githubAs?.(login).tracking;
+
+    return as === undefined || values === undefined
+      ? undefined
+      : { repo: values['improve.issueRepo'], as };
+  };
+  const trackingFor = (card: string | undefined, dir?: string): Tracking => {
+    const tracking =
+      card !== undefined && o.trackingOf !== undefined
+        ? o.trackingOf(card)
+        : (githubAt(dir)?.tracking ?? o.tracking);
+    const abe = abeIssuesAt(dir);
+
+    return abe === undefined ? tracking : abeIssuesAs(tracking, abe.repo, abe.as);
+  };
   const gitOf = o.gitOf;
   /** A folder's checkout (a card worktree's: the one it was added from); no repo: as named. */
   const checkoutOf = (dir: string) => mainCheckout(dir) ?? dir;

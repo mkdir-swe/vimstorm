@@ -258,6 +258,8 @@ const SHAPE = {
   'move.leave': names,
   'improve.suggest': z.boolean(),
   'improve.issueRepo': z.string().regex(/^[\w.-]+\/[\w.-]+$/, 'an <owner/repo> on GitHub'),
+  // The gh login Abe's own issues go as (its token from gh's keyring, never switched).
+  'improve.issueLogin': GithubLogin.nullable(),
   // The gate's answers for every run of the repo (beside the install's on this Mac).
   'gate.testHosts': z.array(z.string().trim().toLowerCase().min(1)),
   'gate.readOnlyHosts': z.array(z.string().trim().toLowerCase().min(1)),
@@ -806,6 +808,14 @@ export const SETTINGS: { readonly [K in SettingKey]: SettingDef<Settings[K]> } =
     summary: "where a wish that needs VimStorm's code is filed as an issue (<owner/repo>)",
     schema: SHAPE['improve.issueRepo'],
     default: 'mkdir-swe/vimstorm',
+    add: replace,
+    places: MACHINE,
+  },
+  'improve.issueLogin': {
+    summary:
+      "the gh login Abe's own issues (improve.issueRepo) are read, filed and commented on as (gh auth token --user, never gh auth switch); unset, the checkout's gh login",
+    schema: SHAPE['improve.issueLogin'],
+    default: null,
     add: replace,
     places: MACHINE,
   },
