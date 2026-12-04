@@ -38,7 +38,11 @@ import {
   ABE_ENVS,
   type AbeEnv,
   agentEnvKey,
+  agentEnvSettings,
+  DEFAULT_AGENT_ENV_SETTINGS,
   envNotEnabled,
+  type EnvReach,
+  envReach,
   abeEnvFile,
   abeEnvSecrets,
   checksEnvOf,
@@ -993,8 +997,9 @@ export const abeEnvValues = async (
  * What an environment's app and checks get in the checkout `top` (ADR 0028): exactly the values
  * of its Abe env file (`.abe/abe.<env>.env`) and its aws profile's short-lived keys, the profile as
  * your Layer's block for the checkout names it, and their key names. Refused when the environment
- * is none of dev, test and prod (`unknown-env`), or a profile gives no keys (its login expired),
- * naming its sign-in. With `signIn` (serve's `LoginRefresh.awsKeys`) an expired login is signed in
+ * is none of dev, test and prod (`unknown-env`), off for agents (`env-off`: by `reach`, a
+ * session's as its own check read it, else the settings in force at `top`), or a profile gives no
+ * keys (its login expired), naming its sign-in. With `signIn` (serve's `LoginRefresh.awsKeys`) an expired login is signed in
  * first, waited on quietly; one left open past the wait is `sign-in-late`, its why saying where to
  * finish it. The values never leave serve but into the process it starts.
  */
@@ -1004,14 +1009,23 @@ export const credentialsInjection = async (
   top: string,
   env = 'dev',
   signIn?: (profile: string) => Promise<KeysEnsured>,
+  reach?: EnvReach,
 ): Promise<Outcome<{ env: Record<string, string>; keys: string[] }>> => {
   const known = ABE_ENVS.find((e) => e === env);
 
   if (known === undefined)
     return refused('unknown-env', `${env} is none of the environments: ${ABE_ENVS.join(', ')}`);
-  // an environment off for agents: never its values nor its aws keys (ADR 0029)
-  if (!(settings?.at(top).values[agentEnvKey(known)] ?? known !== 'prod'))
-    return refused('env-off', envNotEnabled(known));
+  // an environment off for agents: never its values nor its aws keys (ADR 0029); a session's as
+  // its abe run was checked (`envReach`), else the settings in force
+  const reached =
+    reach ??
+    envReach(
+      settings === undefined
+        ? DEFAULT_AGENT_ENV_SETTINGS
+        : agentEnvSettings(settings.at(top).explain),
+    );
+
+  if (!reached.envs.includes(known)) return refused('env-off', envNotEnabled(known, reached));
   const values = Object.fromEntries(parseEnvFile((await repo.read(top, abeEnvFile(known))) ?? ''));
   const profile = settings?.at(top).values.credentials[known]?.awsProfile ?? null;
   const aws =

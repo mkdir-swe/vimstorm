@@ -7,6 +7,7 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import {
+  chmodSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -33,6 +34,7 @@ import {
   noStartReason,
   readEnvelope,
   type Reply,
+  RunData,
   SessionData,
   SESSION_START_TIMEOUT_MS,
   type SourceProbeRead,
@@ -1285,14 +1287,22 @@ describe('a card starts only where the install is done', () => {
   });
 
   // ADR 0029: prod is off for agents unless the person turns it on; --prod (the Launch form's
-  // toggle) for this one session alone, its Abe env file linked, not denied, and told so
+  // toggle) for this one session alone, its Abe env file linked, not denied, and told so; its
+  // record says so, and its `abe run --env prod` goes by that record, its values too: refused
+  // only where it was launched without prod, naming the record and agents.prod's value
   test.each<[string, string[], boolean]>([
     ['prod off by the repo’s settings: not linked, denied', [], false],
     ['--prod: on for this session alone', ['--prod'], true],
   ])('%s', { timeout: 30_000 }, async (name, more, on) => {
     scriptClaude(s.state.dir, [{ say: 'ok' }]);
     const repo = realpathSync(checkout(join(root, `prod-${String(on)}`)));
+    const scripts = join(repo, '.claude', 'skills', 'run-app', 'scripts');
 
+    mkdirSync(scripts, { recursive: true });
+    writeFileSync(join(scripts, 'start'), '#!/bin/sh\necho "token=$PROD_TOKEN"\n');
+    chmodSync(join(scripts, 'start'), 0o755);
+    git(repo, 'add', '.claude');
+    git(repo, 'commit', '-q', '-m', 'pack');
     writeFileSync(join(repo, '.abe', 'abe.prod.env'), 'PROD_TOKEN=fake-prod-1\n');
     await install.store.write(repo, {
       ...newInstall(repo, AT),
@@ -1307,14 +1317,34 @@ describe('a card starts only where the install is done', () => {
       .parse(await until('its claude started', () => claudeOutput(run.worktree).argv));
     const settings = readFileSync(argv[argv.indexOf('--settings') + 1] ?? '', 'utf8');
     const told = argv[argv.indexOf('--append-system-prompt') + 1] ?? '';
+    const shown = doc(SessionData, await s.request('session', 'show', run.session, '--json'));
+    const ran = readEnvelope(
+      RunData,
+      JSON.parse(
+        (await s.requestAs(run.session, run.worktree, 'run', 'start', '--env', 'prod', '--json'))
+          .stdout,
+      ),
+    );
 
     expect([
       name,
       settings.includes('abe.prod.env'),
       existsSync(join(run.worktree, '.abe', 'abe.prod.env')),
       told.includes('this session reaches dev and test and prod'),
-      doc(SessionData, await s.request('session', 'show', run.session, '--json')).prodOn ?? false,
-    ]).toEqual([name, !on, on, on, on]);
+      shown.prodOn ?? false,
+      shown.reach,
+      ran.ok ? ran.data.stdout : `${ran.error.code}: ${ran.error.message}`,
+    ]).toEqual([
+      name,
+      !on,
+      on,
+      on,
+      on,
+      on ? ['dev', 'test', 'prod'] : ['dev', 'test'],
+      on
+        ? 'token=[redacted:PROD_TOKEN]\n'
+        : `env-off: prod isn't enabled for agents in this repo for session ${run.session}: its record says it was launched reaching dev, test, kept until it ends; agents.prod is false (the built-in value) now. This session can't take a change: the person turns it on in Settings › Agents › Environments (abe settings set agents.prod true --mine), or for one launch alone (⌃P in Launch), then relaunches the card`,
+    ]);
     await s.request('session', 'stop', run.session, '--json');
   });
 

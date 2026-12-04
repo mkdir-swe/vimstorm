@@ -5,8 +5,9 @@
  * at all, reads included, by no parsing of commands: its Abe env file is not linked into a card's
  * worktree and is denied to the session, its aws profile's keys are never handed on: it is
  * kept out as any secret is (the network is open: no secret, no reach). This module says
- * what that makes of a session: its access rules (`accessRules`), the files it never reads
- * (`offRepoEnvFiles`), and what it is told (`agentEnvsLine`). Pure.
+ * what that makes of a session: what it reaches and where that was read (`envReach`), its access
+ * rules (`accessRules`), the files it never reads (`offRepoEnvFiles`), what it is told
+ * (`agentEnvsLine`) and refused with (`envNotEnabled`). Pure.
  */
 import { ABE_ENVS, type AbeEnv, abeEnvFile } from './credentials';
 
@@ -27,9 +28,116 @@ export const AGENT_ENVS_DEFAULT: Readonly<Record<AbeEnv, boolean>> = {
 export const withOwnReach = (enabled: readonly AbeEnv[], prodOn: boolean): readonly AbeEnv[] =>
   prodOn && !enabled.includes('prod') ? [...enabled, 'prod'] : enabled;
 
-/** What a check or `abe run` in an environment that is off is refused with. */
-export const envNotEnabled = (env: AbeEnv): string =>
-  `${env} isn't enabled for agents in this repo: the person turns it on in Settings › Agents › Environments (abe settings set ${agentEnvKey(env)} true --mine); it applies to the next session`;
+/** `agents.<env>` as the settings in force have it: its value, the Layer whose entry won, its file. */
+export type AgentEnvSetting = {
+  value: boolean;
+  layer: 'core' | 'feel' | 'repo' | 'individual';
+  /** null: no file (the built-in value). */
+  file: string | null;
+};
+
+/** Each environment's `agents.<env>` as no file sets it. */
+export const DEFAULT_AGENT_ENV_SETTINGS: Readonly<Record<AbeEnv, AgentEnvSetting>> = {
+  dev: { value: true, layer: 'core', file: null },
+  test: { value: true, layer: 'core', file: null },
+  prod: { value: false, layer: 'core', file: null },
+};
+
+/** One setting as a merge explains it: its value, the Layer that won, each Layer's step. */
+type Explained = {
+  value: unknown;
+  winner: AgentEnvSetting['layer'];
+  layers: readonly { layer: string; file: string | null; applied: boolean }[];
+};
+
+/** Each environment's `agents.<env>` in force and whose entry it is (`explain`: a merge's). */
+export const agentEnvSettings = (
+  explain: (key: ReturnType<typeof agentEnvKey>) => Explained,
+): Readonly<Record<AbeEnv, AgentEnvSetting>> => {
+  const one = (env: AbeEnv): AgentEnvSetting => {
+    const e = explain(agentEnvKey(env));
+    const won = e.layers.findLast((l) => l.applied && l.layer === e.winner);
+
+    return {
+      value: typeof e.value === 'boolean' ? e.value : AGENT_ENVS_DEFAULT[env],
+      layer: e.winner,
+      file: won?.file ?? null,
+    };
+  };
+
+  return { dev: one('dev'), test: one('test'), prod: one('prod') };
+};
+
+/**
+ * The environments a check or `abe run --env` goes by (ADR 0029) and where they were read: a
+ * session's record (what it was launched reaching: its sandbox was built from it, and it keeps it
+ * until it ends), else the settings in force, with prod on for that session alone (`prodOn`).
+ * `settings`: each `agents.<env>` in force now, said beside a refusal.
+ */
+export type EnvReach = {
+  envs: readonly AbeEnv[];
+  from: { session: string } | { settings: true; prodOn: boolean };
+  settings: Readonly<Record<AbeEnv, AgentEnvSetting>>;
+};
+
+/**
+ * What `session` reaches: its record's environments when it has them, else the settings in force
+ * with its own prod; no session, the settings alone. Every check asks this one.
+ */
+export const envReach = (
+  settings: Readonly<Record<AbeEnv, AgentEnvSetting>>,
+  session?: { id: string; reach?: readonly AbeEnv[] | undefined; prodOn?: boolean | undefined },
+): EnvReach =>
+  session?.reach === undefined
+    ? {
+        envs: withOwnReach(
+          ABE_ENVS.filter((e) => settings[e].value),
+          session?.prodOn === true,
+        ),
+        from: { settings: true, prodOn: session?.prodOn === true },
+        settings,
+      }
+    : { envs: session.reach, from: { session: session.id }, settings };
+
+/** Whose a Layer's value is, as a refusal says it. */
+const WHOSE: Readonly<Record<AgentEnvSetting['layer'], string>> = {
+  core: 'the built-in value',
+  feel: "the Feel's value",
+  repo: "the repo's value",
+  individual: 'your value',
+};
+
+/** `agents.<env>`'s value and whose it is, as a refusal says it. */
+const settingWords = (env: AbeEnv, s: AgentEnvSetting): string =>
+  `${agentEnvKey(env)} is ${String(s.value)} (${WHOSE[s.layer]}${s.file === null ? '' : ` in ${s.file}`})`;
+
+const turnOn = (env: AbeEnv) =>
+  `the person turns it on in Settings › Agents › Environments (abe settings set ${agentEnvKey(env)} true --mine)`;
+
+/**
+ * What a check or `abe run` in an environment that is off is refused with: the value read and
+ * where (the session's record, or the setting, its Layer and file), and that this session takes
+ * no change (it applies to the next one). None read (a box's own refusal): what turns it on.
+ */
+export const envNotEnabled = (env: AbeEnv, reach?: EnvReach): string => {
+  const head = `${env} isn't enabled for agents in this repo`;
+
+  if (reach === undefined) return `${head}: ${turnOn(env)}; it applies to the next session`;
+  const setting = settingWords(env, reach.settings[env]);
+
+  if ('session' in reach.from) {
+    const next = reach.settings[env].value
+      ? 'relaunch the card'
+      : `${turnOn(env)}${env === 'prod' ? ', or for one launch alone (⌃P in Launch),' : ''} then relaunches the card`;
+
+    return `${head} for session ${reach.from.session}: its record says it was launched reaching ${reach.envs.join(', ') || 'none'}, kept until it ends; ${setting} now. This session can't take a change: ${next}`;
+  }
+
+  const ownProd =
+    env === 'prod' && !reach.from.prodOn ? ', and no prod for this session alone' : '';
+
+  return `${head}: ${setting}${ownProd}; ${turnOn(env)}; it applies to the next session`;
+};
 
 /**
  * Commands that print a secret's value into the transcript: a credential handed out. Denied in

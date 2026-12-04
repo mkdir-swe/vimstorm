@@ -25,7 +25,7 @@ import {
   subagentText,
 } from '../skills/subagents';
 import { localWhen, type TextAt } from '../command';
-import { ABE_ENV_GLOB } from '../install/credentials';
+import { ABE_ENV_GLOB, AbeEnv } from '../install/credentials';
 import { queuedForText } from '../box/box-text';
 import { modelName } from './model-name';
 import { WAITING_ON, type WaitingOn } from './waits-on';
@@ -1314,6 +1314,13 @@ export const SessionRecord = z.object({
    * (`abe factory run --prod`), whatever the repo's settings say; it reaches prod in full.
    */
   prodOn: z.literal(true).optional(),
+  /**
+   * The environments it was launched reaching (ADR 0029), prod for it alone included: its sandbox
+   * was built from them, and `abe run --env` and its checks go by them until it ends (a change
+   * applies to the next session). Absent: a session not jailed here (a box's, the Abe chat's), or
+   * one from before: the settings in force then, with `prodOn`.
+   */
+  reach: z.array(AbeEnv).optional(),
   /** Messages held back (#115, #197), oldest first: they go as one prompt once it takes keys. */
   queue: z.array(QueuedRow).default([]),
   /** The coordinator's model now: its launch's, or the last `abe session model`; null before #115. */

@@ -253,6 +253,12 @@ describe('the facts derived at a folder', () => {
         azFolder: { from: 'checkout', dir: '/az-shop' },
         boxProfile: 'shop',
         agentEnvs: ['dev', 'test', 'prod'],
+        // whose each is, as a refusal names it: prod yours, in your file for this repo
+        agentEnvSettings: {
+          dev: { value: true, layer: 'core', file: null },
+          test: { value: true, layer: 'core', file: null },
+          prod: { value: true, layer: 'individual', file: 'ROOT/repo/.abe/settings.local.yaml' },
+        },
       },
     ],
     [
@@ -293,7 +299,11 @@ describe('the facts derived at a folder', () => {
     const rooted = (v: unknown): unknown => {
       if (typeof v === 'string') return v.replaceAll('ROOT', root);
 
-      return Array.isArray(v) ? v.map(rooted) : v;
+      if (Array.isArray(v)) return v.map(rooted);
+
+      return typeof v === 'object' && v !== null
+        ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, rooted(x)]))
+        : v;
     };
 
     expect(Object.fromEntries(Object.keys(want).map((k) => [k, facts[k]]))).toEqual(

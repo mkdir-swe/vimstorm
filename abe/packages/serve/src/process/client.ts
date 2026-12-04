@@ -340,8 +340,8 @@ const remote = async (
   start: boolean,
   o: ClientOptions,
   waits?: string,
-  /** Filled in once serve replied: `version`, its build when it sent one. */
-  seen?: { replied?: boolean; version?: string },
+  /** Filled in once serve replied: `version`, its build when it sent one; `refused`, its code. */
+  seen?: Seen,
 ) => {
   const subject = json || o.progress === undefined ? undefined : progressOf(argv);
 
@@ -364,6 +364,7 @@ const remote = async (
         if (one.ok && seen !== undefined) {
           seen.replied = true;
           if (one.reply.version !== undefined) seen.version = one.reply.version;
+          if (one.reply.error !== undefined) seen.refused = one.reply.error.code;
         }
 
         return one.ok ? { ok: true, value: one.reply } : one;
@@ -379,11 +380,32 @@ const remote = async (
   }
 };
 
-/** serve's build differs from this abe's: what to do, in one line; none when they match. */
-export const serveVersionLine = (serve: string, mine: string): string | undefined =>
-  serve === mine
-    ? undefined
-    : `abe serve is abe ${serve}, this abe is ${mine}: restart it once no session runs (abe serve stop; the next abe command starts it again)`;
+/** What a reply told of serve: it replied, its build, the code it refused with. */
+type Seen = { replied?: boolean; version?: string; refused?: string };
+
+/**
+ * Refusals serve decides by the settings it reads (an environment off for agents, ADR 0029): a
+ * serve of another build may read them otherwise, or not see one this abe wrote.
+ */
+const SETTING_REFUSALS: ReadonlySet<string> = new Set(['env-off']);
+
+/**
+ * serve's build differs from this abe's: what to do, in one line; none when they match. A refusal
+ * by settings (`refused`) says it may be the old build's reading, so it is tried again after.
+ */
+export const serveVersionLine = (
+  serve: string,
+  mine: string,
+  refused?: string,
+): string | undefined => {
+  if (serve === mine) return undefined;
+  const restart =
+    'restart it once no session runs (abe serve stop; the next abe command starts it again)';
+
+  return refused !== undefined && SETTING_REFUSALS.has(refused)
+    ? `abe serve is abe ${serve}, this abe is ${mine}, and this refusal is its reading of the settings: it may not see one this abe wrote; ${restart}, then try again before changing a setting`
+    : `abe serve is abe ${serve}, this abe is ${mine}: ${restart}`;
+};
 
 /**
  * `printed` with the line saying serve's build is another one (`serveVersionLine`): last on
@@ -392,7 +414,7 @@ export const serveVersionLine = (serve: string, mine: string): string | undefine
 const withServeVersion = async (
   id: string,
   printed: Printed,
-  seen: { replied?: boolean; version?: string },
+  seen: Seen,
   o: ClientOptions,
 ): Promise<Printed> => {
   if (seen.replied !== true) return printed;
@@ -407,7 +429,8 @@ const withServeVersion = async (
   } catch {
     // not a status document: nothing to compare
   }
-  const line = serve === undefined ? undefined : serveVersionLine(serve, o.version ?? VERSION);
+  const line =
+    serve === undefined ? undefined : serveVersionLine(serve, o.version ?? VERSION, seen.refused);
 
   if (line === undefined) return printed;
 
@@ -758,7 +781,7 @@ export const runClient = async (argv: readonly string[], o: ClientOptions): Prom
     }
   }
 
-  const seen: { replied?: boolean; version?: string } = {};
+  const seen: Seen = {};
   const out = await remote(argv, json, start, o, COMMANDS[parsed.id].waits, seen);
 
   // --json: the document alone (`abe status --json` has serve's version in it)

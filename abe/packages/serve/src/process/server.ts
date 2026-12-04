@@ -83,6 +83,10 @@ import {
   envPlacement,
   takesOwnDatabase,
   type AbeEnv,
+  DEFAULT_AGENT_ENV_SETTINGS,
+  type EnvReach,
+  envReach,
+  type SessionMeta,
 } from '@abe/core';
 import {
   type Env,
@@ -939,6 +943,13 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     settings === undefined
       ? ABE_ENVS.filter((e) => e !== 'prod')
       : [...settings.facts(realPathAt('/', repo)).agentEnvs];
+  // What a session reaches and where that was read (ADR 0029): its record, else the settings in
+  // force with its own prod; every check of a session's (abe run, its values, its checks) asks it
+  const reachOf = (meta: Pick<SessionMeta, 'id' | 'repo' | 'reach' | 'prodOn'>): EnvReach =>
+    envReach(
+      settings?.facts(realPathAt('/', meta.repo)).agentEnvSettings ?? DEFAULT_AGENT_ENV_SETTINGS,
+      meta,
+    );
   // A checkout's install record, by its path as given, its real one or its main checkout's (a
   // card's worktree: a card launched from another card's workspace); none: no install
   const recordAt = async (repo: string): Promise<Install | undefined> => {
@@ -1001,7 +1012,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               : localMode.at(repo) !== undefined && localModeGuards(await installAt(repo)).awsOff,
           // the app's credentials (ADR 0028): the checkout's Abe env file for `--env` (dev when
           // none) and its aws profile's keys, values handed to it alone
-          injected: async (repo, env) => {
+          injected: async (repo, env, reach) => {
             if (o.install === undefined) return { ok: true, data: {} };
             const r = await credentialsInjection(
               o.install.repo,
@@ -1012,6 +1023,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               loginRefresh === undefined
                 ? undefined
                 : (profile) => loginRefresh.awsKeys(profile, { cwd: realPathAt('/', repo) }),
+              reach,
             );
 
             return r.ok ? { ok: true, data: r.data.env } : r;
@@ -1022,7 +1034,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
               ? Promise.resolve([])
               : abeEnvRedacted(o.install.repo, realPathAt('/', repo)),
           // abe run --env in an environment off for agents: refused (ADR 0029)
-          agentEnvs: agentEnvsAt,
+          reach: reachOf,
           fixedPorts: fixedPortsAt,
           // the holder of a repo's fixed ports, stopped for a prototype and started again after
           metaOf: (id) => sessions?.metaOf(id),
@@ -1949,6 +1961,10 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
                           realPathAt('/', run.repo),
                           await checksEnvAt(run.repo),
                           runKeys(run, at?.restored === true),
+                          // its session's reach, as its abe run has it (ADR 0029)
+                          reachOf(
+                            sessions?.metaOf(run.session) ?? { id: run.session, repo: run.repo },
+                          ),
                         );
 
                         return r.ok ? { ok: true as const, data: r.data.env } : r;

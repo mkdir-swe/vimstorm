@@ -1229,11 +1229,12 @@ const playbookOf = async (
 
   if (read?.ok !== true) return { ok: true, data: null };
   const repoEnvs = ctx.serve.agentEnvs?.(run.repo) ?? DEFAULT_AGENT_ENVS;
-  // prod on for the run's session alone (ADR 0029): its Playbook may name prod too
-  const enabled =
-    ctx.serve.sessions?.metaOf(run.session)?.prodOn === true && !repoEnvs.includes('prod')
-      ? [...repoEnvs, 'prod']
-      : repoEnvs;
+  const meta = ctx.serve.sessions?.metaOf(run.session);
+  // what the run's session was launched reaching (ADR 0029), as its abe run goes by; one from
+  // before: the repo's, with prod on for it alone
+  const enabled: readonly string[] =
+    meta?.reach ??
+    (meta?.prodOn === true && !repoEnvs.includes('prod') ? [...repoEnvs, 'prod'] : repoEnvs);
   const pb = parsePlaybook(read.data);
   const problems = playbookProblems(pb, enabled);
 

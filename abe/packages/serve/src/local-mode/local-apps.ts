@@ -50,9 +50,11 @@ import {
   injectedSecrets,
   type KnownSecret,
   redactText,
-  type AbeEnv,
+  ABE_ENVS,
+  DEFAULT_AGENT_ENV_SETTINGS,
   envNotEnabled,
-  withOwnReach,
+  type EnvReach,
+  envReach,
 } from '@abe/core';
 import { committedHooks, type Env, realPath, sessionDir } from '@abe/ports';
 import { z } from 'zod';
@@ -151,10 +153,11 @@ export const localApps = (o: {
    */
   awsOff?: (at: { repo: string; install: boolean }) => Promise<boolean>;
   /**
-   * The environments `repo`'s agents reach (ADR 0029, `agents.<env>`): `abe run --env` in another
-   * is refused before anything is read or run. None: dev and test.
+   * The environments a session reaches and where that was read (ADR 0029, `envReach`: its
+   * record, else `agents.<env>` with its own prod): `abe run --env` in another is refused before
+   * anything is read or run, and `injected` is handed the same. None: the defaults (dev and test).
    */
-  agentEnvs?: (repo: string) => readonly AbeEnv[];
+  reach?: (meta: SessionMeta) => EnvReach;
   /**
    * The ports `repo`'s app always takes (`ports.fixed` in its abe.yaml, and what its install read
    * fixed: an auth redirect registered for one port): two sessions' apps can't both run, so a
@@ -164,9 +167,14 @@ export const localApps = (o: {
   /**
    * What a pack script in `repo` runs with besides Abe's own (ADR 0028): the environment `env`'s
    * Abe env file and its aws profile's short-lived keys, their values, or why not (an expired aws
-   * login). None: nothing.
+   * login). `reach`: what the session reaches, checked already (`reach`), never asked again. None:
+   * nothing.
    */
-  injected?: (repo: string, env: string) => Promise<Outcome<Record<string, string>>>;
+  injected?: (
+    repo: string,
+    env: string,
+    reach: EnvReach,
+  ) => Promise<Outcome<Record<string, string>>>;
   /**
    * The values to redact from what a script says besides those it got: every Abe env file's in
    * `repo`, whichever environment it ran in. None: only its own.
@@ -177,6 +185,9 @@ export const localApps = (o: {
   /** A session as serve knows it now (`Sessions.metaOf`), for `takePorts` and `givePorts`. None: none known. */
   metaOf?: (id: string) => SessionMeta | undefined;
 }): LocalApps => {
+  /** What the session reaches, one answer for the refusal and the values handed on. */
+  const reachOf = (meta: SessionMeta): EnvReach =>
+    o.reach?.(meta) ?? envReach(DEFAULT_AGENT_ENV_SETTINGS, meta);
   /**
    * A script's environment: aws failing closed when it is off for the session, else only the
    * short-lived keys it was handed (`keys`, ADR 0029): never a profile of `~/.aws`.
@@ -404,11 +415,11 @@ export const localApps = (o: {
     meta: SessionMeta,
     at: { cwd: string; script: string; stop: string },
     args: readonly string[],
-    envName: string,
+    { name: envName, reach }: { name: string; reach: EnvReach },
     workdir: string,
   ): Promise<Outcome<RunData>> => {
     // the person's credentials for the app first, Abe's own over them (its port, its database)
-    const injected = (await o.injected?.(meta.repo, envName)) ?? {
+    const injected = (await o.injected?.(meta.repo, envName, reach)) ?? {
       ok: true as const,
       data: {},
     };
@@ -496,16 +507,10 @@ export const localApps = (o: {
             2,
           );
         // an environment off for agents: never its values, its aws keys or its hosts (ADR 0029)
-        const off = (['dev', 'test', 'prod'] as const).find(
-          (e) =>
-            e === envName &&
-            !withOwnReach(
-              o.agentEnvs?.(meta.repo) ?? ['dev', 'test'],
-              meta.prodOn === true,
-            ).includes(e),
-        );
+        const reach = reachOf(meta);
+        const off = ABE_ENVS.find((e) => e === envName && !reach.envs.includes(e));
 
-        if (off !== undefined) return refused('env-off', envNotEnabled(off), 2);
+        if (off !== undefined) return refused('env-off', envNotEnabled(off, reach), 2);
         // one runner per run: a script beside one still running is refused (stop always runs)
         const mine = at.role !== 'stop';
 
@@ -526,11 +531,11 @@ export const localApps = (o: {
           return refused('ports-held', portsHeldText(fixed, holder));
         if (mine) running.add(meta.id);
 
-        return { ok: 'taken' as const, at, hooks, trees, fixed, holder, mine };
+        return { ok: 'taken' as const, at, hooks, trees, fixed, holder, mine, reach };
       });
 
       if (taken.ok !== 'taken') return taken;
-      const { at, hooks, trees, fixed, holder, mine } = taken;
+      const { at, hooks, trees, fixed, holder, mine, reach } = taken;
       const start: StartedBy = { named, args, env: envName };
 
       try {
@@ -538,7 +543,7 @@ export const localApps = (o: {
           meta,
           { ...at, stop: hooks.stop },
           args,
-          envName,
+          { name: envName, reach },
           trees.workdir,
         );
 

@@ -765,7 +765,31 @@ describe('a serve of another abe build is said, with what to do', () => {
     }
   });
 
-  test('a serve from before replies without its version: asked with abe status', async () => {
+  // a serve that sends no version is asked with abe status; one refusing by the settings it reads
+  // says that refusal may be its build's reading, to try again after a restart
+  test.each<[string, Record<string, unknown>, string, string[][]]>([
+    [
+      'a serve from before replies without its version: asked with abe status',
+      { exit: 0, stdout: 'none\n', stderr: '' },
+      LINE,
+      [
+        ['card', 'list'],
+        ['status', '--json'],
+      ],
+    ],
+    [
+      'a refusal by settings from a serve of another build: it may not see one this abe wrote',
+      {
+        exit: 1,
+        stdout: 'none\n',
+        stderr: "abe: prod isn't enabled for agents in this repo\n",
+        error: { code: 'env-off', message: "prod isn't enabled for agents in this repo" },
+        version: '3.0.0+old',
+      },
+      'abe serve is abe 3.0.0+old, this abe is 3.0.0+new, and this refusal is its reading of the settings: it may not see one this abe wrote; restart it once no session runs (abe serve stop; the next abe command starts it again), then try again before changing a setting',
+      [['card', 'list']],
+    ],
+  ])('%s', async (_, reply, line, want) => {
     const state = tempState();
     const asked: unknown[] = [];
     const server = createServer((conn) => {
@@ -788,7 +812,7 @@ describe('a serve of another abe build is said, with what to do', () => {
           `${JSON.stringify(
             argv[0] === 'status'
               ? { v: PROTOCOL, exit: 0, stdout: `${JSON.stringify(status)}\n`, stderr: '' }
-              : { v: PROTOCOL, exit: 0, stdout: 'none\n', stderr: '' },
+              : { v: PROTOCOL, ...reply },
           )}\n`,
         );
       });
@@ -798,13 +822,10 @@ describe('a serve of another abe build is said, with what to do', () => {
     try {
       const out = await printed(['card', 'list'], options(state));
 
-      expect([out.stdout, out.stderr, asked]).toEqual([
+      expect([out.stdout, out.stderr.split('\n').at(-2), asked]).toEqual([
         'none\n',
-        `abe: ${LINE}\n`,
-        [
-          ['card', 'list'],
-          ['status', '--json'],
-        ],
+        `abe: ${line}`,
+        want,
       ]);
     } finally {
       server.close();

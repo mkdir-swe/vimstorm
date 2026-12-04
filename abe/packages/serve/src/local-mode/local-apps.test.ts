@@ -8,7 +8,14 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type SessionApps, SessionMeta } from '@abe/core';
+import {
+  type AbeEnv,
+  type AgentEnvSetting,
+  DEFAULT_AGENT_ENV_SETTINGS,
+  envReach,
+  type SessionApps,
+  SessionMeta,
+} from '@abe/core';
 import { fakeCompose, fakeDbUrl, fakeMacDatabase, LOCAL_DOCKER } from '@abe/testing';
 import { openDatabases } from './databases';
 import { localApps } from './local-apps';
@@ -350,16 +357,75 @@ describe("a pack script gets the person's credentials (ADR 0028), Abe's own over
     ]);
   });
 
-  // `abe run --env <env>` from a session (ADR 0029): only in an environment on for agents; one
-  // that is off refused before its values or aws keys are read
-  test.each<[string, string | undefined, readonly ('dev' | 'test' | 'prod')[] | undefined, string]>(
+  // `abe run --env <env>` from a session (ADR 0029): only in an environment it reaches: its
+  // record's (as launched) when it has one, else the settings with its own prod; one that is off
+  // refused before its values or aws keys are read, naming the value read and where; the values
+  // asked with the same reach
+  const MINE_FILE = '/r/shop/.abe/settings.local.yaml';
+  /** `agents.<env>` on for `on`: yours where it is not the default. */
+  const yours = (on: readonly AbeEnv[]): Record<AbeEnv, AgentEnvSetting> => {
+    const one = (e: AbeEnv): AgentEnvSetting =>
+      on.includes(e) === DEFAULT_AGENT_ENV_SETTINGS[e].value
+        ? DEFAULT_AGENT_ENV_SETTINGS[e]
+        : { value: on.includes(e), layer: 'individual', file: MINE_FILE };
+
+    return { dev: one('dev'), test: one('test'), prod: one('prod') };
+  };
+
+  test.each<
     [
-      ['prod, off by default', 'prod', undefined, 'env-off'],
-      ['prod, on', 'prod', ['dev', 'test', 'prod'], 'ran'],
-      ['test, off', 'test', ['dev'], 'env-off'],
-      ['dev, on', undefined, ['dev'], 'ran'],
+      string,
+      string | undefined,
+      readonly AbeEnv[] | undefined,
+      { reach?: AbeEnv[]; prodOn?: true },
+      string,
+    ]
+  >([
+    [
+      'prod, off by default',
+      'prod',
+      undefined,
+      {},
+      "env-off: prod isn't enabled for agents in this repo: agents.prod is false (the built-in value), and no prod for this session alone; the person turns it on in Settings › Agents › Environments (abe settings set agents.prod true --mine); it applies to the next session",
     ],
-  )('run --env: %s', async (_, envName, enabled, want) => {
+    ['prod, on', 'prod', ['dev', 'test', 'prod'], {}, 'ran'],
+    [
+      'test, off',
+      'test',
+      ['dev'],
+      {},
+      `env-off: test isn't enabled for agents in this repo: agents.test is false (your value in ${MINE_FILE}); the person turns it on in Settings › Agents › Environments (abe settings set agents.test true --mine); it applies to the next session`,
+    ],
+    ['dev, on', undefined, ['dev'], {}, 'ran'],
+    [
+      'prod for this session alone, by its record: the setting off',
+      'prod',
+      undefined,
+      { reach: ['dev', 'test', 'prod'], prodOn: true },
+      'ran',
+    ],
+    [
+      'prod for this session alone, a record from before',
+      'prod',
+      undefined,
+      { prodOn: true },
+      'ran',
+    ],
+    [
+      'prod turned on since its launch: its record holds',
+      'prod',
+      ['dev', 'test', 'prod'],
+      { reach: ['dev', 'test'] },
+      `env-off: prod isn't enabled for agents in this repo for session 5-cd34: its record says it was launched reaching dev, test, kept until it ends; agents.prod is true (your value in ${MINE_FILE}) now. This session can't take a change: relaunch the card`,
+    ],
+    [
+      'prod off in its record and the setting',
+      'prod',
+      undefined,
+      { reach: ['dev', 'test'] },
+      "env-off: prod isn't enabled for agents in this repo for session 5-cd34: its record says it was launched reaching dev, test, kept until it ends; agents.prod is false (the built-in value) now. This session can't take a change: the person turns it on in Settings › Agents › Environments (abe settings set agents.prod true --mine), or for one launch alone (⌃P in Launch), then relaunches the card",
+    ],
+  ])('run --env: %s', async (_, envName, enabled, record, want) => {
     const asked: string[] = [];
     const { apps, calls } = fakeApps();
     const local = localApps({
@@ -368,22 +434,26 @@ describe("a pack script gets the person's credentials (ADR 0028), Abe's own over
       stateDir: join(root, 'state'),
       databases: openDatabases({ mac: fakeMacDatabase() }),
       ports: openPortBases(() => true),
-      injected: (_repo, env) => {
-        asked.push(env);
+      injected: (_repo, env, reach) => {
+        asked.push(`${env} ${reach.envs.join(',')}`);
 
         return Promise.resolve({ ok: true, data: {} });
       },
-      ...(enabled === undefined ? {} : { agentEnvs: () => enabled }),
+      ...(enabled === undefined ? {} : { reach: (m) => envReach(yours(enabled), m) }),
     });
-    const ran = await local.run(meta, 'start', [], envName);
+    const ran = await local.run({ ...meta, ...record }, 'start', [], envName);
+    const reached = record.reach ?? [
+      ...(enabled ?? ['dev', 'test']),
+      ...(record.prodOn ? ['prod'] : []),
+    ];
 
-    expect([ran.ok ? 'ran' : ran.error.code, calls.length, asked.length]).toEqual(
-      want === 'ran' ? ['ran', 1, 1] : [want, 0, 0],
+    expect([
+      ran.ok ? 'ran' : `${ran.error.code}: ${ran.error.message}`,
+      calls.length,
+      asked,
+    ]).toEqual(
+      want === 'ran' ? ['ran', 1, [`${envName ?? 'dev'} ${reached.join(',')}`]] : [want, 0, []],
     );
-    if (!ran.ok)
-      expect(ran.error.message).toStartWith(
-        `${envName ?? 'dev'} isn't enabled for agents in this repo`,
-      );
   });
 
   test.each<

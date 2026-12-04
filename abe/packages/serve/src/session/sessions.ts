@@ -635,6 +635,7 @@ const data = (m: SessionMeta): SessionData => ({
   skillsOnTop: m.skillsOnTop,
   browserProfile: m.browserProfile,
   ...(m.prodOn === true ? { prodOn: true as const } : {}),
+  ...(m.reach === undefined ? {} : { reach: m.reach }),
   overrides: m.overrides,
   queue: m.queue.map(({ n, text }) => ({ n, text })),
   model: m.model,
@@ -1239,6 +1240,8 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
         skillsOnTop,
         browserProfile: extras.browserProfile ?? DEFAULT_PROFILE,
         ...(extras.prodOn === true ? { prodOn: true as const } : {}),
+        // what its jail was built from: abe run --env and its checks go by it until it ends
+        ...(jail && extras.env === undefined ? { reach: [...enabled] } : {}),
         claudeSession: extras.resume?.claudeSession ?? randomUUID(),
         socket,
         allowedModels: [...allowedModels],

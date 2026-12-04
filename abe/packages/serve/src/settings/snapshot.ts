@@ -11,6 +11,8 @@ import {
   ABE_ENVS,
   type AbeEnv,
   agentEnvKey,
+  type AgentEnvSetting,
+  agentEnvSettings,
   githubAccountOf,
   githubBoardFilled,
   individualFile,
@@ -151,6 +153,8 @@ export type CheckoutFacts = {
   boxProfile: string | null;
   /** The environments its agents reach (`agents.<env>`). */
   agentEnvs: readonly AbeEnv[];
+  /** Each `agents.<env>` there, and whose entry it is (its Layer, its file): a refusal names it. */
+  agentEnvSettings: Readonly<Record<AbeEnv, AgentEnvSetting>>;
   /** The checkout in local mode the folder is in (a card worktree counts as its checkout). */
   localMode: string | undefined;
   /** The checkouts your file on this Mac names (`checkoutsIn`). */
@@ -239,6 +243,7 @@ const factsOf = (
     azFolder: azureFolderIn(environment, merged.values),
     boxProfile: merged.values['box.profile'],
     agentEnvs: ABE_ENVS.filter((e) => merged.values[agentEnvKey(e)]),
+    agentEnvSettings: agentEnvSettings(merged.explain),
     yourCheckouts: checkoutsIn(machine !== undefined && 'doc' in machine ? machine.doc : undefined),
   };
 };
