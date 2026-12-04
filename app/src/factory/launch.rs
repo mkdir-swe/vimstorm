@@ -1,11 +1,11 @@
 //! The Launch box, the Rust half of `layers.ts`' `LaunchBox`: a card's run set up before it
 //! starts. Its workflow (the card workflows grouped Repo's, Yours, Abe's, the picked one lit, each
 //! its `on:`; why one is preselected, a warning when the picked one does not take the card), its
-//! Launch note (the CommentBox's field, the caret where the bridge says), what goes along dim (the
+//! Launch note (the view's own text area, [`super::layer_field`]), what goes along dim (the
 //! standing notes), where it runs (local or a box), the environments it reaches (prod's warning
 //! once turned on), a count from 1500 characters (red once over), Launch. 640 px, centred near the
 //! top of the view, a layer over it. It holds no state: the bridge says what is typed and picked;
-//! every key goes to it, a click names `launch:go`, `launch:workflow:<id>`, `launch:runs:<id>` or
+//! the keys the note does not take go to it, a click names `launch:go`, `launch:workflow:<id>`, `launch:runs:<id>` or
 //! a reach's own (`launch:prod`).
 
 use gpui_kit::{
@@ -14,7 +14,7 @@ use gpui_kit::{
 };
 use serde::Deserialize;
 
-use super::comment::{dim_line, draft_field};
+use super::comment::{dim_line, layer_draft};
 use super::draw::Drawn;
 use crate::kit;
 use crate::look;
@@ -78,6 +78,9 @@ pub struct LaunchBoxProps {
     pub draft: String,
     /// The draft's caret in characters; None: at its end.
     pub caret: Option<usize>,
+    /// The app's own field's last draft number the bridge took ([`super::layer_field`]).
+    #[serde(default)]
+    pub seq: u64,
     pub placeholder: Option<String>,
     #[serde(default)]
     pub along: Vec<String>,
@@ -361,7 +364,8 @@ pub fn launch_box(p: &LaunchBoxProps, drawn: &mut Drawn) -> AnyElement {
         .child(kit::header(SharedString::from(p.title.clone()), None))
         .child(workflows(p, drawn))
         .child(dim_line(p.label.clone()))
-        .child(draft_field(
+        .child(layer_draft(
+            drawn,
             &p.draft,
             p.caret,
             p.placeholder.as_deref(),

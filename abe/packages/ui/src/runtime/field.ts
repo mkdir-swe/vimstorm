@@ -136,6 +136,21 @@ export const fieldKey = (f: Field, key: string, options: FieldOptions = {}): Fie
   return ch === undefined ? undefined : fieldInsert({ text: f.text, caret: c }, ch);
 };
 
+/**
+ * The app's own field's `draft` (a native text area: its whole text, numbered `seq`, the caret in
+ * characters; absent: the end): the field as typed there, its number the last taken. Older than
+ * `synced` (the last taken) it was overtaken by one taken already: undefined, nothing changes.
+ */
+export const fromDraft = (
+  synced: number | undefined,
+  draft: { text: string; seq: number; caret?: number | undefined },
+): { text: string; caret: number | undefined; seq: number } | undefined => {
+  if (draft.seq < (synced ?? 0)) return undefined;
+  const text = draft.text.replace(/\r\n?/g, '\n');
+
+  return { text, caret: caretProp(fieldOf(text, draft.caret)), seq: draft.seq };
+};
+
 /** A frame's `caret` prop, spread into its props: none when the state keeps none (at the end). */
 export const caretOf = (caret: number | undefined): { caret?: number } =>
   caret === undefined ? {} : { caret };

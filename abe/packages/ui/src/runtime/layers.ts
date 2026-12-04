@@ -397,6 +397,8 @@ export type CommentBox = {
     draft: string;
     /** The draft's caret in characters (`field.ts`, #314); absent: at its end. */
     caret?: number | undefined;
+    /** The app's own field's last `draft` number taken (`fromDraft`); absent: none yet. */
+    seq?: number | undefined;
     placeholder?: string | undefined;
     /** Writing, Sending…, or failed: the draft kept and `error` said. */
     state: 'writing' | 'posting' | 'failed';
@@ -415,6 +417,7 @@ export const CommentBoxSchema = z.strictObject({
     destination: z.string(),
     draft: z.string(),
     caret: z.number().int().min(0).optional(),
+    seq: z.number().int().nonnegative().optional(),
     placeholder: z.string().optional(),
     state: z.enum(['writing', 'posting', 'failed']),
     error: z.string().optional(),
@@ -461,6 +464,8 @@ export type LaunchBox = {
     draft: string;
     /** The draft's caret in characters (`field.ts`); absent: at its end. */
     caret?: number | undefined;
+    /** The app's own field's last `draft` number taken (`fromDraft`); absent: none yet. */
+    seq?: number | undefined;
     placeholder?: string | undefined;
     /** What goes along, dim: `+ standing · write the test first · yours`. */
     along: string[];
@@ -499,6 +504,7 @@ export const LaunchBoxSchema = z.strictObject({
     label: z.string(),
     draft: z.string(),
     caret: z.number().int().min(0).optional(),
+    seq: z.number().int().nonnegative().optional(),
     placeholder: z.string().optional(),
     along: z.array(z.string()),
     where: z.string(),

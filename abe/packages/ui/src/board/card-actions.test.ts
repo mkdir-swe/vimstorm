@@ -933,6 +933,12 @@ type Act = string | Input | Jump | Replies;
 const click = (id: string): Input => ({ kind: 'click', id });
 const jump = (to: Jump['jump']): Jump => ({ jump: to });
 const text = (t: string): Input => ({ kind: 'text', text: t });
+const draft = (t: string, seq: number, caret?: number): Input => ({
+  kind: 'draft',
+  text: t,
+  seq,
+  ...(caret === undefined ? {} : { caret }),
+});
 /** Each character a key, a space `<Space>`. */
 const typed = (t: string): string[] => Array.from(t, (c) => (c === ' ' ? '<Space>' : c));
 
@@ -2043,6 +2049,19 @@ describe('Comment… is the CommentBox', () => {
         ],
       },
     ],
+    [
+      'typed in the app’s own field: its drafts are the text and the caret, an older one changes nothing, ⏎ posts it',
+      {
+        steps: [
+          [[...box, draft('hi\nthere', 1, 2)], { props: { draft: 'hi\nthere', caret: 2, seq: 1 } }],
+          [[draft('h', 0)], { props: { draft: 'hi\nthere', seq: 1 } }],
+          [
+            [draft('hi\nthere 🚚', 2), '<CR>'],
+            { asked: { 'card comment': [['card', 'comment', '4', '--text', 'hi\nthere 🚚']] } },
+          ],
+        ],
+      },
+    ],
   ])('%s', (_, script) => {
     play(script);
   });
@@ -2416,6 +2435,45 @@ describe('the Launch box', () => {
               status: 'Launching #4…',
             },
           ],
+        ],
+      },
+    ],
+    [
+      'a launch that did not go: its note back the next time the box opens, never opened at once',
+      {
+        steps: [
+          [
+            [
+              ...opened,
+              text('use the price helper'),
+              LATER,
+              '<CR>',
+              no('factory run', { code: 'no-github-repo', message: 'no GitHub repo here' }),
+            ],
+            { layer: null, balloons: ['no GitHub repo here (no-github-repo)'] },
+          ],
+          [OPEN_BOX, { layer: 'LaunchBox', props: { draft: 'use the price helper' } }],
+        ],
+      },
+    ],
+    [
+      'its box short, Cancelled: the note back the next time the box opens',
+      {
+        steps: [
+          [
+            [...opened, text('the note'), LATER, '<CR>', no('factory run', SHORT)],
+            { pick: SHORT_PICK },
+          ],
+          [['<Down>', '<CR>', ...OPEN_BOX], { props: { draft: 'the note' } }],
+        ],
+      },
+    ],
+    [
+      'launched: the note goes with it, none kept',
+      {
+        steps: [
+          [[...opened, text('the note'), LATER, '<CR>'], { layer: null }],
+          [[ok('factory run', launched4)], { sent: { launch: 0 } }],
         ],
       },
     ],

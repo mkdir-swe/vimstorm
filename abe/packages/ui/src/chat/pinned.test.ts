@@ -563,10 +563,12 @@ describe('the chat screen', () => {
       },
     });
     expect(argvs(w.commands)).toEqual([]);
-    // its Launching… cleared, why in a balloon: as on the Board and the Card page
+    // its Launching… cleared, why in a balloon, the box's picks kept for its next open: as on
+    // the Board and the Card page
     expect(w.commands).toMatchObject([
       { kind: 'shell', effect: { kind: 'status', text: '' } },
       { kind: 'shell', effect: { kind: 'balloon' } },
+      { kind: 'launch', card: 1, keep: true, draft: { workflow: 'quick-fix', runs: 'cloud' } },
     ]);
     // Chat on another card meanwhile: the box's launch is not this card's
     const e = drive({ root: '/p/shop', card: '4' }).read([], []);

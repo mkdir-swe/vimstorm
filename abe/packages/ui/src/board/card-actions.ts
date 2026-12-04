@@ -780,24 +780,33 @@ export const LAUNCH_BOX_ROW = 'launch-box';
 /** The Launch box's menu id on a card: its ⏎ comes back as a choice of it. */
 export const LAUNCH_BOX = 'launchbox:';
 
+/** The Launch box as a screen asks Command mode for it on a card. */
+type LaunchBoxCommand = Extract<Command, { kind: 'launch' }>;
+
+/** The box on its card with what its ⏎ handed back: the note, the workflow and where it runs. */
+const withDraft = (
+  box: LaunchBoxCommand,
+  values: readonly string[] | undefined,
+): LaunchBoxCommand => ({
+  ...box,
+  draft: {
+    note: values?.[0] ?? '',
+    ...(values?.[1] === undefined || values[1] === '' ? {} : { workflow: values[1] }),
+    ...(values?.[2] === undefined || values[2] === '' ? {} : { runs: values[2] }),
+  },
+});
+
 /**
  * A Launch box's ⏎ the screen could not launch: why on the status line, and the box back
  * on its card with the note, workflow and where it runs, so nothing typed is lost.
  */
 export const refusedLaunch = (
-  box: Extract<Command, { kind: 'launch' }>,
+  box: LaunchBoxCommand,
   values: readonly string[] | undefined,
   why: string,
 ): Command[] => [
   { kind: 'shell', effect: { kind: 'status', text: `#${box.card} not launched: ${why}` } },
-  {
-    ...box,
-    draft: {
-      note: values?.[0] ?? '',
-      ...(values?.[1] === undefined || values[1] === '' ? {} : { workflow: values[1] }),
-      ...(values?.[2] === undefined || values[2] === '' ? {} : { runs: values[2] }),
-    },
-  },
+  withDraft(box, values),
 ];
 
 /** ` · stops 4-c3d4 first`: a launch row's words on a card whose session is live. */
@@ -812,7 +821,7 @@ export const launchBox = (
   card: Pick<CardData, 'id' | 'title' | 'tags' | 'type'>,
   target: string | undefined,
   stops?: string,
-): Extract<Command, { kind: 'launch' }> => ({
+): LaunchBoxCommand => ({
   kind: 'launch',
   id: `${LAUNCH_BOX}${card.id}`,
   card: card.id,
@@ -974,6 +983,8 @@ export type CardActions = {
   assignOnLaunch: readonly number[];
   /** The assigns out (Assign…'s and a launch's), and the undo `u` runs as the next key. */
   assigns: AssignState;
+  /** Each card's Launch box as its ⏎ launched it, until answered: kept for its next open if it fails. */
+  boxes: Readonly<Record<number, LaunchBoxCommand>>;
 };
 
 export const NO_CARD_ACTIONS: CardActions = {
@@ -981,6 +992,18 @@ export const NO_CARD_ACTIONS: CardActions = {
   argv: {},
   assignOnLaunch: [],
   assigns: NO_ASSIGNS,
+  boxes: {},
+};
+
+/** The card's box forgotten, and its draft kept for its next open when `keep` (it did not launch). */
+const boxDone = (a: CardActions, card: number, keep: boolean): Stepped => {
+  const box = a.boxes[card];
+  const boxes = Object.fromEntries(Object.entries(a.boxes).filter(([k]) => Number(k) !== card));
+
+  return {
+    actions: { ...a, boxes },
+    commands: keep && box !== undefined ? [{ ...box, keep: true }] : [],
+  };
 };
 
 /** What the actions go by besides the card: the launches heard (live's), the repo shown. */
@@ -1115,29 +1138,36 @@ export const launchFromBox = (
   a: CardActions,
   at: ActionsAt,
   on: LaunchOn,
-  box: Extract<Command, { kind: 'launch' }>,
+  box: LaunchBoxCommand,
   values: readonly string[] | undefined,
   target?: LaunchTarget,
 ): Stepped => {
   const out = launch(a, at, on, target, setupOf(values));
 
-  return 'refused' in out ? { actions: a, commands: refusedLaunch(box, values, out.refused) } : out;
+  if ('refused' in out) return { actions: a, commands: refusedLaunch(box, values, out.refused) };
+
+  return {
+    ...out,
+    actions: { ...out.actions, boxes: { ...out.actions.boxes, [on.card]: withDraft(box, values) } },
+  };
 };
 
-/** The `box-short` question's answer (ADR 0022): the launch sent again with it; Cancel: nothing. */
+/**
+ * The `box-short` question's answer (ADR 0022): the launch sent again with it; Cancel: nothing,
+ * the Launch box's note kept.
+ */
 export const shortChoice = (a: CardActions, card: number, row: string): Stepped => {
   const argv = a.argv[card];
   const answer = shortAnswerOf(row);
 
-  // Cancel: not launched, so not assigned either
-  if (argv === undefined || answer === undefined || a.launching.includes(card))
-    return {
-      actions:
-        answer === undefined
-          ? { ...a, assignOnLaunch: a.assignOnLaunch.filter((c) => c !== card) }
-          : a,
-      commands: [],
-    };
+  // Cancel: not launched, so not assigned either, its note kept for the box's next open
+  if (answer === undefined)
+    return boxDone(
+      { ...a, assignOnLaunch: a.assignOnLaunch.filter((c) => c !== card) },
+      card,
+      true,
+    );
+  if (argv === undefined || a.launching.includes(card)) return { actions: a, commands: [] };
 
   return {
     actions: { ...a, launching: [...a.launching, card] },
@@ -1227,9 +1257,16 @@ export const actionAnswer = (
   const short = input.reply.ok ? undefined : input.reply.error.boxShort;
 
   if (short !== undefined) return { actions: going, commands: [said, shortMenu(card, short)] };
-  const next = { ...going, assignOnLaunch: going.assignOnLaunch.filter((c) => c !== card) };
+  // refused: the Launch box's note kept for its next open on the card
+  const done = boxDone(
+    { ...going, assignOnLaunch: going.assignOnLaunch.filter((c) => c !== card) },
+    card,
+    !input.reply.ok,
+  );
+  const next = done.actions;
 
-  if (!input.reply.ok) return { actions: next, commands: [said, ...balloon(input)] };
+  if (!input.reply.ok)
+    return { actions: next, commands: [said, ...balloon(input), ...done.commands] };
   if (input.command !== 'factory run')
     return { actions: next, commands: [said], ...chatted(card, input) };
   // no one's card: yours now, back to no one with `u`

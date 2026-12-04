@@ -47,6 +47,8 @@ pub struct Drawn {
     pub(super) sink: Option<Sink>,
     /// What a composer types with: its slot's keyboard and IME state ([`super::SlotView`]).
     pub(super) input: Option<super::composer::Input>,
+    /// The layer's own text field, while a layer with one is up ([`super::layer_field`]).
+    pub(super) layer_area: Option<gpui_kit::Entity<crate::kit::TextArea>>,
     /// What the view's parts keep between frames ([`super::memory::Memory`]).
     pub(super) memory: std::rc::Rc<super::memory::Memory>,
     /// The tree it draws: a part drawn as a view of its own (a transcript) finds itself in it.

@@ -704,7 +704,7 @@ fn caret_chars(a: &TextArea) -> usize {
 
 /// A key the field let through that is the screen's: a ⌘ or ⌃ chord, Esc, Tab; never one that
 /// types (a character, ⌥ with one, Space).
-fn screen_key(key: &str) -> bool {
+pub(super) fn screen_key(key: &str) -> bool {
     matches!(key, "<Esc>" | "<Tab>" | "<S-Tab>")
         || key.starts_with("<D-")
         || key.starts_with("<C-")

@@ -1,6 +1,8 @@
 /**
- * The Launch box (#342, #347): a card's run set up before it starts, in Command mode. Typing
- * writes the Launch note (⇧⏎ a new line), ↑ / ↓ the workflow, ⌃R where it runs (local or a box),
+ * The Launch box (#342, #347): a card's run set up before it starts, in Command mode. The note
+ * types in the app's own field (a native text area: selection, copy and paste, ↑ ↓ by row, undo),
+ * told as numbered `draft`s; ⇧⏎ a new line, ↑ on its first row / ↓ on its last the workflow (all
+ * of them while the keys come here: no app field), ⌃R where it runs (local or a box),
  * ⌃P prod for this session alone (local only, its warning shown); ⏎ hands the launch back to the
  * screen that opened it (`[note, workflow, runs, prod]`), Esc closes it keeping the draft for its
  * card. It reads the standing notes in force
@@ -26,7 +28,15 @@ import {
   standingOf,
   standingWords,
 } from '@abe/core/launch-words';
-import { type Field, caretOf, caretProp, fieldInsert, fieldKey, fieldOf } from '../runtime/field';
+import {
+  type Field,
+  caretOf,
+  caretProp,
+  fieldInsert,
+  fieldKey,
+  fieldOf,
+  fromDraft,
+} from '../runtime/field';
 import { type LaunchBox } from '../runtime/layers';
 import {
   type Answer,
@@ -69,6 +79,8 @@ export type LaunchLayer = {
   draft: string;
   /** The draft's caret (`field.ts`); absent: at its end. */
   caret?: number | undefined;
+  /** The app's own field's last `draft` number taken; none: none yet. */
+  seq?: number | undefined;
   /** The standing notes once read; unread or unreadable: none shown. */
   standing?: readonly StandingNote[] | undefined;
   /** A prototype's reference once its card was read (`referenceWords`); unread: plain words. */
@@ -260,6 +272,12 @@ export const onLaunch = (
 
     return open(runs === undefined ? l : { ...l, runs });
   }
+  // the app's own field typed (a native text area): its text and caret as they are there
+  if (input.kind === 'draft') {
+    const d = fromDraft(l.seq, input);
+
+    return open(d === undefined ? l : { ...l, draft: d.text, caret: d.caret, seq: d.seq });
+  }
   const f = fieldOf(l.draft, l.caret);
   const edited = (next: Field | undefined): LaunchStep =>
     next === undefined ? open(l) : open({ ...l, draft: next.text, caret: caretProp(next) });
@@ -426,6 +444,7 @@ export const viewLaunch = (l: LaunchLayer): LaunchBox => {
       label: 'Notes for the agent (optional)',
       draft: l.draft,
       ...caretOf(l.caret),
+      ...(l.seq === undefined ? {} : { seq: l.seq }),
       placeholder: 'What the agent should know, as markdown',
       along: [
         ...(l.standing ?? []).map((n) => `+ standing · ${n.text} · ${standingWords(n)}`),

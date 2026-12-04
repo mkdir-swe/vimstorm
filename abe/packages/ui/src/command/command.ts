@@ -15,7 +15,15 @@ import type { ArgInfo, HelpData } from '@abe/core';
 import { commandRows, type Entry, entries, filtered, type Row, typedAfter } from './command-rows';
 import { type Node } from '../runtime/components';
 import { localTimes, sentence } from '../runtime/said';
-import { type Field, caretOf, caretProp, fieldInsert, fieldKey, fieldOf } from '../runtime/field';
+import {
+  type Field,
+  caretOf,
+  caretProp,
+  fieldInsert,
+  fieldKey,
+  fieldOf,
+  fromDraft,
+} from '../runtime/field';
 import {
   isNewCardPick,
   isNewCardRun,
@@ -38,6 +46,7 @@ import {
   type LaunchLayer,
   REACH_RUN,
   REFERENCE_RUN,
+  RUNS,
   STANDING_RUN,
   WORKFLOWS_RUN,
   onLaunch,
@@ -204,6 +213,8 @@ type CommentLayer = {
   draft: string;
   /** The draft's caret (`field.ts`); absent: at its end. */
   caret?: number | undefined;
+  /** The app's own field's last `draft` number taken; none: none yet. */
+  seq?: number | undefined;
   thread?: { comments: ThreadComment[]; destination: string } | { error: string } | undefined;
   posting: boolean;
   error?: string | undefined;
@@ -1385,7 +1396,8 @@ const draftsKept = (state: CommandState): CommandState => {
 
   for (const l of state.layers) {
     if (l.kind === 'comment' && !l.posting) drafts[l.on.card] = l.draft;
-    if (l.kind === 'launch') launchDrafts[l.on.card] = { note: l.draft };
+    if (l.kind === 'launch')
+      launchDrafts[l.on.card] = { note: l.draft, workflow: l.workflow, runs: l.runs };
     if (l.kind === 'newcard' && l.phase !== 'creating') newCards[l.on.board] = l.form;
   }
 
@@ -1424,6 +1436,16 @@ const onComment = (state: CommandState, top: CommentLayer, input: Input): Out =>
   // while the post is under way nothing changes: its answer closes the box or says why not
   if (top.posting) return same(state);
   if (input.kind === 'click') return input.id === 'comment:send' ? post(state, top) : same(state);
+  // the app's own field typed (a native text area): its text and caret as they are there
+  if (input.kind === 'draft') {
+    const d = fromDraft(top.seq, input);
+
+    return same(
+      d === undefined
+        ? state
+        : withTop(state, { ...top, draft: d.text, caret: d.caret, seq: d.seq }),
+    );
+  }
   const f = fieldOf(top.draft, top.caret);
   const edited = (next: Field | undefined): Out =>
     next === undefined
@@ -1700,6 +1722,22 @@ const stepCommand =
     }
     // A screen's CommentBox on a card: in place of any layer up.
     if (input.kind === 'comment') return openComment(state, input);
+    // A launch that did not go: its draft kept for the card, nothing opened
+    if (input.kind === 'launch' && input.keep === true) {
+      const d = input.draft;
+
+      return same({
+        ...state,
+        launchDrafts: {
+          ...state.launchDrafts,
+          [input.card]: {
+            note: d?.note ?? '',
+            workflow: d?.workflow,
+            runs: RUNS.find((r) => r === d?.runs),
+          },
+        },
+      });
+    }
     // A screen's Launch box on a card (#342, #347): in place of any layer up, its draft back.
     if (input.kind === 'launch') {
       const opened = openLaunch(input, state.launchDrafts[input.card], msOf(state.now));
@@ -2074,6 +2112,7 @@ const viewComment = (top: CommentLayer): CommentBox => {
         t !== undefined && 'destination' in t ? t.destination : `#${top.on.card} · Azure Boards`,
       draft: top.draft,
       ...caretOf(top.caret),
+      ...(top.seq === undefined ? {} : { seq: top.seq }),
       placeholder: top.on.placeholder ?? 'Your answer, as markdown',
       state: boxState(top),
       ...(top.error === undefined ? {} : { error: top.error }),

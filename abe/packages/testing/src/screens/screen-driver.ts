@@ -1,7 +1,7 @@
 /**
  * One driver for a screen or a layer, routed the way serve's bridge routes them. A screen's
  * menus, confirms and dialogs go to Command mode mounted over it, and the rows Command mode hands
- * back go to the screen. Keys, clicks and text go to the top layer while one is up, and `:` or `?`
+ * back go to the screen. Keys, clicks, text and the app field's drafts go to the top layer while one is up, and `:` or `?`
  * opens Command mode on what the screen's `here` says. A test sees the trees, the commands and the
  * shell effects, never the state, and answers a read by the argv the screen sent, so a screen can
  * rename its read ids without breaking a test.
@@ -134,7 +134,11 @@ type Target = {
 type Held = { command: Command; by: Target; key?: string | undefined };
 
 const personal = (input: Input) =>
-  input.kind === 'key' || input.kind === 'click' || input.kind === 'text';
+  input.kind === 'key' ||
+  input.kind === 'click' ||
+  input.kind === 'text' ||
+  // the app's own field typed (a layer's: the Launch box's note, the CommentBox's draft)
+  input.kind === 'draft';
 
 /**
  * Commands handed to Command mode, which draws and keys them. What it hands back goes to the

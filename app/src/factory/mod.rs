@@ -64,6 +64,7 @@ mod field;
 mod glide;
 mod install;
 mod launch;
+mod layer_field;
 mod layers;
 mod linked;
 mod local;
@@ -364,6 +365,9 @@ pub struct FactoryView {
     want_terminal: HashMap<Slot, String>,
     /// The layer's focused terminal (the Settings dialog's fix strip): it has the keyboard.
     layer_terminal: Option<String>,
+    /// The layer's own text field (the Launch box's note, the CommentBox's draft): it has the
+    /// keyboard while that layer is up ([`layer_field`]).
+    layer_field: layer_field::LayerField,
     /// The tree's BrowserViews' pages ([`crate::factory::pages`]), their events on one channel.
     browsers: crate::factory::pages::Browsers,
     /// The key of the page the tree gives the keyboard.
@@ -613,6 +617,7 @@ impl FactoryView {
             pty_tx,
             want_terminal: HashMap::new(),
             layer_terminal: None,
+            layer_field: layer_field::LayerField::new(cx),
             browsers: crate::factory::pages::Browsers::new(page_tx),
             want_page: None,
             applied_page: None,
@@ -631,6 +636,8 @@ impl FactoryView {
                 // the keyboard went elsewhere (a click on the Editor, the view hidden): no layer
                 // stays up without it
                 cx.on_focus_out(&focus, window, |v, _, _, cx| {
+                    // what was typed in the layer's field told before it closes (kept there)
+                    v.flush_layer_field(cx);
                     v.blur_layer(cx);
                     v.slot_focus(Slot::Main, false, cx);
                     cx.notify();
@@ -1010,12 +1017,17 @@ impl FactoryView {
     }
 
     /// The focus handle of the terminal `slot`'s tree gives the keyboard (no layer up), or the
-    /// layer's own focused terminal while one is up (the main slot's).
+    /// layer's own focused terminal (else its text field) while one is up (the main slot's).
     pub(crate) fn wanted_terminal(&self, slot: Slot, cx: &App) -> Option<FocusHandle> {
         let key = if self.layer_up() {
-            self.layer_terminal
-                .as_ref()
-                .filter(|_| slot == Slot::Main)?
+            if slot != Slot::Main {
+                return None;
+            }
+            match &self.layer_terminal {
+                Some(key) => key,
+                // the layer's own text field, else the view
+                None => return self.layer_field.focus(cx),
+            }
         } else {
             self.want_terminal.get(&slot)?
         };
@@ -1890,13 +1902,17 @@ impl FactoryView {
     }
 
     fn on_key_down(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(key) = crate::kit::notation(ev) else {
+            return;
+        };
+        // the layer's text field let it through: the layer's when it is a chord, Esc or Tab
+        if self.layer_field_key(&key, window, cx) {
+            return;
+        }
         // a terminal has the keyboard: what it passed on is its IME's text
         if !self.focus.is_focused(window) {
             return;
         }
-        let Some(key) = crate::kit::notation(ev) else {
-            return;
-        };
         // a page has the keyboard: its ⌘C / ⌘V / ⌘A are the page's (WebKit takes what GPUI
         // doesn't); ⌘⏎ stays the screen's
         if self
@@ -2008,8 +2024,24 @@ impl FactoryView {
         self.layer.is_some() || self.awaiting_layer
     }
 
-    /// A layer is up with the keyboard: the view's own (its keys go to the layer) or the layer's
-    /// terminal's.
+    /// The view has the keyboard, or the layer's text field in it does (tests: the field).
+    pub fn holds_keys(&self, window: &Window, cx: &App) -> bool {
+        self.focus.is_focused(window)
+            || self
+                .layer_field
+                .area()
+                .read(cx)
+                .focus_handle(cx)
+                .is_focused(window)
+    }
+
+    /// The layer's text field (tests: type in it as AppKit would).
+    pub fn layer_field(&self) -> gpui_kit::Entity<crate::kit::TextArea> {
+        self.layer_field.area()
+    }
+
+    /// A layer is up with the keyboard: the view's own (its keys go to the layer), the layer's
+    /// terminal's or its text field's.
     pub fn layer_has_keys(&self, window: &Window, cx: &App) -> bool {
         self.layer_up()
             && (self.focus.is_focused(window)
@@ -2139,6 +2171,7 @@ impl Render for FactoryView {
             let s = self.size_in(window);
             (s.width, s.height)
         };
+        self.follow_layer_field(cx);
         self.place_focus(window, cx);
         // what is shown and whether the window is in front, as this frame draws them
         self.window_active = crate::editor::window_active(window);
@@ -2173,6 +2206,7 @@ impl Render for FactoryView {
                     focus: Some(self.focus.clone()),
                 }),
                 memory: self.memory.clone(),
+                layer_area: self.layer_field.drawn(),
                 ..Drawn::default()
             };
             let el = self
@@ -2185,6 +2219,7 @@ impl Render for FactoryView {
                 .debug_selector(|| "factory-layer-host".into())
                 .key_context("Factory")
                 .track_focus(&self.focus)
+                .capture_key_down(cx.listener(Self::layer_field_capture))
                 .on_key_down(cx.listener(Self::on_key_down))
                 .relative()
                 .size_full()
@@ -2213,6 +2248,7 @@ impl Render for FactoryView {
             }),
             memory: self.memory.clone(),
             tree: Some(shown.clone()),
+            layer_area: self.layer_field.drawn(),
             ..Drawn::default()
         };
         // the Card page is the whole main slot, its markdown laid out for the window; the
@@ -2257,6 +2293,7 @@ impl Render for FactoryView {
             .debug_selector(|| "factory-view".into())
             .key_context("Factory")
             .track_focus(&self.focus)
+            .capture_key_down(cx.listener(Self::layer_field_capture))
             .on_key_down(cx.listener(Self::on_key_down))
             .on_mouse_move(cx.listener(|v, _: &gpui_kit::MouseMoveEvent, _, cx| {
                 if !v.pointer_in {

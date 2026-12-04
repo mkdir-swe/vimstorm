@@ -2593,7 +2593,7 @@ impl Projects {
         let held = self
             .factory
             .as_ref()
-            .is_some_and(|(v, _)| v.focus_handle(cx).is_focused(window));
+            .is_some_and(|(v, _)| v.read(cx).holds_keys(window, cx));
         let back = if up { None } else { self.layer_return.take() };
         if let Some(f) = back.filter(|_| self.factory_shown && held) {
             window.focus(&f, cx);

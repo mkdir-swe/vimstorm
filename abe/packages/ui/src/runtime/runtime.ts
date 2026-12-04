@@ -314,6 +314,11 @@ export type LaunchOn = {
   target?: string | undefined;
   /** The card's live session the launch stops first (`factory run --replace`), by its id. */
   stops?: string | undefined;
+  /**
+   * Not opened: `draft` kept for the card, back the next time its box opens (a launch that did
+   * not go, so nothing typed is lost).
+   */
+  keep?: boolean | undefined;
 };
 
 /** An argument a menu row asks before it runs: as the command table's, a pick's rows labelled. */

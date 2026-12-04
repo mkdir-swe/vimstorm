@@ -159,6 +159,23 @@ describe('the Launch box', () => {
     ]);
   });
 
+  test('typed in the app’s own field: its drafts are the note and the caret, an older one changes nothing', () => {
+    const d = open().send({ kind: 'draft', text: 'use the\r\nhelper', seq: 1, caret: 3 });
+
+    expect(d.props).toMatchObject({ draft: 'use the\nhelper', caret: 3, seq: 1 });
+    d.send({ kind: 'draft', text: 'use', seq: 0 });
+    expect(d.props).toMatchObject({ draft: 'use the\nhelper', seq: 1 });
+    d.send({ kind: 'draft', text: 'use the\nprice helper', seq: 2 }).keys('<CR>');
+    expect(d.choices()).toEqual([
+      {
+        kind: 'choice',
+        menu: 'launchbox:102',
+        row: 'launch',
+        values: ['use the\nprice helper', '', '', ''],
+      },
+    ]);
+  });
+
   test('a click on Launch launches', () => {
     const d = open().send({ kind: 'click', id: 'launch:go' });
 

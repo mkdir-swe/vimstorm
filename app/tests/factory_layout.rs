@@ -150,7 +150,7 @@ const ROWS: &[Row] = &[
         check: pick_caret,
     },
     Row {
-        name: "comment box caret at 1000",
+        name: "comment box: its own field opens on the kept draft, the caret where it was, at 1000",
         size: (1000., 700.),
         draw: Draw::Own,
         check: comment_caret,
@@ -1217,9 +1217,10 @@ fn launch_box(w: &mut Win) {
     let b = at(w, "factory-launch");
     assert_eq!(b.size.width, px(640.));
     assert_eq!(b.left(), px(180.));
-    // the caret in the field, where it runs under it, Launch at the bottom right
+    // the note's own field three rows at the least, where it runs under it, Launch at the bottom
+    // right
     let field = at(w, "factory-launch-field");
-    assert!(field.contains(&at(w, "factory-launch-caret").center()));
+    assert!(field.size.height >= px(56.));
     assert!(at(w, "factory-launch-runs-cloud").top() > field.bottom());
     assert!(at(w, "factory-launch-go").right() <= b.right());
     assert!(
@@ -1297,7 +1298,7 @@ fn pick_caret(w: &mut Win) {
 }
 
 fn comment_caret(w: &mut Win) {
-    // the caret on the line it is in, at its place there
+    // the box's own field takes the draft and the caret the bridge kept, as it opens
     let comment = |caret: Option<usize>| {
         json!({
             "kind": "CommentBox",
@@ -1312,17 +1313,18 @@ fn comment_caret(w: &mut Win) {
             },
         })
     };
-    w.layer_tree(comment(None), 1);
-    let last = at(w, "factory-comment-caret");
-    w.layer_tree(comment(Some(1)), 2);
-    let first = at(w, "factory-comment-caret");
-    assert!(first.top() < last.top(), "on the first line");
-    assert!(first.left() < last.left(), "after `o`");
+    w.layer_tree(comment(Some(1)), 1);
+    let area = w.view.read_with(&w.cx, |v, _| v.layer_field());
+    assert_eq!(
+        area.read_with(&w.cx, |a, _| (a.text().to_owned(), a.cursor())),
+        ("one\ntwo".to_owned(), 1)
+    );
+    assert!(at(w, "factory-comment-field").size.height >= px(56.));
 }
 
 fn comment_box(w: &mut Win) {
     assert_eq!(at(w, "factory-comment").size.width, px(640.));
-    assert!(maybe(w, "factory-comment-caret").is_some());
+    assert!(maybe(w, "factory-comment-field").is_some());
 }
 
 fn linked(w: &mut Win) {

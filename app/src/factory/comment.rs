@@ -2,7 +2,8 @@
 //! `CommentBox`: a card's thread oldest first (the latest at the bottom), the destination, the
 //! draft with its caret where the bridge says (the placeholder after it while empty), Send
 //! (`Sending…` while posting), the error of a failed post. 640 px, centred near the top of the view, a layer
-//! over it. It holds no state: the bridge says what is typed; every key goes to it, a click on
+//! over it. It holds no state: the draft types in the view's own text area
+//! ([`super::layer_field`]), told the bridge as drafts; the bridge says what is typed; a click on
 //! Send names `comment:send`.
 
 use gpui_kit::{
@@ -66,6 +67,9 @@ pub struct CommentBoxProps {
     pub draft: String,
     /// The draft's caret in characters; None: at its end.
     pub caret: Option<usize>,
+    /// The app's own field's last draft number the bridge took ([`super::layer_field`]).
+    #[serde(default)]
+    pub seq: u64,
     pub placeholder: Option<String>,
     pub state: BoxState,
     pub error: Option<String>,
@@ -144,11 +148,46 @@ fn thread(t: &Thread, drawn: &mut Drawn) -> AnyElement {
 
 fn field(p: &CommentBoxProps, drawn: &mut Drawn) -> AnyElement {
     drawn.add("CommentDraft", &p.draft);
-    draft_field(&p.draft, p.caret, p.placeholder.as_deref(), "comment")
+    layer_draft(
+        drawn,
+        &p.draft,
+        p.caret,
+        p.placeholder.as_deref(),
+        "comment",
+    )
+}
+
+/// A layer's draft: typed in the view's own text area while it has one for the layer
+/// ([`super::layer_field`]: selection, copy and paste, ↑ ↓ by row, soft wrap), else drawn as the
+/// bridge says ([`draft_field`]: a tree drawn alone).
+pub(super) fn layer_draft(
+    drawn: &Drawn,
+    draft: &str,
+    caret: Option<usize>,
+    placeholder: Option<&str>,
+    name: &'static str,
+) -> AnyElement {
+    let Some(area) = drawn.layer_area.clone() else {
+        return draft_field(draft, caret, placeholder, name);
+    };
+    div()
+        .debug_selector(move || format!("factory-{name}-field"))
+        .flex_none()
+        .mx(px(4.))
+        .mb(px(8.))
+        .min_h(px(FIELD_MIN_H))
+        .px(px(6.))
+        .py(px(4.))
+        .rounded(px(4.))
+        .bg(look::FIELD_BG)
+        .border_1()
+        .border_color(look::FOCUS_BORDER)
+        .child(area)
+        .into_any_element()
 }
 
 /// A multi-line draft with its caret where the bridge says and the placeholder after it while
-/// empty: the CommentBox's and the Launch box's field. `name` makes its selectors
+/// empty: the CommentBox's and the Launch box's field drawn from the tree alone. `name` makes its selectors
 /// (`factory-<name>-field`, `factory-<name>-caret`).
 pub(super) fn draft_field(
     draft: &str,

@@ -367,6 +367,27 @@ impl TextArea {
         self.goal_x = Some(goal);
     }
 
+    /// Nothing selected and the caret on the first visual row (`up`), else on the last: a ↑ / ↓
+    /// would leave the text, so its host may take the key. Without a layout: its paragraph's.
+    pub fn at_edge_row(&mut self, up: bool, window: &mut Window) -> bool {
+        if !self.selected.is_empty() {
+            return false;
+        }
+        let c = self.cursor();
+        match self.ensure_layout(window) {
+            Some(l) => {
+                let row = l.row_at(c, self.upstream);
+                if up {
+                    row == 0
+                } else {
+                    row + 1 >= l.rows.len()
+                }
+            }
+            None if up => !self.text[..c].contains('\n'),
+            None => !self.text[c..].contains('\n'),
+        }
+    }
+
     /// The caret's visual row: (start, end, end is a wrap point). Without a layout: its paragraph.
     fn row_span(&mut self, window: &mut Window) -> (usize, usize, bool) {
         let c = self.cursor();

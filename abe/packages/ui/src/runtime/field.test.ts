@@ -1,6 +1,14 @@
 /** The bridge's text field (#314): the caret and the keys of a macOS field, as `ui/field.rs`. */
 import { describe, expect, test } from 'bun:test';
-import { type Field, caretProp, fieldInsert, fieldKey, fieldOf, withCaret } from './field';
+import {
+  type Field,
+  caretProp,
+  fieldInsert,
+  fieldKey,
+  fieldOf,
+  fromDraft,
+  withCaret,
+} from './field';
 
 /** `text` with `|` where the caret is, as a Field; and back. */
 const at = (marked: string): Field => {
@@ -89,6 +97,21 @@ describe('a bridge field', () => {
   test('characters, not UTF-16 units: an emoji is one step', () => {
     expect(keys('a😀|b', '<Left>')).toBe('a|😀b');
     expect(keys('a😀|b', '<BS>')).toBe('a|b');
+  });
+
+  test('the app’s own field’s draft: its text (lines as \\n) and caret, unless older than one taken', () => {
+    expect(fromDraft(undefined, { text: 'a\r\nb', seq: 1, caret: 1 })).toEqual({
+      text: 'a\nb',
+      caret: 1,
+      seq: 1,
+    });
+    // at the end, or none said: no caret kept
+    expect(fromDraft(1, { text: 'ab', seq: 1, caret: 2 })).toEqual({
+      text: 'ab',
+      caret: undefined,
+      seq: 1,
+    });
+    expect(fromDraft(3, { text: 'ab', seq: 2 })).toBeUndefined();
   });
 
   describe('lines (the CommentBox)', () => {

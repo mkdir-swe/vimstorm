@@ -274,11 +274,55 @@ const KEYS: &[Keys] = &[
         &["l", "o", "o", "k", "space", "ö", "ä", "super+enter"],
         &["l", "o", "o", "k", "<Space>", "ö", "ä", "<D-CR>"],
     ),
+    // the boxes' fields type natively (selection, ⌘C / ⌘V, ↑ ↓ by row): what is typed goes as
+    // one draft before the key the box takes (⏎, Esc, a chord, ↑ on the note's first row, ↓ on
+    // its last)
     (
         "the comment box",
         Some("trees/command-comment.json"),
-        &["o", "k", "shift+enter", "space"],
-        &["o", "k", "<S-CR>", "<Space>"],
+        &["o", "k", "shift+enter", "space", "escape"],
+        &[
+            r#"{"kind":"draft","text":"The phone wins.\nSay sook\n ","seq":1,"caret":26}"#,
+            "<Esc>",
+        ],
+    ),
+    (
+        "the comment box: ⌘A ⌘X ⌘V select, cut and paste in its field",
+        Some("trees/command-comment.json"),
+        &["super+a", "super+x", "super+v", "super+v", "escape"],
+        &[
+            r#"{"kind":"draft","text":"The phone wins.\nSay soThe phone wins.\nSay so","seq":1,"caret":44}"#,
+            "<Esc>",
+        ],
+    ),
+    (
+        "the launch box: ↑ on the note's first row picks the workflow",
+        Some("trees/command-launch.json"),
+        &["home", "arrow_up", "arrow_up", "ctrl+r", "enter"],
+        &[
+            r#"{"kind":"draft","text":"use the existing price helper\ndon't add a dependency","seq":1,"caret":0}"#,
+            "<Up>",
+            "<C-r>",
+            "<CR>",
+        ],
+    ),
+    (
+        "the launch box: ⇧⏎ a new line, ↓ on the note's last row picks the workflow",
+        Some("trees/command-launch.json"),
+        &[
+            "a",
+            "shift+enter",
+            "b",
+            "arrow_up",
+            "arrow_down",
+            "arrow_down",
+            "escape",
+        ],
+        &[
+            r#"{"kind":"draft","text":"use the existing price helper\ndon't add a dependencya\nb","seq":1,"caret":55}"#,
+            "<Down>",
+            "<Esc>",
+        ],
     ),
     (
         "the settings dialog",
