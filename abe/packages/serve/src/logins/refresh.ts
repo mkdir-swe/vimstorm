@@ -7,17 +7,29 @@
  * sign-in's landing (its tool signed in, else a sparse look every `pollMs`) is a promise the caller
  * resumes the run on. One sign-in per login at a time: every run waiting on it joins it. Nothing
  * is kept on disk: a serve started again never starts a sign-in it did not see asked.
+ *
+ * The same sign-ins keep the logins in use fresh (`startLoginKeeper`: each one's own token read
+ * every `LOGIN_KEEP_EVERY_MS`, which renews it while its login lasts, its sign-in started once it
+ * no longer works), and answer a session's agent whose command met an expired login (`expired`).
  */
 import {
   awsLoginOfProfile,
+  type AbeEnv,
+  boardOf,
+  expiredLoginOf,
+  expiredLoginWords,
   type HandlersFor,
   type LOGIN_COMMANDS,
+  LOGIN_KEEP_EVERY_MS,
   LoginId,
+  loginNeeds,
+  loginsToKeep,
   refused,
   repoLoginsReason,
   type RepoLoginRow,
   SIGN_IN_WAIT_MS,
 } from '@abe/core';
+import { awsConfigText, azureFolderAt, type SettingsService } from '../layer/settings';
 import { type RepoLoginsCtx, repoLoginStatus } from './logins';
 import { type SignIns } from './sign-in';
 
@@ -92,6 +104,11 @@ export type LoginAsk = {
 /** Who asks, and where. */
 export type Waiter = Pick<LoginAsk, 'cwd' | 'for' | 'said' | 'start'>;
 
+/** A login in use, to keep fresh: an aws profile's (by its keys), or one with its own check (az). */
+export type Kept =
+  | { awsProfile: string; cwd: string }
+  | (Omit<LoginAsk, keyof Waiter | 'awsProfile'> & { cwd: string });
+
 export type LoginRefresh = {
   /** `ask.login` signed in: now, or after a sign-in serve starts and waits on up to the wait. */
   ensure: (ask: LoginAsk, why: string) => Promise<Ensured>;
@@ -101,6 +118,20 @@ export type LoginRefresh = {
   again: (login: LoginId) => boolean;
   /** The sign-in `who` waited on past the wait, still open: its login and landing; null: none. */
   lateFor: (who: string) => { login: LoginId; landed: Promise<void> } | null;
+  /**
+   * `ask.login` known expired (a session's command said so): its sign-in joined, or started now
+   * (again when its tool gave up), and waited on as `ensure` does. Its browser profile at once;
+   * null: serve runs no sign-ins here.
+   */
+  expired: (
+    ask: Kept & Waiter,
+    why: string,
+  ) => { login: LoginId; browser: string | null; ensured: Promise<Ensured> } | null;
+  /**
+   * Each login of `kept` looked at once (one per login; one with a sign-in open is left to its
+   * own watch): its tool's read renews it, and one that no longer works gets its sign-in.
+   */
+  keep: (kept: readonly Kept[]) => Promise<void>;
   waiting: () => readonly SignInWait[];
   close: () => void;
 };
@@ -123,6 +154,8 @@ type Pending = {
   /** Each waiter, and whether it went past the wait. */
   for: Map<string, boolean>;
   landed: Promise<void>;
+  /** Its sign-in's tool ended (signed in or gave up): a new expiry starts one anew. */
+  toolEnded: boolean;
 };
 
 export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
@@ -181,6 +214,16 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
     }
   };
 
+  /** `p.toolEnded` once `done` settles. */
+  const tracked = (p: Pending, done: Promise<unknown>) => {
+    p.toolEnded = false;
+    const ended = () => {
+      p.toolEnded = true;
+    };
+
+    void done.then(ended, ended);
+  };
+
   /** The sign-in for `ask.login`: the one going, else one started now (none when `start` is false). */
   const pendingFor = (ask: LoginAsk): Pending | undefined => {
     const had = pending.get(ask.login);
@@ -207,8 +250,10 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
       landed: watch(kept, run.done).then(() => {
         pending.delete(ask.login);
       }),
+      toolEnded: false,
     };
 
+    tracked(p, run.done);
     pending.set(ask.login, p);
 
     return p;
@@ -279,15 +324,66 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
       : { ok: false, why: keys.why, login, landed: null };
   };
 
+  /** What `k` asks signed in: an aws profile's SSO login (by its keys), or `k` itself; null: none. */
+  const askOf = (k: Kept & Waiter, config: string): LoginAsk | null => {
+    if ('login' in k) return k;
+    const { awsProfile: profile, ...waiter } = k;
+    const login = awsLoginOfProfile(config, profile);
+
+    return login === null
+      ? null
+      : { ...waiter, login, awsProfile: profile, works: async () => (await o.keys(profile)).ok };
+  };
+
+  const expired: LoginRefresh['expired'] = (k, why) => {
+    const ask = askOf(k, o.awsConfig());
+
+    if (o.signIns === undefined || ask === null) return null;
+    const had = pending.get(ask.login);
+
+    // the one open joined; one whose tool gave up (its page gone stale) started anew
+    if (had?.toolEnded === true) {
+      const run = started(had.ask);
+
+      if (run !== undefined) tracked(had, run.done);
+    }
+    const ensured = signedIn(ask, why);
+
+    return {
+      login: ask.login,
+      browser: pending.get(ask.login)?.browser ?? had?.browser ?? null,
+      ensured,
+    };
+  };
+
+  const keep: LoginRefresh['keep'] = async (kept) => {
+    const config = o.awsConfig();
+    const looked = new Set<LoginId>();
+    const looks = kept.flatMap((k) => {
+      const ask = askOf(k, config);
+
+      if (ask === null || looked.has(ask.login) || pending.has(ask.login)) return [];
+      looked.add(ask.login);
+
+      return [ensure(ask, `${ask.login} is not signed in`)];
+    });
+
+    await Promise.all(looks);
+  };
+
   return {
     ensure,
     awsKeys,
+    expired,
+    keep,
     again: (login) => {
       const p = pending.get(login);
 
       if (p === undefined) return false;
       // its page again while one runs; a new one once its tool gave up: the watch goes on
-      started(p.ask, true);
+      const run = started(p.ask, true);
+
+      if (run !== undefined) tracked(p, run.done);
 
       return true;
     },
@@ -385,4 +481,169 @@ export const repoLoginsSignedIn = async (
     reason: said === null ? null : [...open.map((l) => l.why), said].join('\n'),
     late,
   };
+};
+
+export type LoginKeeper = {
+  /** The logins in use looked at now (the timer does every `every` ms). */
+  look: () => Promise<void>;
+  close: () => void;
+};
+
+/**
+ * Keeps the logins in use fresh: every `every` ms (default `LOGIN_KEEP_EVERY_MS`) the logins
+ * `inUse` names are looked at (`LoginRefresh.keep`), one look at a time.
+ */
+export const startLoginKeeper = (o: {
+  refresh: LoginRefresh;
+  inUse: () => Promise<readonly Kept[]>;
+  every?: number;
+}): LoginKeeper => {
+  let looking: Promise<void> | undefined;
+  const look = () =>
+    (looking ??= o
+      .inUse()
+      .then((kept) => o.refresh.keep(kept))
+      .catch(() => undefined)
+      .finally(() => {
+        looking = undefined;
+      }));
+  const timer = setInterval(() => void look(), o.every ?? LOGIN_KEEP_EVERY_MS);
+
+  return {
+    look,
+    close: () => {
+      clearInterval(timer);
+    },
+  };
+};
+
+/** How az's login is checked in a folder (`$AZURE_CONFIG_DIR`; undefined: serve's own). */
+export type AzWorks = (azureConfigDir: string | undefined) => Promise<boolean>;
+
+/** az's login folder at `repo`, as a sign-in and a check are given it; undefined: az's own. */
+const azDirAt = (settings: SettingsService, repo: string): string | undefined =>
+  azureFolderAt(settings, repo).dir ?? undefined;
+
+/**
+ * The logins the checkout `repo` uses, to keep fresh (core's `loginsToKeep`): az when its board is
+ * on Azure DevOps or its `logins:` names az (and serve can check az), and the aws profiles of its
+ * `logins:`, `box.profile` and the environments `abe run` and its agents reach (dev, and those on
+ * for agents).
+ */
+export const keptAt = (
+  o: {
+    settings: SettingsService;
+    azWorks: AzWorks | undefined;
+    awsConfig: string;
+  },
+  repo: string,
+): Kept[] => {
+  const values = o.settings.at(repo).values;
+  const facts = o.settings.facts(repo);
+  const needs = loginNeeds(values.logins);
+  const board = boardOf(values.board);
+  const envs: readonly AbeEnv[] = ['dev', ...facts.agentEnvs];
+  const kept = loginsToKeep({
+    az:
+      o.azWorks !== undefined &&
+      ((board.ok && board.board.provider === undefined) || needs.some((n) => n.tool === 'az')),
+    awsProfiles: [
+      ...needs.map((n) => (n.tool === 'aws' ? n.profile : null)),
+      facts.boxProfile,
+      ...envs.map((e) => values.credentials[e]?.awsProfile),
+    ],
+    awsConfig: o.awsConfig,
+  });
+  const azWorks = o.azWorks;
+
+  return kept.flatMap((k): Kept[] => {
+    if (k.awsProfile !== null) return [{ awsProfile: k.awsProfile, cwd: repo }];
+    if (azWorks === undefined) return [];
+    const dir = azDirAt(o.settings, repo);
+
+    return [
+      {
+        login: k.login,
+        cwd: repo,
+        ...(dir === undefined ? {} : { azureConfigDir: dir }),
+        works: () => azWorks(dir),
+      },
+    ];
+  });
+};
+
+/** A session whose agent's command met an expired login, and what serve does once it is late. */
+export type ExpiredSession = {
+  id: string;
+  /** Its checkout (its settings) and where its agent works. */
+  repo: string;
+  /** Its quiet line while it waits (a run's), null once it stops. */
+  said?: (line: string | null) => void;
+  /** Past the wait: its Needs you, cleared by itself once `late.landed`. */
+  late: (why: string, late: { login: LoginId; landed: Promise<void> }) => void;
+};
+
+/**
+ * A tool hook's payload (PostToolUse / PostToolUseFailure) read for a login its Bash command met
+ * expired (core's `expiredLoginOf`): serve starts that login's sign-in (or joins the one open)
+ * and gives the words its agent is told beside the result (`expiredLoginWords`); none: undefined.
+ * An aws command that names no profile takes the checkout's own when it uses one SSO login.
+ */
+export const expiredInSession = (
+  o: {
+    refresh: LoginRefresh | undefined;
+    settings: SettingsService | undefined;
+    azWorks: AzWorks | undefined;
+  },
+  session: ExpiredSession,
+  payload: unknown,
+): string | undefined => {
+  const e = expiredLoginOf(payload);
+
+  if (e === null) return undefined;
+  const config = o.settings === undefined ? '' : awsConfigText(o.settings);
+  const theirs =
+    o.settings === undefined
+      ? []
+      : keptAt({ settings: o.settings, azWorks: o.azWorks, awsConfig: config }, session.repo);
+  const ownAws = theirs.flatMap((k) => ('login' in k ? [] : [k.awsProfile]));
+  const profile =
+    e.tool === 'aws' ? (e.profile ?? (ownAws.length === 1 ? (ownAws[0] ?? null) : null)) : null;
+  const said = e.tool === 'aws' ? { tool: 'aws' as const, profile } : e;
+  const waiter: Waiter = {
+    cwd: session.repo,
+    for: session.id,
+    ...(session.said === undefined ? {} : { said: session.said }),
+  };
+  const azWorks = o.azWorks;
+  const kept = ((): (Kept & Waiter) | null => {
+    if (e.tool === 'az') {
+      // its own az folder there, whether or not the checkout's board reads through az
+      const dir = o.settings === undefined ? undefined : azDirAt(o.settings, session.repo);
+
+      return azWorks === undefined
+        ? null
+        : {
+            login: 'az',
+            ...(dir === undefined ? {} : { azureConfigDir: dir }),
+            works: () => azWorks(dir),
+            ...waiter,
+            cwd: session.repo,
+          };
+    }
+
+    return profile === null ? null : { awsProfile: profile, ...waiter, cwd: session.repo };
+  })();
+  const asked =
+    kept === null
+      ? null
+      : (o.refresh?.expired(kept, `the ${e.tool} login expired in session ${session.id}`) ?? null);
+
+  if (asked === null) return expiredLoginWords(said, { started: false, browser: null });
+  void asked.ensured.then((ensured) => {
+    if (!ensured.ok && ensured.landed !== null && ensured.login !== null)
+      session.late(ensured.why, { login: ensured.login, landed: ensured.landed });
+  });
+
+  return expiredLoginWords(said, { started: true, browser: asked.browser });
 };

@@ -18,7 +18,9 @@
  * - Claude Code's own tool that starts a source's sign-in (`authenticate`, core's
  *   `signInToolRefusal`) in a session of Abe's servers and the sources alone (core's
  *   `SIGN_IN_ON_PAGE_ENV`): denied here, never sent on: the person uses the install page's Sign
- *   in (the install's session) or Settings' (any other), which serve runs outside any sandbox.
+ *   in (the install's session) or Settings' (any other), which serve runs outside any sandbox;
+ * - a tool's result (PostToolUse / PostToolUseFailure): serve's words for the agent beside it,
+ *   within the one second (a login its command met expired: wait on its sign-in with `abe login`).
  *
  * A UserPromptSubmit prints nothing either, but waits for serve's answer (`TURN_START_DEADLINE_MS`):
  * the turn's start snapshot is taken before the agent writes (#113).
@@ -242,8 +244,8 @@ export type HookIo = {
   /** Milliseconds since the process started (`performance.now()`). */
   elapsed: () => number;
   /**
-   * Claude Code reads it: only serve's answer to a PermissionRequest or an answered PreToolUse is
-   * printed, or a fenced tool's deny when serve could not check it.
+   * Claude Code reads it: only serve's answer to a PermissionRequest, an answered PreToolUse or a
+   * tool result is printed, or a fenced tool's deny when serve could not check it.
    */
   print?: (text: string) => void;
 };
@@ -317,6 +319,29 @@ export const runHook = async (argv: readonly string[], io: HookIo): Promise<Hook
   if (socket === undefined || socket === '') return unchecked('not-in-session');
   if (readIn >= readBy || left() <= 0) return unchecked('late');
 
+  // A tool's result: serve may add words for the agent (a login its command met expired), within
+  // the hook's second; only Claude Code's own shape for this event is printed.
+  if (event === 'PostToolUse' || event === 'PostToolUseFailure') {
+    let line = '';
+    const how = await forward(
+      socket,
+      { argv: ['hook', event, '--payload', fitPayload(text), '--json'], cwd: io.cwd },
+      left(),
+      (reply) => {
+        line = reply;
+      },
+    );
+
+    if (how !== 'answered' || !line.includes('additionalContext')) return how;
+    const { HookReply } = await import('@abe/core/permission');
+    const reply = HookReply.safeParse(line);
+    const answer = reply.success ? reply.data.stdout.data.answer : undefined;
+
+    if (answer?.hookSpecificOutput.hookEventName === event)
+      io.print?.(`${JSON.stringify(answer)}\n`);
+
+    return how;
+  }
   if (!permission && !asking)
     return forward(
       socket,

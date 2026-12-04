@@ -715,7 +715,7 @@ Abe's `$BROWSER` (`<state>/bin/abe-sign-in`): every sign-in Abe or a session's a
 _Avoid_: browser shim, BROWSER script
 
 **Sign-in wait**:
-A run whose aws or az login expired: serve starts the sign-in itself and the run waits up to a minute, its card saying `SSO · finish in Chrome (<profile>)`; not done by then, Needs you with Sign in again, and the run goes on by itself once the login lands.
+A run whose aws or az login expired: serve starts the sign-in itself and the run waits up to a minute, its card saying `SSO · finish in Chrome (<profile>)`; not done by then, Needs you with Sign in again, and the run goes on by itself once the login lands. The same sign-in starts when serve's sparse look at the logins in use finds one expired, or an agent's command says so (the agent told to wait on it with `abe login`).
 _Avoid_: login refused, expired-login failure
 
 **Implicit context**:

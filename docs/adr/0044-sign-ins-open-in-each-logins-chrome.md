@@ -10,4 +10,8 @@ Status: accepted, 25 Nov 2026.
 
 **Expired mid-run.** A run whose aws or az login expired: serve starts the sign-in itself and the run waits up to a minute (`SSO · finish in Chrome (<profile>)`); not done, Needs you with Sign in again; once the login lands the run goes on by itself.
 
-Why: `aws sso login` opened whichever Chrome was last in front, so the wrong account signed in, and every expiry stopped a run until someone noticed.
+**Kept fresh.** The logins in use (those of the checkouts in view and of live sessions: az for an Azure board, each aws profile's SSO login) are looked at every 10 minutes by their tool's own read, which renews them while their login lasts; one that no longer works gets its sign-in then, once per login, not when an agent hits it.
+
+**Expired mid-session.** An agent's command whose output says its aws or az login expired: serve starts that login's sign-in at once and tells the agent, beside the result, to wait on it with `abe login` and run the command again. Past the wait a run goes to Needs you as above; any other session waiting at its turn is told to go on once it lands.
+
+Why: `aws sso login` opened whichever Chrome was last in front, so the wrong account signed in, and every expiry stopped a run until someone noticed. Amended 4 Dec 2026 (kept fresh, expired mid-session): agents' own az and aws commands kept failing on expired tokens, each needing `az login` or `aws sso login` by hand.

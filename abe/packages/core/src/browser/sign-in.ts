@@ -8,7 +8,7 @@
  * `aws:<profile>`), `az`, `github`, `source:<source id>`. The run browser stays `browser.default`.
  */
 import { z } from 'zod';
-import { macAwsLoginArgv, macAzLoginArgv } from '../logins';
+import { entraBlock, macAwsLoginArgv, macAzLoginArgv } from '../logins';
 import { type BrowserProfile, ProfileName } from './browser-profiles';
 
 /** How long a run waits quietly for a sign-in it started before it goes to Needs you. */
@@ -244,3 +244,152 @@ export const loginSignInArgv = (
 
   return profile === undefined ? null : macAwsLoginArgv(profile);
 };
+
+/**
+ * How often serve looks at the logins in use (the checkouts in view and those of live sessions):
+ * each look is the tool's own token read, which renews an access token from its refresh token
+ * while the login lasts; one that no longer works gets its sign-in then, not when an agent hits it.
+ */
+export const LOGIN_KEEP_EVERY_MS = 10 * 60_000;
+
+/** A login serve keeps fresh: az, or the SSO login of an aws profile (one profile per login). */
+export type KeptLogin = { login: LoginId; awsProfile: string | null };
+
+/**
+ * The logins a checkout uses, to keep fresh: az when its board or `logins:` reads through az, and
+ * the SSO login of each aws profile it names (its `logins:`, `box.profile`, the environments its
+ * agents reach), once per login, by the first profile naming it. A profile with keys of its own
+ * (no SSO) has nothing to renew.
+ */
+export const loginsToKeep = (o: {
+  az: boolean;
+  awsProfiles: readonly (string | null | undefined)[];
+  awsConfig: string;
+}): KeptLogin[] => {
+  const aws = new Map<LoginId, string>();
+
+  for (const profile of o.awsProfiles) {
+    if (profile === null || profile === undefined || profile === '') continue;
+    const login = awsLoginOfProfile(o.awsConfig, profile);
+
+    if (login !== null && !aws.has(login)) aws.set(login, profile);
+  }
+
+  return [
+    ...(o.az ? [{ login: 'az', awsProfile: null }] : []),
+    ...[...aws].map(([login, awsProfile]) => ({ login, awsProfile })),
+  ];
+};
+
+/** An expired login a tool's output says: az, or aws on the profile its command named (or none). */
+export type ExpiredLogin = { tool: 'az' } | { tool: 'aws'; profile: string | null };
+
+/**
+ * az's words for a login that needs a sign-in again: no account, a refresh token expired or
+ * revoked, Conditional Access asking to sign in again, and Abe's own board saying az's token was
+ * refused. Entra blocking the sign-in itself (`entraBlock`) is not one: signing in cannot help.
+ */
+const AZ_EXPIRED =
+  /Please run 'az login'|AADSTS(?:700082|700084|50173|50076|50078|50079|70043|50132|50133)(?!\d)|Interactive authentication is needed|refused the token from az|no Azure DevOps token from az/i;
+
+/**
+ * aws's words for an SSO login whose session ended (its refresh token too): never a profile's own
+ * keys refused, which no sign-in renews.
+ */
+const AWS_SSO_EXPIRED =
+  /Token has expired and refresh failed|Error loading SSO Token|Error when retrieving token from sso|SSO session associated with this profile has (?:expired|been invalidated)/i;
+
+/** Commands that only read or print text: an expiry's words in their output are a file's. */
+const READERS = new Set([
+  'cat',
+  'head',
+  'tail',
+  'less',
+  'grep',
+  'rg',
+  'sed',
+  'awk',
+  'jq',
+  'find',
+  'ls',
+  'echo',
+  'printf',
+  'wc',
+  'git',
+]);
+
+/** The aws profile a command names (`--profile p`, `--profile=p`, `AWS_PROFILE=p`), if any. */
+const profileIn = (command: string): string | null =>
+  /(?:--profile[ =]|\bAWS_PROFILE=)['"]?([\w.+@-]+)/.exec(command)?.[1] ?? null;
+
+const ShellOutput = z.looseObject({
+  stdout: z.string().optional(),
+  stderr: z.string().optional(),
+});
+
+/** A tool hook's payload (PostToolUse / PostToolUseFailure), as far as an expiry is read off it. */
+const ToolHook = z.looseObject({
+  tool_name: z.string(),
+  tool_input: z.looseObject({ command: z.string() }),
+  tool_response: z.unknown().optional(),
+  error: z.string().optional(),
+});
+
+/**
+ * The login a Bash call's output says expired (a PostToolUse's `tool_response`, a
+ * PostToolUseFailure's `error`), with the aws profile its command named; null: none, another tool,
+ * or a command that only reads text.
+ */
+export const expiredLoginOf = (payload: unknown): ExpiredLogin | null => {
+  const hook = ToolHook.safeParse(payload);
+
+  if (!hook.success || hook.data.tool_name !== 'Bash') return null;
+  const command = hook.data.tool_input.command.trim();
+  const first = command.split(/\s+/)[0] ?? '';
+
+  if (READERS.has(first)) return null;
+  const response = hook.data.tool_response;
+  const shell = ShellOutput.safeParse(response);
+  const output = [
+    typeof response === 'string' ? response : '',
+    shell.success ? (shell.data.stdout ?? '') : '',
+    shell.success ? (shell.data.stderr ?? '') : '',
+    hook.data.error ?? '',
+  ].join('\n');
+
+  if (AWS_SSO_EXPIRED.test(output)) return { tool: 'aws', profile: profileIn(command) };
+  if (AZ_EXPIRED.test(output) && entraBlock(output) === undefined) return { tool: 'az' };
+
+  return null;
+};
+
+/** The command a session's agent waits on a login's sign-in with (it joins the one open). */
+const loginCommand = (e: ExpiredLogin): string =>
+  e.tool === 'az'
+    ? 'abe login az'
+    : `abe login aws --profile ${e.profile ?? '<the profile the command used>'}`;
+
+const loginWhat = (e: ExpiredLogin): string =>
+  e.tool === 'az' ? 'az' : `aws${e.profile === null ? '' : ` (${e.profile})`}`;
+
+/**
+ * What a session's agent is told once a command of its own met an expired login (the hook's
+ * additional context): serve opened the sign-in in `browser` (`started`; null: the default
+ * browser), so it waits on it with `abe login`, then runs the command again; past the wait it ends
+ * its turn and is told when the sign-in lands. Not started: `abe login` starts it.
+ */
+export const expiredLoginWords = (
+  e: ExpiredLogin,
+  o: { started: boolean; browser: string | null },
+): string => {
+  const where = o.browser === null ? 'your browser' : `Chrome (${o.browser})`;
+  const wait = `Run \`${loginCommand(e)}\`: it waits up to a minute for the sign-in to land; signed in, run the failed command again.`;
+
+  return o.started
+    ? `Abe: the ${loginWhat(e)} login expired, and Abe opened its sign-in in ${where}. ${wait} If it says the sign-in waits on the person, end your turn saying to finish it in ${where}: Abe tells you when it lands. Never run az login or aws sso login yourself.`
+    : `Abe: the ${loginWhat(e)} login expired. ${wait}`;
+};
+
+/** What a session waiting at its turn is told once the sign-in it was told of landed. */
+export const signedInWords = (login: LoginId): string =>
+  `Abe: the ${login === 'az' ? 'az' : login} login is signed in now: run again what failed on it, and go on.`;

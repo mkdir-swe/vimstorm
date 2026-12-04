@@ -76,8 +76,20 @@ export const PreToolAnswer = z.object({
 });
 export type PreToolAnswer = z.infer<typeof PreToolAnswer>;
 
-/** Any answer serve gives a hook to print: a PermissionRequest's or a PreToolUse's. */
-export const HookAnswer = z.union([PermissionAnswer, PreToolAnswer]);
+/**
+ * What Claude Code reads from a PostToolUse / PostToolUseFailure hook's stdout: words beside the
+ * tool's result for the agent (a login its command met expired, and how to wait on its sign-in).
+ */
+export const PostToolAnswer = z.object({
+  hookSpecificOutput: z.object({
+    hookEventName: z.enum(['PostToolUse', 'PostToolUseFailure']),
+    additionalContext: z.string(),
+  }),
+});
+export type PostToolAnswer = z.infer<typeof PostToolAnswer>;
+
+/** Any answer serve gives a hook to print: a PermissionRequest's, a PreToolUse's or a tool result's. */
+export const HookAnswer = z.union([PermissionAnswer, PreToolAnswer, PostToolAnswer]);
 export type HookAnswer = z.infer<typeof HookAnswer>;
 
 /** A JSON text, parsed: a reply's line and its `stdout` both go through it. */
@@ -108,7 +120,7 @@ export const PermissionReply = JsonText.pipe(
 
 /**
  * Serve's reply to a hook that may be answered (a PermissionRequest, AskUserQuestion's
- * PreToolUse): its answer to print, either of Claude Code's shapes, for the event it was asked.
+ * PreToolUse, a tool result's added words): its answer to print, either of Claude Code's shapes, for the event it was asked.
  */
 export const HookReply = JsonText.pipe(
   z.object({

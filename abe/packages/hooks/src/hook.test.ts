@@ -611,6 +611,36 @@ describe('runHook', () => {
     expect(printed).toEqual([]);
   });
 
+  const added = (event: string) => ({
+    hookSpecificOutput: { hookEventName: event, additionalContext: 'Abe: the az login expired.' },
+  });
+
+  test.each<[string, string, unknown, boolean]>([
+    ['PostToolUse', 'its words for the agent', added('PostToolUse'), true],
+    ['PostToolUseFailure', 'its words for the agent', added('PostToolUseFailure'), true],
+    ['PostToolUse', 'words for another event', added('PostToolUseFailure'), false],
+    ['PostToolUseFailure', 'no answer', undefined, false],
+  ])(
+    "a tool's %s asks with --json and prints serve's answer when it is %s",
+    async (event, _, answer, shown) => {
+      using serve = await answering(answer);
+      const printed: string[] = [];
+
+      expect(
+        await runHook(['hook', event], {
+          ...io({ ABE_SOCKET: serve.socket }, '{"tool_name":"Bash"}'),
+          print: (text) => printed.push(text),
+        }),
+      ).toBe('answered');
+      expect(JSON.parse(serve.lines.join(''))).toEqual({
+        v: 1,
+        argv: ['hook', event, '--payload', '{"tool_name":"Bash"}', '--json'],
+        cwd: '/',
+      });
+      expect(printed).toEqual(shown ? [`${JSON.stringify(answer)}\n`] : []);
+    },
+  );
+
   test("a held PermissionRequest is waited for past serve's hold, under Claude Code's timeout", async () => {
     expect(PERMISSION_HOLD_DEADLINE_MS).toBeGreaterThan(PERMISSION_HOLD_MS);
     expect(PERMISSION_HOLD_DEADLINE_MS).toBeLessThan(PERMISSION_HOOK_TIMEOUT_S * 1000);

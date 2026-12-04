@@ -278,3 +278,105 @@ test('az: signed in by its own sign-in, as aws is', async () => {
   expect(await asked).toEqual({ ok: true, signedIn: true });
   expect(w.started).toEqual([{ login: 'az' }]);
 });
+
+describe('the logins in use kept fresh: one look per login, a sign-in once one no longer works', () => {
+  const az = (works: boolean) => ({
+    login: 'az',
+    cwd: '/r',
+    works: () => Promise.resolve(works),
+  });
+  const rows: {
+    name: string;
+    world?: Parameters<typeof world>[0];
+    /** A sign-in already open before the look. */
+    before?: (w: W) => void;
+    kept: Parameters<LoginRefresh['keep']>[0];
+    started: Started[];
+  }[] = [
+    {
+      name: 'all signed in: their reads renew them, no sign-in',
+      world: { signedIn: ['dev', 'test'] },
+      kept: [{ awsProfile: 'dev', cwd: '/r' }, { awsProfile: 'test', cwd: '/s' }, az(true)],
+      started: [],
+    },
+    {
+      name: 'expired: one sign-in per login, az’s too, before any agent meets it',
+      kept: [{ awsProfile: 'dev', cwd: '/r' }, { awsProfile: 'test', cwd: '/s' }, az(false)],
+      started: [
+        { login: 'az', cwd: '/r' },
+        { login: 'aws:corp', awsProfile: 'dev', cwd: '/r' },
+      ],
+    },
+    {
+      name: 'a login whose sign-in is open is left to its own watch: no page again',
+      before: (w) => void w.refresh.awsKeys('dev', { for: 'run-1' }),
+      kept: [{ awsProfile: 'test', cwd: '/r' }],
+      started: [{ login: 'aws:corp', awsProfile: 'dev' }],
+    },
+    {
+      name: 'a profile with its own keys: nothing to sign in to',
+      kept: [{ awsProfile: 'keys', cwd: '/r' }],
+      started: [],
+    },
+  ];
+
+  for (const row of rows)
+    test(row.name, async () => {
+      const w = world(row.world);
+
+      row.before?.(w);
+      await w.settle();
+      const looked = w.refresh.keep(row.kept);
+
+      await w.settle();
+      await w.advance(WAIT);
+      await looked;
+      expect(w.started).toEqual(row.started);
+    });
+});
+
+describe('a session’s command met an expired login: its sign-in at once, joined, anew once stale', () => {
+  test('started at once with its browser; late past the wait, its landing given', async () => {
+    const w = world();
+    const said: (string | null)[] = [];
+    const asked = w.refresh.expired(
+      { awsProfile: 'dev', cwd: '/r', for: 's-1', said: (l) => said.push(l) },
+      'expired',
+    );
+
+    expect(asked?.login).toBe('aws:corp');
+    expect(asked?.browser).toBe('work');
+    expect(w.started).toEqual([{ login: 'aws:corp', awsProfile: 'dev', cwd: '/r' }]);
+    await w.settle();
+    await w.advance(WAIT);
+    const got = await asked?.ensured;
+
+    expect(got?.ok === false && got.landed !== null).toBe(true);
+    expect(w.refresh.lateFor('s-1')?.login).toBe('aws:corp');
+    expect(said).toEqual(['SSO · finish in Chrome (work)', null]);
+  });
+
+  test('a second meets it while its sign-in runs: joined; once its tool gave up: started anew', async () => {
+    const w = world();
+
+    w.refresh.expired({ awsProfile: 'dev', cwd: '/r', for: 's-1' }, 'expired');
+    w.refresh.expired({ awsProfile: 'test', cwd: '/r', for: 's-2' }, 'expired');
+    expect(w.started).toHaveLength(1);
+    await w.finish(false);
+    w.refresh.expired({ awsProfile: 'dev', cwd: '/r', for: 's-3' }, 'expired');
+    expect(w.started).toEqual([
+      { login: 'aws:corp', awsProfile: 'dev', cwd: '/r' },
+      { login: 'aws:corp', awsProfile: 'dev', cwd: '/r' },
+    ]);
+  });
+
+  test.each<[string, Parameters<typeof world>[0], string]>([
+    ['no sign-ins here', { signIns: false }, 'dev'],
+    ['a profile with no SSO login', {}, 'keys'],
+  ])('%s: none started', (_, o, profile) => {
+    const w = world(o);
+
+    expect(w.refresh.expired({ awsProfile: profile, cwd: '/r' }, 'expired')).toBeNull();
+    expect(w.started).toEqual([]);
+  });
+});

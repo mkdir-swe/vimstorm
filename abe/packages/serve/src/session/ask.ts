@@ -128,6 +128,11 @@ export type AskCtx = SessionCtx & {
     emit: Journal['emit'];
     /** This serve's held permission prompts; undefined where none are held (no sessions). */
     holds: Holds | undefined;
+    /**
+     * A tool result's payload read for a login its command met expired (`logins`'
+     * `expiredInSession`): the words its agent is told, its sign-in started; undefined: none.
+     */
+    loginExpired?: ((session: string, payload: unknown) => string | undefined) | undefined;
   };
 };
 
@@ -364,6 +369,12 @@ const answerHook = async (
   // held from now: its card is open with it
   const answered = card === undefined ? undefined : ctx.serve.holds?.wait(card.id);
 
+  // A login its command met expired: its sign-in starts now, its agent told how to wait on it.
+  const told =
+    event === 'PostToolUse' || event === 'PostToolUseFailure'
+      ? ctx.serve.loginExpired?.(id, doc)
+      : undefined;
+
   // A dialog shows once this hook is answered: a paste on its way in gets its Enter in first, so
   // that Enter never lands on the dialog (#197). Its check before the paste holds the next ones.
   if (DIALOG_HOOKS.has(event) && !allowed)
@@ -385,6 +396,19 @@ const answerHook = async (
   const data = { id, event, state: hooked.data.state };
 
   if (fenced !== undefined) return { ok: true, data: { ...data, answer: fenced } };
+  if (told !== undefined)
+    return {
+      ok: true,
+      data: {
+        ...data,
+        answer: {
+          hookSpecificOutput: {
+            hookEventName: event === 'PostToolUse' ? 'PostToolUse' : 'PostToolUseFailure',
+            additionalContext: told,
+          },
+        },
+      },
+    };
   if (asked !== undefined) {
     const [first] = asked.cards;
 

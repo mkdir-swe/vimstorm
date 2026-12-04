@@ -3,6 +3,9 @@ import {
   awsLoginOfProfile,
   awsSsoLogins,
   browserOfLogin,
+  expiredLoginOf,
+  expiredLoginWords,
+  loginsToKeep,
   LoginId,
   loginOfCommand,
   loginSignInArgv,
@@ -183,5 +186,124 @@ describe('the opener', () => {
     ['the default browser when abe fails', `exec '/usr/bin/open' "$url"`],
   ])('%s', (_, part) => {
     expect(script).toContain(part);
+  });
+});
+
+describe('the logins a checkout in use keeps fresh', () => {
+  test.each<[string, Parameters<typeof loginsToKeep>[0], ReturnType<typeof loginsToKeep>]>([
+    ['nothing named: none', { az: false, awsProfiles: [], awsConfig: CONFIG }, []],
+    [
+      'az first, then each SSO login once, by the first profile naming it',
+      { az: true, awsProfiles: ['test', null, 'dev', 'abe-tooling', undefined], awsConfig: CONFIG },
+      [
+        { login: 'az', awsProfile: null },
+        { login: 'aws:work', awsProfile: 'test' },
+        { login: 'aws:abe', awsProfile: 'abe-tooling' },
+      ],
+    ],
+    [
+      'a profile with its own keys, or none the config names: nothing to renew',
+      { az: false, awsProfiles: ['keys', 'nope', 'legacy'], awsConfig: CONFIG },
+      [{ login: 'aws:legacy', awsProfile: 'legacy' }],
+    ],
+  ])('%s', (_, o, kept) => {
+    expect(loginsToKeep(o)).toEqual(kept);
+  });
+});
+
+describe('a login an agent’s command met expired, read off its tool hook', () => {
+  const bash = (command: string, out: { stdout?: string; stderr?: string; error?: string }) => ({
+    hook_event_name: out.error === undefined ? 'PostToolUse' : 'PostToolUseFailure',
+    tool_name: 'Bash',
+    tool_input: { command },
+    ...(out.error === undefined
+      ? { tool_response: { stdout: out.stdout ?? '', stderr: out.stderr ?? '' } }
+      : { error: out.error }),
+  });
+  const AWS = 'Error when retrieving token from sso: Token has expired and refresh failed';
+
+  test.each<[string, unknown, ReturnType<typeof expiredLoginOf>]>([
+    [
+      'aws, its profile named',
+      bash('aws s3 ls --profile dev', { error: `Exit code 255\n${AWS}` }),
+      { tool: 'aws', profile: 'dev' },
+    ],
+    [
+      'aws, its profile by AWS_PROFILE',
+      bash('AWS_PROFILE=test npm run seed', { stderr: AWS }),
+      { tool: 'aws', profile: 'test' },
+    ],
+    [
+      'aws, no profile named',
+      bash('aws sts get-caller-identity', { error: AWS }),
+      { tool: 'aws', profile: null },
+    ],
+    [
+      'az with no account',
+      bash('az boards query --wiql x', { error: "ERROR: Please run 'az login' to setup account." }),
+      { tool: 'az' },
+    ],
+    [
+      'az’s refresh token expired',
+      bash('az account get-access-token', {
+        error: 'AADSTS700082: The refresh token has expired due to inactivity.',
+      }),
+      { tool: 'az' },
+    ],
+    [
+      'Conditional Access asking to sign in again',
+      bash('az devops invoke', { error: 'AADSTS50078: Interactive authentication is needed.' }),
+      { tool: 'az' },
+    ],
+    [
+      'Abe’s board refused az’s token',
+      bash('abe card list', {
+        error:
+          'Azure DevOps refused the token from az, renewed too (GET x → 401): run `az login --allow-no-subscriptions` and retry',
+      }),
+      { tool: 'az' },
+    ],
+    [
+      'Entra blocking the sign-in itself: no sign-in helps',
+      bash('az account get-access-token', {
+        error: "AADSTS53003: Access has been blocked. Please run 'az login'",
+      }),
+      null,
+    ],
+    [
+      'a profile’s own keys refused: no SSO',
+      bash('aws s3 ls', { error: 'InvalidClientTokenId' }),
+      null,
+    ],
+    [
+      'a file read that says the words',
+      bash('grep -r "az login" docs', { stdout: "Please run 'az login'" }),
+      null,
+    ],
+    ['all went well', bash('aws s3 ls --profile dev', { stdout: 'bucket' }), null],
+    [
+      'another tool',
+      { tool_name: 'Read', tool_input: { file_path: '/x' }, tool_response: AWS },
+      null,
+    ],
+    ['not a payload', 'nope', null],
+  ])('%s', (_, payload, expired) => {
+    expect(expiredLoginOf(payload)).toEqual(expired);
+  });
+
+  test.each<[Parameters<typeof expiredLoginWords>, string]>([
+    [
+      [{ tool: 'az' }, { started: true, browser: 'work' }],
+      'Abe: the az login expired, and Abe opened its sign-in in Chrome (work). Run `abe login az`: it waits up to a minute for the sign-in to land; signed in, run the failed command again. If it says the sign-in waits on the person, end your turn saying to finish it in Chrome (work): Abe tells you when it lands. Never run az login or aws sso login yourself.',
+    ],
+    [
+      [
+        { tool: 'aws', profile: null },
+        { started: false, browser: null },
+      ],
+      'Abe: the aws login expired. Run `abe login aws --profile <the profile the command used>`: it waits up to a minute for the sign-in to land; signed in, run the failed command again.',
+    ],
+  ])('what the agent is told: %j', (args, words) => {
+    expect(expiredLoginWords(...args)).toBe(words);
   });
 });

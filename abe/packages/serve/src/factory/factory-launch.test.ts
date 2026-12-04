@@ -1438,6 +1438,7 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
   let claude: FakeClaude;
   let s: ServeScenario;
   let install: ReturnType<typeof installFakes>;
+  let logins: ReturnType<typeof fakeLoginTools>;
   const AT = '2026-10-27T09:00:00.000Z';
   /** Each `aws sso login` serve ran, and how the row finishes it. */
   const ran: (readonly string[])[] = [];
@@ -1450,8 +1451,9 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
     writeFileSync(join(root, 'mine', 'settings.yaml'), 'serve.target: local\n');
     claude = fakeClaude();
     install = installFakes({ env: {}, dir: root });
+    logins = fakeLoginTools(join(root, 'home'));
     s = await scenario({
-      board: fakeBoard([card(4, 'Sign in'), card(5, 'Cart'), card(6, 'Totals')], {
+      board: fakeBoard([card(4, 'Sign in'), card(5, 'Cart'), card(6, 'Totals'), card(7, 'Fees')], {
         states: ['New', 'Closed'],
         me: ME,
       }),
@@ -1486,6 +1488,13 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
         },
       },
       loginRefresh: { waitMs: 400, pollMs: 100 },
+      // az checked as `abe login status` does: never signed in here
+      storedLogins: {
+        secret: null,
+        store: fakeLoginStore(),
+        tools: logins,
+        home: join(root, 'home'),
+      },
       sessions: {
         env: { ...GIT_ENV, PATH: claude.path, ABE_CONFIG_DIR: join(root, 'mine') },
       },
@@ -1578,6 +1587,93 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
       });
     }
     await s.request('session', 'stop', data.session, '--json');
+  });
+
+  // an agent's own command meets an expired login: serve starts its sign-in and tells the agent
+  // (the tool result's added words) to wait on it with abe login, then run the command again
+  test.each<[string, string, string, string | null, (readonly string[])[]]>([
+    [
+      'aws, its profile named: its sign-in started',
+      'aws s3 ls --profile shop-test',
+      'Error when retrieving token from sso: Token has expired and refresh failed',
+      'Abe: the aws (shop-test) login expired, and Abe opened its sign-in in your browser. Run `abe login aws --profile shop-test`',
+      [['aws', 'sso', 'login', '--profile', 'shop-test']],
+    ],
+    [
+      'az with no account, the board on Azure DevOps: its sign-in started',
+      'az boards query --wiql x',
+      "ERROR: Please run 'az login' to setup account.",
+      'Abe: the az login expired, and Abe opened its sign-in in your browser. Run `abe login az`',
+      [['az', 'login', '--allow-no-subscriptions']],
+    ],
+    [
+      'a command that went well: nothing added',
+      'aws s3 ls --profile shop-test',
+      'bucket',
+      null,
+      [],
+    ],
+  ])('%s', { timeout: 30_000 }, async (name, command, error, words, signIns) => {
+    scriptClaude(s.state.dir, [{ say: 'ok' }]);
+    const repo = realpathSync(checkout(join(root, name.replaceAll(/\W+/g, '-'))));
+
+    // no environment's profile named: its launch signs nothing in, the agent's command does
+    await install.store.write(repo, { ...newInstall(repo, AT), finishedAt: AT });
+    install.expired.set('shop-test', 'Token has expired');
+    logins.set('az', false);
+    finish = 'held';
+    ran.length = 0;
+    const launched = doc(
+      SessionData,
+      await s.request('session', 'launch', '--card', '7', '--repo', repo, '--json'),
+    );
+    const payload = JSON.stringify({
+      hook_event_name: 'PostToolUseFailure',
+      tool_name: 'Bash',
+      tool_input: { command },
+      error: `Exit code 255\n${error}`,
+    });
+    const heard = await s.requestAs(
+      launched.id,
+      repo,
+      'hook',
+      'PostToolUseFailure',
+      '--payload',
+      payload,
+      '--json',
+    );
+    const added = z
+      .object({
+        data: z.object({
+          answer: z
+            .object({ hookSpecificOutput: z.object({ additionalContext: z.string() }) })
+            .optional(),
+        }),
+      })
+      .parse(JSON.parse(heard.stdout)).data.answer?.hookSpecificOutput.additionalContext;
+
+    if (words === null) expect(added).toBeUndefined();
+    else expect(added).toStartWith(words);
+    await until('its sign-in started', () =>
+      Promise.resolve(ran.length === signIns.length ? true : undefined),
+    );
+    expect(ran).toEqual(signIns);
+    if (signIns.length > 0) {
+      // its turn ends past the wait; once the sign-in lands it is told to go on
+      await s.requestAs(launched.id, repo, 'hook', 'Stop', '--payload', '{}', '--json');
+      await new Promise((done) => setTimeout(done, 700));
+      logins.set('az', true);
+    }
+    for (const release of held.splice(0)) release();
+    if (signIns.length > 0)
+      await until('told to go on', () =>
+        Promise.resolve(
+          JSON.stringify(claudeOutput(launched.worktree).typed).includes('is signed in now')
+            ? true
+            : undefined,
+        ),
+      );
+    await s.request('session', 'stop', launched.id, '--json');
   });
 });
 

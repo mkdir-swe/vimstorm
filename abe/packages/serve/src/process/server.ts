@@ -83,6 +83,7 @@ import {
   envPlacement,
   takesOwnDatabase,
   type AbeEnv,
+  signedInWords,
   DEFAULT_AGENT_ENV_SETTINGS,
   type EnvReach,
   envReach,
@@ -142,11 +143,16 @@ import {
   startLogShipper,
 } from '../improve';
 import {
+  type AzWorks,
+  expiredInSession,
+  keptAt,
   LOGIN_HANDLERS,
+  type LoginKeeper,
   type LoginRefresh,
   type LoginRefreshOptions,
   openSignIns,
   type SignIns,
+  startLoginKeeper,
   startLoginRefresh,
   type SignInsCtx,
   type SignInsOptions,
@@ -497,6 +503,8 @@ export type ServeOptions = {
   signIns?: Pick<SignInsOptions, 'opener' | 'self' | 'defaultBrowser' | 'env' | 'tools'>;
   /** A run's expired login signed in (`refresh.ts`): its timing, a test's fake sleep and wait. */
   loginRefresh?: Partial<Pick<LoginRefreshOptions, 'sleep' | 'waitMs' | 'pollMs'>>;
+  /** How often the logins in use are looked at (`startLoginKeeper`; default `LOGIN_KEEP_EVERY_MS`). */
+  loginKeepMs?: number;
   /** What serve says of a failure nobody waits on (a detached serve's `serve.log`); default stderr. */
   log?: (message: string) => void;
   /** How often its socket file is checked to be its own (default 5 s). */
@@ -1284,6 +1292,83 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
         });
   let factory: Factory | undefined;
   let prStage: PrStage | undefined;
+  // az's login checked in a folder as `abe login status` checks it
+  const azTools = o.storedLogins?.tools;
+  const azWorks: AzWorks | undefined =
+    azTools === undefined
+      ? undefined
+      : async (dir) => {
+          const check = await azTools.check(
+            'az',
+            dir === undefined ? undefined : { azureConfigDir: dir },
+          );
+
+          return 'works' in check && check.works;
+        };
+  // The logins in use kept fresh (`refresh.ts`): those of the checkouts in view and of the live
+  // sessions, each looked at sparsely, its sign-in started once it no longer works.
+  const loginSettings = settings;
+  const keeper: LoginKeeper | undefined =
+    loginRefresh === undefined || loginSettings === undefined || o.signIns === undefined
+      ? undefined
+      : startLoginKeeper({
+          refresh: loginRefresh,
+          inUse: async () => {
+            const listed = await sessions?.list();
+            const live =
+              listed?.ok === true
+                ? listed.data.filter((x) => x.state !== 'ended').map((x) => x.repo)
+                : [];
+            const awsConfig = o.signIns?.tools.awsConfig() ?? '';
+
+            return [...new Set([...fresh.held(), ...live])].flatMap((repo) =>
+              keptAt({ settings: loginSettings, azWorks, awsConfig }, realPathAt('/', repo)),
+            );
+          },
+          ...(o.loginKeepMs === undefined ? {} : { every: o.loginKeepMs }),
+        });
+  /**
+   * A session's agent whose command met an expired login: its sign-in started (`refresh.ts`), the
+   * agent told to wait on it. Past the wait a run's goes to Needs you, back by itself once it
+   * lands; any other session waiting at its turn by then is told to go on.
+   */
+  const loginExpired = (id: string, payload: unknown): string | undefined => {
+    const meta = sessions?.metaOf(id);
+
+    if (meta === undefined || loginRefresh === undefined) return undefined;
+
+    return expiredInSession(
+      { refresh: loginRefresh, settings, azWorks },
+      {
+        id,
+        repo: realPathAt('/', meta.repo),
+        ...(factory?.get(id) === undefined
+          ? {}
+          : {
+              said: (line: string | null) =>
+                factory?.signIn(id, line === null ? null : { waiting: line }),
+            }),
+        late: (why, late) => {
+          const run = factory;
+
+          if (run?.get(id) !== undefined) {
+            void run.apply(id, { type: 'needs-you', reason: why }, 'sign-in').then((moved) => {
+              if (moved.ok) run.resumeOnSignIn(id, why, late);
+            });
+
+            return;
+          }
+          void late.landed.then(() => {
+            const now = sessions?.metaOf(id);
+
+            if (now?.state === 'waiting' && now.waitingOn === 'turn')
+              void sessions?.send(id, signedInWords(late.login));
+          });
+        },
+      },
+      payload,
+    );
+  };
   /**
    * A session's merged writers tidied at each turn's end and the session's end: serve's
    * git, outside the sandbox the session's own `git worktree prune` cannot leave. Never while the
@@ -1538,6 +1623,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
         awsLogin:
           o.install === undefined || box !== undefined ? undefined : o.install.repo.awsCredentials,
         loginRefresh,
+        loginExpired,
         macDatabase: macFacts,
         browser,
         signInStores: stores,
@@ -1728,6 +1814,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
       cloud?.close(),
       storedLogins?.close(),
     ]);
+    keeper?.close();
     loginRefresh?.close();
     o.cloud?.link.close?.();
     await sheets?.host.close().catch(() => undefined);
@@ -2083,6 +2170,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     await transcripts?.close();
     await logs?.close();
     await storedLogins?.close();
+    keeper?.close();
     loginRefresh?.close();
     await cloud?.close();
     boxes?.close();
@@ -2108,6 +2196,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     idle?.stop();
     ports?.stop();
     boxes?.close();
+    keeper?.close();
     loginRefresh?.close();
     closing ??= Promise.all([
       workspacePorts?.stop(),

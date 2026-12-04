@@ -63,6 +63,8 @@ export type Fresh = {
   look: (checkout: string) => Promise<FreshData>;
   /** Looked at once, then every `everyMs` until each hold is let go. */
   hold: (checkout: string) => () => void;
+  /** The checkouts held now (in view). */
+  held: () => string[];
   stop: () => void;
 };
 
@@ -251,6 +253,7 @@ export const startFresh = (o: FreshOptions): Fresh => {
         holds.delete(checkout);
       };
     },
+    held: () => [...holds.keys()],
     stop: () => {
       for (const h of holds.values()) clearInterval(h.timer);
       holds.clear();
