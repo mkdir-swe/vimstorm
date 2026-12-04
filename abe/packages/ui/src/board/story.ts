@@ -18,6 +18,7 @@ import {
 } from '@abe/core';
 import { BOX_BOOTING_WORD, boxBooting } from '@abe/core/box-text';
 import { cardImageSources, withCardImages } from '@abe/core/card-images';
+import { prName } from '@abe/core/local-names';
 import {
   type CardDialog,
   type Command,
@@ -191,8 +192,8 @@ const prLink = (f: StoryFacts): StoryLink => {
     // `#10 AB#102 Count each line's…`; one read before its title was kept says its state
     words:
       pr.title === undefined || pr.title === ''
-        ? `#${pr.number} · ${pr.state}`
-        : `#${pr.number} ${pr.title}`,
+        ? `#${prName(pr.number)} · ${pr.state}`
+        : `#${prName(pr.number)} ${pr.title}`,
     ...(hue === undefined ? {} : { hue }),
     dim: false,
     opens: { kind: 'url', url: pr.url },

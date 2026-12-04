@@ -5,6 +5,7 @@
  */
 import { describe, expect, test } from 'bun:test';
 import type { BoxData, FactoryRunData, SessionData } from '@abe/core';
+import { localNumber } from '@abe/core/local-names';
 import { factoryRun, listCard, minutes, session, X_BOXES } from '@abe/testing';
 import { type CardFacts, imagesToRead, storyDialog, type StoryFacts, storyLinks } from './index';
 
@@ -196,12 +197,15 @@ describe('Linked: Session · PR · Box, dim while not there yet, no Run row', ()
     expect(storyLinks(facts(run, 'working'))[0]).toMatchObject({ hue: 'accent' });
   });
 
-  test('a merged pull request on Done: good', () => {
-    const done = runOn('done', 'done', { pr: { ...PR, state: 'merged' } });
+  test.each([
+    ['on GitHub', PR.number, '#10'],
+    ['local, by its local name', localNumber(1), '#L1'],
+  ])('a merged pull request %s on Done: good', (_, number, name) => {
+    const done = runOn('done', 'done', { pr: { ...PR, number, state: 'merged' } });
 
     expect(storyLinks(facts(done, 'ended'))[1]).toMatchObject({
       // its title; merged is the hue's to say
-      words: '#10 AB#2 Count each line’s quantity in the cart total',
+      words: `${name} AB#2 Count each line’s quantity in the cart total`,
       hue: 'good',
       dim: false,
     });

@@ -15,6 +15,9 @@ export const isLocalNumber = (n: number): boolean => n > LOCAL_FLOOR;
 export const localNumber = (n: number): number => LOCAL_FLOOR + n;
 /** `L3`: how a local number reads. */
 export const localName = (number: number): string => `L${number - LOCAL_FLOOR}`;
+/** A pull request's number as a screen says it after `#`: `L3` for a local one, else its own. */
+export const prName = (number: number): string =>
+  isLocalNumber(number) ? localName(number) : String(number);
 /** `L3`, `#L3` or `l3` → its number; anything else undefined. */
 export const parseLocalName = (text: string): number | undefined => {
   const [, n] = /^#?L([1-9][0-9]{0,8})$/i.exec(text.trim()) ?? [];

@@ -4,6 +4,7 @@
  */
 import { describe, expect, test } from 'bun:test';
 import { type Event, Event as EventSchema, type RunRecordData } from '@abe/core';
+import { localNumber, localUrl } from '@abe/core/local-names';
 import {
   driveRun,
   recordReplies,
@@ -50,6 +51,19 @@ const titles = (n: Node, side: 'read' | 'made') =>
   );
 const reads = (cs: readonly Command[]) =>
   cs.flatMap((c) => (c.kind === 'run' ? [c.argv.join(' ')] : []));
+/** The run ready for review in local mode: its pull request a local one, `#L1`. */
+const LOCAL_READY: RunRecordData = ((): RunRecordData => {
+  const pr = RUN_RECORD_READY.run.pr;
+  const number = localNumber(1);
+
+  return {
+    ...RUN_RECORD_READY,
+    run: {
+      ...RUN_RECORD_READY.run,
+      pr: pr === null ? null : { ...pr, number, url: localUrl(pr.repo, number) },
+    },
+  };
+})();
 
 describe('what it reads and draws', () => {
   test('opened on #2: one `factory record 2`, Reading… until it answers', () => {
@@ -600,6 +614,18 @@ describe('its keys and clicks', () => {
       { label: 'Changed' },
     ]);
     expect(JSON.stringify(d.tree)).not.toContain('needs you');
+  });
+
+  test.each([
+    ['on GitHub', RUN_RECORD_READY, '#57'],
+    ['local, by its local name', LOCAL_READY, '#L1'],
+  ])('a pull request %s: so named on its step, its Made side and in `:`', (_, record, name) => {
+    const d = driveRun({ now: runAt(36) }).answer(recordReplies(record));
+
+    expect(rows(d.tree)).toContain(`✓ pr ${name} open`);
+    expect(focus(d.tree)?.actions.map((a) => a.label)).toContain(`Open PR ${name}`);
+    expect(focus(d.tree)?.made.note).toStartWith(`PR ${name} · open`);
+    expect(d.here?.view?.menu.rows.find((r) => r.id === 'pr')?.text).toBe(`Open PR ${name}`);
   });
 
   test('a PR to review: Review changes checks it out, then VimStorm’s review; Open PR the page', () => {

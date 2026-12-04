@@ -27,6 +27,7 @@ import {
   type Stage,
   type VerifyShot,
 } from '@abe/core';
+import { prName } from '@abe/core/local-names';
 import { FEATURE_FLOW, judgeKindOf, type RunFlowStep } from '@abe/core/run-flow';
 import { screenClock } from '@abe/core/when';
 import { empty, type Hue, type Node, stack } from '../runtime/components';
@@ -398,7 +399,7 @@ const outcomeOf = (
   )
     return { text: `${verifiedOf(r)} of ${r.criteria.length}`, back: false };
   if (x.stage === 'pr' && r.run.pr !== null)
-    return { text: `#${r.run.pr.number} ${r.run.pr.state}`, back: false };
+    return { text: `#${prName(r.run.pr.number)} ${r.run.pr.state}`, back: false };
   const round = roundOf(entries, e);
 
   return { text: round.n > 1 ? `round ${round.n}` : '', back: false };
@@ -569,7 +570,11 @@ const actionsOf = (r: RunRecordData, e: Entry): RunFocus['props']['actions'] => 
     onPr && pr !== null
       ? [
           ...(review ? [{ id: 'run:review', label: 'Review changes', primary: true }] : []),
-          { id: 'run:pr', label: `Open PR #${pr.number}`, primary: !review && answer.length === 0 },
+          {
+            id: 'run:pr',
+            label: `Open PR #${prName(pr.number)}`,
+            primary: !review && answer.length === 0,
+          },
         ]
       : [];
   // on its playbook step; one that ran none in sight, on the pr step
@@ -1377,7 +1382,7 @@ const runHere = (s: RunState): Here => {
             : [
                 {
                   id: 'pr',
-                  text: `Open PR #${r.run.pr.number}`,
+                  text: `Open PR #${prName(r.run.pr.number)}`,
                   dim: 'in the browser',
                   does: { kind: 'back' as const },
                 },

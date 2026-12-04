@@ -26,6 +26,7 @@ import {
   parseCardId,
   parseLocalName,
   type Pipelines,
+  prName,
   type Repo,
   type Tracking,
 } from '@abe/core';
@@ -717,5 +718,6 @@ describe('the checkout a folder is in, in local mode', () => {
       undefined,
       undefined,
     ]);
+    expect([localNumber(1), 57].map(prName)).toEqual(['L1', '57']);
   });
 });

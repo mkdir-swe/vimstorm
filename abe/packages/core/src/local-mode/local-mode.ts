@@ -43,6 +43,7 @@ export {
   localPrStat,
   localUrl,
   parseLocalName,
+  prName,
   withTags,
 } from './local-names';
 import {

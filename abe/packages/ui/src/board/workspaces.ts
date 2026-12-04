@@ -11,6 +11,7 @@
 import { z } from 'zod';
 import type { FactoryRunData, SessionData } from '@abe/core';
 import { building } from '@abe/core/launch';
+import { prName } from '@abe/core/local-names';
 import { waitsOnYou } from '@abe/core/waits-on';
 import { sameCard } from '@abe/core/here';
 import { RAIL_SEGMENTS, type RailSegment } from './board';
@@ -377,7 +378,7 @@ export const workspaceLook = (
           },
       pr === null || prMark === undefined
         ? { text: 'PR —', hue: 'dim' }
-        : { text: `PR #${pr.n}${prMark.mark}`, hue: prMark.hue },
+        : { text: `PR #${prName(pr.n)}${prMark.mark}`, hue: prMark.hue },
     ],
     label: [
       `Linked: ${brief}`,
@@ -386,7 +387,7 @@ export const workspaceLook = (
       box === undefined ? 'local' : `box ${box}`,
       pr === null || prMark === undefined
         ? 'no pull request'
-        : `pull request #${pr.n}${prMark.words}`,
+        : `pull request #${prName(pr.n)}${prMark.words}`,
     ].join(', '),
     crumb: `#${id} ${short}`,
     caption: [{ text: `${short} · ${stageWords}` }, { text: `${mark} ${word}`, hue }],

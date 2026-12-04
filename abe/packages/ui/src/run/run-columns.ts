@@ -29,6 +29,7 @@ import type {
   VerifyShot,
   VerifyWhere,
 } from '@abe/core';
+import { prName } from '@abe/core/local-names';
 import type { RunFlowStep } from '@abe/core/run-flow';
 import { screenClock } from '@abe/core/when';
 import { notReachedLine } from '@abe/core/verify-html';
@@ -1641,7 +1642,7 @@ const prColumns = (s: ColumnsStep): Columns => {
   return {
     read,
     made: col(
-      `PR #${pr.number} · ${pr.state}${conflicting ? ' · conflicting' : ''}${reviewOn ? ' · ready for review' : ''}`,
+      `PR #${prName(pr.number)} · ${pr.state}${conflicting ? ' · conflicting' : ''}${reviewOn ? ' · ready for review' : ''}`,
       [
         rb('', [
           {
@@ -1651,7 +1652,7 @@ const prColumns = (s: ColumnsStep): Columns => {
               rung(
                 GOOD,
                 'Opened',
-                `#${pr.number}${pr.openedAt === undefined ? '' : ` · ${screenClock(pr.openedAt, s.now)}`} · linked from AB#${r.card}`,
+                `#${prName(pr.number)}${pr.openedAt === undefined ? '' : ` · ${screenClock(pr.openedAt, s.now)}`} · linked from AB#${r.card}`,
               ),
               rung(
                 CHECKS_RUNG[pr.checks] ?? TODO,
@@ -1671,7 +1672,7 @@ const prColumns = (s: ColumnsStep): Columns => {
           },
         ]),
         mb(
-          pr.title ?? `Pull request #${pr.number}`,
+          pr.title ?? `Pull request #${prName(pr.number)}`,
           [
             facts([
               ['Link', pr.url],
@@ -1694,7 +1695,7 @@ const prColumns = (s: ColumnsStep): Columns => {
           : rb('', [
               {
                 kind: 'doc',
-                eyebrow: `Pull request #${pr.number} · its body as sent`,
+                eyebrow: `Pull request #${prName(pr.number)} · its body as sent`,
                 title: pr.title ?? '',
                 meta: '',
                 markdown: pr.body,
@@ -1888,7 +1889,7 @@ const personColumns = (s: ColumnsStep): Columns => {
             : [['Why', ended.reason] as const, ['Ended in', ended.from] as const]),
           ...(r.run.pr === null
             ? []
-            : [['Pull request', `#${r.run.pr.number} ${r.run.pr.state}`] as const]),
+            : [['Pull request', `#${prName(r.run.pr.number)} ${r.run.pr.state}`] as const]),
         ]),
       ]),
     ]),

@@ -125,6 +125,14 @@ local function shape(a, b)
   return "modified"
 end
 
+-- A local pull request's number sits above this (core's LOCAL_FLOOR, local-names.ts): it reads `L3`
+local LOCAL_FLOOR = 900000000
+
+-- `#57`, or `#L3` for a local pull request
+local function pr_name(n)
+  return n > LOCAL_FLOOR and ("#L%d"):format(n - LOCAL_FLOOR) or ("#%d"):format(n)
+end
+
 -- Header of a diff pane
 local function diff_titles(s)
   local f = s.files[s.index]
@@ -139,7 +147,7 @@ local function diff_titles(s)
     new = { text = "(deleted)" }
   elseif s.revs.new and s.review and s.review.head == s.revs.new and old_path == f.path then
     -- a PR diff (G25): the right side names the PR it is the head of
-    new = { lock = true, hash = s.short[s.revs.new], path = ("head of #%d"):format(s.review.pr) }
+    new = { lock = true, hash = s.short[s.revs.new], path = "head of " .. pr_name(s.review.pr) }
   elseif s.revs.new then
     new = { lock = true, hash = s.short[s.revs.new], path = old_path ~= f.path and f.path or nil }
   else

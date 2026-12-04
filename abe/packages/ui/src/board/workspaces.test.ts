@@ -1,6 +1,7 @@
 /** The header's feed as tables: states → dot, hue, rail, cloud; words; the Factory line. */
 import { describe, expect, test } from 'bun:test';
 import type { FactoryRunData, SessionData } from '@abe/core';
+import { localNumber } from '@abe/core/local-names';
 import { factoryRun, HEADER_NOW, headerDemo, session } from '@abe/testing';
 import type { CloudState } from '../live';
 import type { Hue } from '../runtime/runtime';
@@ -264,11 +265,14 @@ describe('a story workspace', () => {
     expect(feed(over)[0]).toMatchObject({ stage: 'Spec', caption: [{}, { text: '○ Abandoned' }] });
   });
 
-  test('a pull request: its number and checks in their hue', () => {
+  test.each([
+    ['on GitHub', 10, 'https://github.com/mkdir-swe/demo-shop/pull/10', '#10'],
+    ['local, by its local name', localNumber(1), 'local:mkdir-swe/demo-shop#L1', '#L1'],
+  ])('a pull request %s: its number and checks in their hue', (_, number, url, name) => {
     const pr = {
       repo: 'mkdir-swe/demo-shop',
-      number: 10,
-      url: 'https://github.com/mkdir-swe/demo-shop/pull/10',
+      number,
+      url,
       state: 'open' as const,
       merge: 'person' as const,
       checks: 'pending' as const,
@@ -278,9 +282,9 @@ describe('a story workspace', () => {
     };
     const l = look(session('s2', 'working', 2), factoryRun(2, 'X', 'pr', 'running', { pr }));
 
-    expect(l.pr).toEqual({ n: 10, checks: 'pending' });
-    expect(l.line[3]).toEqual({ text: 'PR #10 ●', hue: 'warn' });
-    expect(l.label).toEndWith('pull request #10, checks running');
+    expect(l.pr).toEqual({ n: number, checks: 'pending' });
+    expect(l.line[3]).toEqual({ text: `PR ${name} ●`, hue: 'warn' });
+    expect(l.label).toEndWith(`pull request ${name}, checks running`);
   });
 
   test('before the clock is known no time is said', () => {
