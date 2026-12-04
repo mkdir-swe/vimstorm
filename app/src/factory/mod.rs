@@ -1016,8 +1016,9 @@ impl FactoryView {
         }
     }
 
-    /// The focus handle of the terminal `slot`'s tree gives the keyboard (no layer up), or the
-    /// layer's own focused terminal (else its text field) while one is up (the main slot's).
+    /// The focus handle of the terminal `slot`'s tree gives the keyboard (no layer up; the Card
+    /// page's composer: the view's text field), or the layer's own focused terminal (else its
+    /// text field) while one is up (the main slot's).
     pub(crate) fn wanted_terminal(&self, slot: Slot, cx: &App) -> Option<FocusHandle> {
         let key = if self.layer_up() {
             if slot != Slot::Main {
@@ -1029,6 +1030,11 @@ impl FactoryView {
                 None => return self.layer_field.focus(cx),
             }
         } else {
+            if slot == Slot::Main
+                && let Some(field) = self.layer_field.focus(cx)
+            {
+                return Some(field);
+            }
             self.want_terminal.get(&slot)?
         };
         self.terms
@@ -1727,6 +1733,11 @@ impl FactoryView {
 
     /// Sends what the person did in `slot` to the bridge (`input {slot}`).
     pub fn send_slot_input(&mut self, slot: Slot, input: UserInput, cx: &mut Context<Self>) {
+        // what was typed in the view's own field told first: a click (the Card page's Comment)
+        // goes by it
+        if !matches!(input, UserInput::Draft { .. }) {
+            self.flush_layer_field(cx);
+        }
         // the serve-down dialog's own buttons: Rust's, no bridge to tell
         if self.settings_fallback {
             if let UserInput::Click { id } = &input {
@@ -2206,7 +2217,10 @@ impl Render for FactoryView {
                     focus: Some(self.focus.clone()),
                 }),
                 memory: self.memory.clone(),
-                layer_area: self.layer_field.drawn(),
+                layer_area: self
+                    .layer_field
+                    .drawn(layer_field::Holder::Layer)
+                    .map(|(_, a)| a),
                 ..Drawn::default()
             };
             let el = self
@@ -2248,7 +2262,11 @@ impl Render for FactoryView {
             }),
             memory: self.memory.clone(),
             tree: Some(shown.clone()),
-            layer_area: self.layer_field.drawn(),
+            layer_area: self
+                .layer_field
+                .drawn(layer_field::Holder::Layer)
+                .map(|(_, a)| a),
+            page_area: self.layer_field.drawn(layer_field::Holder::Page),
             ..Drawn::default()
         };
         // the Card page is the whole main slot, its markdown laid out for the window; the

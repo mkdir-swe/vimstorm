@@ -167,9 +167,19 @@ pub(super) fn layer_draft(
     placeholder: Option<&str>,
     name: &'static str,
 ) -> AnyElement {
-    let Some(area) = drawn.layer_area.clone() else {
-        return draft_field(draft, caret, placeholder, name);
-    };
+    match drawn.layer_area.clone() {
+        Some(area) => area_field(area, name, true),
+        None => draft_field(draft, caret, placeholder, name),
+    }
+}
+
+/// The view's own text area in a draft's frame (`factory-<name>-field`), its focus border while
+/// the keys are in it (`focused`).
+pub(super) fn area_field(
+    area: gpui_kit::Entity<crate::kit::TextArea>,
+    name: &'static str,
+    focused: bool,
+) -> AnyElement {
     div()
         .debug_selector(move || format!("factory-{name}-field"))
         .flex_none()
@@ -181,7 +191,11 @@ pub(super) fn layer_draft(
         .rounded(px(4.))
         .bg(look::FIELD_BG)
         .border_1()
-        .border_color(look::FOCUS_BORDER)
+        .border_color(if focused {
+            look::FOCUS_BORDER
+        } else {
+            look::FIELD_BORDER
+        })
         .child(area)
         .into_any_element()
 }

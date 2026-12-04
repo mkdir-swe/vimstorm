@@ -223,7 +223,8 @@ fn a_frame_older_than_the_one_drawn_is_dropped() {
 
 // --- keys and the mouse ---
 
-/// Keys typed into the view: (row, the layer up, if any, the keys, the bridge's notation of each).
+/// Keys typed into the view: (row, the layer up, if any (a Card page: its main tree), the keys, the
+/// bridge's notation of each).
 /// Every key is the bridge's, whatever is up: the Board's moves, a pick's filter, a dialog's
 /// letters.
 type Keys = (
@@ -296,6 +297,15 @@ const KEYS: &[Keys] = &[
         ],
     ),
     (
+        "the Card page's composer: ⌘A ⌘X ⌘V select, cut and paste in its field, ⏎ comments",
+        Some("trees/card-page.json"),
+        &["super+a", "super+x", "super+v", "super+v", "enter"],
+        &[
+            r#"{"kind":"draft","text":"Seen itSeen it","seq":1,"caret":14}"#,
+            "<CR>",
+        ],
+    ),
+    (
         "the launch box: ↑ on the note's first row picks the workflow",
         Some("trees/command-launch.json"),
         &["home", "arrow_up", "arrow_up", "ctrl+r", "enter"],
@@ -354,8 +364,11 @@ fn keys_reach_the_bridge_as_their_notation() {
             let dir = tempfile::tempdir().unwrap();
             let d = dir.path();
             let mut w = started(d);
-            if let Some(rel) = layer {
-                w.layer(Some(rel), 1);
+            // a Card page's tree in the main slot, any other as the layer
+            match layer {
+                Some(rel) if rel.starts_with("trees/card-page") => w.tree(rel, 2),
+                Some(rel) => w.layer(Some(rel), 1),
+                None => {}
             }
             w.keys(keys);
             heard(&mut w, d, "keys");

@@ -83,6 +83,7 @@ import {
   fieldInsert,
   fieldKey,
   fieldOf,
+  fromDraft,
   type Here,
   type Input,
   type Jump,
@@ -143,6 +144,8 @@ export type CardPageState = {
   focus: Focus;
   /** The composer's drafts, by card. */
   drafts: Readonly<Record<number, Field>>;
+  /** The app's own field's last `draft` number taken (`fromDraft`); absent: none yet. */
+  seq?: number | undefined;
   post?: Post | undefined;
   /** `g` typed: the next `g` is `gg`. */
   g: boolean;
@@ -1009,6 +1012,15 @@ const stepCard = (s: CardPageState, input: Input): Out => {
       return s.focus === 'composer' && !posting(s)
         ? none(withDraft(s, fieldInsert(draftOf(s), input.text)))
         : none(s);
+    case 'draft': {
+      // the app's own field typed (a native text area): its text and caret as they are there;
+      // while a post goes only its number is taken, so the post's answer comes back into it
+      const d = fromDraft(s.seq, input);
+      if (d === undefined) return none(s);
+      const taken = { ...s, seq: d.seq };
+
+      return none(posting(s) ? taken : withDraft(taken, fieldOf(d.text, d.caret)));
+    }
     case 'extent':
       return s.card !== undefined && input.id === pageId(s.card)
         ? none({ ...s, extent: input.lines, scroll: Math.min(s.scroll, input.lines) })
@@ -1081,6 +1093,7 @@ export const viewCardPage = (s: CardPageState): CardPage => {
     ...(caretProp(draft) === undefined ? {} : { caret: caretProp(draft) }),
     placeholder: `Comment on #${cardName(card)}… · ⏎ comment · ⌘⏎ actions`,
     focused: s.focus === 'composer' && s.away !== true,
+    ...(s.seq === undefined ? {} : { seq: s.seq }),
     state: composerState(s, failed),
     ...(failed?.error === undefined ? {} : { error: failed.error }),
   };

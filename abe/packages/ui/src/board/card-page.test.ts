@@ -259,6 +259,24 @@ describe('the Card page', () => {
     expect(props(d).composer.text).toBe('Half');
   });
 
+  test("the app's own field: its drafts in order, an older one dropped; while posting only its number", () => {
+    const d = page();
+
+    d.take();
+    d.keys('<CR>').send(
+      { kind: 'draft', text: 'Seen', seq: 1 },
+      { kind: 'draft', text: 'Seen it', seq: 3, caret: 4 },
+      { kind: 'draft', text: 'Se', seq: 2 },
+    );
+    expect(props(d).composer).toMatchObject({ text: 'Seen it', caret: 4, seq: 3 });
+    d.keys('<CR>');
+    expect(reads(d)).toEqual([posted(4, 'Seen it')]);
+    d.send({ kind: 'draft', text: 'Seen it!', seq: 4 });
+    expect(props(d).composer).toMatchObject({ text: 'Seen it', seq: 4, state: 'posting' });
+    d.answer(repliesBy({ 'card comment': ok }));
+    expect(props(d).composer).toMatchObject({ text: '', seq: 4, state: 'writing' });
+  });
+
   describe('its comments, images and Sheets, as card show and card images read them', () => {
     const IMAGE =
       'https://dev.azure.com/demo-org/Shop/_apis/wit/attachments/9b2c6c4e?fileName=cart.png';

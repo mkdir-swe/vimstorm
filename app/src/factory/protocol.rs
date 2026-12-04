@@ -370,6 +370,9 @@ pub struct PageComposer {
     pub placeholder: String,
     #[serde(default)]
     pub focused: bool,
+    /// The app's own field's last draft number the bridge took ([`super::layer_field`]).
+    #[serde(default)]
+    pub seq: u64,
     pub state: super::comment::BoxState,
     pub error: Option<String>,
 }

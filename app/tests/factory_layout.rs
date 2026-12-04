@@ -1504,9 +1504,11 @@ fn card_page(w: &mut Win) {
     );
     assert!(within(comment, page), "{comment:?} in {page:?}");
     assert!(body.size.height > px(200.), "{body:?}");
-    // the draft typed, its caret drawn while the keys are in it
+    // the draft typed in the view's own field, the keys in it
     assert_eq!(w.drawn("CardPageComposerFocused"), ["Seen it"]);
-    assert!(maybe(w, "factory-card-page-caret").is_some());
+    let area = w.view.read_with(&w.cx, |v, _| v.layer_field());
+    assert_eq!(area.read_with(&w.cx, |a, _| a.text().to_owned()), "Seen it");
+    assert!(maybe(w, "factory-card-page-caret").is_none());
     // its session runs: Launch again… stops it first
     assert_eq!(
         w.drawn("DialogButton"),

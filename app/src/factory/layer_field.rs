@@ -1,5 +1,5 @@
-//! The layer's own text field: the Launch box's note and the CommentBox's draft type in a native
-//! [`TextArea`] (macOS editing: selection, ⌥ / ⌘ moves, ↑ ↓ by row, a click places the caret,
+//! The view's own text field: the Launch box's note, the CommentBox's draft and the Card page's
+//! comment composer type in a native [`TextArea`] (macOS editing: selection, ⌥ / ⌘ moves, ↑ ↓ by row, a click places the caret,
 //! undo, IME, ⌘C / ⌘X / ⌘V of any length, soft wrap), as Chat's composer does in its slot
 //! ([`super::slot`]). Its text and caret go to the bridge as numbered `draft`s, a burst told once
 //! it rests ([`DRAFT_REST`]) and always before a key the layer takes from it: ⏎ (Launch, Send),
@@ -9,7 +9,8 @@
 //! the last draft sent was drawn before it.
 //!
 //! The keyboard goes into it as into the layer's terminal ([`FactoryView::wanted_terminal`]): the
-//! view keeps it while the layer is up, the field inside it.
+//! view keeps it while the layer is up, the field inside it; on a Card page (the main slot's or
+//! the Board's popup's, no layer up) while its tree says the composer has the keys.
 
 use std::time::Duration;
 
@@ -19,7 +20,7 @@ use gpui_kit::{
 };
 
 use super::FactoryView;
-use super::protocol::{Node, UserInput};
+use super::protocol::{Node, Slot, UserInput};
 use crate::kit::{TextArea, TextAreaEvent, TextAreaStyle};
 
 /// A burst of typing is told the layer once it rests this long.
@@ -29,10 +30,20 @@ const DRAFT_REST: Duration = Duration::from_millis(120);
 pub(super) const LINE_H: f32 = 16.;
 const ROWS: (f32, f32) = (3., 12.);
 
+/// Where the field is drawn: in the top layer, or in a Card page's composer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Holder {
+    Layer,
+    Page,
+}
+
 pub(super) struct LayerField {
     area: Entity<TextArea>,
-    /// The layer whose field it is now (its id); None: no layer with a field up.
+    /// The layer or page whose field it is now (its id); None: no field up.
     owner: Option<String>,
+    holder: Holder,
+    /// Its tree gives it the keyboard (a layer's always; a page's while its composer has them).
+    keys: bool,
     /// ↑ on its first row and ↓ on its last are the layer's (the Launch box's workflow).
     edges: bool,
     /// The last draft number sent and the bridge's start it went to (a new bridge counts anew).
@@ -55,6 +66,8 @@ struct Wanted {
     seq: u64,
     placeholder: String,
     edges: bool,
+    holder: Holder,
+    keys: bool,
 }
 
 /// The top layer's field: the Launch box's note, the CommentBox's draft; none for another layer.
@@ -67,6 +80,8 @@ fn wanted(layer: &Node) -> Option<Wanted> {
             seq: props.seq,
             placeholder: props.placeholder.clone().unwrap_or_default(),
             edges: true,
+            holder: Holder::Layer,
+            keys: true,
         }),
         Node::CommentBox { id, props } => Some(Wanted {
             owner: id.clone().unwrap_or_else(|| "comment".into()),
@@ -75,9 +90,34 @@ fn wanted(layer: &Node) -> Option<Wanted> {
             seq: props.seq,
             placeholder: props.placeholder.clone().unwrap_or_default(),
             edges: false,
+            holder: Holder::Layer,
+            keys: true,
         }),
         _ => None,
     }
+}
+
+/// A Card page's comment composer: the keyboard its while the page says so.
+fn wanted_page(page: &Node) -> Option<Wanted> {
+    let Node::CardPage { id, props } = page else {
+        return None;
+    };
+    let c = &props.composer;
+    Some(Wanted {
+        owner: page_owner(id.as_deref()),
+        text: c.text.clone(),
+        caret: c.caret,
+        seq: c.seq,
+        placeholder: c.placeholder.clone(),
+        edges: false,
+        holder: Holder::Page,
+        keys: c.focused,
+    })
+}
+
+/// The field's owner on the Card page `id`.
+pub(super) fn page_owner(id: Option<&str>) -> String {
+    id.unwrap_or("card-page").to_owned()
 }
 
 impl LayerField {
@@ -103,6 +143,8 @@ impl LayerField {
         LayerField {
             area,
             owner: None,
+            holder: Holder::Layer,
+            keys: false,
             edges: false,
             seq: 0,
             seq_start: 0,
@@ -114,9 +156,12 @@ impl LayerField {
         }
     }
 
-    /// The field to draw in the layer, while one is up.
-    pub(super) fn drawn(&self) -> Option<Entity<TextArea>> {
-        self.owner.as_ref().map(|_| self.area.clone())
+    /// The field to draw in `holder`, while it is that one's: its owner and the area.
+    pub(super) fn drawn(&self, holder: Holder) -> Option<(String, Entity<TextArea>)> {
+        self.owner
+            .clone()
+            .filter(|_| self.holder == holder)
+            .map(|o| (o, self.area.clone()))
     }
 
     /// The field (tests: type in it as AppKit would).
@@ -124,10 +169,11 @@ impl LayerField {
         self.area.clone()
     }
 
-    /// Its focus handle while a layer with a field is up: the keyboard goes there.
+    /// Its focus handle while its layer or page gives it the keyboard: the keyboard goes there.
     pub(super) fn focus(&self, cx: &gpui_kit::App) -> Option<FocusHandle> {
         self.owner
             .as_ref()
+            .filter(|_| self.keys)
             .map(|_| self.area.read(cx).focus_handle(cx))
     }
 
@@ -174,11 +220,19 @@ impl FactoryView {
         );
     }
 
-    /// The top layer's field: its text into the area when it becomes the layer's or it is the
-    /// layer's own change, its placeholder; gone with the layer (what was typed was told before
-    /// the key or the blur that closed it).
+    /// The top layer's field, else the shown Card page's (the Board's popup's first): its text
+    /// into the area when it becomes theirs or it is their own change, its placeholder; gone
+    /// with them (what was typed was told before the key, click or blur that closed them).
     pub(super) fn follow_layer_field(&mut self, cx: &mut Context<Self>) {
-        let found = self.layer.as_ref().and_then(|(_, _, n)| wanted(n));
+        let found = if self.layer_up() {
+            self.layer.as_ref().and_then(|(_, _, n)| wanted(n))
+        } else if self.shown {
+            [Slot::Popup, Slot::Main]
+                .iter()
+                .find_map(|s| self.trees.get(s).and_then(|(_, _, n)| wanted_page(n)))
+        } else {
+            None
+        };
         let start = self.starts();
         let f = &mut self.layer_field;
         let Some(w) = found else {
@@ -213,6 +267,8 @@ impl FactoryView {
         }
         f.owner = Some(w.owner);
         f.edges = w.edges;
+        f.holder = w.holder;
+        f.keys = w.keys;
     }
 
     /// Keys the field never takes while it has the keyboard: the layer's (⏎ launches or sends;
@@ -231,6 +287,15 @@ impl FactoryView {
         let Some(key) = crate::kit::notation(ev) else {
             return;
         };
+        // ⌘C with nothing selected in the field: the words selected on the screen (the Card
+        // page's), as before the field had the keys
+        if key == "<D-c>"
+            && f.area.read(cx).selection().is_empty()
+            && super::select::copy_selection(cx)
+        {
+            cx.stop_propagation();
+            return;
+        }
         let take = match key.as_str() {
             "<CR>" => true,
             "<Up>" | "<Down>" => {

@@ -292,7 +292,9 @@ fn ctrl_l_on_the_boards_card_and_on_its_card_page_opens_linked() {
         v.pump();
         f.read_with(&v.cx, |f, _| f.popup_open())
     });
-    assert!(factory_has_keyboard(&mut v));
+    // the view's: its composer's field (the page says the keys are in it)
+    v.pump();
+    assert!(v.cx.update(|window, cx| f.read(cx).holds_keys(window, cx)));
     // the Board's tile still, the Board under it
     assert_eq!(
         f.read_with(&v.cx, |f, _| f.main_screen().to_owned()),

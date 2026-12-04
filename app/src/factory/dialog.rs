@@ -575,7 +575,7 @@ fn page_column(
         close: popup,
     };
     let parts = parts((id, d, number), dd, lk, drawn, window, cx);
-    let composer = page_composer(&p.composer, drawn, cx);
+    let composer = page_composer(id, &p.composer, drawn, cx);
     div()
         .min_h_0()
         .flex()
@@ -588,10 +588,16 @@ fn page_column(
         .child(parts.footer)
 }
 
-/// The Card page's composer over its footer: the draft (the placeholder while empty), its caret
-/// only while the keys are in it; `Sending…` while it posts, why when refused. A click in it
-/// names `card:composer` (the keys go there).
-fn page_composer(c: &PageComposer, drawn: &mut Drawn, cx: &mut Context<FactoryView>) -> AnyElement {
+/// The Card page's composer over its footer: the draft typed in the view's own text field
+/// ([`super::layer_field`]: selection, copy and paste, undo, soft wrap; else drawn as the bridge
+/// says, its caret only while the keys are in it); `Sending…` while it posts, why when refused. A
+/// click in it names `card:composer` (the keys go there).
+fn page_composer(
+    id: Option<&str>,
+    c: &PageComposer,
+    drawn: &mut Drawn,
+    cx: &mut Context<FactoryView>,
+) -> AnyElement {
     drawn.add("CardPageComposer", &c.text);
     if c.focused {
         drawn.add("CardPageComposerFocused", &c.text);
@@ -627,13 +633,7 @@ fn page_composer(c: &PageComposer, drawn: &mut Drawn, cx: &mut Context<FactoryVi
                 );
             }),
         )
-        .child(super::comment::draft_field_keys(
-            &c.text,
-            c.caret,
-            Some(&c.placeholder),
-            "card-page",
-            c.focused,
-        ))
+        .child(page_field(id, c, drawn))
         .children(state.map(|(text, color)| {
             drawn.add("CardPageComposerState", &text);
             div()
@@ -644,6 +644,22 @@ fn page_composer(c: &PageComposer, drawn: &mut Drawn, cx: &mut Context<FactoryVi
                 .child(SharedString::from(text))
         }))
         .into_any_element()
+}
+
+/// The composer's field: the view's own text area while it is this page's, else the bridge's
+/// draft.
+fn page_field(id: Option<&str>, c: &PageComposer, drawn: &Drawn) -> AnyElement {
+    let owner = super::layer_field::page_owner(id);
+    match drawn.page_area.as_ref().filter(|(o, _)| *o == owner) {
+        Some((_, area)) => super::comment::area_field(area.clone(), "card-page", c.focused),
+        None => super::comment::draft_field_keys(
+            &c.text,
+            c.caret,
+            Some(&c.placeholder),
+            "card-page",
+            c.focused,
+        ),
+    }
 }
 
 /// The story's Comments after its sections: `Comments` and how many, then each one oldest

@@ -236,6 +236,8 @@ export type PageComposer = {
   caret?: number | undefined;
   placeholder: string;
   focused: boolean;
+  /** The app's own field's last `draft` number taken (`fromDraft`); absent: none yet. */
+  seq?: number | undefined;
   state: 'writing' | 'posting' | 'failed';
   error?: string | undefined;
 };
@@ -359,6 +361,7 @@ export const CardPageSchema = z.strictObject({
       caret: z.number().int().min(0).optional(),
       placeholder: z.string(),
       focused: z.boolean(),
+      seq: z.number().int().nonnegative().optional(),
       state: z.enum(['writing', 'posting', 'failed']),
       error: z.string().optional(),
     }),
