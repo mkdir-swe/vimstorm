@@ -2024,7 +2024,10 @@ fn grill_round(w: &mut Win) {
     assert!(w.drawn("CardStack").is_empty());
     let round = node(w, "round:q-7");
     assert!(within(q2, round), "{q2:?} in {round:?}");
-    assert!(round.bottom() > q2.bottom(), "the keys inside the round: {round:?}");
+    assert!(
+        round.bottom() > q2.bottom(),
+        "the keys inside the round: {round:?}"
+    );
     // the round's dots are the ones the bridge sends, never worked out from its cards
     let mut tree = tree_of("trees/cards-grill.json");
     find_kind(&mut tree, "GrillRound").unwrap()["props"]["dots"] = json!(["done", "todo", "now"]);
