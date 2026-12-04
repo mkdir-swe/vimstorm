@@ -31,6 +31,7 @@ import type {
 } from '@abe/core';
 import type { RunFlowStep } from '@abe/core/run-flow';
 import { screenClock } from '@abe/core/when';
+import { notReachedLine } from '@abe/core/verify-html';
 import type { Hue } from '../runtime/components';
 import { timeIn } from '../board/flow';
 import type {
@@ -490,14 +491,29 @@ export const kitOf = (
     }
   };
 
-  return html.features.map((f, fi) => ({
-    feature: f.feature,
-    title: f.title,
-    ...KIT_MARK[f.verdict],
-    file: `features/${f.feature}.md`,
-    env: f.env ?? '',
-    parts: f.parts.map((p, pi) => part(p, `${step}:${fi}:${pi}`)),
-  }));
+  return [
+    ...html.features.map((f, fi) => ({
+      feature: f.feature,
+      title: f.title,
+      ...KIT_MARK[f.verdict],
+      file: `features/${f.feature}.md`,
+      env: f.env ?? '',
+      parts: f.parts.map((p, pi) => part(p, `${step}:${fi}:${pi}`)),
+    })),
+    // the features the diff does not reach: one line
+    ...(html.notReached.length === 0
+      ? []
+      : [
+          {
+            feature: 'not-reached',
+            title: notReachedLine(html.notReached),
+            ...KIT_MARK['not-driven'],
+            file: '',
+            env: '',
+            parts: [],
+          },
+        ]),
+  ];
 };
 
 /** What serve stripped from the agent's HTML, said once. */
@@ -1329,7 +1345,7 @@ const verifyColumns = (s: ColumnsStep, last: boolean): Columns => {
   const level = levelOf(vs);
   const passed = r.criteria.filter((c) => c.mark === 'pass').length;
   const kit =
-    last && r.report !== null && r.report.features.length > 0
+    last && r.report !== null && r.report.features.length + r.report.notReached.length > 0
       ? kitOf(r, r.report, x.id, s.paused)
       : [];
   const driven = r.features.filter((f) => f.verdict !== 'not-driven').map((f) => f.feature);

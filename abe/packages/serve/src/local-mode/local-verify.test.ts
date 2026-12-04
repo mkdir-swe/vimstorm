@@ -649,7 +649,8 @@ describe.skipIf(process.platform !== 'darwin')("a local Factory run's own browse
       expect(differs.code).toBe('feature-html-differs');
       expect(differs.message).toContain('says search pass, ## Features says not-driven');
 
-      // Kept sanitised beside the report, the verdicts on the verification.
+      // Kept sanitised beside the report, the verdicts on the verification; a feature the diff
+      // does not reach is one line in both copies, its verdict kept.
       writeFileSync(html, cart + search('not-driven'));
       // The After pass ends verification: its browser stops.
       const passed = read(FactoryRunData, await withHtml());
@@ -666,12 +667,12 @@ describe.skipIf(process.platform !== 'darwin')("a local Factory run's own browse
           '  <figure class="ab-verify-shot"><img src="verify/evidence/cart/total.png" alt=""></figure>',
           '  <figure class="ab-verify-recording"><video src="verify/evidence/cart/drive.webm"></video></figure>',
           '</section>',
-          '<section class="ab-verify-feature" data-feature="search" data-verdict="not-driven">',
-          '  <h4 class="ab-verify-head">Search</h4>',
-          '  <p class="ab-verify-not-driven">No search code touched.</p>',
-          '</section>',
+          '<p class="ab-verify-not-reached">Not reached by the diff: search</p>',
           '',
         ].join('\n'),
+      );
+      expect(readFileSync(last?.report ?? '', 'utf8')).toEndWith(
+        'drive.webm\n\nNot reached by the diff: search.\n',
       );
       expect(chrome.running).toBeUndefined();
       expect(

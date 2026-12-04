@@ -39,8 +39,8 @@ export const RULES: Readonly<Record<Package, Rule>> = {
   serve: { packages: ['core', 'ports', 'hooks', 'ui'], types: [], external: 'any', builtins: true },
   // Screens check their trees with zod, and take a few of core's pure modules as values: the
   // words for steps, boxes, launches and cards, the clock's wording, the repo a row was read in,
-  // whether a session waits on you, and a Chrome copy's words. Each imports only types and zod
-  // itself.
+  // whether a session waits on you, a Chrome copy's words and the verify kit's words. Each imports
+  // only types and zod itself.
   ui: {
     packages: [],
     types: ['core'],
@@ -64,6 +64,7 @@ export const RULES: Readonly<Record<Package, Rule>> = {
       '@abe/core/workflow-pick',
       '@abe/core/run-flow',
       '@abe/core/chrome-copies',
+      '@abe/core/verify-html',
     ],
     external: ['zod'],
     builtins: false,

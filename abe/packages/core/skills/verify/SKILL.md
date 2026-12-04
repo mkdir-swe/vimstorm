@@ -23,7 +23,7 @@ Everything this skill makes is **Evidence**: it stays in `.scratch/<card>/` of t
 
 Read the repo's **Verification pack**: its skill `.claude/skills/verify-<app>/SKILL.md` (`<app>` the checkout folder's name: how to launch, a doctor check, how to drive the app, the evidence to keep, cleanup), and its **Feature map**, `features/README.md` with one file per feature. Then read the card's acceptance criteria (`PROTOCOL.md`, Plan the steps) and the diff since the merge base.
 
-Pick the features the change touches: a mapped feature whose user path, screens, endpoints or end state the diff reaches. Every other mapped feature is **not driven**, with the reason (the diff reaches none of its code, or what else keeps it out).
+Pick the features the change touches: a mapped feature whose user path, screens, endpoints or end state the diff reaches. Every other mapped feature is **not driven**, with the reason: `the diff reaches none of its code`, or what else keeps it out. Abe's copy of the report and the Run page say every feature whose only why is that the diff reaches none of its code on one line (`Not reached by the diff: a, b, c`), after the touched ones; a why that says anything more keeps the feature on its own line.
 
 Write the steps to `.scratch/<card>/verify-steps.md`: one numbered step per acceptance criterion, each saying which feature it drives (or where else it is checked: an API, the database, logs, a test), what is done, and what result means it holds. Take each feature's recipe from its file in the map, not from memory.
 

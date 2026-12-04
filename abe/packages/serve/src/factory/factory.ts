@@ -53,6 +53,9 @@ import {
   verifyHtmlPath,
   verifyHtmlSources,
   verifyHtmlText,
+  withNotReached,
+  withNotReachedLine,
+  notReachedOf,
   type CardDetail,
   FACTORY_PERMISSION_MODE,
   FACTORY_RUN_INSTRUCTIONS,
@@ -1181,9 +1184,14 @@ const featuresRefused = async (
 /**
  * The After pass's HTML report sanitised (`verify-html.ts`): only the verify kit's parts, each
  * image, recording and transcript a file in its Evidence (`.scratch/<card>/`), read where the
- * run is; written back as the kit's own HTML.
+ * run is; written back as the kit's own HTML, the features `notReached` on one line.
  */
-const sanitisedHtml = async (f: Factory, run: Run, html: string): Promise<string> => {
+const sanitisedHtml = async (
+  f: Factory,
+  run: Run,
+  html: string,
+  notReached: readonly string[],
+): Promise<string> => {
   const tree = f.tree(run.card);
   const scratch = join(run.worktree, '.scratch', String(run.card));
   const held = new Map<string, string[]>();
@@ -1195,7 +1203,10 @@ const sanitisedHtml = async (f: Factory, run: Run, html: string): Promise<string
   }
 
   return verifyHtmlText(
-    verifyHtmlOf(html, (path) => (held.get(dirname(path)) ?? []).includes(basename(path))),
+    withNotReached(
+      verifyHtmlOf(html, (path) => (held.get(dirname(path)) ?? []).includes(basename(path))),
+      notReached,
+    ),
   );
 };
 
@@ -1462,12 +1473,15 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
             : null;
 
         if (features !== null) return features;
-        // Its header names the browser profile Before and After ran in (#103).
+        // Its header names the browser profile Before and After ran in (#103); the features the
+        // diff does not reach are one line in the copy and the HTML, each kept in the verdicts.
         const profile = ctx.serve.sessions?.metaOf(run.session)?.browserProfile ?? DEFAULT_PROFILE;
         const report = {
           suffix: `-${args.phase}.md`,
-          text: withProfileLine(text.data, profile),
-          ...(html === undefined ? {} : { html: await sanitisedHtml(f, run, html.data) }),
+          text: withProfileLine(withNotReachedLine(text.data), profile),
+          ...(html === undefined
+            ? {}
+            : { html: await sanitisedHtml(f, run, html.data, notReachedOf(text.data)) }),
         };
         const verdicts = args.phase === 'after' ? featureResults(text.data) : [];
 

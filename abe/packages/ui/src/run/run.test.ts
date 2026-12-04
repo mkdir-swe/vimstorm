@@ -254,6 +254,31 @@ describe('what it reads and draws', () => {
       'Not driven',
     ]);
     expect(detail(verify, 'report')).toBeUndefined();
+
+    // the features the diff does not reach, as serve keeps them: one line after the rest
+    const report = RUN_RECORD_DONE.report;
+    const oneLine = driveRun({ now: runAt(50) })
+      .answer(
+        recordReplies({
+          ...RUN_RECORD_DONE,
+          report:
+            report === null
+              ? null
+              : {
+                  ...report,
+                  features: report.features.filter((f) => f.verdict !== 'not-driven'),
+                  notReached: ['search', 'export'],
+                },
+        }),
+      )
+      .click('run:step:verify:1').tree;
+
+    expect(parts(oneLine, 'made', 'kit')[0]?.features.at(-1)).toMatchObject({
+      verdict: 'Not driven',
+      title: 'Not reached by the diff: search, export',
+      parts: [],
+    });
+    expect(parts(oneLine, 'made', 'kit')[0]?.features).toHaveLength(3);
   });
 
   test.each<[string, string, string[], string[]]>([

@@ -24,6 +24,10 @@
  *       <figure class="ab-verify-transcript" data-src="verify/evidence/cli/run.txt">
  *         <figcaption>…</figcaption></figure>              a cli's or an api's proof
  *     </section>
+ *     <p class="ab-verify-not-reached">Not reached by the diff: search, export</p>
+ *
+ * The features not driven only because the diff reaches none of their code are said on that one
+ * line, after the sections, in serve's copy (`withNotReached`); the run keeps each one's record.
  *
  * The section's `data-verdict` is the feature's verdict, drawn in its head; its `data-env` where
  * the app ran. A shot's or recording's `data-url` is the page it shows (`http`/`https`, no sign-in
@@ -103,9 +107,15 @@ export type VerifyKitFeature = z.infer<typeof VerifyKitFeature>;
 /** A sanitised fragment: the kit's parts per feature, and what was stripped, in words. */
 export const VerifyHtml = z.object({
   features: z.array(VerifyKitFeature),
+  /** The features the diff reaches none of the code of, said on one line. */
+  notReached: z.array(z.string()).default([]),
   stripped: z.array(z.string()),
 });
 export type VerifyHtml = z.infer<typeof VerifyHtml>;
+
+/** The one line the features the diff does not reach are said on (`search, export`). */
+export const notReachedLine = (features: readonly string[]): string =>
+  `Not reached by the diff: ${features.join(', ')}`;
 
 /** Where serve keeps a report's sanitised HTML: beside its copy (`3-after.md` → `3-after.html`). */
 export const verifyHtmlPath = (report: string): string => `${report.replace(/\.md$/, '')}.html`;
@@ -600,6 +610,7 @@ export const verifyHtmlOf = (
   };
   const c: Ctx = { strip, there };
   const features: VerifyKitFeature[] = [];
+  const notReached: string[] = [];
 
   if (html.length > VERIFY_HTML_MAX) strip(`all past ${VERIFY_HTML_MAX / 1024} KB`);
   for (const n of parse(html.slice(0, VERIFY_HTML_MAX))) {
@@ -611,10 +622,18 @@ export const verifyHtmlOf = (
       const f = featureOf(n, c);
 
       if (f !== undefined) features.push(f);
+    } else if (n.tag === 'p' && kitClass(n) === 'not-reached') {
+      only(n, [], strip, 'not-reached');
+      const said = wordsOf(n.children, strip).replace(/^not reached by the diff:\s*/i, '');
+
+      for (const id of said.split(/,\s*/).map((w) => w.trim().replace(/\.$/, ''))) {
+        if (!FEATURE_ID.test(id)) strip(`"${id.slice(0, 40)}" on the not reached line: no feature`);
+        else if (!notReached.includes(id)) notReached.push(id);
+      }
     } else strip(tagWord(n));
   }
 
-  return { features, stripped };
+  return { features, notReached, stripped };
 };
 
 /** Every Evidence path the kept parts name, each once. */
@@ -678,16 +697,39 @@ const partHtml = (p: VerifyKitPart): string => {
   }
 };
 
-/** The kept parts as the kit's own HTML, one section per feature: what serve keeps. */
+/**
+ * Its not driven features in `notReached` (the diff reaches none of their code) taken out of the
+ * sections and said on its one line, in their order.
+ */
+export const withNotReached = (v: VerifyHtml, notReached: readonly string[]): VerifyHtml => {
+  const moved = v.features.filter(
+    (f) => f.verdict === 'not-driven' && notReached.includes(f.feature),
+  );
+
+  return {
+    ...v,
+    features: v.features.filter((f) => !moved.includes(f)),
+    notReached: [...new Set([...v.notReached, ...moved.map((f) => f.feature)])],
+  };
+};
+
+/**
+ * The kept parts as the kit's own HTML, one section per feature, then the not reached line: what
+ * serve keeps.
+ */
 export const verifyHtmlText = (v: VerifyHtml): string =>
-  v.features
-    .map((f) =>
+  [
+    ...v.features.map((f) =>
       [
         `<section class="ab-verify-feature" data-feature="${esc(f.feature)}" data-verdict="${f.verdict}"${f.env === undefined ? '' : ` data-env="${f.env}"`}>`,
         `  <h4 class="ab-verify-head">${words(f.title)}</h4>`,
         ...f.parts.map((p) => `  ${partHtml(p)}`),
         '</section>',
       ].join('\n'),
-    )
-    .join('\n')
-    .concat(v.features.length === 0 ? '' : '\n');
+    ),
+    ...(v.notReached.length === 0
+      ? []
+      : [`<p class="ab-verify-not-reached">${esc(notReachedLine(v.notReached))}</p>`]),
+  ]
+    .map((l) => `${l}\n`)
+    .join('');

@@ -23,7 +23,8 @@
     "./source-tools": "./src/install/source-tools.ts",
     "./workflow-pick": "./src/skills/workflow/launch-pick.ts",
     "./run-flow": "./src/factory/run-flow.ts",
-    "./chrome-copies": "./src/browser/chrome-copies.ts"
+    "./chrome-copies": "./src/browser/chrome-copies.ts",
+    "./verify-html": "./src/factory/verify-html.ts"
   },
   "dependencies": {
     "zod": "4.4.3"

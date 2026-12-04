@@ -10,7 +10,7 @@
  */
 import { z } from 'zod';
 import { DEFAULT_HOOKS, REPO_SKILLS_DIR, type RepoHooks, verifySkill } from '../repo-hooks';
-import { verifyHtmlOf } from './verify-html';
+import { notReachedLine, verifyHtmlOf } from './verify-html';
 
 /** The pack's files, from the checkout's top: the repo's `verify` skill (`verify-<app>` undeclared). */
 export const packPaths = (repo: string, hooks: RepoHooks = DEFAULT_HOOKS) => {
@@ -386,6 +386,53 @@ export const featureResults = (report: string): FeatureResult[] =>
         }
       : { feature: v.feature, verdict: 'not-driven', judged: null, why: v.why, evidence: [] },
   );
+
+/**
+ * A why that says only that the diff reaches none of the feature's code (`the diff reaches none of
+ * its code`, `the diff touches no search code`, `not reached by the diff`): one clause, nothing
+ * else that keeps it out.
+ */
+const NOT_REACHED =
+  /^(?:not (?:reached|touched) by the diff|(?:the |this )?diff (?:reaches|touches|changes|does not (?:reach|touch)|doesn['’]t (?:reach|touch)|never (?:reaches|touches))\b[^,;.:]*)\.?$/i;
+
+/** The features a report says not driven only because the diff does not reach them, in order. */
+export const notReachedOf = (report: string): string[] => [
+  ...new Set(
+    featureResults(report)
+      .filter((r) => r.verdict === 'not-driven' && NOT_REACHED.test((r.why ?? '').trim()))
+      .map((r) => r.feature),
+  ),
+];
+
+/**
+ * The report as Abe keeps its copy: its `## Features` bullets of the features the diff does not
+ * reach (`notReachedOf`) said as one line after the rest (`Not reached by the diff: a, b`). The
+ * run keeps each one's verdict as the report wrote it.
+ */
+export const withNotReachedLine = (report: string): string => {
+  const gone = notReachedOf(report);
+  const lines = report.split('\n');
+  const at = lines.findIndex((l) => /^##\s+features\s*$/i.test(l.trim()));
+
+  if (gone.length === 0 || at === -1) return report;
+  const next = lines.findIndex((l, n) => n > at && /^#{1,2}\s/.test(l));
+  const end = next === -1 ? lines.length : next;
+  const kept = lines.slice(at + 1, end).filter((l) => {
+    const item = ITEM.exec(l);
+
+    return !(item?.[2]?.toLowerCase() === 'not driven' && gone.includes(item[1] ?? ''));
+  });
+
+  while (kept.length > 0 && (kept.at(-1) ?? '').trim() === '') kept.pop();
+
+  return [
+    ...lines.slice(0, at + 1),
+    ...(kept.length === 0 ? [''] : [...kept, '']),
+    `${notReachedLine(gone)}.`,
+    '',
+    ...lines.slice(end),
+  ].join('\n');
+};
 
 /** An evidence path that stays in `.scratch/<card>/`: relative, never up out of it. */
 const inScratch = (path: string) =>

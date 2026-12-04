@@ -6,6 +6,7 @@ import {
   verifyHtmlOf,
   verifyHtmlSources,
   verifyHtmlText,
+  withNotReached,
 } from './verify-html';
 
 const EVIDENCE = new Set([
@@ -104,7 +105,35 @@ describe('the kit kept', () => {
 
     expect(text).not.toContain('script');
     expect(text).not.toContain('onerror');
-    expect(verifyHtmlOf(text, there)).toEqual({ features: got.features, stripped: [] });
+    expect(verifyHtmlOf(text, there)).toEqual({
+      features: got.features,
+      notReached: [],
+      stripped: [],
+    });
+  });
+
+  test('the features the diff does not reach: one line after the sections, read back the same', () => {
+    const notDriven = (id: string, verdict = 'not-driven') =>
+      feature(
+        `<p class="ab-verify-not-driven">The diff touches no ${id} code.</p>`,
+        `data-feature="${id}" data-verdict="${verdict}"`,
+      );
+    const got = withNotReached(
+      verifyHtmlOf(
+        notDriven('search') + feature(SHOT('verify/evidence/cart/after.png')) + notDriven('export'),
+        there,
+      ),
+      ['search', 'export', 'cart'],
+    );
+    const text = verifyHtmlText(got);
+
+    // a driven feature named stays a section
+    expect(got.features.map((f) => f.feature)).toEqual(['cart']);
+    expect(got.notReached).toEqual(['search', 'export']);
+    expect(text).toEndWith(
+      '</section>\n<p class="ab-verify-not-reached">Not reached by the diff: search, export</p>\n',
+    );
+    expect(verifyHtmlOf(text, there)).toEqual({ ...got, stripped: [] });
   });
 });
 
@@ -315,6 +344,12 @@ describe('stripped before render', () => {
       feature('<figure class="ab-verify-transcript"><pre>$ rm -rf /</pre></figure>'),
       [],
       ['a transcript written inline: give its file as data-src', `<figure data-src=""> has no src`],
+    ],
+    [
+      'a not reached line naming no feature',
+      '<p class="ab-verify-not-reached" style="x">Not reached by the diff: search, <b>a b</b></p>',
+      [],
+      ['style on <p>', '"a b" on the not reached line: no feature'],
     ],
     [
       'a feature with no verdict, or none named',

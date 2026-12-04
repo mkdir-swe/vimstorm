@@ -390,6 +390,7 @@ describe('a finished run read back from the log store, its session and box gone'
     ]);
     expect(got.data.report).toEqual({
       features: RUN_RECORD_DONE.report?.features ?? [],
+      notReached: [],
       stripped: [],
     });
     expect(RUN_DONE.stage).toBe('done');

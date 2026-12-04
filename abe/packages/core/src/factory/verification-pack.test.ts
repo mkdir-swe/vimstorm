@@ -3,6 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   featureHtmlFindings,
   featureReportFindings,
+  featureResults,
   featureSurfaces,
   installProofFindings,
   packFindings,
@@ -10,6 +11,7 @@ import {
   packRefusal,
   type PackSurface,
   packSurface,
+  withNotReachedLine,
 } from './verification-pack';
 
 const REPO = '/u/demo-shop';
@@ -217,6 +219,55 @@ describe("featureReportFindings: a run's verdicts per mapped feature", () => {
         }),
       ),
     ).toEqual(want);
+  });
+});
+
+describe("withNotReachedLine: Abe's copy says the features the diff does not reach on one line", () => {
+  const report = (lines: string[]) =>
+    `# Verify after\n\n## Features\n\n${lines.join('\n')}\n\n## Regression\n\n- tests: pass\n`;
+  const CART = '- `cart` fail. Judged by: x. Evidence: verify/evidence/cart/a.png';
+  const not = (id: string, why: string) => `- \`${id}\` not driven. Why: ${why}`;
+
+  test.each<[string, string[], string[]]>([
+    [
+      'each the diff does not reach, after the touched ones',
+      [
+        not('search', 'the diff reaches none of its code'),
+        CART,
+        not('export', 'The diff touches no export code.'),
+        not('admin', 'not reached by the diff'),
+      ],
+      [CART, '', 'Not reached by the diff: search, export, admin.'],
+    ],
+    [
+      'touched, or kept out by more than the diff: listed alone',
+      [
+        CART,
+        not('search', 'needs prod data'),
+        not('export', 'the diff touches no export code, and its job is off on dev'),
+        not('admin', 'the diff touches no admin code; its login is broken'),
+      ],
+      [
+        CART,
+        not('search', 'needs prod data'),
+        not('export', 'the diff touches no export code, and its job is off on dev'),
+        not('admin', 'the diff touches no admin code; its login is broken'),
+      ],
+    ],
+    [
+      'none touched',
+      [not('search', 'the diff reaches none of its code')],
+      ['Not reached by the diff: search.'],
+    ],
+  ])('%s', (_, lines, want) => {
+    const text = report(lines);
+    const got = withNotReachedLine(text);
+
+    expect(got).toBe(report(want));
+    // the run keeps each one's verdict from the report as written
+    expect(featureResults(text).map((r) => r.feature)).toEqual(
+      lines.map((l) => /`([^`]+)`/.exec(l)?.[1] ?? ''),
+    );
   });
 });
 
