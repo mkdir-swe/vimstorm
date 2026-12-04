@@ -185,6 +185,27 @@ impl Projects {
         self.editor_next = Some(crate::shell::recent::real_path(dir));
     }
 
+    /// The code of the workspace at `root` shown, for a diff the bridge opens there
+    /// (`show-diff`): from another tile (the Board's local pull request) or page (Run's Review
+    /// changes) it goes there; already on its code, nothing moves (the keys stay).
+    pub(in crate::shell) fn code_for_diff(
+        &mut self,
+        root: &Path,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(o) = self.index_of(root).and_then(|ix| self.open.get(ix)) else {
+            return;
+        };
+        let (dir, tile) = (o.dir.clone(), super::rail::Tile::Workspace(o.real.clone()));
+        if self.tile_now(cx) != tile {
+            self.editor_next(&dir);
+            self.go(tile, window, cx);
+        } else if self.page_now(cx) != Page::Code {
+            self.show_page(Page::Code, window, cx);
+        }
+    }
+
     /// The shown workspace's page as drawn (the code under a repo place).
     pub fn page_now(&self, cx: &App) -> Page {
         if !self.factory_shown {

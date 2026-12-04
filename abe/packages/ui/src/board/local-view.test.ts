@@ -10,6 +10,7 @@ import {
   AT,
   BOARD_MINE,
   BOARD_SESSIONS,
+  BOARD_SIZE,
   BOARD_TEAM,
   type BoardWorld,
   driveBoard,
@@ -567,5 +568,26 @@ describe('the local pull request', () => {
     expect(row?.does).toEqual({ kind: 'back' });
     d.click('pull-request');
     expect(props(d.tree, 'local-pr').checks).toEqual([{ name: 'checks', glyph: '✓', hue: 'good' }]);
+  });
+
+  test.each<[string, () => Board]>([
+    [
+      'the Board read: at once',
+      () => board().send({ kind: 'open', params: { card: '4', pr: 'L3' }, size: BOARD_SIZE }),
+    ],
+    [
+      'the Board opened by it: once `local status` is read',
+      () =>
+        driveBoard({
+          now: minutes(6),
+          params: { card: '4', pr: 'L3' },
+          world: { local: localView() },
+        }),
+    ],
+  ])("Run's Open PR (`factory {card, pr: L3}`) shows it here: %s", (_, open) => {
+    const d = open();
+
+    expect(props(d.tree, 'local-pr').name).toBe('#L3');
+    expect(has(d.tree, 'BoardCard')).toBe(false);
   });
 });

@@ -3,10 +3,12 @@
  * `factory record`'s answer, its keys and clicks, and which events read it again.
  */
 import { describe, expect, test } from 'bun:test';
-import { type Event, Event as EventSchema, type RunRecordData } from '@abe/core';
+import { type Event, Event as EventSchema, type LocalPr, type RunRecordData } from '@abe/core';
 import { localNumber, localUrl } from '@abe/core/local-names';
 import {
   driveRun,
+  localPr,
+  localView,
   recordReplies,
   RUN_NEEDS_YOU,
   RUN_RECORD_DONE,
@@ -20,7 +22,7 @@ import {
   type RunDrive,
   runAt,
 } from '@abe/testing';
-import { type Command, type Kind, type Node, RUN_VIEW_MENU } from '../index';
+import { type Command, type Input, type Kind, type Node, RUN_VIEW_MENU } from '../index';
 import type { RunPart } from './run-components';
 
 const all = (n: Node): Node[] => [n, ...('children' in n ? (n.children ?? []).flatMap(all) : [])];
@@ -51,6 +53,8 @@ const titles = (n: Node, side: 'read' | 'made') =>
   );
 const reads = (cs: readonly Command[]) =>
   cs.flatMap((c) => (c.kind === 'run' ? [c.argv.join(' ')] : []));
+/** What `local status` answers. */
+type Reply = Extract<Input, { kind: 'result'; command: 'local status' }>['reply'];
 /** The run ready for review in local mode: its pull request a local one, `#L1`. */
 const LOCAL_READY: RunRecordData = ((): RunRecordData => {
   const pr = RUN_RECORD_READY.run.pr;
@@ -616,16 +620,93 @@ describe('its keys and clicks', () => {
     expect(JSON.stringify(d.tree)).not.toContain('needs you');
   });
 
-  test.each([
-    ['on GitHub', RUN_RECORD_READY, '#57'],
-    ['local, by its local name', LOCAL_READY, '#L1'],
-  ])('a pull request %s: so named on its step, its Made side and in `:`', (_, record, name) => {
-    const d = driveRun({ now: runAt(36) }).answer(recordReplies(record));
+  test.each<[string, RunRecordData, string, string, Command[]]>([
+    [
+      'on GitHub',
+      RUN_RECORD_READY,
+      '#57',
+      `review open 57 --path=${RUN_WORKTREE}`,
+      [
+        {
+          kind: 'shell',
+          effect: { kind: 'open-url', url: 'https://github.com/mkdir-swe/demo-shop/pull/57' },
+        },
+      ],
+    ],
+    [
+      'local, by its local name; Review changes its diff, Open PR its page on the Board',
+      LOCAL_READY,
+      '#L1',
+      'local status',
+      [
+        { kind: 'shell', effect: { kind: 'view', view: 'factory' } },
+        { kind: 'open', screen: 'factory', params: { card: '2', pr: 'L1' } },
+      ],
+    ],
+  ])(
+    'a pull request %s: so named on its step, its Made side and in `:`',
+    (_, record, name, review, open) => {
+      const d = driveRun({ now: runAt(36) }).answer(recordReplies(record));
 
-    expect(rows(d.tree)).toContain(`✓ pr ${name} open`);
-    expect(focus(d.tree)?.actions.map((a) => a.label)).toContain(`Open PR ${name}`);
-    expect(focus(d.tree)?.made.note).toStartWith(`PR ${name} · open`);
-    expect(d.here?.view?.menu.rows.find((r) => r.id === 'pr')?.text).toBe(`Open PR ${name}`);
+      expect(rows(d.tree)).toContain(`✓ pr ${name} open`);
+      expect(focus(d.tree)?.actions.map((a) => a.label)).toContain(`Open PR ${name}`);
+      expect(focus(d.tree)?.made.note).toStartWith(`PR ${name} · open`);
+      expect(d.here?.view?.menu.rows.find((r) => r.id === 'pr')?.text).toBe(`Open PR ${name}`);
+      expect(reads(d.click('run:review').commands)).toEqual([review]);
+      expect(d.click('run:pr').commands.slice(-open.length)).toEqual(open);
+    },
+  );
+
+  describe('Review changes on a local pull request: `local status` answered', () => {
+    const pr = localPr(1, 2, 'Cart total');
+    const answered = (reply: Reply) =>
+      driveRun({ now: runAt(36) })
+        .answer(recordReplies(LOCAL_READY))
+        .click('run:review')
+        .send({ kind: 'result', id: 'run:local:2', command: 'local status', reply }).commands;
+    const view = (prs: LocalPr[]): Reply => ({ ok: true, data: localView({ prs }) });
+    const said = (text: string): Command[] => [
+      { kind: 'shell', effect: { kind: 'balloon', tone: 'error', text } },
+    ];
+
+    test.each<[string, Reply, Command[]]>([
+      [
+        'its diff, base to head, in the card’s worktree',
+        view([pr]),
+        [
+          {
+            kind: 'shell',
+            effect: {
+              kind: 'show-diff',
+              root: RUN_WORKTREE,
+              files: pr.files.map((f) => ({ path: f.path, status: f.status })),
+              index: 1,
+              base: pr.baseSha,
+              head: pr.headSha,
+              line: 1,
+              pr: { number: pr.number, head: pr.headSha },
+            },
+          },
+        ],
+      ],
+      [
+        'not in this checkout: says so',
+        view([]),
+        said("#L1 is not in this checkout's local pull requests"),
+      ],
+      [
+        'one git said nothing of: says so',
+        view([{ ...pr, files: [] }]),
+        said('#L1 changes nothing to diff'),
+      ],
+      [
+        'refused: why',
+        { ok: false, error: { code: 'no-local-mode', message: 'no local mode' } },
+        said('no local mode'),
+      ],
+    ])('%s', (_, reply, want) => {
+      expect(answered(reply)).toEqual(want);
+    });
   });
 
   test('a PR to review: Review changes checks it out, then VimStorm’s review; Open PR the page', () => {

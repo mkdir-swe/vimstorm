@@ -358,16 +358,17 @@ const diffable = (p: LocalPr): boolean =>
 
 /**
  * Diff (⌘D, a file row's click): VimStorm's diff viewer on its files, base left and head right,
- * at file `index` (1-based), in its checkout, as a real pull request's review shows one.
+ * at file `index` (1-based), in its checkout (Run's Review changes: in the card's worktree, `root`),
+ * as a real pull request's review shows one.
  */
-export const localPrDiff = (p: LocalPr, index = 1): Command[] =>
+export const localPrDiff = (p: LocalPr, index = 1, root = p.checkout): Command[] =>
   diffable(p)
     ? [
         {
           kind: 'shell',
           effect: {
             kind: 'show-diff',
-            root: p.checkout,
+            root,
             files: p.files.map((f) => ({
               path: f.path,
               ...(f.oldPath === undefined ? {} : { oldPath: f.oldPath }),

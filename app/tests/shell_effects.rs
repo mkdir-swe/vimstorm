@@ -233,6 +233,7 @@ fn the_review_effects_reach_the_git_window_of_the_project_reviewed() {
     common::table(&[
         ("a_comment_drafted_in_the_diff_reaches_the_screen_and_review_said_marks_the_gutter", welcome_stripe_review::a_comment_drafted_in_the_diff_reaches_the_screen_and_review_said_marks_the_gutter),
         ("pr_pick_lists_the_screens_rows_and_review_open_reviews_the_pr_in_its_worktree", welcome_stripe_review::pr_pick_lists_the_screens_rows_and_review_open_reviews_the_pr_in_its_worktree),
+        ("show_diff_from_the_board_shows_its_workspaces_code_with_the_diff", welcome_stripe_review::show_diff_from_the_board_shows_its_workspaces_code_with_the_diff),
     ]);
 }
 
@@ -1160,6 +1161,37 @@ mod welcome_stripe_review {
             v.advance(Duration::from_millis(50));
             viewer(v, &ws).is_some_and(|d| d.panes[1].drafts.is_empty())
         });
+    }
+
+    /// `show-diff` from off the code (a local pull request's Diff on the Board): its workspace's
+    /// code shown with the diff, the head named by its local name.
+    pub(super) fn show_diff_from_the_board_shows_its_workspaces_code_with_the_diff() {
+        let r = pr_repo();
+        let local = json!({"v": 2, "type": "shell", "effect": {
+            "kind": "show-diff", "root": r.tree.to_string_lossy(),
+            "files": [{"path": "src/b.ts", "status": "M"}, {"path": "src/a.ts", "status": "M"}],
+            "index": 1, "base": r.base, "head": r.head, "line": 1,
+            "pr": {"number": 900_000_001, "head": r.head}
+        }});
+        let mut v = start(&r, vec![(r#""key":"w""#.into(), vec![local])]);
+        let projects = v.projects.clone().unwrap();
+        let tree = r.tree.clone();
+        v.cx.update(|_, cx| vimstorm::shell::projects::open_worktree(tree, cx));
+        v.wait_until("the worktree's project shown", |v| active_dir(v) == r.tree);
+        let ws = v.active_project();
+        v.key("super+alt+a");
+        v.wait_until("the Board", |v| {
+            projects.read_with(&v.cx, |p, cx| p.tile_now(cx) == Tile::Board)
+        });
+        v.key("w");
+        v.wait_until("its code shown", |v| {
+            projects.read_with(&v.cx, |p, cx| {
+                !p.factory_shown() && p.tile_now(cx) == Tile::Workspace(r.tree.clone())
+            })
+        });
+        wait_diff_of(&mut v, &ws, "src/b.ts");
+        let d = viewer(&mut v, &ws).unwrap();
+        assert_eq!(d.panes[1].title.path.as_deref(), Some("head of #L1"));
     }
 
     pub(super) fn pr_pick_lists_the_screens_rows_and_review_open_reviews_the_pr_in_its_worktree() {

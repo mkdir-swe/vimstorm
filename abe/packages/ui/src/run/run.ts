@@ -27,11 +27,12 @@ import {
   type Stage,
   type VerifyShot,
 } from '@abe/core';
-import { prName } from '@abe/core/local-names';
+import { isLocalNumber, prName } from '@abe/core/local-names';
 import { FEATURE_FLOW, judgeKindOf, type RunFlowStep } from '@abe/core/run-flow';
 import { screenClock } from '@abe/core/when';
 import { empty, type Hue, type Node, stack } from '../runtime/components';
 import { cardOfBranch } from '../board/branch';
+import { localPrDiff } from '../board/local-view';
 import { timeIn } from '../board/flow';
 import type {
   RunBar,
@@ -83,6 +84,8 @@ export const FOCUS_LEAST_W = 360;
 
 /** `review open` for Review changes: `run:review:<card>`. */
 const REVIEW_OPEN = 'run:review:';
+/** `local status` for Review changes on a local pull request: `run:local:<card>`. */
+const LOCAL_REVIEW = 'run:local:';
 
 export type RunState = {
   card?: number | undefined;
@@ -1020,6 +1023,13 @@ const reviewChanges = (s: RunState): Out => {
   if (r === undefined || pr === undefined || pr === null || !reviewable(r)) return none(s);
   const at = s.root ?? r.run.worktree;
 
+  // a local pull request: no GitHub to check out from; its diff, once `local status` says it
+  if (isLocalNumber(pr.number))
+    return {
+      state: s,
+      commands: [{ kind: 'run', id: `${LOCAL_REVIEW}${r.card}`, argv: ['local', 'status'] }],
+    };
+
   return {
     state: s,
     commands: [
@@ -1032,8 +1042,54 @@ const reviewChanges = (s: RunState): Out => {
   };
 };
 
+/** `local status` answered for Review changes: the local pull request's diff in the card's worktree. */
+const localReviewed = (s: RunState, input: Extract<Input, { kind: 'result' }>): Out => {
+  const r = s.record;
+  const n = r?.run.pr?.number;
+
+  if (!input.reply.ok) return { state: s, commands: [balloon(input.reply.error.message)] };
+  if (input.command !== 'local status' || r === undefined || n === undefined) return none(s);
+  const p = input.reply.data.prs.find((x) => x.number === n);
+  const diff = p === undefined ? [] : localPrDiff(p, 1, s.root ?? r.run.worktree);
+
+  if (diff.length > 0) return { state: s, commands: diff };
+
+  return {
+    state: s,
+    commands: [
+      balloon(
+        p === undefined
+          ? `#${prName(n)} is not in this checkout's local pull requests`
+          : `#${prName(n)} changes nothing to diff`,
+      ),
+    ],
+  };
+};
+
+/** A balloon saying why Review changes could not open. */
+const balloon = (text: string): Command => ({
+  kind: 'shell',
+  effect: { kind: 'balloon', tone: 'error', text },
+});
+
+/** Open PR: its page on GitHub; a local pull request's on the Board (it has no web page). */
 const openPr = (s: RunState): Out => {
-  const url = s.record?.run.pr?.url;
+  const r = s.record;
+  const pr = r?.run.pr;
+
+  if (r !== undefined && pr !== undefined && pr !== null && isLocalNumber(pr.number))
+    return {
+      state: s,
+      commands: [
+        { kind: 'shell', effect: { kind: 'view', view: 'factory' } },
+        {
+          kind: 'open',
+          screen: 'factory',
+          params: { card: String(r.card), pr: prName(pr.number) },
+        },
+      ],
+    };
+  const url = pr?.url;
 
   return url === undefined || url === ''
     ? none(s)
@@ -1383,7 +1439,7 @@ const runHere = (s: RunState): Here => {
                 {
                   id: 'pr',
                   text: `Open PR #${prName(r.run.pr.number)}`,
-                  dim: 'in the browser',
+                  dim: isLocalNumber(r.run.pr.number) ? 'its page on the Board' : 'in the browser',
                   does: { kind: 'back' as const },
                 },
               ]),
@@ -1475,6 +1531,7 @@ export const stepRun = (s: RunState, input: Input): Out => {
       return onClick(s, input.id);
     case 'result': {
       if (input.id.startsWith(REVIEW_OPEN)) return reviewOpened(s, input);
+      if (input.id.startsWith(LOCAL_REVIEW)) return localReviewed(s, input);
       if (input.id !== `${RUN_RECORD}${s.card ?? ''}`) return none(s);
       // the last record held of it, drawn on an empty page while it is read anew (its own
       // answer comes after); a record shown stays

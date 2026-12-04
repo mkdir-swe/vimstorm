@@ -231,7 +231,7 @@ import {
   THIS_MAC,
   withLocal,
 } from './local-view';
-import { cardName } from '@abe/core/local-names';
+import { cardName, parseLocalName } from '@abe/core/local-names';
 
 /** The Board's tabs, in Tab's order: your cards, the team's, the sessions on them (to read). */
 export const TABS = ['mine', 'team', 'sessions'] as const;
@@ -422,6 +422,8 @@ export type FactoryState = {
   members?: BoardMember[];
   /** Local mode here: `local status` kept current, a local pull request in the Board's place. */
   local?: LocalState | undefined;
+  /** A local pull request asked for before `local status` was read: shown once it is. */
+  localPrAfter?: number;
 };
 
 /** The mode in the Board's place, by the tag its runs and menus carry. */
@@ -890,11 +892,37 @@ const result = (s: FactoryState, input: Answer): { state: FactoryState; commands
   const retry = s.again.includes(id) ? [id] : [];
   const more = retry.length > 0 ? ask(done, retry) : { state: done, commands: [] };
   const jumped = afterSessions(more.state);
+  const local = afterLocal(jumped.state, id);
 
   return {
-    state: jumped.state,
-    commands: [...feedsOf(jumped.state), ...more.commands, ...jumped.commands],
+    state: local.state,
+    commands: [...feedsOf(local.state), ...more.commands, ...jumped.commands, ...local.commands],
   };
+};
+
+/** `local status` answered: a local pull request waiting on it goes in the Board's place. */
+const afterLocal = (s: FactoryState, id: string): Out => {
+  if (s.localPrAfter === undefined || id !== LOCAL_READ) return { state: s, commands: [] };
+  const next = { ...s };
+
+  delete next.localPrAfter;
+
+  return openLocalPr(next, s.localPrAfter);
+};
+
+/**
+ * `factory {pr: L3}` (Run's Open PR on a local pull request): it in the Board's place, at once
+ * when `local status` is read, else once it is.
+ */
+const onLocalPr = (out: Out, pr: string | undefined): Out => {
+  const number = pr === undefined ? undefined : parseLocalName(pr);
+
+  if (number === undefined) return out;
+  if (out.state.local?.view === undefined)
+    return { state: { ...out.state, localPrAfter: number }, commands: out.commands };
+  const shown = openLocalPr(out.state, number);
+
+  return { state: shown.state, commands: [...out.commands, ...shown.commands] };
 };
 
 /**
@@ -2574,6 +2602,52 @@ const stepFactory = (s: FactoryState, input: Input): Out => {
   };
 };
 
+/** The Board opened, or shown again: its reads, the card named (a Sheet on it), else the workspace's. */
+const opened = (s: FactoryState, input: Extract<Input, { kind: 'open' }>): Out => {
+  const root = input.params.root;
+  // opened again (the view shown anew): what it holds stays, abe watch keeps it current
+  const sized: FactoryState = {
+    ...s,
+    size: input.size,
+    opened: true,
+    ...(root === undefined ? {} : { root }),
+  };
+  // a card list that failed is read at once though: the view is looked at again
+  const asked = s.opened ? ask(sized, idleFailedCards(sized)) : ask(sized, ALL);
+  const card = Number(input.params.card);
+
+  // `factory {card}` (the Sessions tab's row, Linked's Run row): select that card, what the
+  // Board's place shows stays; with `sheet` (Linked's Sheets row) that Sheet's tab on it
+  if (input.params.card !== undefined && Number.isInteger(card) && card > 0) {
+    // a restarted bridge is told the tab it was on (`tab: team`); else the tab holding it
+    const selected =
+      input.params.tab === 'team' || input.params.tab === 'mine'
+        ? unseek({
+            ...asked.state,
+            card: { ...asked.state.card, id: card },
+            tab: input.params.tab,
+          })
+        : seekTab({
+            // on the Sessions tab: its row of the card too
+            ...(asked.state.tab === 'sessions' ? sessionsOnCard(asked.state, card) : asked.state),
+            card: { ...asked.state.card, id: card },
+            seek: card,
+          });
+
+    if (input.params.sheet === undefined) return { state: selected, commands: asked.commands };
+    const sheet = sheetOpened(selected, input.params.sheet, { card });
+
+    return { state: sheet.state, commands: [...asked.commands, ...sheet.commands] };
+  }
+  // shown in a card's workspace: on its card; elsewhere ⌘⌥A from the Editor lands
+  const own = cardOfBranch(input.params.branch);
+  const shown = { ...asked, state: onWorkspaceCard(asked.state, input.params.branch) };
+
+  return input.params.from === 'editor' && own === undefined
+    ? { state: { ...shown.state, land: true }, commands: shown.commands }
+    : shown;
+};
+
 /**
  * What the person does besides a key (`onKey` drops it itself): a click, a menu's choice, text,
  * another project; after it `u` undoes no assign.
@@ -2587,52 +2661,8 @@ const stepOverview = (s0: FactoryState, input: Input): Out => {
       : s0;
 
   switch (input.kind) {
-    case 'open': {
-      const root = input.params.root;
-      // opened again (the view shown anew): what it holds stays, abe watch keeps it current
-      const sized: FactoryState = {
-        ...s,
-        size: input.size,
-        opened: true,
-        ...(root === undefined ? {} : { root }),
-      };
-      // a card list that failed is read at once though: the view is looked at again
-      const asked = s.opened ? ask(sized, idleFailedCards(sized)) : ask(sized, ALL);
-      const card = Number(input.params.card);
-
-      // `factory {card}` (the Sessions tab's row, Linked's Run row): select that card, what the
-      // Board's place shows stays; with `sheet` (Linked's Sheets row) that Sheet's tab on it
-      if (input.params.card !== undefined && Number.isInteger(card) && card > 0) {
-        // a restarted bridge is told the tab it was on (`tab: team`); else the tab holding it
-        const selected =
-          input.params.tab === 'team' || input.params.tab === 'mine'
-            ? unseek({
-                ...asked.state,
-                card: { ...asked.state.card, id: card },
-                tab: input.params.tab,
-              })
-            : seekTab({
-                // on the Sessions tab: its row of the card too
-                ...(asked.state.tab === 'sessions'
-                  ? sessionsOnCard(asked.state, card)
-                  : asked.state),
-                card: { ...asked.state.card, id: card },
-                seek: card,
-              });
-
-        if (input.params.sheet === undefined) return { state: selected, commands: asked.commands };
-        const sheet = sheetOpened(selected, input.params.sheet, { card });
-
-        return { state: sheet.state, commands: [...asked.commands, ...sheet.commands] };
-      }
-      // shown in a card's workspace: on its card; elsewhere ⌘⌥A from the Editor lands
-      const own = cardOfBranch(input.params.branch);
-      const shown = { ...asked, state: onWorkspaceCard(asked.state, input.params.branch) };
-
-      return input.params.from === 'editor' && own === undefined
-        ? { state: { ...shown.state, land: true }, commands: shown.commands }
-        : shown;
-    }
+    case 'open':
+      return onLocalPr(opened(s, input), input.params.pr);
     case 'root': {
       // another project shown: its board, runs and serve.target read anew there; on its card
       // when it is a card's workspace

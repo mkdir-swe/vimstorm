@@ -213,7 +213,8 @@ pub fn run(
         ShellEffect::OpenPrototype { id } => p.open_prototype(id, window, cx),
         ShellEffect::Expand => p.factory_expand(cx),
         ShellEffect::Look { look } => p.apply_look(look, cx),
-        // the PR review's effects land in the Git window of the project under review
+        // the PR review's effects land in the Git window of the project under review; a diff
+        // from off its code (a local pull request's) shows its code first
         ShellEffect::ShowDiff {
             root,
             files,
@@ -224,6 +225,7 @@ pub fn run(
             pr,
         } => {
             if let Some(ws) = p.workspace_at(&root, cx) {
+                p.code_for_diff(std::path::Path::new(&root), window, cx);
                 let review = ws.read(cx).git().read(cx).review().clone();
                 review.update(cx, |r, _| {
                     r.show_diff(root, files, index, base, head, line, pr)
