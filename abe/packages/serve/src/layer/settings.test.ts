@@ -212,6 +212,13 @@ describe('abe settings set --repo | --mine: the file each value goes to (ADR 003
       'local',
       'profile: null\n',
     ],
+    [
+      "the board's provider, named as the setting names it",
+      ['board.provider', 'gh', '--repo'],
+      'repo',
+      'board:\n  provider: github\n',
+    ],
+    ["a GitHub board's repo", ['board.repo', 'acme/shop', '--repo'], 'repo', '  repo: acme/shop\n'],
   ])('%s', async (_, argv, place, line) => {
     const out = await set(...argv);
     const file = {
@@ -262,6 +269,18 @@ describe('abe settings set --repo | --mine: the file each value goes to (ADR 003
       ['effort', 'low', '--repo', '--mine'],
       'usage',
       '--repo or --mine, not both',
+    ],
+    [
+      'a board provider Abe does not know',
+      ['board.provider', 'trello', '--repo'],
+      'invalid-setting',
+      'board.provider trello: azure, local, github (',
+    ],
+    [
+      'a GitHub repo without its owner',
+      ['board.repo', 'shop', '--repo'],
+      'invalid-setting',
+      'board.repo shop: a GitHub repo, <owner>/<name>',
     ],
   ])('%s: refused, saying why, nothing written', async (_, argv, code, words) => {
     const before = [repoFileOf(abe), localFileOf(abe)].map((p) => (existsSync(p) ? read(p) : ''));
@@ -323,7 +342,7 @@ describe('abe settings set --repo | --mine: the file each value goes to (ADR 003
     });
     expect((await set('board.notTag', 'blocked', '--repo')).doc).toMatchObject({ ok: true });
     expect(read(repoFileOf(abe))).toContain(
-      'board:\n  excludeLanes:\n    - External dependencies\n  notTag: blocked\n',
+      'board:\n  provider: github\n  repo: acme/shop\n  excludeLanes:\n    - External dependencies\n  notTag: blocked\n',
     );
     expect((await set('board.excludeLanes', '[]', '--repo')).doc).toMatchObject({
       ok: false,
