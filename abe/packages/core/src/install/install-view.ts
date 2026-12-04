@@ -1,5 +1,5 @@
 /**
- * The install's status (#22, #71): what a client sees of a Factory install, built from its record
+ * The install's status: what a client sees of a Factory install, built from its record
  * and its session's state, nothing else. `abe install status` and the install's verbs answer it,
  * and serve sends it as the `install.changed` event on every change: Chat's install strip draws
  * from this type only. Each part as its last check said it, the files it wrote; no env value is

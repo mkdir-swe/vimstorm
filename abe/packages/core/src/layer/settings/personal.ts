@@ -1,5 +1,5 @@
 /**
- * Your Overrides (#168): every setting takes one in your own Layer, with its reason (intent) and
+ * Your Overrides: every setting takes one in your own Layer, with its reason (intent) and
  * shown wherever it acts (visibility): `settings explain` / `list`, an info row on Problems, the
  * Chat header's pill and the story's Session row for a run launched under it. Proposing it to the
  * repo is suggested, never required.
@@ -16,7 +16,7 @@ export const PersonalOverride = z.object({
   value: SettingValue,
   shown: z.string(),
   reason: z.string(),
-  /** An ISO time; `null` when its file does not say (written before #168, or by hand). */
+  /** An ISO time; `null` when its file does not say (written by an older abe, or by hand). */
   since: z.string().nullable(),
 });
 export type PersonalOverride = z.infer<typeof PersonalOverride>;
@@ -84,7 +84,7 @@ const handedPart = (doc: unknown, keys: readonly string[]): Record<string, unkno
   return overrides === undefined ? out : { ...out, overrides: own };
 };
 
-/** Your two files as a cloud launch hands them to the box (#222, ADR 0030). */
+/** Your two files as a cloud launch hands them to the box (ADR 0030). */
 export const HandedLayer = z.object({
   machine: z.record(z.string(), z.unknown()),
   local: z.record(z.string(), z.unknown()),
@@ -92,7 +92,7 @@ export const HandedLayer = z.object({
 export type HandedLayer = z.infer<typeof HandedLayer>;
 
 /**
- * Yours as a cloud launch hands it to the box (#222): your file on this Mac, and yours for the
+ * Yours as a cloud launch hands it to the box: your file on this Mac, and yours for the
  * repo launched from but what is this Mac's alone (its env files, TEST yes, az folder).
  */
 export const handedLayer = (machine: unknown, local: unknown): HandedLayer => ({

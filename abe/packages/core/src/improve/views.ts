@@ -1,5 +1,5 @@
 /**
- * View tweaks (spec #36 I2, ticket #85): your personal Layer's `views` hide, reorder or relabel
+ * View tweaks: your personal Layer's `views` hide, reorder or relabel
  * parts of a screen by node id, built only from the components already there. The rules are here:
  * a tweak's shape and the node ids each screen holds, which a write is checked against (an
  * unknown one is refused, `unknown-node`); `ui` applies them to every tree it draws.
@@ -15,7 +15,7 @@ export type ViewNode = {
   label: boolean;
   /** Where it shows when not on the overview itself: a Sheet. */
   part?: 'sheet';
-  /** It may be moved to the stripe's top or bottom group (`group`, #20): a stripe item. */
+  /** It may be moved to the stripe's top or bottom group (`group`): a stripe item. */
   group?: true;
 };
 
@@ -26,7 +26,7 @@ export const VIEW_NODES: Readonly<Record<string, readonly ViewNode[]>> = {
     { id: 'board-head', what: 'the Board’s header', label: true },
     { id: 'col:<state>', what: 'a Board column, by its state (`col:Active`)', label: true },
     { id: 'sheet-view', what: 'a Sheet’s page', label: false, part: 'sheet' },
-    // the stripe's items (#20, `ui/src/shell/stripe.ts`): hidden, or moved to the other group
+    // the stripe's items (`ui/src/shell/stripe.ts`): hidden, or moved to the other group
     {
       id: 'stripe:<item>',
       what: 'a tool window on the stripe, by its id (`stripe:git`), hidden or moved to the top or bottom group',
@@ -34,27 +34,27 @@ export const VIEW_NODES: Readonly<Record<string, readonly ViewNode[]>> = {
       group: true,
     },
   ],
-  // the Chat slot's (#119)
+  // the Chat slot's
   chat: [
     { id: 'chat', what: 'Chat, at the right', label: false },
     { id: 'chat-header', what: 'Chat’s header', label: false },
     { id: 'chat-terminal', what: 'Chat’s terminal', label: false },
   ],
-  // the bottom pane's tabs (#119): their parts not named yet
+  // the bottom pane's tabs: their parts not named yet
   sessions: [],
   boxes: [],
   pipelines: [],
   // the Git Log's PR review (the review slot): the Git tool window draws its pane
   review: [],
-  // Welcome (#212, no project open): its parts not named yet
+  // Welcome (no project open): its parts not named yet
   welcome: [],
-  // a card's run (3.0 #21): its parts not named yet
+  // a card's run: its parts not named yet
   run: [],
   // the Card page: its parts not named yet
   card: [],
   // a prototype's tile's pages: its parts not named yet
   prototype: [],
-  // the Skills place (#15): its parts not named yet
+  // the Skills place: its parts not named yet
   status: [
     { id: 'serve', what: 'abe serve’s facts', label: false },
     { id: 'sessions', what: 'the sessions list', label: false },
@@ -64,7 +64,7 @@ export const VIEW_NODES: Readonly<Record<string, readonly ViewNode[]>> = {
 
 /**
  * A tweak: on `screen`, the node `node` hidden, moved to place `order` among its siblings,
- * relabelled, or (a stripe item, #20) moved to the stripe's `top` or `bottom` group.
+ * relabelled, or (a stripe item) moved to the stripe's `top` or `bottom` group.
  */
 export const ViewTweak = z
   .strictObject({

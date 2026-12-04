@@ -1,10 +1,10 @@
 /**
- * Vim / Neovim config (#120): `~/.vimrc`, `~/.config/nvim/init.vim` or `init.lua` read for what
+ * Vim / Neovim config: `~/.vimrc`, `~/.config/nvim/init.vim` or `init.lua` read for what
  * maps onto a setting here (the font, write-on-switch, a colour scheme); the leader and the
- * leader / plain-key mappings are listed read-only: picking Vim picks the Feel `vim` (#214), stock
+ * leader / plain-key mappings are listed read-only: picking Vim picks the Feel `vim`, stock
  * Vim keys with your `~/.config/nvim` loaded on top (its leader and mappings too; `~/.vimrc` is
  * not loaded); a Ctrl / Cmd / Alt / F-key mapping that runs one of the Keymap's actions becomes
- * that key in your keys.json (#129). A row shows the line as written, its comment left out.
+ * that key in your keys.json. A row shows the line as written, its comment left out.
  */
 import { vimKey } from '../theme/keymap';
 import { type ImportRow } from './contract';
@@ -213,7 +213,7 @@ const luaMapping = (line: string): Mapping | undefined => {
 
 /**
  * A mapping's row: a chord (`<C-p>`, `<D-s>`, `<F2>`) running one of the Keymap's actions becomes
- * that key in keys.json (#129); a leader or plain-key mapping is Vim's own, listed only.
+ * that key in keys.json; a leader or plain-key mapping is Vim's own, listed only.
  */
 const mappingRow = (id: string, from: string, mapping: Mapping | undefined): ImportRow => {
   const key = mapping === undefined ? undefined : vimKey(mapping.lhs);

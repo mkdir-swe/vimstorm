@@ -1,5 +1,5 @@
 /**
- * A session worktree's git hooks (#196): its pushes to the default branch refused with a readable
+ * A session worktree's git hooks: its pushes to the default branch refused with a readable
  * reason, every other hook the repository has run as before. The worktree's own `core.hooksPath`
  * (its `config.worktree`, `extensions.worktreeConfig`) names `SESSION_HOOKS` under the
  * repository's `hooks/`, which a session's sandbox never writes, nor its worktree config

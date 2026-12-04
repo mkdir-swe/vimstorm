@@ -1,5 +1,5 @@
 /**
- * Your boxes as the Mac's `serve` shows them (#56; ADR 0016 as amended: one workspace, one box):
+ * Your boxes as the Mac's `serve` shows them (ADR 0016 as amended: one workspace, one box):
  * `abe box list|start|stop`'s answers, and `--on <box>`, which sends a command to that box's own
  * `serve` instead of this one.
  */
@@ -25,7 +25,7 @@ import {
 export * from './box-text';
 
 /**
- * Today's cost of a box, an on-demand estimate (#104): its minutes up since local midnight (the
+ * Today's cost of a box, an on-demand estimate: its minutes up since local midnight (the
  * Mac's uptime log) times its size's hourly price (`BOX_HOURLY_USD`), plus its root disk's since
  * midnight, up or asleep (`diskHourly`, ADR 0022), as of `at`. A running box's grows from `at` at
  * `hourly` + `diskHourly` (`boxCostAt`); a stopped one's at `diskHourly` alone.
@@ -44,7 +44,7 @@ export type BoxCost = z.infer<typeof BoxCost>;
 export const BOX_SERVE = ['answers', 'silent'] as const;
 
 /**
- * Why a command cannot get through to a box's `serve` now (#143): EC2's state, or, while it runs,
+ * Why a command cannot get through to a box's `serve` now: EC2's state, or, while it runs,
  * its `serve` not answering or the link not getting there. One set of words for `box status`,
  * `--on`, `session list`'s box note and the Boxes tab (`boxReachWords`, `boxReachText`).
  */
@@ -101,7 +101,7 @@ export const BoxData = z.object({
   workspaces: z.array(WorkspaceData).optional(),
   /** What it has left (memory, CPU, disk), as its last `abe status` said. */
   load: BoxLoad.optional(),
-  /** While it runs: when it stops itself if still idle, from its own `abe status` (#92). */
+  /** While it runs: when it stops itself if still idle, from its own `abe status`. */
   idle: BoxIdleData.optional(),
   /** While it runs and its `serve` did not answer: whether the link got there (`BoxReach`). */
   reach: BoxReach.optional(),
@@ -112,17 +112,17 @@ export const BoxData = z.object({
    * 0025), which `box attach` and `box forward` take; null: aws's own.
    */
   aws: z.object({ profile: z.string().nullable(), region: z.string().nullable() }).optional(),
-  /** While it runs and its `serve` answered: its abe's version, from its own `abe status` (#188). */
+  /** While it runs and its `serve` answered: its abe's version, from its own `abe status`. */
   abe: z.string().optional(),
-  /** Its abe is another release than this Mac's (#188, `abeSkewed`): what to do (`abeSkewText`). */
+  /** Its abe is another release than this Mac's (`abeSkewed`): what to do (`abeSkewText`). */
   skew: z.string().optional(),
   /**
    * `box start` / `box up` only: it woke on another abe than this Mac's, which its boot may still
-   * replace with the boxes' release (#244, `abeWokeText`).
+   * replace with the boxes' release (`abeWokeText`).
    */
   woke: z.string().optional(),
   /**
-   * The session of yours this Mac launched there and last heard of, open or not (#194: the
+   * The session of yours this Mac launched there and last heard of, open or not (the
    * session's state, not the workspace container's).
    */
   session: z
@@ -146,7 +146,7 @@ export const BoxData = z.object({
 export type BoxData = z.infer<typeof BoxData>;
 
 /**
- * Why `abe box stop` asks first (#316): a session of yours is starting or working on the box,
+ * Why `abe box stop` asks first: a session of yours is starting or working on the box,
  * and stopping it ends that session mid-turn. Undefined: nothing works there (a session waiting
  * on you, ended, or none), the stop goes ahead.
  */
@@ -158,7 +158,7 @@ export const boxStopRefusal = (
     ? undefined
     : `session ${session.id} is ${session.state} on box ${box}: stopping the box ends it mid-turn (its branch and files stay on the box; a Retry starts a new session there). abe box stop ${box} --yes stops it anyway`;
 
-/** A placement Queued at `limits.maxBoxesPerPerson` (#57): the box it will be, once there is room. */
+/** A placement Queued at `limits.maxBoxesPerPerson`: the box it will be, once there is room. */
 export const QueuedBoxData = z.object({
   /** The name the box gets (or has, asleep: it is woken then). */
   box: z.string(),
@@ -175,8 +175,8 @@ export const BoxListData = z.object({
   boxes: z.array(BoxData),
   queued: z.array(QueuedBoxData),
   /**
-   * The repo it was asked in (as `session list` names it, #256): the Boxes tab puts that repo's
-   * boxes first and names every other's (#262); none: asked in no checkout, or an older serve.
+   * The repo it was asked in (as `session list` names it): the Boxes tab puts that repo's
+   * boxes first and names every other's; none: asked in no checkout, or an older serve.
    */
   here: RepoHere.optional(),
   /**
@@ -188,7 +188,7 @@ export const BoxListData = z.object({
 export type BoxListData = z.infer<typeof BoxListData>;
 
 /**
- * `abe box keep` / `abe box sleep`'s answer (#104), and the `box.idle` event's data: the box's
+ * `abe box keep` / `abe box sleep`'s answer, and the `box.idle` event's data: the box's
  * idle stop as its own `serve` holds it now.
  */
 export const BoxKeepData = z.object({ box: z.string(), idle: BoxIdleData });
@@ -238,7 +238,7 @@ const reachLine = (b: BoxData): string => {
 };
 
 /**
- * Its state in one word set (#194): EC2's `pending` is `starting`, as everywhere; a running box
+ * Its state in one word set: EC2's `pending` is `starting`, as everywhere; a running box
  * whose `serve` has not answered since its boot is `booting · serve not answering yet`.
  */
 export const boxStateWords = (

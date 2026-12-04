@@ -1,5 +1,5 @@
 /**
- * The built-in Layer's workflows and the guide (#15), as text: core reads no file, and the
+ * The built-in Layer's workflows and the guide, as text: core reads no file, and the
  * compiled `abe` carries them. The ports parse them as any Layer's (`ports/src/mac/workflows.ts`).
  */
 import { SHIPPED_FILES } from '../../shipped';

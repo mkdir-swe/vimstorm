@@ -1,5 +1,5 @@
 /**
- * A card draft's long fields as written (#346): Why and What as the description, the criteria
+ * A card draft's long fields as written: Why and What as the description, the criteria
  * as checkboxes. Pure, with only a type import, so ui takes it as `@abe/core/draft-fields`.
  */
 import type { CardDraft } from '../prototype/make-card';

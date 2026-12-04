@@ -1,4 +1,4 @@
-/** #222, ADR 0030: yours as a cloud launch hands it to the box. */
+/** ADR 0030: yours as a cloud launch hands it to the box. */
 import { describe, expect, test } from 'bun:test';
 import { handedLayer } from './personal';
 

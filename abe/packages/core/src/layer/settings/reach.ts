@@ -21,7 +21,7 @@ export type ReachName = {
 /** An environment's name in the org file: `test`, `prod`; `TEST` in its names. */
 export const ENVIRONMENT_NAME = /^[a-z][a-z0-9]*$/;
 
-/** The four shapes, nothing else (ADR 0010, spec #37). */
+/** The four shapes, nothing else (ADR 0010). */
 export const NAME_SHAPES = [
   'ABE_AWS_READ_<ENV>',
   'ABE_AWS_WRITE_<ENV>',

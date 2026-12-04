@@ -1,5 +1,5 @@
 /**
- * Factory install's Connection check (spec 3.0.1 "Confirm the connection", #71): serve reads live
+ * Factory install's Connection check (spec 3.0.1 "Confirm the connection"): serve reads live
  * what was set up, as facts, not as what the agent wrote: the board (its kind, org, project,
  * team, iteration and its 3 newest cards), GitHub (the repo from origin, the account gh acts as,
  * whether it reads pull requests), the cloud (cards on cloud boxes: the Layer's `box.profile`, `box.region`,

@@ -1,5 +1,5 @@
 /**
- * Reach (ADR 0010, spec #37): the repo's environments and grants turned into exactly the
+ * Reach (ADR 0010): the repo's environments and grants turned into exactly the
  * `ABE_*` variables a session gets, the AWS profiles behind its AWS names, the role a profile's
  * credentials come from, and `abe reach check`, which refuses a Reach set up wrong. The names and
  * the `environments` shape are `settings/reach.ts`; the Override rule is the Layers' own.

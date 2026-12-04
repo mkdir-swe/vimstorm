@@ -20,14 +20,14 @@ export const ProblemCode = z.enum([
   'personal-only',
   /** The team's (ADR 0031): yours never sets it, only the repo's file. */
   'team-only',
-  /** An editor preference or your environment (#344, ADR 0030): yours on this Mac, never a repo's file. */
+  /** An editor preference or your environment (ADR 0030): yours on this Mac, never a repo's file. */
   'not-in-repo',
   'duplicate-setting',
   'bad-layer-file',
   'unknown-node',
-  /** `ui.theme` names no theme there is (#172): Islands Dark is drawn in its place. */
+  /** `ui.theme` names no theme there is: Islands Dark is drawn in its place. */
   'unknown-theme',
-  /** `editor.scheme` names no theme there is (#345): the editor takes the theme's own colours. */
+  /** `editor.scheme` names no theme there is: the editor takes the theme's own colours. */
   'unknown-scheme',
   /** A write to prod granted by a Layer (ADR 0029): only you turn prod on, for this repo. */
   'prod-off',
@@ -51,7 +51,7 @@ export const LayerStep = z.object({
   entry: z.enum(['plain', 'override']).nullable(),
   written: SettingValue.nullable(),
   reason: z.string().nullable(),
-  /** An Override's since when (an ISO time, #168), when its file says. */
+  /** An Override's since when (an ISO time), when its file says. */
   since: z.string().optional(),
   applied: z.boolean(),
 });
@@ -74,13 +74,13 @@ export const SettingExplainData = z.object({
   winner: LayerName,
   lowered: z.string().nullable(),
   layers: z.array(LayerStep),
-  /** The Feel in force: what the `feel` step names (#174). */
+  /** The Feel in force: what the `feel` step names. */
   feel: z.enum(FEELS),
   problems: z.array(SettingProblem),
   /** What the setting is: its summary; a board field set as a key of its own (`board.notTag`), its own. */
   about: z.string().optional(),
   /**
-   * A variable of serve's environment that overrides the Layers (#344): `ABE_BOX_PROFILE` for
+   * A variable of serve's environment that overrides the Layers: `ABE_BOX_PROFILE` for
    * `box.profile`; `field` when it is one field of the value (`board`'s `azureConfigDir`);
    * `fallback` when it overrides nothing but stands where the Layers name none (`AWS_PROFILE`).
    */
@@ -105,10 +105,10 @@ export const SettingSetData = z.object({
   entry: z.enum(['plain', 'override']),
   written: SettingValue,
   reason: z.string().nullable(),
-  /** The value in force after the write, and the Layer it comes from (#173). */
+  /** The value in force after the write, and the Layer it comes from. */
   value: SettingValue,
   winner: LayerName,
-  /** What else to know about the write: your environment's keys apply as serve starts (#344). */
+  /** What else to know about the write: your environment's keys apply as serve starts. */
   note: z.string().optional(),
 });
 export type SettingSetData = z.infer<typeof SettingSetData>;

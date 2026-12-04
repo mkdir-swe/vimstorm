@@ -16,7 +16,7 @@ const T0 = '2026-10-24T10:55:46.000Z';
 const at = (s: number) => new Date(Date.parse(T0) + s * 1000).toISOString();
 const BOX = 'demo-shop-901';
 
-/** QA F's cold launch on a new box (#142), as the Mac and the box say its steps. */
+/** QA F's cold launch on a new box, as the Mac and the box say its steps. */
 const cold = (): LaunchProgress[] => {
   const begun = launchBegun(BOX, 'new', at(0));
   const booting = launchStepped(begun, 'box-booting', at(7));
@@ -39,7 +39,7 @@ const coldAt = (i: number): LaunchProgress => {
   return l;
 };
 
-describe('a launch moves through its steps, each with its time (#142)', () => {
+describe('a launch moves through its steps, each with its time', () => {
   test('a new box starts at box-starting; one running already at its workspace', () => {
     expect(launchBegun(BOX, 'new', T0).step).toBe('box-starting');
     expect(launchBegun(BOX, 'wake', T0).step).toBe('box-starting');
@@ -92,7 +92,7 @@ describe('a launch moves through its steps, each with its time (#142)', () => {
   });
 });
 
-describe('what a launch says where no client draws it (#142)', () => {
+describe('what a launch says where no client draws it', () => {
   test('given up: the reason names the step that hung and where its log is', () => {
     const booting = launchStepped(launchBegun(BOX, 'wake', T0), 'box-booting', at(15));
 
@@ -113,7 +113,7 @@ describe('what a launch says where no client draws it (#142)', () => {
   });
 });
 
-describe('whether its box runs, and its workspace is being built there (#339)', () => {
+describe('whether its box runs, and its workspace is being built there', () => {
   test('starting: asleep while EC2 starts it and it boots; running once it builds the workspace', () => {
     const rows = cold().map((l) => [
       l.step,

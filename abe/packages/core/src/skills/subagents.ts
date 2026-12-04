@@ -1,5 +1,5 @@
 /**
- * Subagents (ADR 0020 CC7, ticket #65): core's two agent definitions, `reader` and `writer`, in
+ * Subagents (ADR 0020 CC7): core's two agent definitions, `reader` and `writer`, in
  * the one Claude Code plugin every session loads (`--plugin-dir`), their models lowered by the
  * `allowedModels` setting, and the subagent runs a session's hooks show. Where a run stands comes
  * from the hooks only (`PreToolUse` of the Agent tool, `SubagentStart`, `SubagentStop`); the
@@ -36,7 +36,7 @@ const DEFINITIONS: Readonly<Record<SubagentName, Definition>> = {
       "Reads, searches and reviews in the session's own workspace and changes nothing. Use for exploring code, reading a card's links, gathering facts for a decision, and the code review.",
     wants: ['sonnet', 'haiku'],
     // Read tools, plus Bash for `git diff` / `git log`, `abe … show` and test runs: what a reader
-    // may run is its prompt's rule (and Reach's permission rules, #41), not the tool list.
+    // may run is its prompt's rule (and Reach's permission rules), not the tool list.
     // `disallowedTools` names the editing tools again as a second guard, should `tools` grow.
     more: [
       'tools: Read, Grep, Glob, Bash, WebFetch, WebSearch',
@@ -101,7 +101,7 @@ export type SessionModels = z.infer<typeof SessionModels>;
 
 /**
  * A session's models: each the one a Layer asks for (`models.coordinator`, `models.reader`,
- * `models.writer`; a prototype chat's `prototype.model` for all three, #350) when `allowed` has it,
+ * `models.writer`; a prototype chat's `prototype.model` for all three) when `allowed` has it,
  * else the first allowed; with none asked, core's preferences.
  */
 export const sessionModels = (

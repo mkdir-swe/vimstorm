@@ -1,5 +1,5 @@
 /**
- * A Layer's file opened (#15, spec #19 stories 24, 27, 28; canvas SW-OpenWorkflow, SW-OpenSkill,
+ * A Layer's file opened (canvas SW-OpenWorkflow, SW-OpenSkill,
  * SW-TeamCopy, SW-ErrorMissing, SW-ErrorOrder, SW-ErrorYaml, SK-YamlProblem): the readable side
  * beside its source (`abe workflow read`), whether it is yours to change or read-only here (a
  * farther Layer's: Edit my copy, then Propose), and each problem's ⌥⏎ fixes as the whole file

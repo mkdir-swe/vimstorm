@@ -1,5 +1,5 @@
 /**
- * `abe tools check` (#108): the tools Abe and its sessions run, each checked the way `serve` runs
+ * `abe tools check`: the tools Abe and its sessions run, each checked the way `serve` runs
  * it (on serve's own PATH), with its version or `not found`. The rules here: which tools, the
  * command each check runs, how its version reads, the oldest one that works and the fix's
  * command. Running them is the `ToolProbe` port's.
@@ -38,7 +38,7 @@ type ToolSpec = {
 const first = (re: RegExp) => (out: string) => re.exec(out)?.[1];
 
 /**
- * The oldest Claude Code a session's settings work with (#179, #190): an older one (Volta's npm
+ * The oldest Claude Code a session's settings work with: an older one (Volta's npm
  * 2.1.39) rejects their hook events with a Settings Error dialog before any hook runs.
  */
 export const CLAUDE_MIN = '2.1.300';
@@ -59,7 +59,7 @@ export const TOOL_SPECS: Readonly<Record<ToolName, ToolSpec>> = {
     version: first(/^(\d[\w.]*)/m),
     brew: '--cask docker',
     failed: { message: 'engine not running', fix: 'open -a Docker' },
-    // a box's workspace runs in it; a Mac's sessions do not (#164)
+    // a box's workspace runs in it; a Mac's sessions do not
     optional: 'the fake box and image builds',
   },
   az: {
@@ -118,7 +118,7 @@ export const ToolCheck = z.object({
   fix: z.string().nullable(),
   /** Where serve found it (`/home/ada/.volta/bin/node`), or `null`: not found, or not said. */
   where: z.string().nullable().default(null),
-  /** node's version manager (#145) it is under (`Volta`, `Homebrew`), or `null`: none known. */
+  /** node's version manager it is under (`Volta`, `Homebrew`), or `null`: none known. */
   manager: z
     .enum([...NODE_MANAGERS, 'Homebrew'])
     .nullable()
@@ -171,7 +171,7 @@ const failure = (ran: { exit: number; stderr: string }) => {
 
 /**
  * One tool's check read: its state, version and way out. On a box the image owns its tools: no
- * fix. node's fix is its version manager's (#145): the one its node is under, else the first
+ * fix. node's fix is its version manager's: the one its node is under, else the first
  * found on this Mac (`managers`), else Homebrew's. A tool only some setups need (`onlyFor`) and
  * this one does not (`needed` leaves it out) is optional, with no fix.
  */
@@ -248,7 +248,7 @@ export const toolCheck = (
 };
 
 /**
- * claude's check over every `claude` on serve's PATH, in order (#179): the first one's, and when
+ * claude's check over every `claude` on serve's PATH, in order: the first one's, and when
  * it is too old (or does not run) but a later one is new enough, said so, naming the one a
  * session runs (`claudeForSession`).
  */
@@ -268,7 +268,7 @@ export const claudeCheck = (rans: readonly ToolRan[], onBox: boolean): ToolCheck
 };
 
 /**
- * The `claude` a local session runs (#179, #190): the first on its PATH (`rans`, in order) that
+ * The `claude` a local session runs: the first on its PATH (`rans`, in order) that
  * is new enough, never an older one first; none: refused before anything starts, saying which
  * one, its version and the fix.
  */

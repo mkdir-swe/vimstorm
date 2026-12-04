@@ -1,5 +1,5 @@
 /**
- * A workflow file's shape (#15): `workflows/<id>.yaml` in a Layer, plain YAML. The JSON Schema
+ * A workflow file's shape: `workflows/<id>.yaml` in a Layer, plain YAML. The JSON Schema
  * yaml-language-server completes and checks it with (`schema/workflow.schema.json`) is generated
  * from these (`workflowJsonSchema`); the load check (`load.ts`) says the rest.
  */

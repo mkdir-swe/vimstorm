@@ -1,8 +1,8 @@
 /**
- * VS Code's config (#120): `settings.json` (with comments), `keybindings.json` and the colour
+ * VS Code's config: `settings.json` (with comments), `keybindings.json` and the colour
  * theme it names, as rows onto this app's settings. Picking VS Code picks the Feel `vscode`
  * first; your own `settings.json` values then set the same switches. A keybinding whose command
- * is one of the Keymap's actions (`keys.ts`, #129) becomes that key in your keys.json.
+ * is one of the Keymap's actions (`keys.ts`) becomes that key in your keys.json.
  */
 import { type ImportRow } from './contract';
 import { isBlankJsonc, type JsoncRead, readJsonc } from './jsonc';
@@ -207,7 +207,7 @@ const settingRows = (doc: Readonly<Record<string, unknown>>): ImportRow[] => {
     ...(vim.length === 0
       ? []
       : [
-          // VSCodeVim in use: Vim mode stays on (#131), with stock Vim keys (#214)
+          // VSCodeVim in use: Vim mode stays on, with stock Vim keys
           mapped(
             'vim.*',
             'settings',

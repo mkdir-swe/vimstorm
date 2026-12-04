@@ -1,5 +1,5 @@
 /**
- * The Factory's pr stage and Done (ticket #48, ADRs 0008, 0009): the agent writes the pull
+ * The Factory's pr stage and Done (ADRs 0008, 0009): the agent writes the pull
  * request's body with the pr skill and hands it to `abe factory pr`; `serve` checks the body,
  * pushes the branch, opens or updates the pull request with the card's link line, and from then
  * on watches it: a person merges (or `serve` does, with `autoMerge` lowered by an Override with a
@@ -18,7 +18,7 @@ import { type RunWorkflow } from '../skills/workflow/run';
 
 /**
  * The environment whose deployment of the merge commit is Done, unless the run's checkout says
- * another in `factory.done` (#184).
+ * another in `factory.done`.
  */
 export const DONE_ENVIRONMENT = 'test';
 
@@ -104,14 +104,14 @@ export const prBodyProblems = (
   return problems;
 };
 
-/** What the Verified line of a run whose checks ran nothing starts with (#159). */
+/** What the Verified line of a run whose checks ran nothing starts with. */
 // checks.ts's `NO_CHECKS` (an import of it here is a cycle at load), with its full stop.
 const NO_CHECKS_WORDS = 'no checks configured: nothing was run';
 export const NO_CHECKS_VERIFIED = `${NO_CHECKS_WORDS}.`;
 
 /**
  * The body with its one `**Verified:**` line (outside code fences) saying first that no check
- * ran, for a run whose checkout has no check with a command (#159); unchanged when it says so.
+ * ran, for a run whose checkout has no check with a command; unchanged when it says so.
  */
 export const withNoChecksVerified = (body: string): string => {
   let fenced = false;
@@ -180,7 +180,7 @@ const CLOSING =
   /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:([\w.-]+\/[\w.-]+))?#(\d+)\b/gi;
 
 /**
- * The body with a line closing the run's spec issue and slices (#200), `Closes #4, closes #5`
+ * The body with a line closing the run's spec issue and slices, `Closes #4, closes #5`
  * (GitHub needs the keyword before each), so the merge closes what it built: `#n` in the pull
  * request's own repo, `owner/repo#n` in another. Those the body closes already are left out;
  * none left: the body as it is.
@@ -263,13 +263,13 @@ export const RunPr = z.object({
   repo: z.string(),
   number: z.number().int().positive(),
   url: z.string(),
-  /** Its title as last read (`AB#102 Count each line's…`); absent when read before #135. */
+  /** Its title as last read (`AB#102 Count each line's…`); absent when an older abe read it. */
   title: z.string().optional(),
   /** The branch it merges. */
   head: z.string(),
-  /** The branch it merges into (`main`); empty when read before #199. */
+  /** The branch it merges into (`main`); empty when an older abe read it. */
   base: z.string().default(''),
-  /** Whether GitHub can merge it (#199): `conflicting` until the branch has its base brought in. */
+  /** Whether GitHub can merge it: `conflicting` until the branch has its base brought in. */
   mergeable: z.enum(['mergeable', 'conflicting', 'unknown']).default('unknown'),
   /** Its head commit as last read: what a squash merge took from the branch. */
   headSha: z.string().default(''),
@@ -287,13 +287,13 @@ export const RunPr = z.object({
   /** After `serve`'s own merge: whether it deleted the branch on origin (null: not its merge). */
   branch: HeadBranch.nullable().default(null),
   /**
-   * What is Done, as last read from `factory.done` in the run's checkout (#184): the environment
+   * What is Done, as last read from `factory.done` in the run's checkout: the environment
    * whose deploy of the merge commit is Done, or `merged` (`MERGED_IS_DONE`).
    */
   done: z.string().min(1).default(DONE_ENVIRONMENT),
   /**
-   * Since when it has waited on the person as it does now (`prWaitReason`, #187); null or absent:
-   * no wait (optional, so a pull request read before #187 still parses).
+   * Since when it has waited on the person as it does now (`prWaitReason`); null or absent:
+   * no wait (optional, so one an older abe read still parses).
    */
   waitSince: z.iso.datetime().nullable().optional(),
   /** Its reviewers and where each stands, polled with its state. */
@@ -378,7 +378,7 @@ export const openedPr = (
 
 /**
  * Why a run with its pull request open waits on the person, or null while `serve` waits on
- * GitHub (checks, a merge it makes, the deploy). `noChecks`: the run's checks ran nothing (#159).
+ * GitHub (checks, a merge it makes, the deploy). `noChecks`: the run's checks ran nothing.
  */
 export const prWaitReason = (pr: RunPr, noChecks = false): string | null => {
   if (pr.state === 'merged')
@@ -386,10 +386,10 @@ export const prWaitReason = (pr: RunPr, noChecks = false): string | null => {
       ? `the deploy to ${pr.done} failed: ${pr.deploy.url ?? 'no link'}`
       : null;
   if (pr.state === 'closed') return 'the pull request was closed without a merge';
-  // #199: GitHub runs no checks on a pull request it cannot merge; the conflict is the reason.
+  // GitHub runs no checks on a pull request it cannot merge; the conflict is the reason.
   if (pr.mergeable === 'conflicting') return prConflictReason(pr);
   if (pr.checks === 'failure') return "the pull request's checks failed";
-  // #159: no check with a command ran, so serve never merges it; the reason says why.
+  // No check with a command ran, so serve never merges it; the reason says why.
   if (noChecks) return 'no checks configured, nothing was run: a person reviews and merges';
   if (!pr.autoMerge) return 'merge waits for a person';
   if (pr.mergeFailed !== null) return `auto merge failed: ${pr.mergeFailed}`;
@@ -400,7 +400,7 @@ export const prWaitReason = (pr: RunPr, noChecks = false): string | null => {
 };
 
 /**
- * `next`, its wait dated (#187): since `at` when a wait begins or changes, the same wait keeps its
+ * `next`, its wait dated: since `at` when a wait begins or changes, the same wait keeps its
  * start, no wait none.
  */
 export const datedWait = (was: RunPr | null, next: RunPr, noChecks: boolean, at: string): RunPr => {
@@ -413,12 +413,12 @@ export const datedWait = (was: RunPr | null, next: RunPr, noChecks: boolean, at:
   return { ...next, waitSince: kept ? since : at };
 };
 
-/** `PR #7 conflicts with main: bring the branch up to date`, the run's Needs you while it does (#199). */
+/** `PR #7 conflicts with main: bring the branch up to date`, the run's Needs you while it does. */
 export const prConflictReason = (pr: Pick<RunPr, 'number' | 'base'>): string =>
   `PR #${pr.number} conflicts with ${pr.base === '' ? 'its base' : pr.base}: bring the branch up to date`;
 
 /**
- * What a read of the pull request says of its mergeability (#199). GitHub answers `unknown` while
+ * What a read of the pull request says of its mergeability. GitHub answers `unknown` while
  * it works it out again (its base moved); at the same head the last answer stands, so a conflict
  * is neither forgotten nor told twice.
  */
@@ -429,7 +429,7 @@ export const seenMergeable = (
   read.mergeable === 'unknown' && read.headSha === pr.headSha ? pr.mergeable : read.mergeable;
 
 /**
- * Whether a read of the pull request newly shows it conflicting (#199): it was not, or its head
+ * Whether a read of the pull request newly shows it conflicting: it was not, or its head
  * moved since and still conflicts. Then the run's session is told (`prConflictPrompt`), once.
  */
 export const newlyConflicting = (
@@ -440,7 +440,7 @@ export const newlyConflicting = (
   (pr.mergeable !== 'conflicting' || pr.headSha !== read.headSha);
 
 /**
- * What the run's session is told when its pull request conflicts (#199): bring the base in with
+ * What the run's session is told when its pull request conflicts: bring the base in with
  * a merge (serve's push is never forced, so no rebase), the checks again, then `abe factory pr`
  * pushes it. `fetched`: whether serve fetched origin just now, so `origin/<base>` is current.
  */
@@ -552,7 +552,7 @@ export const FactoryPrData = z.object({
   repo: z.string(),
   number: z.number().int().positive(),
   url: z.string(),
-  /** Its title as last read; absent when read before #135. */
+  /** Its title as last read; absent when an older abe read it. */
   title: z.string().optional(),
   state: z.enum(['open', 'closed', 'merged']),
   merge: z.enum(['person', 'auto']),
@@ -562,7 +562,7 @@ export const FactoryPrData = z.object({
   deploy: z.enum(DEPLOY_STATES).nullable(),
   /** After `serve`'s own merge: its branch on origin deleted, or kept and why. */
   branch: HeadBranch.nullable(),
-  /** What is Done (#184): the environment whose deploy is waited for (absent: test), or `merged`. */
+  /** What is Done: the environment whose deploy is waited for (absent: test), or `merged`. */
   done: z.string().optional(),
   /** The branch it merges and the one it merges into, its head commit; empty when not read. */
   head: z.string().optional(),

@@ -1,5 +1,5 @@
 /**
- * The Keymap catalogue (#108 S5), the part `abe settings import` needs (#129): VimStorm's actions a
+ * The Keymap catalogue, the part `abe settings import` needs: VimStorm's actions a
  * key of yours can be bound to, your Layer's `keys.json` (a key → its action) and the bindings the
  * shell applies (the `feel` effect's `keys`). Each action is what one of VimStorm's own keys does
  * in the editor: a key of yours does what that key's map does (`config/keys.lua`). Keys are written
@@ -176,7 +176,7 @@ export const nvimKeys = (c: Chord): string[] => {
   ];
 };
 
-/** Java's extended key code a JetBrains keymap writes a key with no `VK_` name as (#325). */
+/** Java's extended key code a JetBrains keymap writes a key with no `VK_` name as. */
 const EXTENDED = 0x01000000;
 
 /**

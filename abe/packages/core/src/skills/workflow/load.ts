@@ -1,5 +1,5 @@
 /**
- * The load check (#15): every Layer's `workflows/*.yaml` read into the view the Editor's preview,
+ * The load check: every Layer's `workflows/*.yaml` read into the view the Editor's preview,
  * the tree and `abe workflow list` show, with what is wrong in each, as problems are shown in code (the file,
  * its line, one line of why). A file failing it is not offered on a card, and no earlier version
  * of it runs: of an id, only the nearest Layer's file counts.

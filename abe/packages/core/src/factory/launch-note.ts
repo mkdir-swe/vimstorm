@@ -1,5 +1,5 @@
 /**
- * The Launch note (#347): what a developer tells the agent before a launch starts, read with the
+ * The Launch note: what a developer tells the agent before a launch starts, read with the
  * card in its first prompt and kept on the run and its session, never written to the card. A
  * Standing note is one a Layer adds to every launch (`launch.notes`, each Layer adding to the
  * ones above, an Override dropping an upper one), kept with its Layer as it was at launch.
@@ -21,7 +21,7 @@ export const standingNotes = (merged: Pick<Merged, 'values' | 'explain'>): Stand
   standingOf(merged.values['launch.notes'], merged.explain('launch.notes').layers);
 
 /**
- * The prompt's section of the person's words (#347), after the card's text: their Launch note
+ * The prompt's section of the person's words, after the card's text: their Launch note
  * under `## Notes from <name>`, then the standing notes with whose each is; '' for none.
  */
 export const notesPrompt = (

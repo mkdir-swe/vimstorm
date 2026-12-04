@@ -1,4 +1,4 @@
-/** serve's PATH and the node managers (#145): the login shell's PATH first, managers named, their fixes. */
+/** serve's PATH and the node managers: the login shell's PATH first, managers named, their fixes. */
 import { describe, expect, test } from 'bun:test';
 import {
   managerOf,

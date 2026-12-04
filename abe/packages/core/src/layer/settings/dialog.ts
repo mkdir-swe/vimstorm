@@ -1,5 +1,5 @@
 /**
- * The rules the Settings dialog's screen (`ui/src/settings/settings.ts`, #108) takes from core. `ui` may
+ * The rules the Settings dialog's screen (`ui/src/settings/settings.ts`) takes from core. `ui` may
  * import only types from core, so the bridge hands these in (`settingsLayer(settingsDialogRules(…))`):
  * the catalogue, `/`'s matcher, how a typed value reads (as `abe settings set` reads it) and
  * whether writing it in your Layer needs a 2.0 Layer Override.
@@ -44,7 +44,7 @@ export type SettingsDialogRules = {
   /** The page a tree node opens: its own, else its first child's. */
   readonly opens: (node: string) => PageId | undefined;
   /** `/` over every page and the pages' names; `values` gives each row's value as shown, by row id. */
-  /** `/`: the pages, the settings (their values as shown) and the Colours tokens when read (#345). */
+  /** `/`: the pages, the settings (their values as shown) and the Colours tokens when read. */
   readonly search: (
     query: string,
     values: ReadonlyMap<string, string>,
@@ -64,20 +64,20 @@ export type SettingsDialogRules = {
    * or `undefined` when a plain entry may.
    */
   readonly needsOverride: (key: SettingKey, above: unknown, written: unknown) => string | undefined;
-  /** ⌘⏎ (#108 S3): where a row may be proposed (`abe settings propose`'s own rule), or why not. */
+  /** ⌘⏎: where a row may be proposed (`abe settings propose`'s own rule), or why not. */
   readonly offer: (row: ListedRow, scope: SettingsScope) => ProposeOffer;
   /** The file a proposal changes, from the repo's root: `abe.yaml`. */
   readonly proposalPath: string;
   /** Logins & tools' rows (S6) from `abe login status` and `abe tools check`. */
   readonly checks: typeof checkItems;
   /**
-   * The values a Feel gives the keys no Layer writes (#300: a Feel staged shows its theme and
+   * The values a Feel gives the keys no Layer writes (a Feel staged shows its theme and
    * switches before OK); nothing for a name that is no Feel.
    */
   readonly feelBrings: (feel: string) => Readonly<Partial<Record<SettingKey, unknown>>>;
-  /** The token groups an editor scheme gives (#345): Colours shows only these for a named one. */
+  /** The token groups an editor scheme gives: Colours shows only these for a named one. */
   readonly schemeGroups: readonly string[];
-  /** A Keymap action by its title (`Go to File`), as Import config says where a key goes (#325). */
+  /** A Keymap action by its title (`Go to File`), as Import config says where a key goes. */
   readonly actionTitle: (action: string) => string;
   /** A records setting's columns and rows (`views`, `environments`), else `undefined`. */
   readonly records: (key: SettingKey) => RecordsDef | undefined;
@@ -99,7 +99,7 @@ const defOf = (key: SettingKey): SettingDef<unknown> => SETTINGS[key];
 const unbounded = (n: number | null) => n === null || Math.abs(n) >= Number.MAX_SAFE_INTEGER;
 
 /**
- * What a number setting takes, in words (#298): `a whole number from 320 to 640`, `, or empty`
+ * What a number setting takes, in words: `a whole number from 320 to 640`, `, or empty`
  * when empty is no value (`tabs.limit`'s no limit); `undefined` for any other schema.
  */
 export const numberWords = (schema: z.ZodType): string | undefined => {
@@ -154,7 +154,7 @@ export const settingsDialogRules = (
   read: (key, typed, field) => {
     const schema = defOf(key).schema;
 
-    // empty is no value where the setting takes none (`tabs.limit`: no limit, #298)
+    // empty is no value where the setting takes none (`tabs.limit`: no limit)
     if (field === undefined && typed.trim() === '' && schema.safeParse(null).success)
       return { ok: true, value: null };
     const parsed = parseYaml(typed);

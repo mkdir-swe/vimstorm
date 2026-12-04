@@ -36,7 +36,7 @@ export type LayerSource = { place: Place; file: string } & ({ doc: unknown } | {
 
 export type Entry =
   | { kind: 'plain'; value: unknown }
-  /** `since`: when it was written (#168), when the file says. */
+  /** `since`: when it was written, when the file says. */
   | { kind: 'override'; value: unknown; reason: string; since?: string | undefined };
 
 export type ReadLayer = {
@@ -234,7 +234,7 @@ export type Merged = {
   /** Every problem of every file, and every entry refused for want of an Override. */
   problems: SettingProblem[];
   explain: (key: SettingKey) => Explained;
-  /** The same Layers merged without `layer`'s files: what the repo gives above yours (#108). */
+  /** The same Layers merged without `layer`'s files: what the repo gives above yours. */
   without: (layer: WritableLayer) => Merged;
 };
 
@@ -346,7 +346,7 @@ const walkKey = (
   feel: Feel,
 ): { explained: Explained; refused: SettingProblem[] } => {
   const core = wide(key).default;
-  // the Feel's value where it sets the key (#121), a step of its own where it is not core's (#174)
+  // the Feel's value where it sets the key, a step of its own where it is not core's
   const value = feelStart(feel, key, core);
   const step = (layer: 'core' | 'feel', v: unknown): LayerStep => ({
     layer,

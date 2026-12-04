@@ -1,4 +1,4 @@
-/** `--on <box>` read from argv, the box commands' text, and a box's events tagged in the stream (#56). */
+/** `--on <box>` read from argv, the box commands' text, and a box's events tagged in the stream. */
 import { describe, expect, test } from 'bun:test';
 import {
   boxCostAt,
@@ -148,7 +148,7 @@ test('box list in words', () => {
   ).toBe('no boxes\nabe-work: its boxes not listed: why\n');
 });
 
-describe('box list in words, as a person reads them (#194)', () => {
+describe('box list in words, as a person reads them', () => {
   const NOON = Date.parse('2026-10-24T12:00:00.000Z');
   const workspace = {
     repo: 'mkdir-swe/demo-shop',
@@ -256,7 +256,7 @@ test('box list in words: its release, its cost today, and the Queued placements 
   ).toBe('no boxes\nabe-work: its boxes not listed: why\n');
 });
 
-test("box list in words: each running box's abe; one on another release says what to do (#188)", () => {
+test("box list in words: each running box's abe; one on another release says what to do", () => {
   const skew = 'shop-4 runs abe 2.0.0-alpha.0, this machine 2.2.0-1a2b3c4d: commands newer …';
 
   expect(
@@ -451,7 +451,7 @@ describe('Up, Release and stuck starting', () => {
   });
 });
 
-describe('where a box stands for a command (#143): what is true, and the next step', () => {
+describe('where a box stands for a command: what is true, and the next step', () => {
   const NOW = MIDNIGHT + 10 * H;
   const since = iso(NOW - 2 * MIN);
 
@@ -549,7 +549,7 @@ describe('where a box stands for a command (#143): what is true, and the next st
   });
 });
 
-describe('box names in order (#272)', () => {
+describe('box names in order', () => {
   test('numbers as numbers: demo-shop-2 before demo-shop-10, card 98 before 102', () => {
     const names = ['demo-shop-10', 'demo-shop-2', 'demo-shop-1', 'shop-102', 'shop-98'];
 
@@ -562,7 +562,7 @@ describe('box names in order (#272)', () => {
   });
 });
 
-describe('box stop with a session working there asks first (#316)', () => {
+describe('box stop with a session working there asks first', () => {
   test.each([
     ['working', true],
     ['starting', true],

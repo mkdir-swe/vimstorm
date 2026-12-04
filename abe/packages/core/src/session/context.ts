@@ -1,8 +1,8 @@
 /**
- * Implicit context (#115 Behaviour 4): what goes with a message to the agent without asking, the
+ * Implicit context: what goes with a message to the agent without asking, the
  * code you look at or the card you have selected, written after the message as one `Context:`
  * block; and the same block read back off a sent prompt, for the chip the transcript folds on your
- * message (#113). Paths are relative to the workspace's root; the selected lines come with the
+ * message. Paths are relative to the workspace's root; the selected lines come with the
  * context or are read from the session's worktree by `serve`.
  */
 import { z } from 'zod';
@@ -26,7 +26,7 @@ const LineNumber = z.number().int().positive();
 /**
  * `abe session send --context <json>`, in the app's `context` frame's shapes: a selection (its
  * lines with it, else read from the worktree), the caret's line, or the Factory view's card; in a
- * prototype chat (#350), the page shown (its path) or the change picked in Prototype mode's list.
+ * prototype chat, the page shown (its path) or the change picked in Prototype mode's list.
  */
 export const ImplicitContext = z.union([
   z

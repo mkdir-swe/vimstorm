@@ -1,5 +1,5 @@
 /**
- * Triage (spec #35 stories 9–12, ticket #76): a verdict per backlog item (a card not running, an
+ * Triage: a verdict per backlog item (a card not running, an
  * open GitHub issue): ready for an agent, needs info, too big, or not for an agent, each with its reason.
  * One one-shot with core's triage skill decides; the rules around it are here: which items, the
  * prompt and the verdicts' shape, and what each verdict may write (`WRITES`). Nothing is written
@@ -58,7 +58,7 @@ export type TriageInput = {
   assignee: string | null;
   description: string;
   acceptanceCriteria: string;
-  /** A card's comments since triage asked its question, the answer among them (#77); none: absent. */
+  /** A card's comments since triage asked its question, the answer among them; none: absent. */
   thread?: CardComment[] | undefined;
 };
 
@@ -101,7 +101,7 @@ export type SkippedItem = z.infer<typeof SkippedItem>;
 
 /**
  * Which items are triaged: every card but those running (a session or a Factory run on it), then
- * every open issue but a Factory run's spec and slices (#200: its card's work, closed by its pull
+ * every open issue but a Factory run's spec and slices (its card's work, closed by its pull
  * request's merge, never work of their own), nor one labelled `board.notTag` (the board's query
  * leaves such cards out; GitHub's issues list cannot). Running cards are skipped, listed with why.
  */
@@ -136,7 +136,7 @@ export const itemsToTriage = (o: {
 });
 
 /**
- * The Factory runs' spec issues and slices that are not work of their own (#200), as
+ * The Factory runs' spec issues and slices that are not work of their own, as
  * `owner/repo#n` in lower case: a run's still going, or its pull request merged (closing them).
  * A run done without a merge (dropped, a question, its pull request closed) leaves them open, so
  * triage offers them again.
@@ -164,7 +164,7 @@ export const runningCards = (o: {
   ]);
 
 /**
- * The cards whose comments the next triage reads (#77): those tagged needs-info, and the last
+ * The cards whose comments the next triage reads: those tagged needs-info, and the last
  * triage's needs-info ones (their tag may be gone with the answer). The others' comments are not
  * read: a card triage never asked has no answer to find.
  */
@@ -386,7 +386,7 @@ const VERDICT_WORDS: Readonly<Record<Verdict, string>> = {
 
 export type WriteRefusal = { code: string; message: string };
 
-/** What triage does to a card that an issue cannot have done (#187: said per write). */
+/** What triage does to a card that an issue cannot have done (said per write). */
 const CARD_ONLY: Readonly<Record<'launch' | 'ask', string>> = {
   launch: 'triage launches runs on cards only',
   ask: 'triage asks for info on cards only',
@@ -505,7 +505,7 @@ export const TriageLaunchData = z.object({
   /** The team's box limit (`limits.maxBoxesPerPerson`) and your boxes before this launch (0 on this Mac). */
   limit: z.number().int().positive(),
   inUse: z.number().int().nonnegative(),
-  /** The runs start on this Mac (`serve.target: local`): no box is held, none counted (#187). */
+  /** The runs start on this Mac (`serve.target: local`): no box is held, none counted. */
   local: z.boolean().default(false),
   items: z.array(
     Answered.extend({

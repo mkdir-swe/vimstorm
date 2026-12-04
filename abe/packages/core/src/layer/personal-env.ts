@@ -1,5 +1,5 @@
 /**
- * Your environment from the Layers (#344, #100): the AWS profile and region your boxes are reached
+ * Your environment from the Layers: the AWS profile and region your boxes are reached
  * on, who owns them, the stores and your az folder are Layer keys, so VimStorm opened from the
  * Dock (launchd's bare environment) reaches them as a terminal does. A variable the environment
  * sets overrides its key; `abe settings explain` names it. Your Layer's `box.profile` beats a
@@ -152,7 +152,7 @@ export const explainedWithEnvironment = (d: SettingExplainData, env: Env): Setti
     : { ...d, value: fallback.value, environment: { ...fallback, fallback: true } };
 };
 
-/** What `abe settings set` adds when it writes one of your environment's keys (#344). */
+/** What `abe settings set` adds when it writes one of your environment's keys. */
 export const PERSONAL_ENV_NOTE =
   'your environment: abe serve reads it as it starts · abe serve stop applies it now';
 

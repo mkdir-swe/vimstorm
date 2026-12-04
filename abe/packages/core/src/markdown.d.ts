@@ -4,7 +4,7 @@ declare module '*.md' {
   export default text;
 }
 
-/** A YAML file imported as text (core's built-in workflows, #15): parsed by the ports. */
+/** A YAML file imported as text (core's built-in workflows): parsed by the ports. */
 declare module '*.yaml' {
   const text: string;
   export default text;

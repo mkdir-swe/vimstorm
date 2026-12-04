@@ -43,7 +43,7 @@ const decided = (payload: unknown) => {
   };
 };
 
-describe('unattendedAnswer: a Factory run in a workspace, nobody at its prompts (#67)', () => {
+describe('unattendedAnswer: a Factory run in a workspace, nobody at its prompts', () => {
   test('a sandboxed command goes through', () => {
     expect(decided(prompt('Bash', { command: 'echo "${PIPESTATUS[0]}"' })).behavior).toBe('allow');
   });

@@ -11,7 +11,7 @@ import {
 import { dbNeed } from './mac-database';
 import { awsOffEnv } from '../install/install-aws-off';
 
-describe("a local session's apps (#182)", () => {
+describe("a local session's apps", () => {
   test('a pack script gets APP_ENV of serve, no token, the session marked and its database', () => {
     const env = sessionAppEnv(
       {
@@ -93,7 +93,7 @@ describe("a local session's apps (#182)", () => {
   });
 });
 
-describe("a local session's database (#146)", () => {
+describe("a local session's database", () => {
   test("the db script's last stdout line is the URL", () => {
     expect(databaseUrlOf('creating abe-db-4\npostgres://u:p@127.0.0.1:55432/abe-db-4\n')).toBe(
       'postgres://u:p@127.0.0.1:55432/abe-db-4',
@@ -126,7 +126,7 @@ describe("a local session's database (#146)", () => {
       null,
     ],
     ['no pack', [], null],
-  ] as const)('a repo whose pack %s needs the local database (#218, #349)', (_, files, said) => {
+  ] as const)('a repo whose pack %s needs the local database', (_, files, said) => {
     expect(dbNeed({ hook: false, files })).toEqual(
       said === null ? { by: 'none' } : { by: 'mac', said },
     );

@@ -15,7 +15,7 @@ import {
   TranscriptEntry as EntrySchema,
 } from './transcript';
 
-// Lines of one real local session (Claude Code 2.1.310, #113 t113a), paths and noise redacted.
+// Lines of one real local session (Claude Code 2.1.310), paths and noise redacted.
 const fixture = (name: string) =>
   readFileSync(join(import.meta.dir, 'fixtures', name), 'utf8')
     .split('\n')
@@ -322,7 +322,7 @@ describe('your message', () => {
     expect(entriesOfLine(line('/abe:install'))[0]).not.toHaveProperty('abe');
   });
 
-  test("the first mark in #115's form splits, not one inside the selected lines", () => {
+  test('the first mark in a context form splits, not one inside the selected lines', () => {
     const text = [
       'Fix the doc',
       '',
@@ -408,7 +408,7 @@ describe('your message', () => {
     expect(interruptedAt(text)).toBe(at);
   });
 
-  // Claude Code 2.1.310 (#197): a message typed while a turn runs is taken at the next tool result
+  // Claude Code 2.1.310: a message typed while a turn runs is taken at the next tool result
   // as a `queued_command` attachment (the session's real line, its text shortened), not a user line.
   const queued = (prompt: string, more: Record<string, unknown> = {}) =>
     JSON.stringify({
@@ -430,7 +430,7 @@ describe('your message', () => {
       timestamp: '2026-10-24T12:57:21.476Z',
     });
 
-  test('taken mid-turn (#197): its queued_command is your message, under its own uuid', () => {
+  test('taken mid-turn: its queued_command is your message, under its own uuid', () => {
     expect(entriesOfLine(queued('Also: after echo one, run `echo extra` too.'))).toEqual([
       {
         kind: 'user',
@@ -450,7 +450,7 @@ describe('your message', () => {
     expect(entriesOfLine(queued('<task-notification>done</task-notification>', more))).toEqual([]);
   });
 
-  test("a long paste in Claude Code's pasted_content marks (#197): your words and context only", () => {
+  test("a long paste in Claude Code's pasted_content marks: your words and context only", () => {
     const words = `${'filler '.repeat(150)}KIWI`;
     const pasted = `<pasted_content id="6551">\n${words}\n\nContext: README.md line 3\n\`\`\`md\nThe cart.\n\`\`\`\n</pasted_content id="6551">`;
 

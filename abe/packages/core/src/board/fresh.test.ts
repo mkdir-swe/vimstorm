@@ -1,4 +1,4 @@
-/** Fresh data's rules (#236): where a look starts, what it finds changed, the WIQL it sends. */
+/** Fresh data's rules: where a look starts, what it finds changed, the WIQL it sends. */
 import { describe, expect, test } from 'bun:test';
 import { cardsQuery, changedQuery } from './board';
 import { changedSince, freshText, runsMoved, type Seen } from './fresh';
@@ -156,7 +156,7 @@ describe('runsMoved', () => {
     expect(runsMoved(next.seen, now).changed).toEqual([]);
   });
 
-  test('a run come to an approval gate moved (waiting), and again once approved (#236)', () => {
+  test('a run come to an approval gate moved (waiting), and again once approved', () => {
     const { seen } = runsMoved(undefined, [run('1')]);
     const gated = runsMoved(seen, [run('1', { status: 'waiting' })]);
 

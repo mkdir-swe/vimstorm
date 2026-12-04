@@ -3,7 +3,7 @@
  * and a local-mode card session, run with aws failing closed. Such a session is
  * refused `aws` itself (`AWS_OFF_DENY`); a repo script that calls aws finds no profile, no
  * credentials and no instance metadata (`awsOffEnv`). The install's own session is unjailed
- * (#71): its aws is the person's. Rules only: serve keeps the empty file and launches.
+ *: its aws is the person's. Rules only: serve keeps the empty file and launches.
  */
 import { type Install } from './install';
 

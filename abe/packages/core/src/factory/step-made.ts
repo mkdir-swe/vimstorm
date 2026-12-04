@@ -7,7 +7,7 @@
  *
  * ```json
  * { "kind": "build",
- *   "lanes": [{ "ticket": "T1", "ref": "#41", "title": "Sign-in tokens", "wave": 1,
+ *   "lanes": [{ "ticket": "T1", "ref": "o/shop#41", "title": "Sign-in tokens", "wave": 1,
  *               "worktree": "4-t1", "commits": [{ "sha": "a1f20c3", "subject": "Sign-in tokens" }],
  *               "files": { "count": 3, "added": 118, "removed": 0 }, "areas": ["auth/token"],
  *               "tests": [{ "name": "typecheck", "ok": true }], "tookMs": 240000 }],

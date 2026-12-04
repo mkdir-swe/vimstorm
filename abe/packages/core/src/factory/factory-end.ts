@@ -1,5 +1,5 @@
 /**
- * A person's end of a Factory run (#184, `abe factory end <card> --as … --reason …`): a run that
+ * A person's end of a Factory run (`abe factory end <card> --as … --reason …`): a run that
  * cannot go on by itself (its deploy failed or never comes, its bug does not reproduce, its work
  * is given up) is ended with a reason. `step`'s `end` move carries it to done; this is what its
  * pull request is told (its card is not: `NOT_COMMENTED`), and the command's answer.

@@ -1,5 +1,5 @@
 /**
- * Fresh data (#236, decision #352): one rule for all outside data, run by `serve`. A cheap
+ * Fresh data: one rule for all outside data, run by `serve`. A cheap
  * changed-since look every `FRESH_EVERY_MS` while a view holds `abe fresh --follow`, and at once
  * on `abe fresh` (the window focused, a view opened): Azure DevOps' cards changed since the last
  * look's newest change, read by their ids, GitHub's pull requests changed since, and the runs of
@@ -10,14 +10,14 @@
 import { z } from 'zod';
 import { PipelineRun } from './pipelines';
 
-/** How often `serve` looks while a view holds it (#236): every 2 min. */
+/** How often `serve` looks while a view holds it: every 2 min. */
 export const FRESH_EVERY_MS = 2 * 60_000;
 
 /** A look asked this soon after one answered gets that one's answer (focus and open together). */
 export const FRESH_AGAIN_MS = 5_000;
 
 /**
- * Where a look at a list ordered by change stopped (#236): the newest change seen, and the items
+ * Where a look at a list ordered by change stopped: the newest change seen, and the items
  * changed at that very moment (GitHub's times are to the second, so two can share one).
  */
 export type Seen = { since: string; keys: readonly string[] };
@@ -86,7 +86,7 @@ export const runsMoved = (
 };
 
 /**
- * `pipelines.changed` (#236): runs that started or moved on since the last look, from the
+ * `pipelines.changed`: runs that started or moved on since the last look, from the
  * provider in force (`source`: `owner/name`, or `<org>/<project>` on Azure Pipelines).
  */
 export const PipelinesChangedEvent = z.object({

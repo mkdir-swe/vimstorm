@@ -52,7 +52,7 @@ test('the Subagents section: delegate, at most 4 at once, readers share, writers
   expect(SUBAGENTS_INSTRUCTIONS).toContain('`abe:reader`');
   expect(SUBAGENTS_INSTRUCTIONS).toContain('own git worktree off the card branch');
   expect(SUBAGENTS_INSTRUCTIONS).toContain('git merge --no-ff');
-  // A writer's words are not checks (#151); its leftovers are serve's to tidy (#183).
+  // A writer's words are not checks; its leftovers are serve's to tidy.
   expect(SUBAGENTS_INSTRUCTIONS).toContain("A writer's report is its word");
   expect(SUBAGENTS_INSTRUCTIONS).toContain('never ask the person to');
 });
@@ -74,7 +74,7 @@ test('the run section: one review with findings back to build, a bug reproduced 
   expect(FACTORY_INSTRUCTIONS).toContain('`--regression <name,name>`');
 });
 
-test("a plain session's instructions (#186): core's, then no Factory run here, and who starts one", () => {
+test("a plain session's instructions: core's, then no Factory run here, and who starts one", () => {
   expect(PLAIN_SESSION_INSTRUCTIONS).toBe([CORE_INSTRUCTIONS, NO_RUN_INSTRUCTIONS].join('\n'));
   expect(NO_RUN_INSTRUCTIONS).toContain('This session is not a Factory run');
   expect(NO_RUN_INSTRUCTIONS).toContain('Do not load the factory skill');

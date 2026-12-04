@@ -1,4 +1,4 @@
-/** Themes (#108 S4): the tokens' groups, built-ins, theme files over a base, saving, the look. */
+/** Themes: the tokens' groups, built-ins, theme files over a base, saving, the look. */
 import { describe, expect, test } from 'bun:test';
 import {
   baseValues,
@@ -286,7 +286,7 @@ describe('the look', () => {
     expect(look.staged).toBe(false);
   });
 
-  // #129: the syntax colours follow VS Code's capture mapping under Dark Modern, and a theme of
+  // The syntax colours follow VS Code's capture mapping under Dark Modern, and a theme of
   // yours over it keeps that
   test("Dark Modern's syntax mapping is VS Code's, a theme over it too", () => {
     const all = themeCatalogue([
@@ -331,7 +331,7 @@ describe('the look', () => {
   });
 });
 
-describe('the editor scheme (#345): the theme’s own, or a named one that a theme switch leaves alone', () => {
+describe('the editor scheme: the theme’s own, or a named one that a theme switch leaves alone', () => {
   const catalogue = themeCatalogue([]);
   const light = baseValues('islands-light');
   const dark = baseValues('islands-dark');
@@ -414,7 +414,7 @@ describe('the editor scheme (#345): the theme’s own, or a named one that a the
   });
 });
 
-describe('a ui.theme no theme has (#172)', () => {
+describe('a ui.theme no theme has', () => {
   const mine = (theme: string) =>
     mergeSettings([{ place: 'machine', file: '/me/settings.yaml', doc: { ui: { theme } } }]);
   const catalogue = themeCatalogue([]);
@@ -437,7 +437,7 @@ describe('a ui.theme no theme has (#172)', () => {
 });
 
 describe('the text', () => {
-  test('list: each theme, its slug beside it (#177), its source, the current one', () => {
+  test('list: each theme, its slug beside it, its source, the current one', () => {
     const themes = themeCatalogue([]).map((t) => themeRow(t, 'islands-dark'));
 
     expect(

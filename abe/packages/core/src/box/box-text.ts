@@ -1,7 +1,7 @@
 /**
- * A box in words and numbers (#104, #143, #135): how long it is up, today's cost, the Up and Cost
+ * A box in words and numbers: how long it is up, today's cost, the Up and Cost
  * columns, stuck starting, where it stands for a command. Pure, with only types from core's own
- * modules, so `ui` imports it as values (`@abe/core/box-text`, #37's one-module exception): every
+ * modules, so `ui` imports it as values (`@abe/core/box-text`, the one-module exception): every
  * screen and the CLI say a box the same way.
  */
 import type { BoxCost, BoxData, BoxReach } from './box';
@@ -10,15 +10,15 @@ import type { BoxLoad } from './box-load';
 const MIN_MS = 60_000;
 const HOUR_MS = 60 * MIN_MS;
 
-/** Box names compared with their numbers as numbers (#272): `demo-shop-2` before `demo-shop-10`. */
+/** Box names compared with their numbers as numbers: `demo-shop-2` before `demo-shop-10`. */
 const NAMES = new Intl.Collator('en', { numeric: true });
 
-/** Boxes by name, numbers in number order (#272): the Boxes tab's and `box list`'s order. */
+/** Boxes by name, numbers in number order: the Boxes tab's and `box list`'s order. */
 export const byBoxName = (a: { name: string }, b: { name: string }): number =>
   NAMES.compare(a.name, b.name);
 
 /**
- * Why your boxes are not read at all (#344): `serve.target: local` with no box profile named (by a
+ * Why your boxes are not read at all: `serve.target: local` with no box profile named (by a
  * Layer's `box.profile` or the environment), so EC2 is never asked and no raw `aws` line is shown.
  */
 export const BOXES_OFF = {
@@ -30,7 +30,7 @@ export const BOXES_OFF = {
   line: 'serve.target is local, so launches run on this machine · abe settings set serve.target cloud uses your boxes',
 } as const;
 
-/** Over this long `pending`, a box is stuck starting (#104). */
+/** Over this long `pending`, a box is stuck starting. */
 export const BOX_STUCK_MS = 5 * MIN_MS;
 
 /** Whether EC2 bills a box in this state (and the uptime log counts it up). */
@@ -61,7 +61,7 @@ export const minutesUp = (moves: readonly UptimeMove[], from: number, now: numbe
 };
 
 /**
- * Today's cost at `now` from the clock, no read (#104: it ticks every minute): a running box's
+ * Today's cost at `now` from the clock, no read (it ticks every minute): a running box's
  * grows from `cost.at`, a stopped one's holds; past `dayStart` (a later midnight) only what ran
  * since. Null: nothing today.
  */
@@ -126,7 +126,7 @@ export const boxBusyKey = (box: string, at: number): string => {
 /** A workspace's share in the Cost column: `≈$0.14`, dim (ADR 0022). */
 export const shareText = (usd: number): string => `≈$${(Math.floor(usd * 100) / 100).toFixed(2)}`;
 
-/** The Cost column: `$0.21 today`, running or not (#194: one wording); `—` nothing yet. */
+/** The Cost column: `$0.21 today`, running or not (one wording); `—` nothing yet. */
 export const boxCostText = (usd: number | null): string =>
   usd === null ? '—' : `$${(Math.floor(usd * 100) / 100).toFixed(2)} today`;
 
@@ -210,15 +210,15 @@ const forWords = (since: string | null, now: number) => {
 
 /**
  * Silent this briefly after it had answered, a box still in its boot is restarting its `serve`:
- * its boot installs the boxes' release and restarts it (#244).
+ * its boot installs the boxes' release and restarts it.
  */
 const BOX_RESTART_MS = 2 * MIN_MS;
 
 /**
- * A box EC2 runs that is still booting (#244): up under `BOX_SERVE_LATE_MS` with its `serve` not
+ * A box EC2 runs that is still booting: up under `BOX_SERVE_LATE_MS` with its `serve` not
  * answering since its boot (serve says a box whose sshd is not up yet so too), or silent under
  * `BOX_RESTART_MS` after it answered (the boot's release install restarts it). A normal boot,
- * said as `booting` (#213 B4), never as a problem; a link refused (the login, the rights) stays one.
+ * said as `booting`, never as a problem; a link refused (the login, the rights) stays one.
  */
 export const boxBooting = (
   b: Pick<BoxData, 'state' | 'launchedAt' | 'serve' | 'reach'>,
@@ -234,8 +234,8 @@ export const boxBooting = (
 };
 
 /**
- * A box's state in words, wherever a screen names it (#137: the widget's tooltip, Linked's Box
- * row, the Boxes tab's State; #213 B4): EC2's state, a booting one (`boxBooting`) `booting`. One
+ * A box's state in words, wherever a screen names it (the widget's tooltip, Linked's Box
+ * row, the Boxes tab's State): EC2's state, a booting one (`boxBooting`) `booting`. One
  * table, so no two screens say a box differently.
  */
 export const BOX_STATE_WORDS: Readonly<Record<BoxData['state'], string>> = {
@@ -284,7 +284,7 @@ const silentStep = (box: string, r: Extract<BoxReach, { kind: 'silent' }>, now: 
     : `still booting? try again in a minute; abe box status ${box} says when it answers`;
 
 /**
- * Why a command does not get through to `box`, and the next step (#143): never to wake a box
+ * Why a command does not get through to `box`, and the next step: never to wake a box
  * that runs. `box demo-shop-1 is running · serve not answering · 2 min · still booting? …`.
  */
 export const boxReachText = (box: string, r: BoxReach, now: number): string => {
@@ -307,7 +307,7 @@ export const boxReachText = (box: string, r: BoxReach, now: number): string => {
 };
 
 /**
- * Why a cloud launch waits (#194): `3 of 3 boxes running or starting (demo-shop-1, demo-shop-3,
+ * Why a cloud launch waits: `3 of 3 boxes running or starting (demo-shop-1, demo-shop-3,
  * demo-shop-901; limits.maxBoxesPerPerson) · starts when one stops`. A session's `queuedFor`.
  */
 export const queuedForText = (q: { boxes: readonly string[]; limit: number }): string =>

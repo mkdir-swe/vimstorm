@@ -1,5 +1,5 @@
 /**
- * What a local session runs outside its sandbox, and what it leaves (#182, #146): `abe run`'s
+ * What a local session runs outside its sandbox, and what it leaves: `abe run`'s
  * Verification pack scripts, run by `serve` in the session's worktree or Before's with `APP_ENV`
  * of `serve`'s environment (no token, as a check's), marked with the session's id so whatever
  * they leave running is found again when the session ends; and the repo's `db` hook (`hooks`),
@@ -18,7 +18,7 @@ export const APP_OF = 'ABE_APP_OF';
 export const DB_NAME = (id: string): string => `abe-db-${id}`;
 
 /**
- * A pack script's environment: `APP_ENV` of `serve`'s (never its `DATABASE_URL`, #349), the
+ * A pack script's environment: `APP_ENV` of `serve`'s (never its `DATABASE_URL`), the
  * session's mark, its own database and its port base (`ABE_PORT_BASE`).
  */
 export const sessionAppEnv = (
@@ -111,10 +111,10 @@ export const DB_PACK_FILES = [REPO_PATH, ...ENV_EXAMPLES, abeEnvFile('dev')] as 
 
 /**
  * Said to a local session with no database (no `db` hook script, and Docker gives no Mac
- * database, #349): a step that needs one is not run, never a person asked for a URL or password.
+ * database): a step that needs one is not run, never a person asked for a URL or password.
  */
 export const NO_DATABASE_NOTE =
   "This session has no database: Docker isn't running on this machine, so Abe's local database could not give it one, and the repo has no database script (its `db` hook) to start one. A test or a verify step that needs a database does not run here: report it as not run, with that reason, and go on; never ask the person for a database URL or a password. A run on the cloud target has one.";
 
-/** The refusal code of a local session's database when Docker gives none (#349). */
+/** The refusal code of a local session's database when Docker gives none. */
 export const NO_DOCKER = 'no-docker';

@@ -1,5 +1,5 @@
 /**
- * Linked (2.1 #109): everything tied to a story in ten rows, always the same ones in the same
+ * Linked: everything tied to a story in ten rows, always the same ones in the same
  * order, each with its state. `abe story linked <id>` answers it; the rows' words are the ui's
  * rules (`ui/src/linked/linked-rows.ts`, which reuses the header's run look), composed in `serve` from
  * the story's reads, each read's failure kept on its own row.
@@ -13,7 +13,7 @@ import { LINKED_KEYS } from './linked-keys';
 
 export { LINKED_KEYS, LINKED_PARTS, type LinkedKey, type LinkedPart } from './linked-keys';
 
-/** What ⏎ on a row opens (#109 Behaviour 5); a dim row opens nothing. */
+/** What ⏎ on a row opens; a dim row opens nothing. */
 export const LinkedOpens = z.discriminatedUnion('kind', [
   /** The story's Card page (Open card). */
   z.object({ kind: z.literal('story'), card: z.number().int().positive() }),
@@ -25,7 +25,7 @@ export const LinkedOpens = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('factory'), card: z.number().int().positive() }),
   /**
    * These sessions in the Chat column (several: a pick); `reopen`: the one ended session of yours
-   * ⏎ reopens there (#343: the same session and conversation).
+   * ⏎ reopens there (the same session and conversation).
    */
   z.object({
     kind: z.literal('sessions'),
@@ -75,16 +75,16 @@ export const LinkedRun = z.object({
   prototype: z.boolean(),
   /** Its session's state; null when the session is not listed. */
   sessionState: z.enum(SESSION_STATES).nullable(),
-  /** You stopped its session (`SessionData.stopped`, #205). */
+  /** You stopped its session (`SessionData.stopped`). */
   sessionStopped: z.boolean().default(false),
-  /** Why its session ended, and its box (#316: a box that stopped under it reads Box asleep). */
+  /** Why its session ended, and its box (a box that stopped under it reads Box asleep). */
   sessionReason: z.string().nullable().default(null),
   sessionBox: z.string().nullable().default(null),
-  /** Its session's question rounds (#342): the grill's round number. */
+  /** Its session's question rounds: the grill's round number. */
   sessionRounds: z.number().int().nonnegative().default(0),
   /** What its waiting session waits on (`SessionData.waitingOn`); null otherwise. */
   sessionWaitingOn: z.enum(WAITING_ON).nullable().default(null),
-  /** How a person ended it (#184): an abandoned run's rail stays where it was given up (#229). */
+  /** How a person ended it: an abandoned run's rail stays where it was given up. */
   ended: RunEnd.nullable().default(null),
 });
 export type LinkedRun = z.infer<typeof LinkedRun>;
@@ -106,7 +106,7 @@ export const StoryLinkedData = z.object({
   run: LinkedRun.nullable(),
   /**
    * The branch the story's work is on as read (its session's, else its card's; none known: absent):
-   * what a fresh look's `pipelines.changed` and `github.changed` are matched on (#236).
+   * what a fresh look's `pipelines.changed` and `github.changed` are matched on.
    */
   branch: z.string().optional(),
   /**

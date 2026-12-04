@@ -1,5 +1,5 @@
 /**
- * The setup a new user gets wrong, as Problems (#158): no board for the repo, and
+ * The setup a new user gets wrong, as Problems: no board for the repo, and
  * `serve.target: cloud` with no AWS profile or region to reach boxes on. Each with its fix, typed
  * into the fix strip.
  */

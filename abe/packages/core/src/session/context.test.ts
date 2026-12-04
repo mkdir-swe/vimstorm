@@ -19,7 +19,7 @@ const CART = [
   '  return Math.round(subtotal * (1 + vat));',
 ];
 
-describe('messageWithContext: the text, a blank line, then the implicit context (#115 Behaviour 4)', () => {
+describe('messageWithContext: the text, a blank line, then the implicit context', () => {
   test('a selection: its file and lines, then the lines in a fenced block', () => {
     expect(
       messageWithContext('Handle a zero quantity too', {
@@ -108,7 +108,7 @@ describe('ImplicitContext: the `--context` JSON, in the app frame’s shapes', (
   });
 });
 
-describe('splitContext and contextChip: the sent prompt read back for the transcript (#113)', () => {
+describe('splitContext and contextChip: the sent prompt read back for the transcript', () => {
   const contexts: [string, SentContext, string][] = [
     [
       'a selection',
@@ -126,7 +126,7 @@ describe('splitContext and contextChip: the sent prompt read back for the transc
       { card: 2, title: 'The cart total ignores quantity' },
       '#2 The cart total ignores quantity · story',
     ],
-    // a prototype chat's (#350): the page shown, the change picked in Prototype mode
+    // a prototype chat's: the page shown, the change picked in Prototype mode
     ['a prototype page', { page: '/cart' }, '@/cart · page'],
     ['a prototype change', { change: 2, what: 'the VAT line' }, 'change 2 · selected'],
   ];

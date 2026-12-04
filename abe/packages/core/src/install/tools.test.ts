@@ -1,4 +1,4 @@
-/** The tool checks' rules (#108): versions read from each tool's own output, too old, fixes. */
+/** The tool checks' rules: versions read from each tool's own output, too old, fixes. */
 import { describe, expect, test } from 'bun:test';
 import {
   CLAUDE_MIN,
@@ -63,7 +63,7 @@ describe('toolCheck', () => {
   });
 });
 
-describe('node and its version manager (#145)', () => {
+describe('node and its version manager', () => {
   const volta = [
     { manager: 'Volta' as const, home: '/home/ada/.volta', tool: '/home/ada/.volta/bin/volta' },
   ];
@@ -131,7 +131,7 @@ describe('node and its version manager (#145)', () => {
   });
 });
 
-describe('Docker on a Mac (#164)', () => {
+describe('Docker on a Mac', () => {
   const gone = toolCheck('docker', { found: false }, false);
   const down = toolCheck('docker', { found: true, exit: 1, stdout: '', stderr: 'x' }, false);
 
@@ -162,7 +162,7 @@ test('olderThan compares numeric parts', () => {
   expect(olderThan('3.1', '3.2')).toBe(true);
 });
 
-describe('claude: the first new enough on PATH (#179, #190)', () => {
+describe('claude: the first new enough on PATH', () => {
   const v = (at: string, version: string) =>
     ({ found: true, at, exit: 0, stdout: `${version} (Claude Code)\n`, stderr: '' }) as const;
   const old = v('/home/ada/.volta/bin/claude', '2.1.39');

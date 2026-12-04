@@ -1,5 +1,5 @@
 /**
- * Verification's browser (#66): one headless Chromium per workspace, in the workspace container
+ * Verification's browser: one headless Chromium per workspace, in the workspace container
  * (the session's), started on demand by `abe browser start`, stopped by `abe browser stop`, when
  * verification ends, or after `BROWSER.idleMs` with no DevTools activity. The session reaches it
  * through chrome-devtools-mcp, handed to that session only by the MCP config `browserMcpConfig`.
@@ -101,7 +101,7 @@ export const browserMcpConfig = (
 export const CHROME_DEVTOOLS_MCP = 'chrome-devtools-mcp@1.11.0';
 
 /**
- * A local session's browser (#182): the Mac's Google Chrome, headless, started by `serve` outside
+ * A local session's browser: the Mac's Google Chrome, headless, started by `serve` outside
  * the session's sandbox on a port picked at the session's launch, its profile in `serve`'s state
  * (`<state>/browsers/<id>`). The keychain is a mock one: no dialog, none of the person's secrets.
  */
@@ -171,7 +171,7 @@ export const BrowserData = z.object({
   /** The last stop this `serve` saw. */
   stopped: z.object({ at: iso, reason: BrowserStopReason }).nullable(),
   /**
-   * The browser profile it runs in (#103): `default` (empty, 2.0's) or one whose sign-ins were
+   * The browser profile it runs in: `default` (empty, 2.0's) or one whose sign-ins were
    * restored into it at its start; `null` while stopped, or for a browser this `serve` did not start.
    */
   browserProfile: z.string().nullable().default(null),
@@ -209,7 +209,7 @@ export const activityOf = (p: BrowserProbe): string =>
   JSON.stringify([p.clients, p.pages.map((page) => [page.id, page.url, page.title])]);
 
 /**
- * Whether the session's browser ran since `since` (a run's start, #319): it runs now, or its last
+ * Whether the session's browser ran since `since` (a run's start): it runs now, or its last
  * stop came after. Unknown (`undefined`) when the `serve` reading it has watched only since
  * `watched`, after the run started: a stop before its restart is one it never saw.
  */

@@ -1,5 +1,5 @@
 /**
- * A card's images (#238): the story dialog draws an image in a card's text or comments only once
+ * A card's images: the story dialog draws an image in a card's text or comments only once
  * `abe card images` read it into a local file, and only an attachment of the board's own Azure
  * DevOps organization is read (with the person's `az` token, sent to dev.azure.com only). Any other
  * image is drawn as a link to it, never fetched. Pure rules: the board port reads, the screen

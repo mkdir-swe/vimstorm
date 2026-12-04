@@ -1,9 +1,9 @@
 /**
- * `abe settings list` (#108): every row of the Settings dialog with the value in effect and where
+ * `abe settings list`: every row of the Settings dialog with the value in effect and where
  * it comes from, as the dialog draws it: the value first, the source line under it (`built-in` ·
  * `yours` for an editor preference; `Repo` · `Yours` for a factory setting, ADR 0030), both sides
  * when yours differs from what the repo gives, choices greyed with why, and a slot for the open
- * pull request that proposes it (filled by `settings propose`, #108 S3).
+ * pull request that proposes it (filled by `settings propose`).
  *
  * Values are the settings' own: none holds a secret (an environment's database names its
  * Secrets Manager id, never the value).
@@ -28,7 +28,7 @@ import { defaultOf, INPUTS, itemInputOf, SETTING_SCOPES, scopeOfKey } from './in
 
 export const SOURCE_KINDS = [
   'built-in',
-  /** Your Feel's bundle gives it (#174): `from Feel VS Code`. */
+  /** Your Feel's bundle gives it: `from Feel VS Code`. */
   'feel',
   'yours',
   'repo',
@@ -77,7 +77,7 @@ export const ListedRow = z.object({
   item: z.enum(INPUTS).nullable(),
   /** What is wrong with this setting in a settings file. */
   problems: z.array(SettingProblem),
-  /** The open pull request proposing it for the repo (#108 S3, #175). */
+  /** The open pull request proposing it for the repo. */
   prs: z.array(z.object({ number: z.number().int().positive(), url: z.string() })),
   /** A row the list makes (Signs in with's, one per login): its help line, the catalogue has none. */
   help: z.string().optional(),
@@ -107,8 +107,8 @@ export const scopeOf = (repo: string | null): SettingsScope => ({
 });
 
 /**
- * The scope of a merge: the repo whose `abe.yaml` it read, `github` (its GitHub name,
- * #175) when given, else its folder's name.
+ * The scope of a merge: the repo whose `abe.yaml` it read, `github` (its GitHub name)
+ * when given, else its folder's name.
  */
 export const settingsScope = (merged: Merged, github?: string): SettingsScope => {
   const file = merged.explain('checks').layers.find((l) => l.layer === 'repo')?.file ?? null;
@@ -118,7 +118,7 @@ export const settingsScope = (merged: Merged, github?: string): SettingsScope =>
 };
 
 /**
- * A value as a sentence says it (#325): a choice's words, what no value means here (`no limit`,
+ * A value as a sentence says it: a choice's words, what no value means here (`no limit`,
  * else `none`), else as a row shows it; never `—`.
  */
 export const valueWords = (row: Pick<SettingRow, 'words' | 'none'>, v: unknown): string => {
@@ -390,7 +390,7 @@ const settingRow = (row: SettingRow, key: SettingKey, c: Ctx): ListedRow => {
         ? {
             layer: aboveLayer,
             value: json(above),
-            // the built-in value as the default, never `built-in` on a source line (#345)
+            // the built-in value as the default, never `built-in` on a source line
             text:
               aboveLayer === 'core'
                 ? `${yours} · the default is ${valueWords(row, above)}`
@@ -424,7 +424,7 @@ const loginRows = (c: Ctx): ListedRow[] =>
 /**
  * Every row with a setting or a fixed value (tables filled from elsewhere are left out), in tree
  * order, from `merged`, the settings in force; the same merge without your Layer says what the
- * Layers above give when yours differs. `github`: the checkout repo's GitHub name, for its scope (#175);
+ * Layers above give when yours differs. `github`: the checkout repo's GitHub name, for its scope;
  * `known`: what serve knows on this Mac that a combo offers.
  */
 export const listSettings = (

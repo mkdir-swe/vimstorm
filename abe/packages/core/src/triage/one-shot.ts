@@ -1,5 +1,5 @@
 /**
- * One-shots (spec #35 story 121): a tiny ask answered by `claude -p` in one go, with no tools, no
+ * One-shots: a tiny ask answered by `claude -p` in one go, with no tools, no
  * session and no hooks, for jobs too small for a session (triage's verdicts, Improve's proposals,
  * Improve retro's findings; later Make card). The rules here: the model a role gets under `allowedModels`, the clean
  * environment (a session's, without its socket), the argv, a prompt asking for one JSON answer of
@@ -9,7 +9,7 @@ import { type z } from 'zod';
 import { sessionEnv, type Env, WORKSPACE_DATABASE } from '../session/session';
 
 /**
- * The agent roles and the models each prefers, best first (spec #35 stories 44, 122): the
+ * The agent roles and the models each prefers, best first: the
  * coordinator and writers on Opus, readers on Sonnet or Haiku. `allowedModels` lowers them.
  */
 export const ROLE_MODELS = {

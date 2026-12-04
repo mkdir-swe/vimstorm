@@ -19,7 +19,7 @@ export const FACTORY_SKILL = 'factory';
 export const CORE_SKILLS: readonly PluginFile[] = shipped('session');
 
 /**
- * The install's skill (#71): `install` drives the install in the Abe chat (`/abe:install`),
+ * The install's skill: `install` drives the install in the Abe chat (`/abe:install`),
  * loading a reference per part (`references/<part>.md`) and Read's findings.
  */
 export const INSTALL_SKILLS: readonly PluginFile[] = shipped('hub').filter((f) =>

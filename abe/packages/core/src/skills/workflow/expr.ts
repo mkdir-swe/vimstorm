@@ -1,5 +1,5 @@
 /**
- * A `check:` (#15): an expression over the facts a workflow's steps report, which Abe evaluates
+ * A `check:`: an expression over the facts a workflow's steps report, which Abe evaluates
  * with no model. Facts (`checks.failed`), numbers, `true` / `false`, compared with
  * `> < >= <= == !=`, joined by `and` / `or`, negated by `not`, grouped by parentheses. A fact not
  * reported yet reads as 0.
@@ -252,7 +252,7 @@ export const checkHolds = (text: string, facts: Facts): boolean => {
 };
 
 /**
- * `--fact name=value`s as facts (#15): a number, `true` / `false`, else the text; each name once
+ * `--fact name=value`s as facts: a number, `true` / `false`, else the text; each name once
  * (the last wins), or why one does not read.
  */
 export const factValues = (

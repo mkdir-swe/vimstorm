@@ -1,6 +1,6 @@
 /**
  * Switching a running session's model and effort without touching the person's own Claude Code
- * settings (#180). Claude Code 2.1.310's `/model <name>` and `/effort <level>` save what they set
+ * settings. Claude Code 2.1.310's `/model <name>` and `/effort <level>` save what they set
  * as the default for new sessions: `model` and `effortLevel` in `~/.claude/settings.json`, every
  * plain `claude` the person starts afterwards on the model last picked in Chat. Its `/model`
  * picker has a choice that does not: `s`, "use this session only" (the model, and the effort its

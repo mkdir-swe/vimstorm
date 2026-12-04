@@ -363,7 +363,7 @@ describe('the hook answers', () => {
   });
 });
 
-describe('a grill pick kept before its round is sent (#342: session answer --pick)', () => {
+describe('a grill pick kept before its round is sent (session answer --pick)', () => {
   test.each([
     ['2:3', { n: 2, choice: { option: 3 } }],
     ['1:"cart only"', { n: 1, choice: { text: 'cart only' } }],

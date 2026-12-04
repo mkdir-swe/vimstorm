@@ -1,5 +1,5 @@
 /**
- * Imported keys (#129): another editor's key bindings onto the Keymap catalogue (`keymap.ts`). A
+ * Imported keys: another editor's key bindings onto the Keymap catalogue (`keymap.ts`). A
  * binding whose command is one of VimStorm's actions becomes `<key> → <action>` in your Layer's
  * `keys.json`; one with a key VimStorm cannot bind (two keys, a key the window keeps) or a command
  * it has none of stays `no match here`.
@@ -95,7 +95,7 @@ export const vscodeAction = (command: string): KeymapActionId | undefined =>
 export const jetbrainsAction = (id: string): KeymapActionId | undefined => JETBRAINS_ACTIONS[id];
 
 /**
- * A JetBrains action id in words (#325): the Keymap's title for one of its actions, else the id's
+ * A JetBrains action id in words: the Keymap's title for one of its actions, else the id's
  * words (`EditorCloneCaretBelow` is Clone Caret Below, `Vcs.Push` Vcs Push).
  */
 export const jetbrainsActionWords = (id: string): string => {

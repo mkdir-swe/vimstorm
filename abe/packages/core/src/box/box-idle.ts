@@ -1,5 +1,5 @@
 /**
- * A box stops itself when idle (#92, ADR 0021): its own `serve` shuts it down once it has had no
+ * A box stops itself when idle (ADR 0021): its own `serve` shuts it down once it has had no
  * Claude Code hook and no one attached for `box.idleMinutes`; the disk stays and `abe box up`
  * wakes it. Here the rule; the box's `serve` looks, says `box.state` `stopping` and shuts down.
  */
@@ -9,7 +9,7 @@ import { localClock, spanText, type TextAt } from '../command';
 
 /**
  * What keeps a box up while it lasts, however long since the last hook: you keeping it awake
- * (`abe box keep`, until `abe box sleep` or `abe box stop`: #104), a terminal attached (a tmux
+ * (`abe box keep`, until `abe box sleep` or `abe box stop`), a terminal attached (a tmux
  * client in the workspace or a login on the box: `abe box attach`), a session working (a long
  * tool call runs no hook), a Factory run waiting on its pull request (the box reads it on).
  */
@@ -21,7 +21,7 @@ export type IdleKeep = z.infer<typeof IdleKeep>;
 export const MAX_IDLE_MINUTES = 1440;
 
 /**
- * How long before its idle stop a box says it is about to sleep (#192): `box.idle` with `soon`,
+ * How long before its idle stop a box says it is about to sleep: `box.idle` with `soon`,
  * so the person sees it in time to keep it awake.
  */
 export const IDLE_WARN_MS = 5 * 60_000;
@@ -29,7 +29,7 @@ export const IDLE_WARN_MS = 5 * 60_000;
 /**
  * When a session waiting on you began waiting, the oldest of those (ms); null: none waits. A
  * waiting session does not keep its box up (ADR 0021), but its box sleeps no sooner than
- * `box.waitingMinutes` after it began to wait (#192).
+ * `box.waitingMinutes` after it began to wait.
  */
 export const waitingSinceOf = (
   sessions: readonly { state: SessionState; since: string }[],
@@ -69,13 +69,13 @@ export const BoxIdleData = z.object({
   stopsAt: z.iso.datetime().nullable(),
   keptBy: z.array(IdleKeep),
   /**
-   * Since when a session on it waits on you (the oldest; #192): it sleeps no sooner than
+   * Since when a session on it waits on you (the oldest): it sleeps no sooner than
    * `waitingMinutes` after that. Absent or null: none waits (or a box from before).
    */
   waitingSince: z.iso.datetime().nullable().optional(),
   /** `box.waitingMinutes` in force, beside `waitingSince`. */
   waitingMinutes: z.number().int().positive().max(MAX_IDLE_MINUTES).optional(),
-  /** Its stop is due within `IDLE_WARN_MS` (or now): said once as a `box.idle` (#192). */
+  /** Its stop is due within `IDLE_WARN_MS` (or now): said once as a `box.idle`. */
   soon: z.boolean().optional(),
 });
 export type BoxIdleData = z.infer<typeof BoxIdleData>;
@@ -84,7 +84,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 /**
  * One look: kept up, the idle time starts again now; else it stops `minutes` after the last
- * activity, and no sooner than `waiting.minutes` after a session began to wait on you (#192);
+ * activity, and no sooner than `waiting.minutes` after a session began to wait on you;
  * `stop` says that time has come, `soon` that it comes within `IDLE_WARN_MS`.
  */
 export const idleLook = (o: {
@@ -138,7 +138,7 @@ export const KEEP_WORDS: Readonly<Record<IdleKeep, string>> = {
 };
 
 /**
- * Its idle stop in words, in local time (#194): `sleeps at 13:09 if still idle (30 min) · in 12
+ * Its idle stop in words, in local time: `sleeps at 13:09 if still idle (30 min) · in 12
  * min`; past due, `going to sleep now`; held for a session waiting on you, since when. With
  * `at` the text is as of then (no time left that has passed); `box` adds how to keep it awake
  * once its sleep is near.
@@ -146,7 +146,7 @@ export const KEEP_WORDS: Readonly<Record<IdleKeep, string>> = {
 export const boxIdleText = (idle: BoxIdleData, at?: TextAt, box?: string): string => {
   if (idle.stopsAt === null) {
     const others = idle.keptBy.filter((k) => k !== 'awake').map((k) => KEEP_WORDS[k]);
-    // kept awake says its own keep: never `kept up: kept awake` (#244)
+    // kept awake says its own keep: never `kept up: kept awake`
     const head = idle.keptBy.includes('awake')
       ? `${KEEP_WORDS.awake}${others.length === 0 ? '' : `, also ${others.join(', ')}`}`
       : `kept up: ${others.join(', ')}`;

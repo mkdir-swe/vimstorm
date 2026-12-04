@@ -1,5 +1,5 @@
 /**
- * `abe workspace attach-spec` (#74): what VimStorm runs to open a session's workspace in the
+ * `abe workspace attach-spec`: what VimStorm runs to open a session's workspace in the
  * Editor. The shell only changes how it spawns, never decides where: Neovim (`nvim`, `--embed`
  * over stdio; the shell adds its own `--cmd` and the files to open), terminal tabs (`shell`) and
  * the tree's listings and git (`exec`, a prefix before the command) come from here.
@@ -7,8 +7,8 @@
  * Local: plain argv, the worktree opened as a project as in 1.0. Cloud: each through
  * `abe box attach <box> -- …` to the Workspace's own box (ADR 0021: SSH through its EC2 Instance
  * Connect Endpoint), which runs it on the box's host; the clone and its tools are in the
- * workspace container, so each goes on through `docker exec` as the container's user (#89).
- * `exec` goes with `--shared` (#93): one SSH connection per box carries its calls.
+ * workspace container, so each goes on through `docker exec` as the container's user.
+ * `exec` goes with `--shared`: one SSH connection per box carries its calls.
  */
 import { z } from 'zod';
 import { CONTAINER } from '../box/box-session';
@@ -48,7 +48,7 @@ export type AttachInput =
  * `argv` prefix that runs a command in `box`'s `container` (a card's workspace on it, ADR 0022):
  * `abe box attach <box> --` (the box's host), then `docker exec` as the session user. stdin is always kept (git, a tar, an
  * embedded Neovim on stdio); `tty` only for a terminal (the attach gives ssh one only when its
- * own stdin is one); `cwd` and `env` as `docker exec`'s `-w` / `-e`. `shared` (#93): over the
+ * own stdin is one); `cwd` and `env` as `docker exec`'s `-w` / `-e`. `shared`: over the
  * box's one shared SSH connection (`--shared`), for short commands: a round trip, no handshake.
  */
 export const inWorkspace = (

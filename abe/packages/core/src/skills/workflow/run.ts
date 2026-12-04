@@ -1,5 +1,5 @@
 /**
- * The workflow a run carries (#15): its steps and loops as the load check left them, copied into
+ * The workflow a run carries: its steps and loops as the load check left them, copied into
  * the run at launch so a later change to the file never moves a run already going. A run written
  * before workflows carries the built-in Feature's (`FEATURE_WORKFLOW`).
  */

@@ -37,7 +37,7 @@ const short = (sha: string) => sha.slice(0, 7);
 // ---------------------------------------------------------------------------------------------
 // The org store
 
-/** A GitHub issue as linked: `o/shop#88` and its page (a version made before #351 names one). */
+/** A GitHub issue as linked: `o/shop#88` and its page (a version made before ADR 0023 names one). */
 export const SpecLink = z.object({ repo: z.string(), number: Count, url: z.string() });
 export type SpecLink = z.infer<typeof SpecLink>;
 
@@ -110,7 +110,7 @@ export const OrgPrototypeVersion = z.object({
   remote: z.string().nullable(),
   branch: z.string(),
   commit: Sha,
-  /** Before #351 Make card opened a spec issue; none since (ADR 0023). */
+  /** Before ADR 0023 Make card opened a spec issue; none since (ADR 0023). */
   spec: SpecLink.nullable().default(null),
   /** Paths relative to the version's folder. */
   changes: z.array(StoredChange),
@@ -137,7 +137,7 @@ export const OrgVersionSummary = z.object({
   screenshots: Many,
 });
 
-/** `prototype.json` under the card: every version uploaded (and a spec issue made before #351). */
+/** `prototype.json` under the card: every version uploaded (and a spec issue made before ADR 0023). */
 export const OrgPrototype = z.object({
   v: z.literal(1),
   card: Count,
@@ -207,8 +207,8 @@ export const hasPrototypeLine = (
 const SECTION = '## Prototype';
 
 /**
- * A card's description with its `## Prototype` section (Make card on a card that exists, #351
- * Q3): the newest link line, in place of the one there, else after its own text, which stays.
+ * A card's description with its `## Prototype` section (Make card on a card that exists):
+ * the newest link line, in place of the one there, else after its own text, which stays.
  */
 export const withPrototypeSection = (description: string, meta: OrgPrototypeVersion): string => {
   const section = `${SECTION}\n\n${prototypeLinkLine(meta)}`;

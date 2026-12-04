@@ -70,7 +70,7 @@ describe('startOverdue: a launched claude that never ran a hook', () => {
     expect(noStartReason(undefined)).toBe(NO_START);
     expect(noStartReason('\n  \n')).toBe(NO_START);
   });
-  test("#190: with its screen read, the reason says what it showed: the dialog's lines", () => {
+  test("with its screen read, the reason says what it showed: the dialog's lines", () => {
     const screen = [
       '',
       '\u001b[1m Settings Error\u001b[22m',
@@ -468,7 +468,7 @@ test('sessionSettings: the hooks, the coordinator model, allowedModels held, wor
   expect(settings).toMatchObject({
     model: 'sonnet',
     availableModels: ['sonnet'],
-    // `abe session model` picks from these rows, for this session only (#180)
+    // `abe session model` picks from these rows, for this session only
     modelPicker: { replaceBuiltInOptions: true, options: [{ model: 'sonnet', label: 'sonnet' }] },
     worktree: { baseRef: 'head' },
     permissions: { allow: ['Bash(abe factory decide:*)', ...BOUNDARY.allow] },
@@ -532,9 +532,9 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
           allowUnixSockets: ['/home/kim/.local/state/abe/sessions/4-a1b2/session.sock'],
           allowLocalBinding: true,
           allowedDomains: [...SANDBOX_DOMAINS],
-          // Any other host refused by the sandbox itself, never asked of the auto classifier (#181).
+          // Any other host refused by the sandbox itself, never asked of the auto classifier.
           strictAllowlist: true,
-          // Go's TLS (gh) verifies through trustd (#195).
+          // Go's TLS (gh) verifies through trustd.
           allowMachLookup: ['com.apple.trustd.agent'],
         },
       },
@@ -565,7 +565,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
         // Claude Code's project settings in its worktree: no hook or allow rule the agent adds.
         'Edit(**/.claude/settings.json)',
         'Edit(**/.claude/settings.local.json)',
-        // Agents never merge, nor write a branch through GitHub's API (#196).
+        // Agents never merge, nor write a branch through GitHub's API.
         ...MERGE_DENY,
         // Nor turn the pre-push hook off: git's config on its command line or in its environment
         // (any case), `--no-verify` however short.
@@ -607,7 +607,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
     });
   });
 
-  test('MERGE_DENY: a merge, auto-merge, an alias and a branch written through the API (#196)', () => {
+  test('MERGE_DENY: a merge, auto-merge, an alias and a branch written through the API', () => {
     expect([...MERGE_DENY]).toEqual([
       'Bash(gh pr merge:*)',
       'Bash(gh api *pulls/*/merge*)',
@@ -623,7 +623,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
       // Nor gh's token handed to another client (curl reaches api.github.com too).
       'Bash(gh auth token*)',
       // Nor a protection, ruleset or default branch changed, nor a request read from a file,
-      // whose words no rule sees (#181 review).
+      // whose words no rule sees.
       'Bash(gh api *protection*)',
       'Bash(gh api *rulesets*)',
       'Bash(gh api *BranchProtection*)',
@@ -675,7 +675,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
     expect(withWorktreeHeld(box, '/w')).toEqual(box);
   });
 
-  test("a card's session: its worktree's and Before's .git denied by name to the file tools, your settings and env files there to all (#181, #182)", () => {
+  test("a card's session: its worktree's and Before's .git denied by name to the file tools, your settings and env files there to all", () => {
     const b = sessionBoundary({ ...at, worktree: '/home/kim/src/shop-wt/4-checkout' });
 
     for (const tree of ['4-checkout', '4-checkout-base']) {
@@ -710,7 +710,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
     expect(b.deny).toContain('Edit(//home/kim/.config/abe/**)');
   });
 
-  test('a local session keeps no auto memory: Claude Code would write it outside the worktree, past the fence (#181)', () => {
+  test('a local session keeps no auto memory: Claude Code would write it outside the worktree, past the fence', () => {
     const settings = sessionSettings({
       abe: 'abe',
       models: { coordinator: 'opus', reader: 'sonnet', writer: 'opus' },
@@ -822,7 +822,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
   });
 });
 
-describe('abe session send says where the message is (#197)', () => {
+describe('abe session send says where the message is', () => {
   test.each([
     [{ queued: null }, 'sent to 4-ab\n'],
     [
@@ -904,7 +904,7 @@ describe('abe session send says where the message is (#197)', () => {
   });
 });
 
-describe("a session's kind is derived from what it is on, never read from the file (#213 D2)", () => {
+describe("a session's kind is derived from what it is on, never read from the file", () => {
   // A meta.json as serve wrote it before `kind` was kept: no `kind` field.
   const OLD = {
     v: 1,

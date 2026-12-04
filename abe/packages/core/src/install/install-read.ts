@@ -1,5 +1,5 @@
 /**
- * Factory install's Read stage (#22, story 39): what the install learns from local files only
+ * Factory install's Read stage (story 39): what the install learns from local files only
  * (the checkout, its CI, README, env examples, a monorepo's workspaces) and the Layers in force,
  * before anything remote is touched. `readCheckout` reads the checkout through serve's file reads
  * (`CheckoutFiles`); `readFindings` is the pure part, over the files' text and the `board` setting

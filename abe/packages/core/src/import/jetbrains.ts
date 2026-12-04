@@ -1,9 +1,9 @@
 /**
- * A JetBrains IDE's config (#120: WebStorm first): the newest config folder's editor font, colour
- * scheme, the options that map one to one (#167: tabs, UI density and font, autosave, the
+ * A JetBrains IDE's config (WebStorm first): the newest config folder's editor font, colour
+ * scheme, the options that map one to one (tabs, UI density and font, autosave, the
  * Project view) and the active keymap, as rows. The IDE writes only what differs from its
  * defaults, and those are the Feel `webstorm`'s, which picking WebStorm picks (with IdeaVim the
- * Feel `vim`, #214). A keymap's key on one of the Keymap's actions (`keys.ts`, #129) becomes that
+ * Feel `vim`). A keymap's key on one of the Keymap's actions (`keys.ts`) becomes that
  * key in your keys.json.
  */
 import { chordText, jetbrainsKey } from '../theme/keymap';
@@ -254,7 +254,7 @@ const jetbrainsKeyWords = (keystroke: string): string => {
 
 /**
  * One row per key the keymap file gives an action (`meta shift O`), the action's row once when
- * its keys are removed: a key on one of the Keymap's actions becomes yours in keys.json (#129).
+ * its keys are removed: a key on one of the Keymap's actions becomes yours in keys.json.
  */
 export const keymapRows = (xml: string): ImportRow[] => {
   const name = attr(xml, 'keymap', 'name') ?? 'keymap';
@@ -267,7 +267,7 @@ export const keymapRows = (xml: string): ImportRow[] => {
     ].map((k) => ({ first: k[1] ?? '', second: k[2] }));
     // keyed by mouse only: nothing a key does
     if (keys.length === 0 && m[2] !== undefined) return [];
-    // #325: the action in words, its keys as macOS writes them (`ctrl #10000d6` is ⌃Ö)
+    // The action in words, its keys as macOS writes them (`ctrl #10000d6` is ⌃Ö)
     const action = jetbrainsActionWords(id);
 
     if (keys.length === 0)
@@ -308,13 +308,13 @@ export type JetbrainsTexts = {
   projectView?: string;
   /** The active keymap's file. */
   keymap?: string;
-  /** IdeaVim in use (`~/.ideavimrc` or the IDE's IdeaVIM plugin): Vim mode stays on (#131). */
+  /** IdeaVim in use (`~/.ideavimrc` or the IDE's IdeaVIM plugin): Vim mode stays on. */
   ideavim?: string;
 };
 
 /** The rows a JetBrains IDE brings: the Feel first, the font, the scheme, the keymap's actions. */
 export const jetbrainsRows = (t: JetbrainsTexts): ImportRow[] => [
-  // IdeaVim in use picks the Feel vim (#214): WebStorm's switches and Cmd keys, stock Vim keys
+  // IdeaVim in use picks the Feel vim: WebStorm's switches and Cmd keys, stock Vim keys
   t.ideavim === undefined
     ? mapped(
         'feel',

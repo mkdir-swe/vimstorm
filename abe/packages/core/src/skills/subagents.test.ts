@@ -52,7 +52,7 @@ test('sessionModels: Opus for the coordinator and writers, Sonnet for readers; l
   expect(sessionModels(['haiku', 'opus'])).toMatchObject({ reader: 'haiku', writer: 'opus' });
 });
 
-test("sessionModels with the Layers' models.*: each asked one where allowed, else the first allowed (#350)", () => {
+test("sessionModels with the Layers' models.*: each asked one where allowed, else the first allowed", () => {
   const all = { coordinator: 'haiku', reader: 'haiku', writer: 'haiku' };
 
   expect(sessionModels(['opus', 'sonnet', 'haiku'], all)).toEqual(all);
@@ -96,7 +96,7 @@ describe('the agent files', () => {
     expect(f.text).toContain('your branch, your worktree path');
   });
 
-  test('writer: says each check it ran with its exit, and one that could not run as not run (#151)', () => {
+  test('writer: says each check it ran with its exit, and one that could not run as not run', () => {
     const f = agentFile('writer', 'opus');
 
     expect(f.text).toContain('each command you ran with its exit code');

@@ -1,5 +1,5 @@
 /**
- * `abe box attach` and `abe box forward` (#91, ADR 0021): this terminal or a local port on a box,
+ * `abe box attach` and `abe box forward` (ADR 0021): this terminal or a local port on a box,
  * over SSH through the org's EC2 Instance Connect Endpoint. Both run in the `abe` client (they
  * take the terminal or stay up), never as a reply of `serve`.
  */

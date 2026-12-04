@@ -138,7 +138,7 @@ Nothing ships: never push, never open a pull request, never run \`abe factory st
     }`,
   ].join('\n');
 
-/** What a prototype session runs on (#350): its model and effort, and why it is not the one asked. */
+/** What a prototype session runs on: its model and effort, and why it is not the one asked. */
 export const PrototypeModel = z.object({
   model: z.string(),
   effort: Effort.nullable(),
@@ -148,7 +148,7 @@ export const PrototypeModel = z.object({
 export type PrototypeModel = z.infer<typeof PrototypeModel>;
 
 /**
- * A new prototype session's model and effort (#350): `prototype.model` and `prototype.effort`,
+ * A new prototype session's model and effort: `prototype.model` and `prototype.effort`,
  * held to allowedModels as every agent is (a family name allows its full ids): one it leaves out
  * falls to the first allowed, said in words.
  */

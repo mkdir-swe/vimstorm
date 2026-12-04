@@ -1,4 +1,4 @@
-/** The Settings dialog's catalogue (#108): the tree in order, each page's rows, every key on one page. */
+/** The Settings dialog's catalogue: the tree in order, each page's rows, every key on one page. */
 import { describe, expect, test } from 'bun:test';
 import {
   CONTROLS,
@@ -44,7 +44,7 @@ describe('the tree', () => {
     ]);
   });
 
-  test('a page with nothing in it is out of the tree (#345): Skills, Version control, Keymap, Layers', () => {
+  test('a page with nothing in it is out of the tree: Skills, Version control, Keymap, Layers', () => {
     const ids = PAGES.map((p) => p.id);
 
     for (const id of ['skills', 'version-control', 'keymap', 'layers'] as const)
@@ -81,7 +81,7 @@ describe('the tree', () => {
 });
 
 describe('the rows', () => {
-  test('every setting has one home (#345): its rows on exactly one page, link rows only name it', () => {
+  test('every setting has one home: its rows on exactly one page, link rows only name it', () => {
     for (const key of settingKeys()) {
       const pages = new Set(rowsOfKey(key).map((r) => r.page));
 
@@ -120,7 +120,7 @@ describe('the rows', () => {
     });
   });
 
-  test('rows that are not there (#345): the Chat width a drag overrules, Custom boxes', () => {
+  test('rows that are not there: the Chat width a drag overrules, Custom boxes', () => {
     expect(rowsOfKey('chat.width')).toEqual([]);
     expect(rowOf('custom-boxes')).toBeUndefined();
   });
@@ -143,7 +143,7 @@ describe('the rows', () => {
     expect(homeRows().filter((r) => r.key === 'ui.font.ligatures')).toHaveLength(1);
   });
 
-  test('each setting row’s control fits its schema (#345)', () => {
+  test('each setting row’s control fits its schema', () => {
     for (const row of homeRows()) {
       if (row.key === null) continue;
       const input = inputOf(row.key, row.field);
@@ -271,7 +271,7 @@ describe('the rows', () => {
         why: 'off: not reached at all, reads included · Agents & models › Environments',
       },
     });
-    // Local mode (#24, LM-Setting): this checkout's checkbox (filled from `abe local status`),
+    // Local mode (LM-Setting): this checkout's checkbox (filled from `abe local status`),
     // what it means as fixed lines, then the checkouts' home row
     expect(
       pageOf('local-mode').rows.map((r) => [r.id, r.label, r.control, r.key, r.fixed?.by ?? null]),
@@ -298,7 +298,7 @@ describe('the rows', () => {
   });
 });
 
-describe('help (#345)', () => {
+describe('help', () => {
   test('every row’s help fits two lines of the narrowest value column (never cut)', () => {
     // the dialog's page is 752 wide less a label column of at most 280: two lines of 12 px text
     // hold about 120 characters

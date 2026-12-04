@@ -63,7 +63,7 @@ describe('itemsToTriage: every card not running, then the open issues', () => {
     expect(skipped).toEqual([{ id: 'AB#5', source: 'azure', title: 'Card 5', why: 'running' }]);
   });
 
-  test("a Factory run's spec issue and slices are its card's work, never offered (#200)", () => {
+  test("a Factory run's spec issue and slices are its card's work, never offered", () => {
     const held = specIssuesOf([
       { specIssues: ['O/Shop#4', 'o/shop#5'], done: false, merged: false },
       { specIssues: ['o/shop#7'], done: true, merged: true },
@@ -323,7 +323,7 @@ describe('WRITES: what each verdict may write', () => {
         },
       },
     ],
-    // a card the triage skipped as running says so (#187)
+    // a card the triage skipped as running says so
     [
       '7',
       'launch',
@@ -341,7 +341,7 @@ describe('WRITES: what each verdict may write', () => {
     expect(mayWrite(last, text, want, skipped)).toMatchObject(answer);
   });
 
-  test('a launch on this Mac names no boxes (#187); in your environment it does', () => {
+  test('a launch on this Mac names no boxes; in your environment it does', () => {
     const items = [
       { id: 'AB#4', result: 'started', session: '4-a1b2', code: null, message: 'started 4-a1b2' },
     ] as const;
@@ -381,7 +381,7 @@ describe('the needs-info comment, written once', () => {
   });
 });
 
-describe('an answered card: its comments since triage asked reach the next triage (#77)', () => {
+describe('an answered card: its comments since triage asked reach the next triage', () => {
   const asked = (id: number, text: string, by = 'Abe') => ({
     id,
     text,

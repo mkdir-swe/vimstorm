@@ -19,7 +19,7 @@ const values = {
   board: { azureConfigDir: '~/az-demo' },
 };
 
-describe('your environment from the Layers (#344, #100)', () => {
+describe('your environment from the Layers', () => {
   test('a Dock launch (none of it in the env): every value from the Layers', () => {
     expect(withPersonalEnv({ HOME: '/home/me' }, values, '/home/me')).toEqual({
       HOME: '/home/me',
@@ -91,7 +91,7 @@ describe('your environment from the Layers (#344, #100)', () => {
   });
 });
 
-describe('explain names the environment (#344)', () => {
+describe('explain names the environment', () => {
   const explained = (key: string, value: SettingExplainData['value']): SettingExplainData => ({
     key,
     value,

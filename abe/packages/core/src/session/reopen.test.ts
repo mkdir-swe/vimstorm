@@ -20,7 +20,7 @@ const CLEARED = {
   cleared: { at: '2026-10-24T00:00:00.000Z', worktree: 'removed' as const, why: null },
 };
 
-describe('Reopen (#343): what a reopened session is told', () => {
+describe('Reopen: what a reopened session is told', () => {
   test.each([
     ['no run (a plain session)', undefined, false],
     ['a run not over', NOT_OVER, false],
@@ -67,7 +67,7 @@ describe('Reopen (#343): what a reopened session is told', () => {
   });
 });
 
-describe('claudeArgv: a reopen (#343)', () => {
+describe('claudeArgv: a reopen', () => {
   const argv = (prompt: string) =>
     claudeArgv({
       claude: 'claude',

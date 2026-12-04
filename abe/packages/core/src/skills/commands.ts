@@ -100,7 +100,7 @@ export const WORKFLOW_COMMANDS = {
     result: WorkflowUpdateData,
     text: workflowUpdateText,
   }),
-  // a Layer's file opened, changed, copied, proposed, looked back on (#15 stories 24, 26–28, 36)
+  // a Layer's file opened, changed, copied, proposed, looked back on
   'workflow read': command({
     noun: 'workflow',
     verb: 'read',

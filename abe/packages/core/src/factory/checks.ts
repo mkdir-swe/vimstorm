@@ -1,11 +1,11 @@
 /**
- * Checks (ticket #46, spec #35): once build says it is done, `serve` itself runs the deterministic
+ * Checks: once build says it is done, `serve` itself runs the deterministic
  * checks before any review: each `checks` entry's command in the worktree, then the two built-in
  * checks on the diff against the merge base, no deleted tests and no new suppressions. All green
  * moves the run on to review, any red back to build (`CHECKS` in `factory.ts`) with the failing
  * output typed into the session; every result is kept as Evidence in `.scratch/<card>/checks.md`.
  * A check no Layer gives a command is not configured, never green; when no check with a command
- * ran (a repo with no pack, #159) the checks are `none`: nothing was run, and the run says so.
+ * ran (a repo with no pack) the checks are `none`: nothing was run, and the run says so.
  *
  * This module is the pure part: the plan from the merged settings, what a test file is, reading
  * git's diff for deleted tests and added suppressions, and the words written and typed.
@@ -300,7 +300,7 @@ export const FactoryChecksData = z.object({
   worktree: z.string(),
   green: z.boolean(),
   cause: z.enum(CHECKS_CAUSES),
-  /** No check with a command ran (none configured): nothing was run, so not green (#159). */
+  /** No check with a command ran (none configured): nothing was run, so not green. */
   none: z.boolean().default(false),
   /** The checks.md written. */
   file: z.string(),
@@ -335,7 +335,7 @@ export const checksGreen = (results: readonly Pick<CheckResult, 'kind' | 'status
 /** The words for checks that ran nothing: in their text, checks.md and the run's status. */
 export const NO_CHECKS = 'no checks configured: nothing was run';
 
-/** Whether the checks in force run any command: a repo with no pack has none (#159). */
+/** Whether the checks in force run any command: a repo with no pack has none. */
 export const checksConfigured = (entries: readonly CheckEntry[]): boolean =>
   checksPlan(entries).some((s) => s.kind === 'command');
 

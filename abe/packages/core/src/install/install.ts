@@ -1,5 +1,5 @@
 /**
- * Factory install (#22, #71, ADR 0011): one unjailed Chat session per repo that sets the repo up
+ * Factory install (ADR 0011): one unjailed Chat session per repo that sets the repo up
  * for the Factory, while the person is there. No stage machine: a set of parts a set-up repo has
  * (`INSTALL_PARTS`), each checked by serve on request (`abe install check <part>`) from the files,
  * the settings and live reads, its last check recorded (`parts`). The agent chooses the order and
@@ -178,7 +178,7 @@ export const LoginSeen = z.object({
 export type LoginSeen = z.infer<typeof LoginSeen>;
 
 /**
- * The repo's logins as the logins module reports them against what it needs (#23's
+ * The repo's logins as the logins module reports them against what it needs (its
  * `repoLogins(repo, needs, status)`): the tools needed, those missing (or expired), those it could
  * not check, and whether all are ready.
  */
@@ -530,7 +530,7 @@ export const installResetText = (d: InstallResetData): string =>
 
 /**
  * Who moved: the person (the page, a Terminal) and the install's own session, which runs for them
- * while they are there (#71), or another session.
+ * while they are there, or another session.
  */
 export type InstallBy = 'person' | 'session';
 

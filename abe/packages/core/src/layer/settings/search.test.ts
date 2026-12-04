@@ -1,4 +1,4 @@
-/** `/` in the Settings dialog (#108): one matcher over every page, results grouped by page. */
+/** `/` in the Settings dialog: one matcher over every page, results grouped by page. */
 import { describe, expect, test } from 'bun:test';
 import {
   noMatch,
@@ -60,7 +60,7 @@ describe('searchSettings', () => {
 
     expect(hits.pages.map((p) => p.page)).toEqual(['factory-policy']);
     expect(hits.pages[0]?.items.map((i) => i.id)).toContain('autoMerge');
-    // Local mode (#24): the page, its lines and the checkouts' row; its checkbox by the page
+    // Local mode: the page, its lines and the checkouts' row; its checkbox by the page
     const local = searchSettings('local mode', [pagesCorpus(), settingsCorpus()]);
 
     expect(local.pages[0]?.page).toBe('local-mode');
@@ -76,7 +76,7 @@ describe('searchSettings', () => {
     ]);
   });
 
-  test('a page is found by its name, a page with no settings too (#152)', () => {
+  test('a page is found by its name, a page with no settings too', () => {
     const hits = searchSettings('Import', [pagesCorpus(), settingsCorpus()]);
 
     expect(ids(hits)).toEqual([['import-config', ['import-config']]]);
@@ -94,7 +94,7 @@ describe('searchSettings', () => {
     expect(searchSettings('problems', [pagesCorpus()]).total).toBe(0);
   });
 
-  test('a setting is found once, on its home page (#345: a link row is no hit)', () => {
+  test('a setting is found once, on its home page (a link row is no hit)', () => {
     const hits = searchSettings('ligatures', [settingsCorpus()]);
 
     expect(ids(hits)).toEqual([['editor-font', ['ui.font.ligatures']]]);
@@ -122,11 +122,11 @@ describe('searchSettings', () => {
     );
   });
 
-  test('a row the dialog fills from elsewhere (Colours) is no setting hit (#299)', () => {
+  test('a row the dialog fills from elsewhere (Colours) is no setting hit', () => {
     // `colours` names Color scheme's Colours table
     expect(settingsCorpus().map((i) => i.id)).not.toContain('colours');
-    // the page it is on is found by it: ⏎ opens Color scheme (#345); Changed files by its
-    // choices' words (#325: Colours, Colours and letters)
+    // the page it is on is found by it: ⏎ opens Color scheme; Changed files by its
+    // choices' words (Colours, Colours and letters)
     expect(ids(searchSettings('colours', [pagesCorpus(), settingsCorpus()]))).toEqual([
       ['editor-general', ['tree.decorations']],
       ['color-scheme', ['color-scheme']],
@@ -137,7 +137,7 @@ describe('searchSettings', () => {
     ]);
   });
 
-  test('a theme is found by its name while another is in force: `Islands Light` (#299)', () => {
+  test('a theme is found by its name while another is in force: `Islands Light`', () => {
     const values = new Map([['ui.theme', 'islands-dark']]);
 
     expect(ids(searchSettings('Islands Light', [settingsCorpus(values)]))).toEqual([
@@ -171,7 +171,7 @@ describe('searchSettings', () => {
   });
 });
 
-describe('the Colours tokens (#345)', () => {
+describe('the Colours tokens', () => {
   const tokens = [
     {
       name: 'abe-needs-you',

@@ -296,7 +296,7 @@ describe('every refused move', () => {
     ['checks outside checks', inStage('build'), { type: 'checks', green: true }, 'not-this-stage'],
     ['anything once done', doneRun(), done('pr'), 'run-done'],
     ['needs you on a done run', doneRun(), { type: 'needs-you', reason: 'x' }, 'run-done'],
-    // Needs you holds the agent's own moves until the person answers (#45).
+    // Needs you holds the agent's own moves until the person answers.
     ['stage-done while it needs you', asked('build'), done('build'), 'needs-you'],
     ['a clean review while it needs you', asked('review'), review(0), 'needs-you'],
     ['findings while it needs you', asked('review'), review(2), 'needs-you'],
@@ -480,7 +480,7 @@ describe('where a run stands', () => {
       'the deploy to test failed: https://github.com/acme/demo/actions/runs/9',
     ],
     [
-      // #159: even with auto merge on, a run whose checks ran nothing waits on a person
+      // Even with auto merge on, a run whose checks ran nothing waits on a person
       'pull request open, its checks ran nothing: a person reviews and merges',
       { ...after([opened({ autoMerge: true })], inStage('pr')), noChecks: true },
       'waiting',
@@ -501,7 +501,7 @@ describe('where a run stands', () => {
     expect(s.ok && (s.run.needsYou?.reason ?? null)).toBe(reason);
   });
 
-  test('needs you with options (#213): kept in order, in status, gone once answered', () => {
+  test('needs you with options: kept in order, in status, gone once answered', () => {
     const move: Move = {
       type: 'needs-you',
       reason: 'keep the old commits or start fresh?',
@@ -537,7 +537,7 @@ describe('where a run stands', () => {
   });
 });
 
-describe('checks that ran nothing (#159)', () => {
+describe('checks that ran nothing', () => {
   const none: Move = { type: 'checks', green: false, none: true };
 
   test('none on to review marked noChecks; green clears it; red keeps it, back to build', () => {
@@ -563,7 +563,7 @@ describe('checks that ran nothing (#159)', () => {
   });
 });
 
-describe("a run's spec issues (#200)", () => {
+describe("a run's spec issues", () => {
   const made = (number: number, o: Partial<MadeIssue> = {}): Move => ({
     type: 'issue-made',
     issue: { repo: 'acme/demo', number, labels: [], parent: null, ...o },
@@ -682,7 +682,7 @@ describe("a run reference's prototype: one shape, told apart by kind", () => {
   });
 });
 
-describe('a person ends a run (#184)', () => {
+describe('a person ends a run', () => {
   const failedDeploy = () => after([opened(), merged, deployed('failure')], inStage('pr'));
   const end = (as: Ending, reason = 'the deploy job needs AWS, done by hand'): Move => ({
     type: 'end',
@@ -757,14 +757,14 @@ describe('a person ends a run (#184)', () => {
   });
 });
 
-describe('factory status words (#187)', () => {
+describe('factory status words', () => {
   test('one finding is a finding', () => {
     const text = factoryRunText(runData(after([review(1)], inStage('review')), 'working'));
 
     expect(text).toContain('\n  reviewed  1 finding, round 1 of 3\n');
   });
 
-  test('verified: Before says whether the bug showed, After pass or fail (#320)', () => {
+  test('verified: Before says whether the bug showed, After pass or fail', () => {
     const v = (phase: 'before' | 'after', result: 'pass' | 'fail' | 'not-reproduced') => ({
       at: T(10),
       phase,
@@ -827,7 +827,7 @@ describe('factory status words (#187)', () => {
   });
 });
 
-describe('Done at the merge (#184: a repo with no deploy to wait for)', () => {
+describe('Done at the merge (a repo with no deploy to wait for)', () => {
   test('a pull request found merged as abe factory pr opens it: done at once', () => {
     const run = after(
       [opened({ done: 'merged', state: 'merged', mergeCommit: 'm3rg3' })],
@@ -860,7 +860,7 @@ describe('Done at the merge (#184: a repo with no deploy to wait for)', () => {
   });
 });
 
-describe("a stuck run's status names the person's way out (#184)", () => {
+describe("a stuck run's status names the person's way out", () => {
   const next = (run: Run, session: SessionState = 'ended') =>
     factoryRunText(runData(run, session))
       .split('\n')
@@ -946,7 +946,7 @@ describe("a stuck run's status names the person's way out (#184)", () => {
   });
 });
 
-describe('the factory.stage event a step sends (#228)', () => {
+describe('the factory.stage event a step sends', () => {
   test('a pull request opened for a person to merge: its summary rides the event', () => {
     const was = inStage('pr');
     const next = after([opened({ checks: 'success' })], was);
@@ -975,7 +975,7 @@ describe('the factory.stage event a step sends (#228)', () => {
     expect(stageEventOf(next, 'working', next, 'working', 'hook')).toBeNull();
   });
 
-  test('ended as Abandoned: how and the stage it was given up in ride the event (#230)', () => {
+  test('ended as Abandoned: how and the stage it was given up in ride the event', () => {
     const was = inStage('pr');
     const s = step(was, { type: 'end', as: 'abandoned', reason: 'not needed' }, T(40));
 
@@ -993,7 +993,7 @@ describe('the factory.stage event a step sends (#228)', () => {
   });
 });
 
-describe('a not-reproduced with the browser never run is no verdict (#319)', () => {
+describe('a not-reproduced with the browser never run is no verdict', () => {
   const said = 'not reproduced: every price goes through formatPrice, tests pass';
   const before = (result: VerifyResult, browserRan: boolean): Move => ({
     type: 'verify',
@@ -1043,7 +1043,7 @@ describe('a not-reproduced with the browser never run is no verdict (#319)', () 
   });
 });
 
-describe('browserRanSince: whether the session browser ran during a run (#319)', () => {
+describe('browserRanSince: whether the session browser ran during a run', () => {
   const b = (o: Partial<BrowserData>): BrowserData => ({
     state: 'stopped',
     endpoint: null,
@@ -1076,7 +1076,7 @@ describe('browserRanSince: whether the session browser ran during a run (#319)',
   });
 });
 
-describe("a run's workflow (#15): its steps and loops, not fixed stages", () => {
+describe("a run's workflow: its steps and loops, not fixed stages", () => {
   /** A workflow file of your Layer, loaded, as a run carries it; `poke` is your skill. */
   const wf = (doc: unknown) => {
     const loaded = loadWorkflows({

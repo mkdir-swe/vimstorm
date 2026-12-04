@@ -8,7 +8,7 @@ import type { Layer } from './keys';
 
 /**
  * An Override as written in a layer file: `overrides: { <key>: { value, reason, since } }`; `since`
- * (an ISO time, #168) is when `abe settings set` / `propose` wrote it.
+ * (an ISO time) is when `abe settings set` / `propose` wrote it.
  */
 export const OverrideEntry = z.strictObject({
   value: z.unknown(),
@@ -61,7 +61,7 @@ export const readOverride = (raw: unknown, key: string): OverrideRead => {
 
 /**
  * How an Override in force is shown: `overridden by individual: me · since 2026-10-24`; never
- * "lowered", which read as the value made smaller when an Override raised it (#320).
+ * "lowered", which read as the value made smaller when an Override raised it.
  */
 export const loweredText = (layer: Layer, reason: string, since: string | null = null): string =>
   `overridden by ${layer}: ${reason}${since === null ? '' : ` · since ${since.slice(0, 10)}`}`;
@@ -83,7 +83,7 @@ const typedValue = (value: unknown): string => {
 
 /**
  * The command that proposes `key` as `value` to the repo, suggested beside a personal Override
- * (#168: never required); `reason` the Override's, else a placeholder.
+ * (never required); `reason` the Override's, else a placeholder.
  */
 export const proposeCommand = (key: string, value: unknown, reason?: string): string =>
   `abe settings propose ${key} ${typedValue(value)} --reason ${reason === undefined ? '"<why>"' : shellArg(reason)}`;

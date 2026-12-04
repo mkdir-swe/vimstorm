@@ -1,5 +1,5 @@
 /**
- * Your environment from the Mac (spec #37; ADR 0016 as amended, ADR 0021: one Workspace, one
+ * Your environment from the Mac (ADR 0016 as amended, ADR 0021: one Workspace, one
  * box, an EC2 instance of our own): the box's name and what it is made with; which box a card's
  * session goes to, and when it is Queued at the team's limit, is `box-place.ts`'s.
  */
@@ -15,7 +15,7 @@ export const BOX_LAUNCH_TEMPLATE = 'abe-box';
 
 /**
  * The instance profile (and role) a box of `owner` runs as: the org Terraform's `terraform/box` makes
- * one per person from `teams/<team>/people.yaml`, at `/abe/box/` (the box contract #54, #55, #58 read).
+ * one per person from `teams/<team>/people.yaml`, at `/abe/box/` (the box contract).
  */
 export const boxRoleName = (owner: string): string => `abe-box-${owner}-boxes`;
 
@@ -25,7 +25,7 @@ export const LOCAL_TARGET = 'local';
 /** `serve.target`'s value for your environment (not the default: ADR 0042). */
 export const CLOUD_TARGET = 'cloud';
 
-/** Your environment only when `serve.target` says `cloud`: anything else stays on this Mac (#166). */
+/** Your environment only when `serve.target` says `cloud`: anything else stays on this Mac. */
 export const isCloudTarget = (target: string): boolean => target === CLOUD_TARGET;
 
 /** A box's name is its host name too: lowercase letters, digits and single `-`, at most 32. */
@@ -81,7 +81,7 @@ export const resizeRefusal = (o: {
       code: 'size-unknown',
       message: `${o.size} is not a box size: ${BOX_SIZES.join(', ')}`,
     };
-  // In words a new user acts on (#244): the setting's key only when it must be fixed.
+  // In words a new user acts on: the setting's key only when it must be fixed.
   if (rank(o.max) < 0)
     return {
       code: 'size-over-team-max',
@@ -125,22 +125,22 @@ export const startSize = (size: string, max: string | undefined): string =>
 /** Whether a box can be started again (it is stopped: its disk kept). */
 export const canStart = (state: BoxState): boolean => state === 'stopped';
 
-/** How the reason of a session its sleeping box ended begins (#192): what the Sessions tab keys on. */
+/** How the reason of a session its sleeping box ended begins: what the Sessions tab keys on. */
 export const BOX_SLEPT_WAITING = 'its box went to sleep while it waited on you';
 
-/** How the reason of a session whose box stopped (not slept) begins (#243): what Resume keys on. */
+/** How the reason of a session whose box stopped (not slept) begins: what Resume keys on. */
 export const boxStoppedHead = (box: string): string => `its box ${box} stopped`;
 
 /**
- * Why a cloud session ended with its box, and the way on (#192): a box that slept (or stopped)
- * is woken by a Reopen of the session (#343), which goes on in the same workspace and Claude Code
+ * Why a cloud session ended with its box, and the way on: a box that slept (or stopped)
+ * is woken by a Reopen of the session, which goes on in the same workspace and Claude Code
  * conversation; a terminated one took them with it, so Launch new agent… starts fresh.
  */
 export const boxStoppedReason = (o: {
   id: string;
   box: string;
   waiting: boolean;
-  /** Its box was terminated (#316): no disk to go on from, a launch makes a new box. */
+  /** Its box was terminated: no disk to go on from, a launch makes a new box. */
   gone?: boolean;
 }): string =>
   o.gone === true
@@ -156,7 +156,7 @@ export const holdsBox = (state: SessionState): boolean =>
   state === 'starting' || state === 'working' || state === 'waiting';
 
 /**
- * A Factory run past its session that its box still carries (#67): its pull request open and no
+ * A Factory run past its session that its box still carries: its pull request open and no
  * outcome yet, so the box's serve reads it on (merge, deploy, Done). The box keeps itself awake
  * for it, and the Mac follows the box's events for it.
  */
@@ -164,7 +164,7 @@ export const waitsOnPr = (run: { pr: unknown; outcome: unknown }): boolean =>
   run.pr !== null && run.outcome === null;
 
 /**
- * A Factory run carried to Done past its session (#304): its pull request merged (and deployed
+ * A Factory run carried to Done past its session: its pull request merged (and deployed
  * where Done waits for that), not ended by a person (`abe factory end` stops its session itself).
  * Its session, idle at its prompt since the pull request, asks nothing more: Abe stops it, so
  * nothing reads it as waiting on you and its box sleeps as any idle box does.

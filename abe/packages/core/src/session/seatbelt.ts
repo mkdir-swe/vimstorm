@@ -18,7 +18,7 @@
  * rule here. Listening is not held: Seatbelt cannot tell a localhost bind from any other (inbound
  * is the Mac firewall's). Claude Code's own sandbox is off for such a session (it would hold the
  * network); its deny rules and Abe's hook fence still hold Claude's file tools. An install's
- * session has no jail (#71): it runs as the person's own Claude Code, with them there. Pure.
+ * session has no jail: it runs as the person's own Claude Code, with them there. Pure.
  */
 import type { ClaudeSettings, PermissionMode } from './session';
 

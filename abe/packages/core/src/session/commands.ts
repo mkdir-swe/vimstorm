@@ -31,7 +31,7 @@ import {
   sessionTranscriptText,
 } from './transcript';
 
-/** `--profile <name>`: a browser profile (#103). */
+/** `--profile <name>`: a browser profile. */
 export const PROFILE_FLAG = (summary: string) => ({
   kind: 'flag' as const,
   type: 'string' as const,

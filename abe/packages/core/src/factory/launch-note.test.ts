@@ -15,7 +15,7 @@ const CARD = {
   acceptanceCriteria: '',
 };
 
-describe('the Launch note in the first prompt (#347)', () => {
+describe('the Launch note in the first prompt', () => {
   test('after the card, your note under your name, then the standing notes with whose each is', () => {
     expect(
       launchPrompt(CARD, {

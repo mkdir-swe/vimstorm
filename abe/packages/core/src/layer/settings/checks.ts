@@ -1,5 +1,5 @@
 /**
- * The `checks` setting (ticket #46): the deterministic checks a Factory run's build must pass
+ * The `checks` setting: the deterministic checks a Factory run's build must pass
  * before review. An entry is a check's name, or `{ name, run }`: the shell command that runs it in
  * the worktree (a repo pack's `tests`, `types`, `lint`). Two names are built in and take no
  * command: `no-deleted-tests` and `no-new-suppressions`.
@@ -82,7 +82,7 @@ export const loweredChecks = (
 };
 
 /**
- * Whether an Override's list `written` cuts the checks above (#168): a check above it drops, or a
+ * Whether an Override's list `written` cuts the checks above: a check above it drops, or a
  * command given above it changes. Adding checks or giving a command where there was none cuts none.
  */
 export const cutChecks = (

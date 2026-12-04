@@ -1,4 +1,4 @@
-/** Problems first (#108): every problem worst first, its where-line and its way out. */
+/** Problems first: every problem worst first, its where-line and its way out. */
 import { describe, expect, test } from 'bun:test';
 import { type SettingProblem } from './contract';
 import {
@@ -26,7 +26,7 @@ const problem = (p: Partial<SettingProblem> & Pick<SettingProblem, 'code'>): Set
 const input = (o: Partial<ProblemsInput>): ProblemsInput => ({ settings: [], scope, ...o });
 
 describe('settingsProblems', () => {
-  test("a repo with no pack (#159): no check has a command, so a Factory run's checks run nothing", () => {
+  test("a repo with no pack: no check has a command, so a Factory run's checks run nothing", () => {
     const [none] = settingsProblems(
       input({ checks: { repo: 'newrepo', entries: checkEntries(coreDefaults().checks) } }),
     );
@@ -41,7 +41,7 @@ describe('settingsProblems', () => {
     });
   });
 
-  test("the Mac database (#349): Docker not there for a repo that needs one; serve's DATABASE_URL ignored", () => {
+  test("the Mac database: Docker not there for a repo that needs one; serve's DATABASE_URL ignored", () => {
     const facts = { repo: 'demo-shop', needs: true, docker: 'down', served: true } as const;
 
     expect(settingsProblems(input({ database: facts })).map((p) => [p.code, p.text])).toEqual([
@@ -105,7 +105,7 @@ describe('settingsProblems', () => {
       text: 'Azure DevOps login missing — sign in',
       way: { kind: 'fix', command: 'az login --allow-no-subscriptions' },
     });
-    // Entra refused it (#237): blocked, as its Logins row says, with no sign-in fix
+    // Entra refused it: blocked, as its Logins row says, with no sign-in fix
     expect(
       settingsProblems(
         input({
@@ -128,7 +128,7 @@ describe('settingsProblems', () => {
     ]);
   });
 
-  test("#160: a login whose tool can't run is not checked, never expired: its tool row says why", () => {
+  test("a login whose tool can't run is not checked, never expired: its tool row says why", () => {
     expect(
       settingsProblems(
         input({
@@ -151,7 +151,7 @@ describe('settingsProblems', () => {
     ]);
   });
 
-  test('a check’s output is shown without its terminal codes (#345)', () => {
+  test('a check’s output is shown without its terminal codes', () => {
     const said = '\u001b[?2004hDo you trust the files in this folder?\u001b[0m';
     const [p] = settingsProblems(
       input({
@@ -232,7 +232,7 @@ describe('settingsProblems', () => {
     });
   });
 
-  test("a Mac without Docker has no problem (#164); a box's Docker down is one", () => {
+  test("a Mac without Docker has no problem; a box's Docker down is one", () => {
     const docker = (onBox: boolean) => [
       toolCheck('docker', { found: false }, onBox),
       toolCheck('docker', { found: true, exit: 1, stdout: '', stderr: 'down' }, onBox),
@@ -274,7 +274,7 @@ describe('settingsProblems', () => {
     });
   });
 
-  test('a Layer file that does not read opens the file (#126)', () => {
+  test('a Layer file that does not read opens the file', () => {
     const [p] = settingsProblems(
       input({
         settings: [
@@ -298,7 +298,7 @@ describe('settingsProblems', () => {
     });
   });
 
-  test('a workflow file failing its load check (#15) opens the file; it is not run', () => {
+  test('a workflow file failing its load check opens the file; it is not run', () => {
     const [p] = settingsProblems(
       input({
         workflows: [
@@ -395,7 +395,7 @@ describe('settingsProblems', () => {
     expect(problems[4]?.where).toBe('Appearance › View tweaks · ~/.config/abe/settings.yaml');
   });
 
-  test('a theme no one has (#172): the Layer that names it, what is drawn, and abe theme list', () => {
+  test('a theme no one has: the Layer that names it, what is drawn, and abe theme list', () => {
     const [p] = settingsProblems(
       input({
         settings: [
@@ -468,7 +468,7 @@ describe('settingsProblems', () => {
   });
 });
 
-describe('your Overrides: an info row each on Problems, never a problem (#168)', () => {
+describe('your Overrides: an info row each on Problems, never a problem', () => {
   const mine = {
     key: 'autoMerge',
     value: true,
@@ -532,7 +532,7 @@ describe('your Overrides: an info row each on Problems, never a problem (#168)',
   });
 });
 
-describe('browser profiles (#127, #345)', () => {
+describe('browser profiles', () => {
   const row = (name: string, storedAt: string | null, folder = true) => ({
     name,
     purpose: `${name} for tests`,

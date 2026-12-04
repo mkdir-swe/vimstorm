@@ -1,5 +1,5 @@
 /**
- * Download locally and Move to cloud (#88): recovery only. A session's work is copied from where
+ * Download locally and Move to cloud: recovery only. A session's work is copied from where
  * it runs to the other side (a cloud session's Workspace on its box to this Mac, or the other way)
  * and the same session goes on there. What is copied: the branch's commits to its head, the staged
  * and the unstaged diff, the untracked files, `.scratch/` and Claude Code's transcript (as a log

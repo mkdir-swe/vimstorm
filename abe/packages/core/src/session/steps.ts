@@ -1,5 +1,5 @@
 /**
- * The verb table (#113 Behaviour 3): one tool call and its result as a Chat step row, glyph +
+ * The verb table: one tool call and its result as a Chat step row, glyph +
  * verb + object + result (`✓ Read api/src/cart.ts`, `✗ Ran npm test · 1 failed · cart total
  * ignores quantity`, `● Running npm test`; the running time is the UI's). Auto mode is "Bash
  * first" (t113a's spike: no Grep tool, `cat` for reading, `sed -i` for editing), so a Bash
@@ -363,7 +363,7 @@ const failure = (text: string): string | null => {
     .split('\n')
     .map((l) => l.trim())
     .find((l) => l !== '' && !l.startsWith('Exit code') && !l.startsWith('<'))
-    // A hook's refusal (#181, a local session's fence): its own reason, Claude Code's prefix gone.
+    // A hook's refusal (a local session's fence): its own reason, Claude Code's prefix gone.
     ?.replace(/^PreToolUse:\S+ hook error: /, '');
 
   return (
@@ -380,7 +380,7 @@ const REFUSED: Readonly<Record<'db' | 'aws', RegExp>> = {
 };
 
 /**
- * A write Reach refused (#114's behaviour 11): the command used a read name (`$ABE_DB_READ_URL_TEST`,
+ * A write Reach refused: the command used a read name (`$ABE_DB_READ_URL_TEST`,
  * `$ABE_AWS_READ_TEST`, the `abe-read-test` profile) and the database or AWS said no. Only an
  * Override lowers it: `✗ Test DB write refused · Reach: read only · say /override to lower it`.
  */
@@ -532,7 +532,7 @@ export const ASK_TOOL = 'AskUserQuestion';
 /**
  * Whether a prompt is a card's answer as `ask.ts`' `questionMessage` or `grillMessage` wrote it
  * (`Answer to "<question>": …`, a grill round's `1. Answer to …`): Chat's answered line stands for
- * it, so the transcript draws no message of yours for it (#275).
+ * it, so the transcript draws no message of yours for it.
  */
 export const isAnswerMessage = (text: string): boolean => /^(1\. )?Answer to "/.test(text);
 
@@ -664,7 +664,7 @@ const toolStep = (
       };
     }
     case 'AskUserQuestion': {
-      // Denied: asked in Abe's Chat instead (#114), which is no failure.
+      // Denied: asked in Abe's Chat instead, which is no failure.
       const answer = ok ? 'answered' : 'asked in Chat';
 
       return {

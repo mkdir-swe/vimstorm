@@ -155,14 +155,14 @@ describe("placeRepo: the repo's box, Queued at the team limit (running and start
       'use',
       'would use it (it runs) (1 of 3 running or starting, limits.maxBoxesPerPerson) · --apply does it',
     ],
-  ])('a dry run says what it would do, never that it did (#194): %s', (action, text) => {
+  ])('a dry run says what it would do, never that it did: %s', (action, text) => {
     const boxes = action === 'queue' ? 3 : 1;
 
     expect(boxPlaceText({ box: 'b', action, boxes, limit: 3 })).toBe(`box b: ${text}\n`);
   });
 });
 
-describe('placeWake: a box woken by name (box start, Wake, --on, box keep) is placed as a launch’s wake (#191)', () => {
+describe('placeWake: a box woken by name (box start, Wake, --on, box keep) is placed as a launch’s wake', () => {
   test.each<[string, Box[], string, number, number, PlaceAction | 'refused' | 'none']>([
     ['running: nothing to count', [own('x', 'running'), other('a', 'running')], 'x', 1, 0, 'use'],
     ['starting: counted already', [own('x', 'pending')], 'x', 1, 0, 'use'],

@@ -1,5 +1,5 @@
 /**
- * A turn's changes as Chat draws them (#113 Behaviour 3, as its M1 comment changed it): serve
+ * A turn's changes as Chat draws them (as its M1 comment changed it): serve
  * snapshots the worktree's files with git at the turn's start and again later, and this reads
  * `git diff --no-renames -U3 <start> <now>` into the transcript's `FilePatch` shape, so a file a
  * Bash `sed` or a merged subagent wrote shows as an Edit's would. Pure: the git is serve's.

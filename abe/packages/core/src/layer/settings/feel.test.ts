@@ -1,4 +1,4 @@
-/** Feel profiles (#121): one pick that sets a bundle of switches; a value a Layer writes wins. */
+/** Feel profiles: one pick that sets a bundle of switches; a value a Layer writes wins. */
 import { describe, expect, test } from 'bun:test';
 import {
   coreDefaults,
@@ -59,7 +59,7 @@ describe('the Feel', () => {
     expect(under).toEqual({ vimstorm, vscode });
   });
 
-  test('a Feel never sets the theme (#345): dark or light is Appearance › Theme’s alone', () => {
+  test('a Feel never sets the theme: dark or light is Appearance › Theme’s alone', () => {
     for (const feel of FEELS) {
       expect(Object.keys(feelBundle(feel))).not.toContain('ui.theme');
       expect(Object.keys(feelBundle(feel))).not.toContain('editor.scheme');
@@ -78,7 +78,7 @@ describe('the Feel', () => {
     ]);
   });
 
-  test('WebStorm is VimStorm with Vim mode off (#131): WebStorm’s keymap, always typing', () => {
+  test('WebStorm is VimStorm with Vim mode off: WebStorm’s keymap, always typing', () => {
     const vimstorm = mergeSettings([]).values;
     const webstorm = mergeSettings([mine({ 'ui.feel': 'webstorm' })]).values;
 
@@ -86,7 +86,7 @@ describe('the Feel', () => {
     expect({ ...webstorm, 'ui.feel': 'vimstorm', 'editor.vim': true }).toEqual(vimstorm);
   });
 
-  test('Vim is VimStorm’s switches with Vim mode on (#214): stock Vim keys are the editor’s', () => {
+  test('Vim is VimStorm’s switches with Vim mode on: stock Vim keys are the editor’s', () => {
     const vimstorm = mergeSettings([]).values;
     const vim = mergeSettings([mine({ 'ui.feel': 'vim' })]).values;
 
@@ -102,7 +102,7 @@ describe('the Feel', () => {
     expect(feelOf(m.values).editor).toEqual({ minimap: true, vim: true });
   });
 
-  test('the minimap (#122): on under VS Code, off where you or VS Code’s import say so', () => {
+  test('the minimap: on under VS Code, off where you or VS Code’s import say so', () => {
     expect(mergeSettings([mine({ 'ui.feel': 'vscode' })]).values['editor.minimap']).toBe(true);
     const off = mergeSettings([mine({ 'ui.feel': 'vscode', editor: { minimap: false } })]);
 
@@ -124,7 +124,7 @@ describe('the Feel', () => {
     expect(m.explain('tree.autoReveal').winner).toBe('individual');
   });
 
-  test('explain names the Feel as the winner of its value: a step between core and yours (#174)', () => {
+  test('explain names the Feel as the winner of its value: a step between core and yours', () => {
     const e = mergeSettings([mine({ 'ui.feel': 'vscode' })]).explain('tree.singleClick');
 
     expect(e).toMatchObject({ value: true, winner: 'feel', feel: 'vscode' });
@@ -206,7 +206,7 @@ describe('the Feel', () => {
     });
   });
 
-  test('settings list: a switch your Feel sets shows as from the Feel, not as yours (#174)', () => {
+  test('settings list: a switch your Feel sets shows as from the Feel, not as yours', () => {
     const rows = listSettings(mergeSettings([mine({ 'ui.feel': 'vscode' })])).rows;
     const reveal = rows.find((r) => r.id === 'tree.autoReveal');
     const feel = rows.find((r) => r.id === 'ui.feel');

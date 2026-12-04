@@ -1,11 +1,11 @@
 /**
- * Logins stored once (spec #37, ADR 0016; ticket #55): a person's GitHub, Claude Code and `az`
+ * Logins stored once (ADR 0016): a person's GitHub, Claude Code and `az`
  * logins kept in one secret of theirs (Secrets Manager in the tooling account, readable only by
  * their boxes and their own SSO role), restored where each tool reads it when a box starts and
  * written back when a tool refreshes it. The secret holds one JSON document: per tool, the files
  * its login lives in (paths under `HOME`, contents base64) and when they were stored.
  *
- * Seeds: secrets put before #55 beside the person's (`abe/<person>/github-token`, a token for
+ * Seeds: secrets an older abe put beside the person's (`abe/<person>/github-token`, a token for
  * `gh auth login --with-token`; `abe/<person>/claude-token`, a `claude setup-token` token). A box
  * reads one only for a tool the person's secret lacks; what it makes of it is stored from then on.
  */
@@ -21,7 +21,7 @@ export type LoginTool = (typeof LOGIN_TOOLS)[number];
  */
 export const MACHINE_LOGINS = ['github', 'claude', 'az'] as const satisfies readonly LoginTool[];
 
-/** `unchecked`: the tool's own check could not run (not on serve's PATH, failing on something else, #160). */
+/** `unchecked`: the tool's own check could not run (not on serve's PATH, failing on something else). */
 export const LOGIN_STATES = ['ok', 'expired', 'missing', 'unchecked'] as const;
 export const LoginState = z.enum(LOGIN_STATES);
 export type LoginState = z.infer<typeof LoginState>;
@@ -127,7 +127,7 @@ export const macAwsLoginArgv = (profile: string): readonly string[] => [
 ];
 
 /**
- * `abe login az` on the Mac (#237): `az`'s own browser login, into a folder of its own (never the
+ * `abe login az` on the Mac: `az`'s own browser login, into a folder of its own (never the
  * person's `~/.azure`), stored in their secret for their boxes. Entra's security defaults refuse
  * a device-code sign-in from a box; a browser sign-in on the Mac is the ordinary kind.
  */
@@ -139,7 +139,7 @@ export const macAzLoginArgv = (tenant?: string): readonly string[] => [
 ];
 
 /**
- * The Entra refusal `text` names, if any (#237): `AADSTS530035` (security defaults block a
+ * The Entra refusal `text` names, if any: `AADSTS530035` (security defaults block a
  * device-code sign-in) or `AADSTS53000`–`53004` (Conditional Access).
  */
 export const entraBlock = (text: string): string | undefined =>
@@ -424,7 +424,7 @@ export const syncWay = (o: {
   return o.localMtimeMs > Date.parse(o.stored.storedAt) ? 'store' : 'pull';
 };
 
-/** A seed's value: the token itself, or `{"token": "…"}` (as #63 reads them). */
+/** A seed's value: the token itself, or `{"token": "…"}`. */
 export const seedToken = (text: string): string => {
   try {
     const wrapped = z.object({ token: z.string().min(1) }).safeParse(JSON.parse(text));
@@ -553,7 +553,7 @@ export type LoginProbe = {
  * `ok`, `expired`, `missing` or `unchecked`. `gh` and `az` say themselves whether their login
  * works (they ask GitHub and Entra). Claude Code's status reads only its file, so its file's end
  * decides: a `setup-token` token past its year is expired; a login that renews itself stays ok. A
- * check that could not run says nothing of the login (#160): `unchecked`, never `expired`.
+ * check that could not run says nothing of the login: `unchecked`, never `expired`.
  */
 export const loginState = (tool: LoginTool, p: LoginProbe): LoginState => {
   if (tool === 'claude' && p.claude !== undefined)
@@ -712,14 +712,14 @@ export type RepoLogins = z.infer<typeof RepoLogins>;
 
 /**
  * `abe login status`: each tool's state, why an `unchecked` one could not be checked, the Entra
- * refusal (`AADSTS53003`) a check met (#237), and the person's secret (`null`: this serve keeps none).
+ * refusal (`AADSTS53003`) a check met, and the person's secret (`null`: this serve keeps none).
  */
 export const LoginStatusData = z.object({
   secret: z.string().nullable(),
   logins: toolStates,
   unchecked: z.partialRecord(z.enum(LOGIN_TOOLS), z.string()).optional(),
   blocked: z.partialRecord(z.enum(LOGIN_TOOLS), z.string()).optional(),
-  /** Who each working login is signed in as (#345), where its tool says. */
+  /** Who each working login is signed in as, where its tool says. */
   who: z.partialRecord(z.enum(LOGIN_TOOLS), z.string()).optional(),
   /** What a failed check said (`checkSaid`), where it said something short and no token. */
   said: z.partialRecord(z.enum(LOGIN_TOOLS), z.string()).optional(),
@@ -800,7 +800,7 @@ export const repoLoginsReason = (r: RepoLogins): string | null => {
 
 /**
  * `abe login <tool>`: the tool's login stored in the person's secret; `from: 'mac'` when it was
- * signed in on the Mac for the person's boxes (#237); `azureConfigDir`: the az folder it signed
+ * signed in on the Mac for the person's boxes; `azureConfigDir`: the az folder it signed
  * in to, the one in force where it ran.
  */
 export const LoginData = z.object({

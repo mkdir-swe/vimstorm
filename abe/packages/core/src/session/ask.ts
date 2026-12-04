@@ -1,9 +1,9 @@
 /**
- * Question, grill and permission cards (#114): what the session asks, as one card shape Chat
+ * Question, grill and permission cards: what the session asks, as one card shape Chat
  * draws, and the answer that goes back. Pure: serve keeps the cards, sends the answers and holds
  * the hooks.
  *
- * A question comes from Claude Code's own AskUserQuestion (the #113 spike): its PreToolUse input
+ * A question comes from Claude Code's own AskUserQuestion (as a spike found): its PreToolUse input
  * becomes the card and the tool is denied with `askDeny`, so the turn ends and the answer is the
  * session's next prompt (`questionMessage`, `grillMessage`), typed as `session send` types one.
  * Several questions in one call are a grill round, one card each, answered as one message.
@@ -16,7 +16,7 @@ import { type Outcome, refused } from '../command';
 import { type PermissionAnswer, type PreToolAnswer } from './permission';
 import { askedQuestions } from './transcript';
 
-/** `needs-you` (#114 S5) comes later; its options are the Factory's. */
+/** `needs-you` comes later; its options are the Factory's. */
 export const ASK_KINDS = ['question', 'grill', 'permission'] as const;
 export type AskKind = (typeof ASK_KINDS)[number];
 
@@ -69,7 +69,7 @@ export const AskCard = z.object({
    */
   dialog: z.boolean().optional(),
   /**
-   * A grill question's pick before its round is sent (#342: `session answer --pick`), kept by
+   * A grill question's pick before its round is sent (`session answer --pick`), kept by
    * serve so a restart, a second client and Reopen show it; absent: not picked yet.
    */
   picked: z
@@ -83,7 +83,7 @@ export const AskCard = z.object({
 export type AskCard = z.infer<typeof AskCard>;
 
 /**
- * Whether newly asked cards are a question round (#342): a question or a grill round, not a
+ * Whether newly asked cards are a question round: a question or a grill round, not a
  * permission held or a card asked again as expired. A session counts its rounds by it
  * (`SessionData.rounds`), on its own serve and, from the box's `session.ask`, on the Mac's.
  */
@@ -289,7 +289,7 @@ export const askAnswer = (
 const Options = z.array(z.number().int().positive()).min(1);
 
 /**
- * `--pick <n>:<value>` (#342): the round's n-th question picked, its value an option's number or
+ * `--pick <n>:<value>`: the round's n-th question picked, its value an option's number or
  * own words as a JSON string (`2:3`, `1:"cart only"`), so no words are read as a number.
  */
 export const readPick = (text: string): Outcome<{ n: number; choice: Choice }> => {
@@ -624,7 +624,7 @@ export const SessionAnswerData = z.object({
   id: z.string(),
   cards: z.array(z.string()),
   sent: z.string(),
-  /** `--pick` (#342): the question picked, kept on its card; nothing was sent. */
+  /** `--pick`: the question picked, kept on its card; nothing was sent. */
   picked: z.string().optional(),
 });
 export type SessionAnswerData = z.infer<typeof SessionAnswerData>;

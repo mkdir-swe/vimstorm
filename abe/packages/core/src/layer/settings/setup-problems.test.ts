@@ -1,4 +1,4 @@
-/** #158: the setup a new user gets wrong as Problems, each with its fix: no board, a cloud target AWS can't reach. */
+/** The setup a new user gets wrong as Problems, each with its fix: no board, a cloud target AWS can't reach. */
 import { describe, expect, test } from 'bun:test';
 import { settingsProblems } from './problems';
 import { setupProblems, type SetupFacts } from './setup-problems';

@@ -1,5 +1,5 @@
 /**
- * Local mode (#24, spec #19 stories 53–61): your setting per checkout (`localMode`, your Layer
+ * Local mode: your setting per checkout (`localMode`, your Layer
  * alone). Abe reads the board, issues, pull requests, CI and deploys as usual but never writes:
  * each writing port is wrapped in a held one that records the write on this Mac and answers as if
  * it had happened. The pr stage opens a local pull request (`#L<n>`) instead, merged into the

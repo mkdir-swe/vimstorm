@@ -42,7 +42,7 @@ const REFUSED: [string, Ran, TableRefusal][] = [
   ],
 ];
 
-describe("a box's answer that is its abe not knowing what it was sent (#188)", () => {
+describe("a box's answer that is its abe not knowing what it was sent", () => {
   test.each(REFUSED)('%s', (_, ran, want) => {
     expect(tableRefusalOf(ran)).toEqual(want);
   });

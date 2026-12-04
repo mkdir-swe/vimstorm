@@ -1,5 +1,5 @@
 /**
- * Personal commands (spec #36 I1, ticket #84): a file in your personal Layer, `commands.yaml`,
+ * Personal commands: a file in your personal Layer, `commands.yaml`,
  * naming your own commands, each a word for an `abe` argv. `abe help --json` lists them beside the
  * table (VimStorm's Command mode reads it), and `abe <word> [more…]` runs `abe <argv…> [more…]`.
  * A word a command of the table has is never yours, and a personal command runs a command of the

@@ -1,12 +1,12 @@
 /**
- * The Settings dialog's catalogue (#108): the tree, WebStorm-deep, and each page's rows in order.
+ * The Settings dialog's catalogue: the tree, WebStorm-deep, and each page's rows in order.
  * Pure data and lookups; the dialog draws it, `abe settings list` fills each row's value and
  * source, search matches over it.
  *
  * A row is one setting (`key`), one field of an object setting (`key` + `field`: `board`'s
  * `done`), a fixed line with no setting (`fixed`: who fixed it and why), or a table or preview
  * the dialog fills from elsewhere (`key` null, `fixed` null: Logins & tools, Layers, Keymap).
- * Every setting has its home rows on exactly one page (#345: one home per setting); a link row
+ * Every setting has its home rows on exactly one page (one home per setting); a link row
  * (`link`) on another page names a home row and shows its value, ⏎ goes there (Appearance's
  * `Editor font · Editor › Font`), never a second control for the same setting.
  */
@@ -38,7 +38,7 @@ export const CONTROLS = [
   'chips',
   'table',
   'preview',
-  /** A line naming another page's home row: its value, the page's path, ⏎ goes there (#345). */
+  /** A line naming another page's home row: its value, the page's path, ⏎ goes there. */
   'link',
   /** A folder: its field and a Choose… button (the system's folder panel). */
   'path',
@@ -76,7 +76,7 @@ export const PAGE_IDS = [
 export type PageId = (typeof PAGE_IDS)[number];
 
 /**
- * A text field's width by what it holds (#345, WebStorm's forms): `short` a name (120), `free` a
+ * A text field's width by what it holds (WebStorm's forms): `short` a name (120), `free` a
  * line (240), `path` a folder (360). A number field is 72 wide, its unit after it.
  */
 export const FIELD_SIZES = ['short', 'free', 'path'] as const;
@@ -97,7 +97,7 @@ export const CHOICE_SOURCES = [
 ] as const;
 export type ChoiceSource = (typeof CHOICE_SOURCES)[number];
 
-/** A link row's target (#345): the home row it names, and the settings whose values it shows. */
+/** A link row's target: the home row it names, and the settings whose values it shows. */
 export type RowLink = {
   readonly page: PageId;
   /** The home row's id on that page. */
@@ -135,7 +135,7 @@ export type SettingRow = {
   /** No value is one (`box.profile`: boxes off): its combo offers `none` first. */
   readonly clearable: boolean;
   /**
-   * Each choice in words, as the dialog's control and source lines say it (#325): `afterDelay` is
+   * Each choice in words, as the dialog's control and source lines say it: `afterDelay` is
    * `after a pause`; a sentence takes them as they are, a control with its first letter capital.
    * `null`: the choices are their own words (model names, profiles).
    */
@@ -144,13 +144,13 @@ export type SettingRow = {
   readonly none: string | null;
   /** A number's unit after its field (`px`, `min`), else `null`. */
   readonly unit: string | null;
-  /** A text field's width (#345): `free` unless it holds a name or a folder. */
+  /** A text field's width: `free` unless it holds a name or a folder. */
   readonly size: FieldSize;
   /** Yours alone (for this repo, or on this Mac): not offered for the repo. */
   readonly personalOnly: boolean;
   /** A line no setting changes: its value, who fixed it and why. */
   readonly fixed: { by: FixedBy; value: string; why: string } | null;
-  /** A link row's home row elsewhere (#345), else `null`. */
+  /** A link row's home row elsewhere, else `null`. */
   readonly link: RowLink | null;
 };
 
@@ -175,7 +175,7 @@ export type TreeNode = {
 };
 
 /**
- * The settings with no row (#345): a Layer may write them, the dialog shows none. `chat.width`:
+ * The settings with no row: a Layer may write them, the dialog shows none. `chat.width`:
  * the drag of the Chat column's edge is the width, kept per Mac, so a row would be overruled.
  */
 // credentials and testWrites: the install's Credentials stage and Data's TEST yes set them, yours for the repo
@@ -237,7 +237,7 @@ const table = (id: string, label: string, help: string, control: Control = 'tabl
   help,
 });
 
-/** A line on one page naming a home row on another (#345): `Editor font · Editor › Font`. */
+/** A line on one page naming a home row on another: `Editor font · Editor › Font`. */
 const link = (id: string, label: string, to: RowLink, help?: string): RowSpec => ({
   id,
   label,
@@ -246,7 +246,7 @@ const link = (id: string, label: string, to: RowLink, help?: string): RowSpec =>
   ...(help === undefined ? {} : { help }),
 });
 
-/** A line of what local mode means (#24, LM-Setting): fixed, its words the value. */
+/** A line of what local mode means (LM-Setting): fixed, its words the value. */
 const localLine = (id: string, label: string, value: string): RowSpec => ({
   id,
   label,
@@ -280,7 +280,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
         set('ui.feel', 'Feel', 'segmented', {
           choices: FEELS,
           words: FEEL_WORDS,
-          // one line (#345); the theme stays Theme's: VS Code's own is Dark Modern there
+          // one line; the theme stays Theme's: VS Code's own is Dark Modern there
           help: 'sets Vim mode, the tree, tabs and save · never the theme (VS Code’s: Dark Modern)',
         }),
       ],
@@ -329,7 +329,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
     },
     {
       caption: 'Chat',
-      // its width is the drag of its edge (#345): no row that a drag overrules
+      // its width is the drag of its edge: no row that a drag overrules
       rows: [set('chat.openByDefault', 'Chat column open by default', 'checkbox')],
     },
     {
@@ -343,7 +343,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
   ],
   // its rows are `abe settings import`'s (the dialog draws them), no setting of its own
   'import-config': [],
-  // out of the tree until it lists the actions and their keys (#345: no empty page)
+  // out of the tree until it lists the actions and their keys (no empty page)
   keymap: [],
   'editor-general': [
     {
@@ -411,7 +411,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
       ],
     },
   ],
-  // WebStorm's split (#345): the theme is Appearance's, the editor's colours are here
+  // WebStorm's split: the theme is Appearance's, the editor's colours are here
   'color-scheme': [
     {
       caption: null,
@@ -421,7 +421,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
         }),
       ],
     },
-    // last on the page: its 260 tokens land after the rest is read, so nothing above moves (#297)
+    // last on the page: its 260 tokens land after the rest is read, so nothing above moves
     {
       caption: 'Colours',
       rows: [
@@ -784,7 +784,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
       ],
     },
   ],
-  // Local mode (#24, LM-Setting): this checkout's checkbox (`abe local status`, on and off with
+  // Local mode (LM-Setting): this checkout's checkbox (`abe local status`, on and off with
   // `abe local on|off`), what it means as fixed lines, then every checkout your Layer lists
   'local-mode': [
     {
@@ -868,7 +868,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
       ],
     },
   ],
-  // out of the tree until it lists each Layer's file (#345: no empty page); a Layer file's
+  // out of the tree until it lists each Layer's file (no empty page); a Layer file's
   // problems are on Problems, its file one ⏎ away
   layers: [],
   'logins-tools': [
@@ -899,7 +899,7 @@ const GROUPS: Record<PageId, readonly GroupSpec[]> = {
       rows: [table('tools', 'Tools', "as abe serve runs them, on serve's PATH")],
     },
   ],
-  // out of the tree until it lists the skills loaded per Layer (#345: no empty page)
+  // out of the tree until it lists the skills loaded per Layer (no empty page)
   skills: [],
   'version-control': [],
   tools: [
@@ -991,7 +991,7 @@ const ALL_PAGES: readonly TreeNode[] = [
 /** The pages whose lines are their own, not rows of the catalogue: shown with no rows. */
 const OWN_LINES: ReadonlySet<PageId> = new Set(['problems', 'import-config']);
 
-/** A page with nothing in it leaves the tree until it has (#345: Version control, Skills). */
+/** A page with nothing in it leaves the tree until it has (Version control, Skills). */
 const withRows = (nodes: readonly TreeNode[]): TreeNode[] =>
   nodes.flatMap((n) => {
     const children = withRows(n.children);

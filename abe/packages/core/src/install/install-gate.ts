@@ -1,5 +1,5 @@
 /**
- * Factory install's gate (#22, story 42): the app answers on localhost from the checkout, and
+ * Factory install's gate (story 42): the app answers on localhost from the checkout, and
  * every backend it is pointed at is local, a shared test environment or a provider's sandbox,
  * never prod. Pure rules: each env key's value is classified here; serve reads the files and
  * asks the URL. A value never leaves serve: what the gate keeps of one is its host.

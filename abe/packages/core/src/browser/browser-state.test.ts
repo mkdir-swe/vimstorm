@@ -1,5 +1,5 @@
 /**
- * A browser profile's sign-ins as they travel (#103 S3): the secret's name, which origins' local
+ * A browser profile's sign-ins as they travel: the secret's name, which origins' local
  * storage is read, the size limit, the cookie as DevTools sets it, which profile a start uses
  * (the verify-phase rule) and the verify report's header line.
  */

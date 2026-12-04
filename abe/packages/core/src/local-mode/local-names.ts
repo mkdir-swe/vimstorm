@@ -1,5 +1,5 @@
 /**
- * Local mode's names and pure rules a screen reads as values too (#24): local numbers (`#L3`),
+ * Local mode's names and pure rules a screen reads as values too: local numbers (`#L3`),
  * which checkout a folder is in, and each card's local state from its held writes. Types only
  * from `local-mode.ts`, so `ui` may import this module (`@abe/core/local-names`).
  */

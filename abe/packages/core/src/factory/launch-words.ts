@@ -1,5 +1,5 @@
 /**
- * The Launch note's words and shapes (#347) the screens read too: its limits, the standing notes'
+ * The Launch note's words and shapes the screens read too: its limits, the standing notes'
  * Layers in words, the prompt's note heading and standing lines. Pure (zod and type imports
  * only), so the ui may import it (`@abe/core/launch-words`); `launch-note.ts` builds on it.
  */

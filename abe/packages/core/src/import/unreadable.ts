@@ -1,5 +1,5 @@
 /**
- * A source whose config is not there or does not read (#170): its import writes nothing, not even
+ * A source whose config is not there or does not read: its import writes nothing, not even
  * the Feel, since the person would get the Feel's bundle in place of what their files say.
  */
 import { type ImportFile, type ImportSource } from './contract';

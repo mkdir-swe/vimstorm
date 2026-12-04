@@ -1,5 +1,5 @@
 /**
- * What a workflow's steps are made of (#15): the Layers a file can live in, the built-in steps
+ * What a workflow's steps are made of: the Layers a file can live in, the built-in steps
  * that keep their jumps in code, how fresh a step's subagent starts, what a gate sees, and the
  * facts steps report for `check:`, `done_when:`, gates and `ends:`.
  */

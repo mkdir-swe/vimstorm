@@ -545,7 +545,7 @@ export const ISLANDS_LIGHT = {
 } as const;
 
 /**
- * Dark Modern (#121, Feel `vscode`): VS Code's default dark theme over Islands Dark, from VS Code's
+ * Dark Modern (Feel `vscode`): VS Code's default dark theme over Islands Dark, from VS Code's
  * `theme-defaults/themes/dark_modern.json` (chrome) and `dark_plus.json` (syntax, terminal); a
  * `#RRGGBBAA` of VS Code's is blended over its editor ground #1F1F1F. Tokens VS Code has no
  * colour for keep Islands Dark's.

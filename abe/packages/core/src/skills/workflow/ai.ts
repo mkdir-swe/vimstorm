@@ -1,5 +1,5 @@
 /**
- * Changing a Layer's files (#15, spec #19 stories 26, 27, 36; canvas SW-EditAI, SW-New,
+ * Changing a Layer's files (canvas SW-EditAI, SW-New,
  * SW-TeamCopy, SW-Propose, SW-Retro): Change with AI (one file, nothing written until the
  * Editor's buffer is saved), Edit my copy (a farther Layer's file copied into yours), Propose (your copy as a pull
  * request on that Layer's repo) and Retro on a file (its runs, findings, a fix in the file).
@@ -40,7 +40,7 @@ export const WorkflowProposeData = z.object({
   pr: z.object({ number: z.number().int(), url: z.string() }),
   /** It was open already: updated, no second one opened. */
   existing: z.boolean(),
-  /** Local mode (#24): held on this Mac, never sent (`abe local status` lists it). */
+  /** Local mode: held on this Mac, never sent (`abe local status` lists it). */
   held: z.boolean().default(false),
 });
 export type WorkflowProposeData = z.infer<typeof WorkflowProposeData>;

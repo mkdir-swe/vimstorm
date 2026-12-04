@@ -1,5 +1,5 @@
 /**
- * Improve retro (spec #36 stories 53–60, ADR 0019; ticket #86): Improve looking back. A retro
+ * Improve retro (ADR 0019): Improve looking back. A retro
  * reads the log store's sessions of its scope (me: your own in this repo) since the last retro of
  * that scope, and one one-shot with core's retro skill names
  * findings: most severe first, each traced to moments in the logs (`<session>/<file>#<line>`) and
@@ -822,7 +822,7 @@ export const RetroMakeData = z.object({
   finding: z.number().int().positive(),
   title: z.string(),
   layer: z.enum(FIX_LAYERS),
-  /** `asked`: from its Improve retro chat, a make card asks you first (#136); nothing made yet. */
+  /** `asked`: from its Improve retro chat, a make card asks you first; nothing made yet. */
   result: z.enum(['opened', 'proposed', 'written', 'filed', 'already-made', 'asked']),
   /** What was made; null while it is asked. */
   made: Made.nullable(),

@@ -136,7 +136,7 @@ describe('the start script', () => {
     expect(defaultRefs(head)).toEqual(want);
   });
 
-  test("a start script gets only APP_ENV of serve's environment, and its own: never serve's DATABASE_URL (#349)", () => {
+  test("a start script gets only APP_ENV of serve's environment, and its own: never serve's DATABASE_URL", () => {
     expect(
       appEnv(
         {

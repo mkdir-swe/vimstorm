@@ -1,5 +1,5 @@
 /**
- * Logins & tools (#108 S6, board S-Logins): this Mac's logins and the tools `abe serve` runs, one
+ * Logins & tools (board S-Logins): this Mac's logins and the tools `abe serve` runs, one
  * row each ending in `✓ OK` or `fix… ⏎`, nothing in between. The rows come from `abe login status`
  * and `abe tools check` (run when the page shows, never in the background); a fix is the real
  * command, typed into the fix strip under the page and run only on your ⏎. Then this checkout's
@@ -42,7 +42,7 @@ export type CheckItem = {
   state: string;
   /** The fix's command, `null` when OK or none (a box's own tools). */
   fix: string | null;
-  /** Its read is under way (#345): `checking…`, no state yet. */
+  /** Its read is under way: `checking…`, no state yet. */
   checking: boolean;
   /**
    * A source's Sign in (ADR 0028), its way on ⏎ in place of a fix: `offered` (it would help),
@@ -58,7 +58,7 @@ const loginWords = {
   unchecked: "⚠ can't check",
 } as const;
 
-/** What a row says while its read is under way (#345). */
+/** What a row says while its read is under way. */
 export const CHECKING = 'checking…';
 
 /**
@@ -87,7 +87,7 @@ const unanswered = (
 /**
  * The rows from the two reads (either may be missing: not read yet, or refused). A read under
  * way (`checking`) draws its rows at once as `checking…`, the same rows its answer fills in, so
- * nothing moves as it lands (#345); a refused one (`refused`, why) keeps them, saying so.
+ * nothing moves as it lands; a refused one (`refused`, why) keeps them, saying so.
  */
 export const checkItems = (o: {
   logins?: LoginStatusData | undefined;
@@ -138,17 +138,17 @@ export const checkItems = (o: {
             id: `login:${tool}`,
             group: 'Logins',
             label: profile === null ? l.label : `${l.label} · ${profile}`,
-            // who it is signed in as (#345), while it works
+            // who it is signed in as, while it works
             value: state === 'ok' ? (o.logins?.who?.[tool] ?? null) : null,
             check: l.check,
             ok: state === 'ok',
             optional: false,
-            // #160: not checked is no sign-in to fix; the tool's own row has its fix.
+            // Not checked is no sign-in to fix; the tool's own row has its fix.
             state:
               state === 'unchecked' && why !== undefined
                 ? `${loginWords[state]}: ${plainText(why)}`
                 : words,
-            // #237: no command here gets past Entra's refusal; its words say what does.
+            // No command here gets past Entra's refusal; its words say what does.
             fix:
               state === 'ok' || state === 'unchecked' || blocked !== undefined
                 ? null
@@ -188,7 +188,7 @@ export const checkItems = (o: {
     id: `tool:${t.tool}`,
     group: 'Tools',
     label: t.label,
-    // node's version manager (#145): `22.11.0 · Volta`; where it is, after the check.
+    // node's version manager: `22.11.0 · Volta`; where it is, after the check.
     value: t.manager === null ? t.version : `${t.version ?? '?'} · ${t.manager}`,
     check: t.manager === null || t.where === null ? t.check : `${t.check} · ${t.where}`,
     ok: t.state === 'ok',

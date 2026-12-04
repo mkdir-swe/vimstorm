@@ -1,4 +1,4 @@
-/** The Keymap catalogue (#129): keys read from each source, keys.json, the bindings the shell gets. */
+/** The Keymap catalogue: keys read from each source, keys.json, the bindings the shell gets. */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -42,7 +42,7 @@ describe('keys from each source', () => {
     ['meta OPEN_BRACKET', undefined, '⌘['],
     ['meta BACK_SPACE', undefined, '⌘⌫'],
     ['meta k', 'meta p', 'no match here: a two-key chord (VimStorm binds one key)'],
-    // #325: a key with no VK_ name is its extended key code, 0x01000000 + the character's
+    // A key with no VK_ name is its extended key code, 0x01000000 + the character's
     ['ctrl #10000d6', undefined, '⌃Ö'],
     ['shift ctrl #10000e5', undefined, '⌃⇧Å'],
   ])('JetBrains %s %s is %s', (first, second, want) => {
@@ -77,7 +77,7 @@ describe('keys as nvim reads them', () => {
     ['⌃`', ['<C-`>', '<C-S-´>']],
     ['⌘;', ['<D-;>', '<D-S-,>']],
     ['⌘/', ['<D-/>', '<D-S-7>']],
-    // #325: the Swedish letters as the app sends them
+    // The Swedish letters as the app sends them
     ['⌃Ö', ['<C-ö>']],
     ['⌃⇧Ö', ['<C-S-ö>']],
   ])('%s', (key, want) => {

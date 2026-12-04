@@ -113,10 +113,10 @@ export type CheckState = z.infer<typeof CheckState>;
 export const Check = z.object({ name: z.string(), state: CheckState, url: z.string().nullable() });
 export type Check = z.infer<typeof Check>;
 
-/** How many pull requests and pipeline runs a fresh look reads (#236): the last changed ones. */
+/** How many pull requests and pipeline runs a fresh look reads: the last changed ones. */
 export const FRESH_PAGE = 30;
 
-/** A pull request as a fresh look sees it (#236): which one, where it stands, when it changed. */
+/** A pull request as a fresh look sees it: which one, where it stands, when it changed. */
 export const PrTouch = z.object({
   number: z.number().int().positive(),
   title: z.string(),
@@ -127,7 +127,7 @@ export const PrTouch = z.object({
 });
 export type PrTouch = z.infer<typeof PrTouch>;
 
-/** `github.changed` (#236): a repo's pull requests changed since the last look. */
+/** `github.changed`: a repo's pull requests changed since the last look. */
 export const GithubChangedEvent = z.object({
   repo: z.string(),
   prs: z.array(PrTouch),

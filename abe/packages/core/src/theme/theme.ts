@@ -1,5 +1,5 @@
 /**
- * Themes (#108 S4): the window's colours as the design system's tokens (`theme-tokens.ts`), a
+ * Themes: the window's colours as the design system's tokens (`theme-tokens.ts`), a
  * built-in theme's values (`theme-built-in.ts`) or a theme file's changes over one, and the look
  * the shell draws (theme tokens, density, fonts). A theme file is `{name, base, tokens}` with only
  * the tokens it changes; yours sit in `<config>/themes/<slug>.json`. A built-in theme is never
@@ -30,7 +30,7 @@ export const TOKEN_GROUP_LABELS: Readonly<Record<TokenGroup, string>> = {
 };
 
 /**
- * The groups an editor scheme gives (#345, WebStorm's Color Scheme: the editor, VCS, diff and
+ * The groups an editor scheme gives (WebStorm's Color Scheme: the editor, VCS, diff and
  * console colours); the theme gives the rest (the chrome, Abe's status colours).
  */
 export const SCHEME_GROUPS: readonly TokenGroup[] = ['editor', 'git', 'diff', 'terminal'];
@@ -87,7 +87,7 @@ export const BuiltInTheme = z.enum(BUILT_IN_THEMES);
 type BuiltInValues = Readonly<Record<TokenName, string>>;
 
 /**
- * Which editor's capture mapping the syntax colours follow (#129): WebStorm's Darcula (function
+ * Which editor's capture mapping the syntax colours follow: WebStorm's Darcula (function
  * calls plain, primitive types as keywords) or VS Code's (every function name in the function
  * colour, every type name, primitives too, in the type colour). A theme over a built-in keeps its.
  */
@@ -335,7 +335,7 @@ export const Look = z.strictObject({
     syntax: z.enum(SYNTAX_MAPPINGS),
   }),
   /**
-   * The editor scheme (#345): nvim's `background` and syntax mapping are its. `follows`: the
+   * The editor scheme: nvim's `background` and syntax mapping are its. `follows`: the
    * theme's own (`editor.scheme: theme`), else a named one whose editor, git, diff and terminal
    * tokens are in `tokens` over the theme's.
    */
@@ -358,7 +358,7 @@ export type Look = z.infer<typeof Look>;
 export type LookThemeName = Look['theme'];
 
 /**
- * A change shown before it is written (#108 Behaviour 4: Appearance changes are live while
+ * A change shown before it is written (Appearance changes are live while
  * staged): any of the theme, density and fonts, and colours over the theme.
  */
 export const LookStage = z.strictObject({
@@ -414,11 +414,11 @@ const SCHEME_TOKENS: ReadonlySet<string> = new Set(
   TOKENS.filter((t) => SCHEME_GROUPS.includes(t.group)).map((t) => t.name),
 );
 
-/** A token an editor scheme gives (#345): the editor, git, diff and terminal groups'. */
+/** A token an editor scheme gives: the editor, git, diff and terminal groups'. */
 export const isSchemeToken = (name: string): boolean => SCHEME_TOKENS.has(name);
 
 /**
- * The theme an editor scheme names (#345): the theme itself for `theme` or a scheme no one has
+ * The theme an editor scheme names: the theme itself for `theme` or a scheme no one has
  * (a missing one falls back to the theme's own colours, never to another theme).
  */
 export const schemeTheme = (
@@ -433,7 +433,7 @@ export const schemeTheme = (
 
 /**
  * The look in force: `ui.theme` from the catalogue (a theme no one has falls back to Islands
- * Dark), its editor colours from `editor.scheme` (#345: the theme's own, or a named theme's editor,
+ * Dark), its editor colours from `editor.scheme` (the theme's own, or a named theme's editor,
  * git, diff and terminal tokens over it), the density and fonts, a stage over them all. A stage's
  * colours are the Colours editor's: over the scheme's theme when one is named, else the theme's.
  */
@@ -531,7 +531,7 @@ export const ThemeSaveData = z.strictObject({
   name: z.string(),
   file: z.string(),
   tokens: z.record(z.string(), z.string()),
-  /** Another theme of yours the file held, replaced (`--replace`, #177); `null`: none. */
+  /** Another theme of yours the file held, replaced (`--replace`); `null`: none. */
   replaced: z.strictObject({ name: z.string(), changed: z.number().int() }).nullable(),
 });
 export type ThemeSaveData = z.infer<typeof ThemeSaveData>;
@@ -559,14 +559,14 @@ export const themeRow = (theme: Theme, current: string): ThemeRow => ({
 
 const slugsOf = (catalogue: readonly Theme[]) => catalogue.map((t) => t.slug).join(', ');
 
-/** The theme `typed` names: by its slug, else by its name as `theme list` shows it (#177). */
+/** The theme `typed` names: by its slug, else by its name as `theme list` shows it. */
 export const findTheme = (catalogue: readonly Theme[], typed: string): Theme | undefined =>
   catalogue.find((t) => t.slug === typed) ??
   catalogue.find((t) => t.name.toLowerCase() === typed.trim().toLowerCase());
 
 /**
  * Why a slug is no theme (`theme show`, `settings set ui.theme`, a stage): the themes there are;
- * a theme's name typed for its slug is told its slug (#177).
+ * a theme's name typed for its slug is told its slug.
  */
 export const noThemeText = (slug: string, catalogue: readonly Theme[]): string => {
   const named = findTheme(catalogue, slug);
@@ -580,7 +580,7 @@ export const noThemeText = (slug: string, catalogue: readonly Theme[]): string =
 export const changedTokens = (n: number): string => `${n} changed token${n === 1 ? '' : 's'}`;
 
 /**
- * `--tokens` of `theme save` read (#177): a JSON object of token names and colours, each wrong
+ * `--tokens` of `theme save` read: a JSON object of token names and colours, each wrong
  * entry said in words (`frame-bg: red is not a colour like #b589ec`), unknown names first.
  */
 export const readTokenEdits = (
@@ -626,7 +626,7 @@ export const readTokenEdits = (
 };
 
 /**
- * `ui.theme` in force naming no theme of the catalogue (#172): a problem of the Layer that wrote
+ * `ui.theme` in force naming no theme of the catalogue: a problem of the Layer that wrote
  * it, saying what is drawn in its place; `undefined` when the theme is there.
  */
 export const unknownThemeProblem = (
@@ -651,7 +651,7 @@ export const unknownThemeProblem = (
 };
 
 /**
- * `editor.scheme` in force naming no theme of the catalogue (#345): a problem of the Layer that
+ * `editor.scheme` in force naming no theme of the catalogue: a problem of the Layer that
  * wrote it; the editor takes the theme's own colours in its place.
  */
 export const unknownSchemeProblem = (
@@ -710,7 +710,7 @@ export const themeGroups = (theme: Theme): ThemeShowData['groups'] => {
 export const themeListText = (d: ThemeListData): string => {
   const width = Math.max(0, ...d.themes.map((t) => t.name.length)) + 2;
   const slugs = Math.max(0, ...d.themes.map((t) => t.slug.length)) + 2;
-  // the slug beside the name: what show, save and ui.theme take (#177)
+  // the slug beside the name: what show, save and ui.theme take
   const lines = d.themes.map(
     (t) =>
       `${t.name.padEnd(width)}${t.slug.padEnd(slugs)}${[

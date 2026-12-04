@@ -1,5 +1,5 @@
 /**
- * A run (spec #35, ADR 0008): one run per session carries its card through its workflow's steps
+ * A run (ADR 0008): one run per session carries its card through its workflow's steps
  * (Feature: create-specification → to-tickets → build → checks → review → verify → playbook
  * (gated) → pr → done). The session's own model moves it, with `abe factory stage-done | review | verify | judge |
  * needs-you` from inside the session; nothing outside the session moves it for it. Every move is
@@ -9,13 +9,13 @@
  *   the facts it reported, or a `judge:`) send it back; a gate (`when:`) skips a step it does not
  *   hold for; an `ends:` ends the run after its step with that step's report.
  * - The pr stage is not done by the agent: `abe factory pr` opens the pull request, and its merge
- *   and the merge commit's deploy to test (`DEPLOYED`) move it to done (`factory-pr.ts`, #48).
- * - `CHECKS`: where checks' result goes (#46 runs them on entering `checks`). Checks that ran
- *   nothing (no check with a command in force, #159) go on to review like green ones, but the run
+ *   and the merge commit's deploy to test (`DEPLOYED`) move it to done (`factory-pr.ts`).
+ * - `CHECKS`: where checks' result goes (`serve` runs them on entering `checks`). Checks that ran
+ *   nothing (no check with a command in force) go on to review like green ones, but the run
  *   keeps `noChecks`: its pull request says so on its Verified line and is never merged by serve.
- * - `reviewed`: a review round's findings (#47): none on, some back to build, the third round in a
+ * - `reviewed`: a review round's findings: none on, some back to build, the third round in a
  *   row with findings stops at Needs you.
- * - `VERIFIED`: a verification result by phase (#47): a bug's Before on the merge base (its
+ * - `VERIFIED`: a verification result by phase: a bug's Before on the merge base (its
  *   reproduce step, or verify's own when it picks Before+after), then After.
  * - Needs you holds: while it is set the agent's `stage-done`, `review`, `verify` and `pr` are
  *   refused `needs-you`; only the person (`answered`) clears it.
@@ -65,7 +65,7 @@ export const STAGES = [
   'review',
   'verify',
   'pr',
-  // #15: a plain step, any skill the run's workflow names that is no built-in (done → next).
+  // A plain step, any skill the run's workflow names that is no built-in (done → next).
   'step',
   'done',
 ] as const;
@@ -84,7 +84,7 @@ export const StageField = z.preprocess(legacyStage, z.enum(STAGES));
 export const LAUNCH_TARGETS = ['local-sandbox', 'local', 'cloud'] as const;
 export type LaunchTarget = (typeof LAUNCH_TARGETS)[number];
 
-/** Queued is a cloud launch waiting for a box (#57); a local run is never queued. */
+/** Queued is a cloud launch waiting for a box; a local run is never queued. */
 export const RUN_STATES = ['running', 'needs-you', 'queued', 'done'] as const;
 export type RunState = (typeof RUN_STATES)[number];
 
@@ -102,7 +102,7 @@ export const NOT_REPRODUCED = 'the bug did not reproduce on the merge base';
 export const BEFORE_FAILED = 'verification could not run on the merge base';
 
 /**
- * How a person ends a run that cannot go on by itself (#184): done (a deploy that failed or never
+ * How a person ends a run that cannot go on by itself: done (a deploy that failed or never
  * comes, accepted), a bug that does not reproduce, or work given up. Always with a reason.
  */
 export const ENDINGS = ['done', 'not-reproduced', 'abandoned'] as const;
@@ -133,7 +133,7 @@ export const Visit = z.object({
   endedAt: z.iso.datetime(),
   /** The `--report` its `stage-done` named, as kept in the session's folder. */
   report: z.string().nullable(),
-  /** A plain step's name in the run's workflow (#15); absent for a built-in step. */
+  /** A plain step's name in the run's workflow; absent for a built-in step. */
   step: z.string().optional(),
   /** Its Step summary, once the pass after it ended wrote one. */
   summary: StepSummary.optional(),
@@ -178,7 +178,7 @@ export type Verification = z.infer<typeof Verification>;
  * why it was not (a failed move never holds the run up).
  */
 export const CardMove = z.object({
-  // `new`: an abandoned run's card goes back for someone to pick up (#184).
+  // `new`: an abandoned run's card goes back for someone to pick up.
   column: z.enum(['active', 'done', 'new']),
   state: z.string(),
   at: z.iso.datetime(),
@@ -191,7 +191,7 @@ const STORE_URL = /^prototype:\/\/[^/\s]+\/[1-9][0-9]*\/v[1-9][0-9]*$/;
 
 /**
  * Which prototype a run builds from, told apart by `kind`: a Make card version in the org store
- * (#82), or a developer's code prototype by its branch and short commit (#83).
+ *, or a developer's code prototype by its branch and short commit.
  */
 export const PrototypeRef = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('store'), url: z.string().regex(STORE_URL) }),
@@ -208,11 +208,11 @@ const storeLinkOf = (value: unknown): unknown =>
   typeof value === 'string' && STORE_URL.test(value) ? { kind: 'store', url: value } : value;
 
 /**
- * The prototype a run's card has in the org store (#82, #351; ADR 0023), from Make card or To the
+ * The prototype a run's card has in the org store (ADR 0023), from Make card or To the
  * Factory, copied into `dir` for every stage to read. A question, not a spec: Spec still runs.
  */
 export const RunReference = z.object({
-  /** A spec issue Make card opened before #351 (`o/shop#88`); none since. */
+  /** A spec issue Make card opened before ADR 0023 (`o/shop#88`); none since. */
   spec: z.string().nullable().default(null),
   prototype: z.preprocess(storeLinkOf, PrototypeRef),
   dir: z.string(),
@@ -221,7 +221,7 @@ export type RunReference = z.infer<typeof RunReference>;
 
 /**
  * What the person set up in the Launch box before a run starts: their Launch note and the
- * standing notes in force (#347), the workflow.
+ * standing notes in force, the workflow.
  */
 export type LaunchSetup = {
   note?: LaunchNote | null;
@@ -238,7 +238,7 @@ export const JUDGE_KINDS = ['loop', 'done', 'gate', 'ends'] as const;
 export type JudgeKind = (typeof JUDGE_KINDS)[number];
 
 /**
- * A `judge:` waiting on the step's own agent (#15): a loop's (its id) or the step's `done_when:`
+ * A `judge:` waiting on the step's own agent: a loop's (its id) or the step's `done_when:`
  * (loop null), its question and what it sees.
  */
 export const Judging = z.object({
@@ -293,7 +293,7 @@ export const RunReported = z.object({
 });
 export type RunReported = z.infer<typeof RunReported>;
 
-/** A run's end as its Layers said at its start (`Run.pinned`, #9). */
+/** A run's end as its Layers said at its start (`Run.pinned`). */
 export const RunPinned = z.object({ autoMerge: z.boolean(), done: z.string().min(1) });
 export type RunPinned = z.infer<typeof RunPinned>;
 
@@ -317,7 +317,7 @@ export const Run = z.object({
     .object({
       reason: z.string(),
       since: z.iso.datetime(),
-      /** The answers the agent offered with it (`--option`), in order; absent: none (#213 B3). */
+      /** The answers the agent offered with it (`--option`), in order; absent: none. */
       options: z.array(z.string()).optional(),
     })
     .nullable(),
@@ -336,51 +336,51 @@ export const Run = z.object({
   board: CardMove.nullable().default(null),
   /** The settings an Override set in its checkout when it launched (the hard-session rule). */
   overrides: z.array(z.string()).default([]),
-  /** Of those, yours (#168): shown on Chat's header and the story's Session row. */
+  /** Of those, yours: shown on Chat's header and the story's Session row. */
   personal: z.array(PersonalOverride).default([]),
-  /** Its card's prototype (#82, #351): every stage reads it. */
+  /** Its card's prototype: every stage reads it. */
   reference: RunReference.nullable().default(null),
   /**
-   * A developer's prototype (#83): real code in a throwaway worktree. It starts in Build and stays
+   * A developer's prototype: real code in a throwaway worktree. It starts in Build and stays
    * there (`PROTOTYPE_TAKES`): no checks, review or pull request.
    */
   prototype: z.boolean().default(false),
   /**
-   * No check with a command is in force in its checkout (#159): set at launch from the settings,
+   * No check with a command is in force in its checkout: set at launch from the settings,
    * then by each run of its checks (`none` sets it, a check with a command that ran clears it).
    */
   noChecks: z.boolean().default(false),
   /**
-   * The spec issue and its slices the run's session opened (#200), as `<owner/repo>#<n>`: its pull
+   * The spec issue and its slices the run's session opened, as `<owner/repo>#<n>`: its pull
    * request closes them (`withClosesLine`), and triage never offers them as work.
    */
   specIssues: z.array(z.string()).default([]),
-  /** How a person ended it (#184), when one did. */
+  /** How a person ended it, when one did. */
   ended: RunEnd.nullable().default(null),
-  /** Your Launch note (#347): Retry run carries it. */
+  /** Your Launch note: Retry run carries it. */
   note: LaunchNote.nullable().default(null),
-  /** The standing notes in force at launch, each with its Layer (#347). */
+  /** The standing notes in force at launch, each with its Layer. */
   standing: z.array(StandingNote).default([]),
   /**
-   * Its workflow's steps and loops (#15), copied at launch: the built-in Feature for a run
+   * Its workflow's steps and loops, copied at launch: the built-in Feature for a run
    * written before workflows.
    */
   workflow: RunWorkflow.default(FEATURE_WORKFLOW),
   /**
-   * What ends it, read once from its checkout's Layers as it starts (#9): auto merge and
+   * What ends it, read once from its checkout's Layers as it starts: auto merge and
    * `factory.done`. A later launch on its box (another card, another Layer handed) never changes
    * them. Null: a run from before, read live.
    */
   pinned: RunPinned.nullable().default(null),
   /** The step it is in, by its name in the workflow; null: the step of its stage (or done). */
   step: z.string().nullable().default(null),
-  /** The facts its steps reported last (#15): what a loop's `check:` reads. */
+  /** The facts its steps reported last: what a loop's `check:` reads. */
   facts: z.record(z.string(), z.union([z.number(), z.boolean(), z.string()])).default({}),
   /** Each loop's times in a row back (by its id); past its `max:` the run stops at Needs you. */
   looped: z.record(z.string(), z.number().int().nonnegative()).default({}),
   /** A `judge:` its step's agent is to answer (`abe factory judge`), while one waits. */
   judging: Judging.nullable().default(null),
-  /** Every judge answered (#15): decision steps on the Run page. */
+  /** Every judge answered: decision steps on the Run page. */
   judgements: z.array(Judgement).default([]),
   /** What the last loop back handed to the step it went back to. */
   carried: Carried.nullable().default(null),
@@ -408,19 +408,19 @@ export const newRun = ({
   worktree: string;
   at: string;
   overrides?: readonly string[];
-  /** Your Overrides in force in its checkout at launch (#168). */
+  /** Your Overrides in force in its checkout at launch. */
   personal?: readonly PersonalOverride[];
   reference?: RunReference | null;
-  /** A developer's prototype (#83): in Build from the start. */
+  /** A developer's prototype: in Build from the start. */
   prototype?: boolean;
-  /** No check with a command in force in its checkout (#159). */
+  /** No check with a command in force in its checkout. */
   noChecks?: boolean;
-  /** Your Launch note and the standing notes at launch (#347). */
+  /** Your Launch note and the standing notes at launch. */
   note?: LaunchNote | null;
   standing?: readonly StandingNote[];
-  /** Its workflow (#15): the card's, as the Layers' load check left it; default Feature. */
+  /** Its workflow: the card's, as the Layers' load check left it; default Feature. */
   workflow?: RunWorkflow;
-  /** Its end as its Layers say at the start (#9); default none: read live. */
+  /** Its end as its Layers say at the start; default none: read live. */
   pinned?: RunPinned | null;
 }): Run => {
   const workflow = o.workflow ?? FEATURE_WORKFLOW;
@@ -470,7 +470,7 @@ export const newRun = ({
 
 /** What moves a run: the agent's commands, checks' result (serve's), the person answering in Chat. */
 export type Move =
-  // `stage`: the step's name in the run's workflow, or its built-in kind; `facts` it reports (#15).
+  // `stage`: the step's name in the run's workflow, or its built-in kind; `facts` it reports.
   | {
       type: 'stage-done';
       stage: string;
@@ -481,10 +481,10 @@ export type Move =
       /** What it made, as its `--made` file said (build's lanes, the tickets); unset: none given. */
       made?: StepMade;
     }
-  // The step's own agent answers its `judge:` (#15, `abe factory judge`): a loop's, its done_when's,
+  // The step's own agent answers its `judge:` (`abe factory judge`): a loop's, its done_when's,
   // its gate's or its ends'.
   | { type: 'judge'; answer: boolean; reason: string }
-  // `none`: no check with a command ran (#159); on to review, the run marked `noChecks`.
+  // `none`: no check with a command ran; on to review, the run marked `noChecks`.
   | { type: 'checks'; green: boolean; none?: boolean }
   | {
       type: 'review';
@@ -508,23 +508,23 @@ export type Move =
       regression: readonly string[];
       features?: readonly FeatureResult[];
       html?: string;
-      /** Whether the session's browser ran during the run; unset when the session has none (#319). */
+      /** Whether the session's browser ran during the run; unset when the session has none. */
       browserRan?: boolean;
     }
   | { type: 'needs-you'; reason: string; browserRan?: boolean; options?: readonly string[] }
   | { type: 'answered' }
-  // The pr stage (#48): serve's, once the agent hands the body to `abe factory pr`.
+  // The pr stage: serve's, once the agent hands the body to `abe factory pr`.
   | { type: 'pr-opened'; pr: RunPr }
   | { type: 'pr-seen'; pr: PrSeen }
   | { type: 'deployed'; state: NonNullable<RunPr['deploy']>['state']; url: string | null }
   | { type: 'cleared'; cleared: Clearing }
   // serve's move of the card on the board, written or not: it holds nothing up.
   | { type: 'card-moved'; board: CardMove }
-  // A prototype run's end (#83): sent on or discarded, its session stopped.
+  // A prototype run's end: sent on or discarded, its session stopped.
   | { type: 'prototype-dropped'; cleared: Clearing }
-  // An issue the run's session opened (#200): kept when it is the spec's (`isSpecIssue`).
+  // An issue the run's session opened: kept when it is the spec's (`isSpecIssue`).
   | { type: 'issue-made'; issue: MadeIssue }
-  // A person ends it (#184, `abe factory end`), wherever it stands: done, never at Needs you.
+  // A person ends it (`abe factory end`), wherever it stands: done, never at Needs you.
   | { type: 'end'; as: Ending; reason: string };
 
 /** An issue a run's session opened with `abe issue create`. */
@@ -539,7 +539,7 @@ export type MadeIssue = {
 export const SPEC_LABEL = 'spec';
 
 /**
- * Whether an issue the run's session opened is its spec's (#200): labelled `spec` (the spec
+ * Whether an issue the run's session opened is its spec's: labelled `spec` (the spec
  * issue), or a sub-issue of one it holds (its slices). Any other (a bug it found, in the spec or
  * while building) is not, and stays open.
  */
@@ -566,7 +566,7 @@ const NOT_DONE_BY_AGENT: Readonly<
   },
   pr: {
     code: 'pr-by-serve',
-    // What Done is comes with the pull request (`factory.done`, #184); before it, the default.
+    // What Done is comes with the pull request (`factory.done`); before it, the default.
     message: (run) =>
       (run.pr?.done ?? DONE_ENVIRONMENT) === MERGED_IS_DONE
         ? "hand the body to abe factory pr: the run is done once its pull request is merged; a merge that never comes is the person's, or theirs to end the run (abe factory end)"
@@ -630,7 +630,7 @@ export const VERIFIED: Readonly<Record<`${Phase} ${VerifyResult}`, Verified>> = 
 
 /**
  * Whether a verification result ends verification for now, so the workspace's browser stops
- * (#66): every After, and a Before that leaves the run waiting on you; a Before that reproduced
+ *: every After, and a Before that leaves the run waiting on you; a Before that reproduced
  * goes on to After with the same browser.
  */
 export const endsVerification = (phase: Phase, result: VerifyResult): boolean => {
@@ -644,7 +644,7 @@ export const beforePassed = (run: Run): boolean =>
   run.verifications.findLast((v) => v.phase === 'before')?.result === 'pass';
 
 /**
- * The regression tests a pull request carries (#48): the last After pass's, else the last clean
+ * The regression tests a pull request carries: the last After pass's, else the last clean
  * review's (review judged the work risky, and no verify named them).
  */
 export const regressionOf = (run: Run): string[] => {
@@ -659,14 +659,14 @@ export const regressionOf = (run: Run): string[] => {
 export const CHECKS: Readonly<Record<'green' | 'red', Stage>> = { green: 'review', red: 'build' };
 
 /**
- * A run whose checkout has no check with a command (#159), as its status says it: to the person
+ * A run whose checkout has no check with a command, as its status says it: to the person
  * and to the agent, who reads it in `stage-done build`'s answer.
  */
 export const NO_CHECKS_RUN =
   "no checks configured: nothing runs after build (give tests, types and lint a command in the repo's abe.yaml); run them yourself, the pull request says nothing was run and a person merges it";
 
 /**
- * Where a run is in its workflow's steps (#15): a step's index, the steps' count for done. A run
+ * Where a run is in its workflow's steps: a step's index, the steps' count for done. A run
  * written before workflows names its stage only: the step of that kind.
  */
 type Pos = number;
@@ -816,7 +816,7 @@ export const loopNotRun = (loop: Pick<RunLoop, 'from' | 'to'>): string =>
   `${loop.from} went back to ${loop.to}, but ${loop.to} did not run: stopped rather than loop again`;
 
 /**
- * A loop fires (#15): back to its `to` and counted, or, past its `max:`, Needs you (the count
+ * A loop fires: back to its `to` and counted, or, past its `max:`, Needs you (the count
  * starts over once the person answered). From checks, which serve runs, it goes back to `to` and
  * waits there; any other step waits where it is. What it carries is handed to `to` alone, which
  * runs whatever its gate says (`entered`); a `to` the run is not in after all stops at Needs you
@@ -877,7 +877,7 @@ const endWithReport = (run: Run, at: string, report: string | null): Run => {
 };
 
 /**
- * A step finished with its facts (#15): its loops in the workflow's order, the first whose `when:`
+ * A step finished with its facts: its loops in the workflow's order, the first whose `when:`
  * holds fires; a `judge:` waits for the step's agent (`judging`), then goes on from that loop with
  * its answer. None holds: each one's count is 0 again; then its `ends:` (none, or not holding: on
  * to the next step, the findings carried to this one spent).
@@ -982,7 +982,7 @@ const review = (run: Run, move: Extract<Move, { type: 'review' }>, at: string): 
   const not = inStage(run, 'review') ?? waitsOnYou(run) ?? judgeFirst(run);
 
   if (not !== undefined) return not;
-  // #15: its findings are the facts its loops read (Feature's: findings → build, 3 rounds).
+  // Its findings are the facts its loops read (Feature's: findings → build, 3 rounds).
   const moved = afterStep(
     withFacts(run, posOf(run), {
       'review.findings': move.findings,
@@ -1013,7 +1013,7 @@ const review = (run: Run, move: Extract<Move, { type: 'review' }>, at: string): 
   };
 };
 
-/** What the agent is told when a bug does not reproduce outside its reproduce or verify step (#184). */
+/** What the agent is told when a bug does not reproduce outside its reproduce or verify step. */
 const NOT_REPRODUCED_EARLY =
   "not-reproduced outside reproduce and verify: say so with abe factory needs-you --reason 'not reproduced: <what you saw>'; the person ends the run (abe factory end <card> --as not-reproduced)";
 
@@ -1034,7 +1034,7 @@ const withVerification = (run: Run, move: Extract<Move, { type: 'verify' }>, at:
   ],
 });
 
-/** A not-reproduced's Needs you: inconclusive when the session's browser never ran (#319). */
+/** A not-reproduced's Needs you: inconclusive when the session's browser never ran. */
 const notReproducedReason = (move: Extract<Move, { type: 'verify' }>, reason: string) =>
   move.result === 'not-reproduced' && move.browserRan === false ? withoutBrowser(reason) : reason;
 
@@ -1091,7 +1091,7 @@ const verify = (run: Run, move: Extract<Move, { type: 'verify' }>, at: string): 
       run: { ...kept, needsYou: { reason: notReproducedReason(move, v.needsYou), since: at } },
     };
   if (v.to === 'after') return { ok: true, run: kept };
-  // #15: the After pass's result is the fact its loops read (Feature's: fail → build).
+  // The After pass's result is the fact its loops read (Feature's: fail → build).
   const failed = { 'criteria.failed': move.result === 'fail' ? 1 : 0 };
 
   return { ok: true, run: afterStep(withFacts(kept, posOf(kept), failed), at, move.report) };
@@ -1111,11 +1111,11 @@ export const prRefusal = (run: Run): Refusal | undefined => {
   return waitsOnYou(run);
 };
 
-/** Why a prototype run refuses a move (#83): it never ships. */
+/** Why a prototype run refuses a move: it never ships. */
 export const PROTOTYPE_NEVER_SHIPS = 'prototype-never-ships';
 
 /**
- * The moves a developer's prototype run takes (#83): the person's Needs you and its answer, the
+ * The moves a developer's prototype run takes: the person's Needs you and its answer, the
  * board's note and its end. Everything that would move it on (`stage-done build`, checks, review,
  * verify, a pull request) is refused `prototype-never-ships`: it sits in Build.
  */
@@ -1133,8 +1133,8 @@ const neverShips = (run: Run): Refusal =>
   );
 
 /**
- * The run with its pull request as now known; where the merge is Done (`factory.done: merged`,
- * #184) and it is merged, done: no deploy is waited for. Also when it was merged as it opened.
+ * The run with its pull request as now known; where the merge is Done (`factory.done: merged`)
+ * and it is merged, done: no deploy is waited for. Also when it was merged as it opened.
  */
 const withPr = (run: Run, pr: RunPr, at: string): Stepped =>
   doneAtMerge(pr)
@@ -1162,7 +1162,7 @@ export const unreportedFacts = (
   return `${here.name} reports ${reports.length === 0 ? 'no facts' : reports.join(', ')}; not kept: ${unknown.join(', ')}`;
 };
 
-/** The steps the agent finishes with `stage-done` (#15: a plain step too). */
+/** The steps the agent finishes with `stage-done` (a plain step too). */
 const BY_STAGE_DONE: ReadonlySet<Stage> = new Set(['spec', 'build', 'step']);
 
 const isStage = (s: string): s is Stage => STAGES.some((x) => x === s);
@@ -1236,7 +1236,7 @@ const stageDone = (run: Run, move: Extract<Move, { type: 'stage-done' }>, at: st
 };
 
 /**
- * The judge waiting on the run answered (#15), with its reason, kept as a decision: a loop's yes
+ * The judge waiting on the run answered, with its reason, kept as a decision: a loop's yes
  * fires it, no goes on to the next loop; a `done_when:`'s yes finishes the step, no keeps it
  * working; a gate's yes runs its step, no skips it; an `ends:`'s yes ends the run with the step's
  * report, no goes on.
@@ -1297,7 +1297,7 @@ export const step = (run: Run, move: Move, at: string): Stepped => {
     case 'checks': {
       if (run.stage !== 'checks')
         return refuse('not-this-stage', `the run is in ${whereText(run)}, not checks`);
-      // #15: the result is the fact checks' loops read (Feature's: red → build).
+      // The result is the fact checks' loops read (Feature's: red → build).
       const red = !move.green && move.none !== true;
       const moved = afterStep(
         withFacts(run, posOf(run), { 'checks.failed': red ? 1 : 0 }),
@@ -1498,7 +1498,7 @@ export const cardMoveOf = (
   was: Pick<Run, 'stage' | 'outcome'>,
   next: Pick<Run, 'stage' | 'outcome'> & { reported?: Run['reported'] },
 ): 'active' | 'done' | 'new' | null => {
-  // Off its spec onto the work (build, or a workflow's plain step, #15).
+  // Off its spec onto the work (build, or a workflow's plain step).
   if (!BEFORE_WORK.includes(next.stage) && next.stage !== 'done' && BEFORE_WORK.includes(was.stage))
     return 'active';
   if (next.outcome !== null && was.outcome === null) return outcomeColumn(next);
@@ -1543,15 +1543,15 @@ export const runState = (
   return reason === null ? { state: 'running', reason: null } : { state: 'needs-you', reason };
 };
 
-/** A Needs you the agent wrote saying the bug does not reproduce (#184), in its own words. */
+/** A Needs you the agent wrote saying the bug does not reproduce, in its own words. */
 const NOT_REPRODUCED_SAID =
   /\b(not|never|cannot|can['’]t|doesn['’]t|does not|didn['’]t|did not|won['’]t)\s+(be\s+)?reproduc/i;
 
-/** How a not-reproduced said with the session's browser never run starts (#319). */
+/** How a not-reproduced said with the session's browser never run starts. */
 export const INCONCLUSIVE = 'inconclusive, the browser never ran';
 
 /**
- * A not-reproduced said while the session's browser never ran in the run (#319): no verdict, the
+ * A not-reproduced said while the session's browser never ran in the run: no verdict, the
  * page was never looked at. The run waits on the person saying so, and how the agent gets one.
  */
 export const withoutBrowser = (reason: string): string =>
@@ -1569,7 +1569,7 @@ export const notReproduced = (r: Pick<FactoryRunData, 'state' | 'reason'>): bool
   (r.reason === NOT_REPRODUCED || NOT_REPRODUCED_SAID.test(r.reason));
 
 /**
- * The person's way out of a run that cannot go on by itself (#184), as `factory status` says it:
+ * The person's way out of a run that cannot go on by itself, as `factory status` says it:
  * a failed deploy re-run or the run ended; a merged one waiting on a deploy that may never come;
  * a closed pull request; a bug that does not reproduce; its session ended. Null for a run that
  * goes on, or that the person moves on by answering in Chat.
@@ -1633,9 +1633,9 @@ export const FactoryRunData = z.object({
   since: z.iso.datetime(),
   /** Why it needs you; null unless it does. */
   reason: z.string().nullable(),
-  /** When the agent, a review or a verification put it at Needs you (#187); null otherwise. */
+  /** When the agent, a review or a verification put it at Needs you; null otherwise. */
   needsYouSince: z.iso.datetime().nullable().default(null),
-  /** The answers the agent offered with its Needs you (`--option`, #213): empty, none or not waiting. */
+  /** The answers the agent offered with its Needs you (`--option`): empty, none or not waiting. */
   options: z.array(z.string()).default([]),
   outcome: OutcomeField.nullable(),
   /** Each finished stage, in order, with how long it took. */
@@ -1653,23 +1653,23 @@ export const FactoryRunData = z.object({
   board: CardMove.nullable(),
   /** Why it was a hard one (`hardReasons`): empty, it was not. */
   hard: z.array(z.string()).default([]),
-  /** Its card's prototype (#82, #351): every stage's reference; null without. */
+  /** Its card's prototype: every stage's reference; null without. */
   reference: RunReference.nullable().default(null),
-  /** A developer's prototype (#83): it sits in Build, its card's rail row saying `Prototype`. */
+  /** A developer's prototype: it sits in Build, its card's rail row saying `Prototype`. */
   prototype: z.boolean().default(false),
-  /** No check with a command in force in its checkout (#159): its checks run nothing. */
+  /** No check with a command in force in its checkout: its checks run nothing. */
   noChecks: z.boolean().default(false),
-  /** How a person ended it (#184); null unless one did. */
+  /** How a person ended it; null unless one did. */
   ended: RunEnd.nullable().default(null),
-  /** Your Overrides in force in its checkout when it launched (#168). */
+  /** Your Overrides in force in its checkout when it launched. */
   personal: z.array(PersonalOverride).default([]),
-  /** Your Launch note (#347); null without. Retry run launches with it again. */
+  /** Your Launch note; null without. Retry run launches with it again. */
   note: LaunchNote.nullable().default(null),
-  /** The standing notes in force at launch, each with its Layer (#347). */
+  /** The standing notes in force at launch, each with its Layer. */
   standing: z.array(StandingNote).default([]),
-  /** The step it is in by its workflow's name for it (#15); null: done, or a box's older serve. */
+  /** The step it is in by its workflow's name for it; null: done, or a box's older serve. */
   step: z.string().nullable().default(null),
-  /** Its workflow (#15): which, from which Layer, its steps in order; null from an older serve. */
+  /** Its workflow: which, from which Layer, its steps in order; null from an older serve. */
   workflow: z
     .object({
       id: z.string(),
@@ -1712,9 +1712,9 @@ export const FactoryRunData = z.object({
   context: StepContext.nullable().default(null),
   /** Ended by a step's `ends:`: the step and its report; null otherwise. */
   reported: RunReported.nullable().default(null),
-  /** The judge waiting on its step's agent (#15), when one does. */
+  /** The judge waiting on its step's agent, when one does. */
   judging: Judging.nullable().default(null),
-  /** Every judge answered: decision steps (#15, #21). */
+  /** Every judge answered: decision steps. */
   judgements: z.array(Judgement).default([]),
   /** The Playbook its playbook step wrote; null: none (or an older serve). */
   playbook: PlaybookKept.nullable().default(null),
@@ -1739,7 +1739,7 @@ export type FactoryRunData = z.infer<typeof FactoryRunData>;
 
 export const FactoryStatusData = z.object({
   runs: z.array(FactoryRunData),
-  /** The repo it was read in (#256): which of the runs are the shown repo's. */
+  /** The repo it was read in: which of the runs are the shown repo's. */
   here: RepoHere.optional(),
 });
 export type FactoryStatusData = z.infer<typeof FactoryStatusData>;
@@ -1752,7 +1752,7 @@ export const FactoryBaseWorktreeData = z.object({
   /** The card's branch and the default branch it was taken against. */
   branch: z.string(),
   against: z.string(),
-  /** Why `against` may be stale: origin not reached at this call (#198). */
+  /** Why `against` may be stale: origin not reached at this call. */
   note: z.string().optional(),
 });
 export type FactoryBaseWorktreeData = z.infer<typeof FactoryBaseWorktreeData>;
@@ -1772,7 +1772,7 @@ export const reportPath = (
 ): string =>
   `${worktree.replace(/\/+$/, '')}/.scratch/${card}/${kind}${name === '' ? '' : `/${name}`}`;
 
-/** Since when it has needed you: the agent's Needs you, else its pull request's wait (#187). */
+/** Since when it has needed you: the agent's Needs you, else its pull request's wait. */
 const needsYouSinceOf = (run: Run, state: RunState): string | null =>
   run.needsYou?.since ??
   (state === 'needs-you' && run.stage === 'pr' ? (run.pr?.waitSince ?? null) : null);
@@ -1848,7 +1848,7 @@ export const runData = (run: Run, session: SessionState | undefined): FactoryRun
 });
 
 /**
- * A run on a box that is not there yet (#67): its launch Queued on the Mac, or its box coming up.
+ * A run on a box that is not there yet: its launch Queued on the Mac, or its box coming up.
  * It stands at its workflow's first step, as the box's run will (a Quick fix's Build, not Spec).
  */
 export const pendingRunData = ({
@@ -1892,7 +1892,7 @@ export const durationText = (ms: number): string => {
 };
 
 /**
- * A verification in words (#320): Before passes when the bug shows on the merge base, so it says
+ * A verification in words: Before passes when the bug shows on the merge base, so it says
  * so; "before pass" read as "no bug".
  */
 const VERIFIED_WORDS: Readonly<Record<`${Phase} ${VerifyResult}`, string>> = {
@@ -1922,7 +1922,7 @@ const reviewLines = (r: FactoryRunData) => {
   ];
 };
 
-/** Since when it stands as it does: Needs you from when it started needing you (#187). */
+/** Since when it is as it is: Needs you from when it started needing you. */
 const sinceOf = (r: FactoryRunData) =>
   r.state === 'needs-you' && r.needsYouSince !== null ? r.needsYouSince : r.since;
 
@@ -2035,12 +2035,12 @@ export const FactoryStageEvent = z.object({
   cause: z.string(),
   outcome: OutcomeField.nullable(),
   /**
-   * Its pull request as the move left it (#228), so a screen holding the run says what a full read
+   * Its pull request as the move left it, so a screen holding the run says what a full read
    * would (Ready for review, not the bare `needs-you`); absent from a box's older serve.
    */
   pr: FactoryPrData.nullable().optional(),
   /**
-   * How a person ended it (#230), so a screen holding the run keeps an abandoned one on the stage
+   * How a person ended it, so a screen holding the run keeps an abandoned one on the stage
    * it was given up in, not Done; absent from a box's older serve.
    */
   ended: RunEnd.nullable().optional(),
@@ -2060,7 +2060,7 @@ export type FactoryStageEvent = z.infer<typeof FactoryStageEvent>;
  * The `factory.stage` event a step from `was` to `next` sends, or null when it moved nothing a
  * client shows: its stage, its state (`runState`, with each one's session state) or its pull
  * request's state, checks, merge (auto or a person) or deploy (clients read the run on those). It carries the pull request
- * as `factory status` would say it (#228).
+ * as `factory status` would say it.
  */
 export const stageEventOf = (
   was: Run,

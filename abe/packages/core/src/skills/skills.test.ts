@@ -45,7 +45,7 @@ const frontmatter = (text: string): unknown => {
 /** A one-shot's system prompt beside a skill (`triage`, `improve`, `retro`): core runs it itself. */
 const isOneShot = (path: string) => path.endsWith('/one-shot.md');
 
-/** The install's parts, in hint order (#71's contract v2): `sources` the one not required. */
+/** The install's parts, in hint order: `sources` the one not required. */
 const INSTALL_PARTS = [
   'logins',
   'board',
@@ -236,7 +236,7 @@ describe('core skills', () => {
     expect(s.text.slice(s.text.indexOf('\n---\n') + 5).trim()).not.toBe('');
   });
 
-  test("the factory skill is a Factory run's alone: never loaded for a plain session on a card (#186)", () => {
+  test("the factory skill is a Factory run's alone: never loaded for a plain session on a card", () => {
     const s = skills.find((k) => k.folder === FACTORY_SKILL);
     const { description } = Frontmatter.parse(frontmatter(s?.text ?? ''));
 
@@ -440,7 +440,7 @@ describe('core skills', () => {
           expect(plugin.map((g) => g.path)).toContain(join(dirname(f.path), target));
   });
 
-  test('create-specification, implement, verify and pr say how to use a prototype reference (#351)', () => {
+  test('create-specification, implement, verify and pr say how to use a prototype reference', () => {
     const text = (folder: string) => skills.find((s) => s.folder === folder)?.text ?? '';
 
     for (const folder of ['create-specification', 'implement', 'verify', 'pr']) {

@@ -110,7 +110,7 @@ export type Tracking = {
   /** The person `gh` is logged in as: their GitHub login. */
   me: () => Promise<Tracked<{ login: string }>>;
   /**
-   * The repo's pull requests in any state, the last changed first, at most `FRESH_PAGE` (#236):
+   * The repo's pull requests in any state, the last changed first, at most `FRESH_PAGE`:
    * a review, a push, a merge or a comment changes one.
    */
   recentPrs: (repo: Repo) => Promise<Tracked<PrTouch[]>>;
@@ -130,7 +130,7 @@ export type Git = {
    * `pr.pushTimeout`: its pre-push hook runs inside the push), `push-timeout` then.
    */
   push: (worktree: string, branch: string, timeoutMs?: number) => Promise<Answered<null>>;
-  /** `origin` fetched, so its branches (`origin/main`) are as GitHub has them now (#199). */
+  /** `origin` fetched, so its branches (`origin/main`) are as GitHub has them now. */
   fetchOrigin: (worktree: string) => Promise<Answered<null>>;
   /** Whether origin has `branch` now (`git ls-remote --heads`): a pr step's `into:`. */
   onOrigin: (worktree: string, branch: string) => Promise<Answered<boolean>>;
@@ -157,10 +157,10 @@ export type Git = {
    */
   remove: (worktree: string, o?: { force: boolean }) => Promise<Answered<null>>;
   /**
-   * The card's writer subagents tidied (#183), as `serve`'s own git outside the sandbox (whose
+   * The card's writer subagents tidied, as `serve`'s own git outside the sandbox (whose
    * `.git` the session cannot write): each writer worktree whose head the card branch holds
    * removed (git refuses one with changes): any under `<worktree>/.claude/worktrees`, and under
-   * `<repo>/.claude/worktrees`, where Claude Code puts them beside other sessions' (#218), only
+   * `<repo>/.claude/worktrees`, where Claude Code puts them beside other sessions', only
    * those of `agents`; the record of one gone from disk removed once the card branch holds its
    * branch (kept till then, so a later tidy still finds the branch: never a `git worktree prune`),
    * the stale records of every other worktree gone from disk pruned (never a writer's, anyone's,
@@ -189,7 +189,7 @@ export type CardCheckout = (
 ) => Promise<Answered<{ path: string; branch: string; made: boolean }>>;
 
 /**
- * Local mode's pull requests (#24), on this Mac only: a branch's head commit, and a squash merge
+ * Local mode's pull requests, on this Mac only: a branch's head commit, and a squash merge
  * of `head` into the local `base` (its working tree moved along where `base` is checked out and
  * clean). Nothing is pushed or fetched.
  */
@@ -311,7 +311,7 @@ export type Secrets = {
 };
 
 /**
- * The person's login secret and its seeds (Secrets Manager in the tooling account, #55), on
+ * The person's login secret and its seeds (Secrets Manager in the tooling account), on
  * serve's own credentials (the box's role). A value is read whole and written whole, never
  * printed or put on a command line.
  */
@@ -322,13 +322,13 @@ export type LoginStore = {
 };
 
 /**
- * One tool's check run the way `serve` runs it (#108 `abe tools check`): looked up on serve's own
+ * One tool's check run the way `serve` runs it (`abe tools check`): looked up on serve's own
  * PATH, run to its end with a short timeout. Never throws: not found, or where it was, its exit
- * and output. `managers`: the node version managers on this Mac (#145), for node's fix.
+ * and output. `managers`: the node version managers on this Mac, for node's fix.
  */
 export type ToolProbe = {
   run: (argv: readonly string[]) => Promise<ToolRan>;
-  /** The check run with every copy of the tool on PATH, in PATH order (claude's, #179). */
+  /** The check run with every copy of the tool on PATH, in PATH order (claude's). */
   runEach: (argv: readonly string[]) => Promise<readonly ToolRan[]>;
   managers: () => Promise<readonly FoundManager[]>;
 };
@@ -358,7 +358,7 @@ export type Board = {
   /**
    * The board's open cards (its types, in its team's areas), newest change first: only yours
    * (`mine`), only those in a sprint (`iteration`: its path, from `currentSprint`), and the done
-   * ones `done` names (#239).
+   * ones `done` names.
    */
   list: (
     board: BoardRef,
@@ -367,7 +367,7 @@ export type Board = {
   /** The team's current sprint, or `null` when no iteration of the team spans today. */
   currentSprint: (board: BoardRef) => Promise<Boarded<Sprint | null>>;
   /**
-   * What changed on the board after `since` (#236), Azure DevOps' time from the last look's `at`:
+   * What changed on the board after `since`, Azure DevOps' time from the last look's `at`:
    * one query, usually empty; only the changed cards are read, each said as `card list --closed`
    * lists it now (the sprint read then) or gone from the board. `since` null: nothing changed, only
    * where the next look starts.
@@ -376,7 +376,7 @@ export type Board = {
   /** The card with its comments, oldest first. */
   show: (board: BoardRef, id: number) => Promise<Boarded<CardDetail>>;
   /**
-   * An image in a card's text or comments read into a local file (#238), its path: only an
+   * An image in a card's text or comments read into a local file, its path: only an
    * attachment of the board's own organization (`boardAttachment`), with the board's token;
    * anything else is `rejected` unread. A file read once is kept and not read again.
    */
@@ -392,7 +392,7 @@ export type Board = {
   /** The card's state set; a state its type does not have is `rejected`. */
   move: (board: BoardRef, id: number, state: string) => Promise<Boarded<CardData>>;
   /**
-   * The card assigned (B2, #213): to you (the login Azure DevOps knows the token by), to no one,
+   * The card assigned: to you (the login Azure DevOps knows the token by), to no one,
    * or to a teammate by their login.
    */
   assign: (board: BoardRef, id: number, who: AssignTo) => Promise<Boarded<CardData>>;
@@ -401,7 +401,7 @@ export type Board = {
   /** You, as Azure DevOps knows the token: whose a card is. */
   me: (board: BoardRef) => Promise<Boarded<Person>>;
   /**
-   * A new card (Make card #82, New card #346) in the team's area, its long fields kept as
+   * A new card (Make card, New card) in the team's area, its long fields kept as
    * markdown: of its `type` (one of the board's; else its first), in its `state` (else the type's
    * first), assigned to you with `assignee: 'me'`, in the team's current sprint when it has one
    * unless `sprint: 'none'`, linked as the child of its `parent` when given. A state or type Azure
@@ -409,7 +409,7 @@ export type Board = {
    */
   create: (board: BoardRef, card: NewCard) => Promise<Boarded<CardData>>;
   /**
-   * A file attached to the card (#351: a prototype's screenshots, shown inline in its comment):
+   * A file attached to the card (a prototype's screenshots, shown inline in its comment):
    * where Azure DevOps keeps it, to link from markdown.
    */
   attach: (
@@ -419,7 +419,7 @@ export type Board = {
   ) => Promise<Boarded<{ url: string }>>;
   /**
    * The given fields of the card replaced, the others left as they are (Make card on its card,
-   * #351: only its description, with its Prototype section).
+   * Only its description, with its Prototype section).
    */
   write: (
     board: BoardRef,
@@ -438,7 +438,7 @@ export type NewCard = CardFields & {
   state?: string | undefined;
   assignee?: 'me' | 'none' | undefined;
   sprint?: 'current' | 'none' | undefined;
-  /** Its tags (#351: Make card's `prototype`). */
+  /** Its tags (Make card's `prototype`). */
   tags?: readonly string[] | undefined;
   /** The card it is a child of (a ticket the to-tickets skill cuts from its card's spec). */
   parent?: number | undefined;
@@ -494,19 +494,19 @@ export type SessionRunner = {
      */
     from?: readonly string[];
     /**
-     * An Improve retro chat's own folder (#87): made if missing, trusted, and its working folder
+     * An Improve retro chat's own folder: made if missing, trusted, and its working folder
      * in place of a worktree (no branch, no setup). Local runners only.
      */
     folder?: string;
     claudeSession: string;
     /**
-     * A moved session (#88): its transcript, kept as a log at `transcript` (relative to the
+     * A moved session: its transcript, kept as a log at `transcript` (relative to the
      * worktree), written as Claude Code's own session file for the worktree first (its `cwd` the
      * worktree's, `from` before), and `claude --resume <claudeSession>` in place of a new one.
      */
     resume?: { transcript: string; from: string };
     /**
-     * A reopened session (#343): `claude --resume <claudeSession>` on the conversation Claude Code
+     * A reopened session: `claude --resume <claudeSession>` on the conversation Claude Code
      * keeps for the worktree, nothing copied. Its worktree is made again only from `branch` as it
      * is: a branch gone is refused (`worktree-gone`), never made anew.
      */
@@ -554,7 +554,7 @@ export type SessionRunner = {
       unchecked?: readonly string[];
     };
     /**
-     * A local session's MCP config (its own browser, #182), once its worktree is known: the file
+     * A local session's MCP config (its own browser), once its worktree is known: the file
      * written for that worktree, passed as `mcpConfig` is. Local runners only.
      */
     mcp?: (worktree: string) => string;
@@ -600,7 +600,7 @@ export type SessionRunner = {
       setup: SetupRan | null;
       /** False: Claude Code asks whether to trust the folder before any hook (answered by attaching). */
       trusted: boolean;
-      /** A branch made now: where from (#198); absent when it was there already, or on a box. */
+      /** A branch made now: where from; absent when it was there already, or on a box. */
       base?: BranchBase;
       /** Of `sources`, those no MCP config there names: not loaded. Absent: none. */
       sourcesMissing?: string[];
@@ -624,7 +624,7 @@ export type SessionRunner = {
       path: string;
       base: string;
       against: string;
-      /** Why `against` may be stale: origin not reached (#198). */
+      /** Why `against` may be stale: origin not reached. */
       note?: string;
     }>
   >;
@@ -640,12 +640,12 @@ export type SessionRunner = {
   stop: (id: string) => Promise<Answered<null>>;
   /** The ids of the sessions whose `claude` still runs. */
   running: () => Promise<Answered<string[]>>;
-  /** Whether any terminal is attached to a session now (the box's idle stop asks, #92). */
+  /** Whether any terminal is attached to a session now (the box's idle stop asks). */
   attached?: () => Promise<boolean>;
 };
 
 /**
- * How the Mac reaches a box (ADR 0021, #91): `abe <argv>` run there and its ports, over SSH
+ * How the Mac reaches a box (ADR 0021): `abe <argv>` run there and its ports, over SSH
  * through the box's EC2 Instance Connect Endpoint (`eiceLink`: a fresh key per connection, abe's
  * own tunnel client, the t50b spike's ssh options); on a Mac's Docker, `docker exec` into the
  * stand-in box. Nothing here decides.
@@ -664,7 +664,7 @@ export type BoxLink = {
   /**
    * A port on this machine (127.0.0.1) that reaches `port` on the box, until `stop`; a dropped
    * network is mended behind it. Answers once the local port takes connections. `local`: the
-   * ports to take here, the first free one (#16); none free is `port-taken`. Without: any free.
+   * ports to take here, the first free one; none free is `port-taken`. Without: any free.
    */
   forward: (box: string, port: number, local?: readonly number[]) => Promise<Answered<Forwarded>>;
   /** Lets go of what it holds (the EC2 Instance Connect link's private key folder) when serve stops. */
@@ -682,11 +682,11 @@ export type LoginSet = {
   github: string;
 };
 
-/** Where the logins are kept: Secrets Manager in the tooling account, read as the box (#55). */
+/** Where the logins are kept: Secrets Manager in the tooling account, read as the box. */
 export type Logins = { read: () => Promise<Answered<LoginSet>> };
 
 /**
- * The box's own machine (#92): powering it off from its `serve` once idle, so EC2 stops it (the
+ * The box's own machine: powering it off from its `serve` once idle, so EC2 stops it (the
  * launch template's instance-initiated shutdown is `stop`: the disk is kept).
  */
 export type BoxHost = {
@@ -695,8 +695,8 @@ export type BoxHost = {
   /** Whether someone is logged in to the box with a terminal (`abe box attach`'s SSH). */
   attached: () => Promise<boolean>;
   /**
-   * This boot of the box (Linux's `boot_id`): a keep awake set in another boot is gone (#104:
-   * waking a box does not restore it). None or null: not known.
+   * This boot of the box (Linux's `boot_id`): a keep awake set in another boot is gone
+   * (waking a box does not restore it). None or null: not known.
    */
   boot?: () => Promise<string | null>;
   /** Its memory, CPU counters and root disk now (`/proc/meminfo`, `/proc/stat`, the root's statfs). */
@@ -777,7 +777,7 @@ export type Docker = {
     contexts?: Readonly<Record<string, string>>;
     args: Readonly<Record<string, string>>;
     labels: Readonly<Record<string, string>>;
-    /** Each line of the build's output as it comes: its progress (#142). */
+    /** Each line of the build's output as it comes: its progress. */
     progress?: (line: string) => void;
   }) => Promise<Ran>;
   /** Makes the network when it is missing. */
@@ -816,7 +816,7 @@ export type Docker = {
 };
 
 /**
- * A box's relays into its workspaces (#16): a listener on the box's own 127.0.0.1 (a free port)
+ * A box's relays into its workspaces: a listener on the box's own 127.0.0.1 (a free port)
  * whose every connection runs `abe port pipe <port>` in the container (`docker exec -i`) and
  * pipes bytes both ways; the pipe ends with the connection and the connection with the pipe.
  */
@@ -863,7 +863,7 @@ export type ShellRan = {
 export type ByCard<T> = (card: number | string | null) => T;
 
 /**
- * A Factory run's worktree, wherever it is (#67): on this machine's disk for a local run, inside
+ * A Factory run's worktree, wherever it is: on this machine's disk for a local run, inside
  * the box's workspace container for a run on a box (through `docker exec`: the clone is on the
  * workspace's volume, never on the box's own disk). Paths are the worktree's own.
  */
@@ -888,7 +888,7 @@ export type RunTree = {
   logs: (sources: LogSources) => Promise<LogsRead>;
   /**
    * A check's command in `cwd`, in the worktree's environment with `CI=true`, killed after
-   * `timeoutMs`. `env`: variables over it (a local session's own `DATABASE_URL`, #146).
+   * `timeoutMs`. `env`: variables over it (a local session's own `DATABASE_URL`).
    */
   shell: (o: {
     run: string;
@@ -900,7 +900,7 @@ export type RunTree = {
   diff: (worktree: string) => Promise<BaseDiff>;
   /** Its branch's commits since that merge base, oldest first, each its short sha and subject. */
   commits: (worktree: string) => Promise<Answered<MadeCommit[]>>;
-  /** Where the session's Chat is read: its transcript files, its worktree's snapshots (#113). */
+  /** Where the session's Chat is read: its transcript files, its worktree's snapshots. */
   transcript: TranscriptFiles;
 };
 
@@ -911,7 +911,7 @@ export type FileTail = { bytes: Uint8Array; size: number };
 export type TreeDiff = { names: string[]; patch: string };
 
 /**
- * What Chat reads where a session runs (#113; on a box, inside the workspace container): its
+ * What Chat reads where a session runs (on a box, inside the workspace container): its
  * transcript JSONL files, and its worktree's files as git trees, so a turn's changes are the
  * worktree's whoever wrote them (an Edit, a Bash `sed`, a merged subagent).
  */
@@ -977,7 +977,7 @@ export type Browser = {
   /** Stops the browser `dir`'s pid file names, and waits until it is gone. */
   stop: (b: { dir: string }) => Promise<void>;
   /**
-   * A profile's sign-ins set into the browser answering on `port` (#103): its cookies into the
+   * A profile's sign-ins set into the browser answering on `port`: its cookies into the
    * default context, each origin's local storage through a setup tab of that origin whose
    * request DevTools answers itself (nothing reaches the site), closed after.
    */
@@ -990,7 +990,7 @@ export type Browser = {
 };
 
 /**
- * Google Chrome on the Mac, on a browser profile's own folder (#103; 1.0's rules: its
+ * Google Chrome on the Mac, on a browser profile's own folder (1.0's rules: its
  * `--user-data-dir`, a debugging port Chrome picks and writes in the folder's
  * `DevToolsActivePort`): where you sign in once, and where `abe browser store` reads the sign-ins.
  */
@@ -1075,7 +1075,7 @@ export type SignInTools = {
 export type StoredProfile = { name: string; secret: string; storedAt: string };
 
 /**
- * Your browser profiles' sign-ins (#103): on this Mac beside each profile's Chrome folder
+ * Your browser profiles' sign-ins: on this Mac beside each profile's Chrome folder
  * (`localProfileStore`); with boxes on, also one secret each beside your logins in the tooling
  * account (`abe/<person>/browser/<name>`), what a box restores. A value goes in on stdin and
  * comes out whole; never on a command line, in a reply, an event or a log.
@@ -1140,7 +1140,7 @@ export type SheetHost = {
 /**
  * The log store (ADR 0019): every session's redacted logs under `<team>/<github-login>/<session>/`
  * (core's `logKey`). `$ABE_LOG_STORE=file://<dir>` is a folder (`ports/src/aws/log-store.ts`),
- * `s3://<bucket>[/<prefix>]` the bucket in the tooling account (`ports/src/aws/s3-store.ts`, #58). Every call answers or
+ * `s3://<bucket>[/<prefix>]` the bucket in the tooling account (`ports/src/aws/s3-store.ts`). Every call answers or
  * says why not (`bad-key`, `store-failed`); none throws.
  */
 export type LogStore = {
@@ -1156,7 +1156,7 @@ export type LogStore = {
 export type ScriptRan = { exit: number | null; stdout: string; stderr: string };
 
 /**
- * What a local session runs outside its sandbox (#182, #146), by `serve`: each script to its end
+ * What a local session runs outside its sandbox, by `serve`: each script to its end
  * in a process group of its own, its output into files (an app it leaves running keeps them, and
  * no pipe waits on it).
  */
@@ -1236,7 +1236,7 @@ export type PrototypeHead = { repo: string; remote: string | null; branch: strin
  * Where a prototype's app runs, at a commit, started by the repo's `prototype-start` hook, else
  * its `start`. Local (`ports/src/mac/prototype-apps.ts`): a detached worktree of the checkout in
  * `serve`'s state directory, so the checkout's status, branches and remotes never change. On a box
- * (#81) the workspace's, behind this same interface.
+ * the workspace's, behind this same interface.
  */
 export type PrototypeApps = {
   /**
@@ -1256,8 +1256,8 @@ export type PrototypeApps = {
     commit: string;
     env: Readonly<Record<string, string>>;
     /**
-     * A folder of its own to run the start script in instead (a developer's prototype's worktree,
-     * #83): no worktree is made at `commit`, and `stop` leaves the folder where it is. Its
+     * A folder of its own to run the start script in instead (a developer's prototype's worktree):
+     * no worktree is made at `commit`, and `stop` leaves the folder where it is. Its
      * packages are made ready first (ADR 0039): the main checkout's `node_modules` cloned where it
      * has none, the lockfile's install when its manifests changed; a failed install refuses it.
      */
@@ -1280,7 +1280,7 @@ export type PrototypeApps = {
      */
     hooks?: RepoHooks;
     /**
-     * Run in the place once it is there, before the start script (#349: its database, seeded):
+     * Run in the place once it is there, before the start script (its database, seeded):
      * what more the start gets in its environment, or why it does not run (refused with that).
      */
     prepare?: (
@@ -1390,7 +1390,7 @@ export type LabelledPull = {
 };
 
 /**
- * What Improve retro (#86) reads from GitHub, as the person through `gh`: what people said on a
+ * What Improve retro reads from GitHub, as the person through `gh`: what people said on a
  * session's pull request, and the pull requests earlier retros opened (by their label).
  */
 export type RetroPulls = {
@@ -1481,7 +1481,7 @@ export type Box = {
   launchedAt?: string | null;
   /**
    * The box launch template version it was made from (EC2's `aws:ec2launchtemplate:version`
-   * tag, #104); none or null: not made from it.
+   * tag); none or null: not made from it.
    */
   release?: number | null;
 };
@@ -1540,7 +1540,7 @@ export type Boxes = {
 };
 
 /**
- * Download locally and Move to cloud's copy (#88, `ports/src/git/move.ts`): a worktree read and
+ * Download locally and Move to cloud's copy (`ports/src/git/move.ts`): a worktree read and
  * written where it is. `exec` goes before each command: nothing on this Mac, `abe box attach <box>
  * --` for a Workspace on its box (ADR 0021). The pack is one file on this Mac.
  */
@@ -1587,7 +1587,7 @@ export type Mover = {
   }) => Promise<Answered<null>>;
   /**
    * The local folder `from` copied whole to `dir` (relative, inside it) in the worktree at `root`,
-   * what was there replaced: a cloud run's prototype reference into its clone (#351).
+   * what was there replaced: a cloud run's prototype reference into its clone.
    */
   put: (o: {
     exec: readonly string[];
@@ -1779,7 +1779,7 @@ export type ReviewPort = {
 };
 
 /**
- * Factory install's local reads (#22): the checkout, its files, git's ignores, and whether the
+ * Factory install's local reads: the checkout, its files, git's ignores, and whether the
  * app's URL answers. Read never goes past these: nothing remote is touched before Logins.
  */
 export type InstallRepo = {

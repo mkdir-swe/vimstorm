@@ -1,4 +1,4 @@
-/** Imported config from VS Code (#120): its files as rows onto this app's settings. */
+/** Imported config from VS Code: its files as rows onto this app's settings. */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -78,7 +78,7 @@ describe('VS Code settings.json', () => {
     expect(byId.has('workbench.editor.limit.value')).toBe(false);
   });
 
-  test('VSCodeVim’s settings keep Vim mode on over the Feel’s off (#131), stock Vim keys (#214)', () => {
+  test('VSCodeVim’s settings keep Vim mode on over the Feel’s off, stock Vim keys', () => {
     expect(byId.get('feel')?.to).toEqual({ key: 'ui.feel', value: 'vscode' });
     expect(byId.get('vim.*')).toMatchObject({
       from: 'VSCodeVim: 2 settings',
@@ -198,7 +198,7 @@ describe('VS Code settings.json', () => {
 });
 
 describe('VS Code keybindings.json and the theme', () => {
-  // #129: a keybinding on one of the Keymap's actions is that key in keys.json; the rest say why not
+  // A keybinding on one of the Keymap's actions is that key in keys.json; the rest say why not
   test('each keybinding onto the Keymap: its key and action, or no match with why', () => {
     const keys = rows.filter((r) => r.group === 'keys');
 
@@ -328,7 +328,7 @@ describe('--only and the text', () => {
   });
 });
 
-describe('values the Feel gives (#171)', () => {
+describe('values the Feel gives', () => {
   const vs = (settings: object) => vscodeRows({ settings: JSON.stringify(settings) });
   const feel = vs({
     'workbench.editor.enablePreview': true,
@@ -361,7 +361,7 @@ describe('values the Feel gives (#171)', () => {
   });
 });
 
-describe('a source that does not read (#170)', () => {
+describe('a source that does not read', () => {
   const file = (path: string, found: boolean, error: string | null = null) => ({
     path,
     found,

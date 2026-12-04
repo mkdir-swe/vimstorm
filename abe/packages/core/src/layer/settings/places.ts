@@ -93,7 +93,7 @@ export const checkPlan = (found: FoundFiles): CheckStep[] =>
     .filter((f) => f !== undefined)
     .map((file) => ({ file, place: placeOfFile(file) }));
 
-/** The folder of theme files (`themes/<slug>.json`, #108). */
+/** The folder of theme files (`themes/<slug>.json`). */
 export const THEMES_DIR = 'themes';
 /** Your theme files: `<config>/themes/`. */
 export const yourThemesDir = (configDir: string): string => join(configDir, THEMES_DIR);

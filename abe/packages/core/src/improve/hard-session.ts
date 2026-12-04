@@ -1,5 +1,5 @@
 /**
- * The hard-session rule (ticket #87, spec #36 story 57): after a hard session the Factory
+ * The hard-session rule: after a hard session the Factory
  * suggests a personal retro, quietly. A run was hard when it took three review rounds, its checks
  * failed twice, an Override was in force where it ran, or its deploy failed. The rule is a table
  * over the run's facts; what it changes is one dim line in that session's Chat header (`ui`).

@@ -1,4 +1,4 @@
-/** Rule tables for the Run page's record (3.0 #21): the criteria, the verify report, the steps. */
+/** Rule tables for the Run page's record: the criteria, the verify report, the steps. */
 import { describe, expect, test } from 'bun:test';
 import {
   RUN_DONE,
@@ -214,7 +214,7 @@ describe('the steps: one per stage visit, the person’s beside them', () => {
     );
   };
 
-  test('live in Build #2 after a red Checks', () => {
+  test('live in the second Build after a red Checks', () => {
     expect(RunRecordData.parse(RUN_RECORD_LIVE)).toEqual(RUN_RECORD_LIVE);
     expect(titles(RUN_RECORD_LIVE)).toEqual([
       'ok Spec ◆: 2 questions answered · Spec written: mkdir-swe/demo-shop#41',

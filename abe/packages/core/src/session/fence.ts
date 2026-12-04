@@ -1,5 +1,5 @@
 /**
- * A local session's own tools, held to its boundary whatever the permission mode (#181). The
+ * A local session's own tools, held to its boundary whatever the permission mode. The
  * jail holds its shell (`sessionBoundary`: environment access only, ADR 0029); Claude's
  * file tools and WebFetch run outside it, and in auto mode the classifier would answer their asks.
  * No deny rule can say "everything but the worktree", so serve answers their `PreToolUse` (a hook's
@@ -71,7 +71,7 @@ export const sessionFence = (o: {
   worktree: string;
   checkout: string;
   home: string;
-  /** A card's Before worktree (`baseWorktreePath`, #182), where Run runs too. */
+  /** A card's Before worktree (`baseWorktreePath`), where Run runs too. */
   base?: string;
 }): SessionFence => ({
   worktree: o.worktree,
@@ -169,7 +169,7 @@ export type Links = {
   hardLinks?: (path: string) => number | undefined;
   /**
    * A folder's subfolders by name, links to folders too (`link`: looked into, not walked below;
-   * a bare skill name's search, #213).
+   * a bare skill name's search).
    */
   dirs?: (path: string) => readonly { name: string; link: boolean }[];
   /** A bare name's search stopped at its depth or folder cap (serve logs it: the walk let it by). */
@@ -322,7 +322,7 @@ const NOT_WALKED = new Set([
 ]);
 
 /**
- * A bare skill name Claude Code offered (#213): the project's own (`<worktree>/.claude/skills`)
+ * A bare skill name Claude Code offered: the project's own (`<worktree>/.claude/skills`)
  * when there is one, else a nested `<dir>/.claude/skills/<name>`
  * below the worktree (a folder moved or linked in from `/tmp/claude` brings one), found by a walk;
  * undefined when none is there (a built-in or a plugin's skill: not the fence's).

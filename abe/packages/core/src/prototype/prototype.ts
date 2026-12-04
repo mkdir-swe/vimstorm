@@ -54,7 +54,7 @@ export const PROTOTYPE_CSP =
 /**
  * The variables a start script gets from `serve`'s environment, and only these: where tools are,
  * who you are, the locale and the terminal. No token, no credentials, and never `serve`'s own
- * `DATABASE_URL` (#349): each prototype and session gets a database of its own.
+ * `DATABASE_URL`: each prototype and session gets a database of its own.
  */
 export const APP_ENV = [
   'HOME',
@@ -211,7 +211,7 @@ export const startAnswer = (
 // Screenshots
 
 /**
- * A screenshot of the prototype kept with it (#82): a PNG in `<id>/screenshots/<file>` and what
+ * A screenshot of the prototype kept with it: a PNG in `<id>/screenshots/<file>` and what
  * it shows. Make card uploads them with the card's reference.
  */
 export const Screenshot = z.object({
@@ -237,7 +237,7 @@ export const isPng = (bytes: Uint8Array): boolean => PNG.every((b, i) => bytes[i
 /**
  * A prototype in real code (`abe prototype start`): its Claude Code session, its throwaway
  * worktree on `proto/<card or id>-<slug>` (no upstream, a pre-push hook that refuses) and what
- * make-card did (`spec`: a spec issue opened before #351). The app runs from the worktree; there
+ * make-card did (`spec`: a spec issue opened before ADR 0023). The app runs from the worktree; there
  * are no numbered changes or versions.
  */
 export const CodePrototype = z.object({
@@ -267,7 +267,7 @@ export type CodePrototype = z.infer<typeof CodePrototype>;
 // The prototype as kept
 
 /**
- * A prototype's database (#349): its name, whether its repo's hook or Abe's Mac database gave it,
+ * A prototype's database: its name, whether its repo's hook or Abe's Mac database gave it,
  * and whether Abe seeded it (the repo's `seed` hook on a database just made). Kept while it is
  * stopped; dropped when it is discarded.
  */
@@ -278,7 +278,7 @@ export const PrototypeDatabase = z.object({
 });
 export type PrototypeDatabase = z.infer<typeof PrototypeDatabase>;
 
-/** Where a start is (#349): its database (seeded when just made), then the start script. */
+/** Where a start is: its database (seeded when just made), then the start script. */
 export const PROTOTYPE_STEPS = ['database', 'start'] as const;
 export type PrototypeStep = (typeof PROTOTYPE_STEPS)[number];
 
@@ -300,15 +300,15 @@ export const PrototypeMeta = z.object({
   app: z.string().nullable(),
   /** Why the last start failed (`failed`); null otherwise. */
   reason: z.string().nullable().default(null),
-  /** Its screenshots, by number (#82). */
+  /** Its screenshots, by number. */
   screenshots: z.array(Screenshot).default([]),
   /** Its session and worktree; null for one of injected changes from before 3.3. */
   code: CodePrototype.nullable().default(null),
-  /** Its database, once it had one (#349); null for a repo that needs none. */
+  /** Its database, once it had one; null for a repo that needs none. */
   database: PrototypeDatabase.nullable().default(null),
-  /** Its port base (`ABE_PORT_BASE`), asked for again on its next start (#349). */
+  /** Its port base (`ABE_PORT_BASE`), asked for again on its next start. */
   portBase: z.number().int().positive().nullable().default(null),
-  /** While `starting`: the step it is at (#349). */
+  /** While `starting`: the step it is at. */
   step: z.enum(PROTOTYPE_STEPS).nullable().default(null),
   /**
    * The repo's fixed ports its app holds while it runs (ADR 0039: started the normal way on them,
@@ -390,11 +390,11 @@ export const PrototypeData = z.object({
   app: z.string().nullable(),
   /** Why its start failed, while `failed`. */
   reason: z.string().nullable().default(null),
-  /** A developer's prototype in real code (#83): its session and worktree; null otherwise. */
+  /** A developer's prototype in real code: its session and worktree; null otherwise. */
   code: CodePrototype.nullable().default(null),
-  /** Its database (#349): name, from the hook or the Mac database, seeded; null for none. */
+  /** Its database: name, from the hook or the Mac database, seeded; null for none. */
   database: PrototypeDatabase.nullable().default(null),
-  /** While `starting`: the step it is at (#349); null otherwise. */
+  /** While `starting`: the step it is at; null otherwise. */
   step: z.enum(PROTOTYPE_STEPS).nullable().default(null),
   /** What it tries, in its words (its session's title without `Prototype · `); null: not known. */
   title: z.string().nullable().default(null),

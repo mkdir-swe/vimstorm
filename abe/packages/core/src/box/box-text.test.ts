@@ -1,4 +1,4 @@
-/** A box's state in words (#213 B4): one table, a booting box `booting`. */
+/** A box's state in words: one table, a booting box `booting`. */
 import { describe, expect, test } from 'bun:test';
 import { BOX_STATE_WORDS, boxBusy, boxBusyKey, boxScreenWords } from './box-text';
 

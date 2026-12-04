@@ -248,7 +248,7 @@ describe('a login’s state', () => {
     ['github', { present: false, check: { works: false } }, 'missing'],
     ['az', { present: true, check: { works: false } }, 'expired'],
     ['az', { present: false, check: { works: true } }, 'ok'],
-    // #160: the tool not on serve's PATH is no expired login, only one not checked.
+    // The tool not on serve's PATH is no expired login, only one not checked.
     ['github', { present: true, check: { cannot: "gh not found on serve's PATH" } }, 'unchecked'],
     ['az', { present: false, check: { cannot: "az not found on serve's PATH" } }, 'unchecked'],
   ] as const)('%s %j is %s', (tool, probe, state) => {
@@ -270,7 +270,7 @@ describe('a login’s state', () => {
 
     expect(loginState('claude', { ...probe, check: { works: true } })).toBe('ok');
     expect(loginState('claude', { ...probe, check: { works: false } })).toBe('missing');
-    // #190: its check failing on something else (the selected model) claims no missing login.
+    // Its check failing on something else (the selected model) claims no missing login.
     expect(loginState('claude', { ...probe, check: { cannot: 'claude auth status: x' } })).toBe(
       'unchecked',
     );
@@ -678,7 +678,7 @@ test('every tool names where it keeps its login, under HOME', () => {
     for (const f of files) expect(f.startsWith('/') || f.includes('..')).toBe(false);
 });
 
-describe("Entra's refusals (#237)", () => {
+describe("Entra's refusals", () => {
   test.each([
     ['AADSTS530035: Access has been blocked by security defaults.', 'AADSTS530035'],
     ['ERROR: AADSTS53003: Access has been blocked by Conditional Access policies.', 'AADSTS53003'],

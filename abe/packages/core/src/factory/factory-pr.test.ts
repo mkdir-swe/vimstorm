@@ -1,4 +1,4 @@
-/** Rule tables for the pr stage and Done (#48): the body, the link line, a pull request's state. */
+/** Rule tables for the pr stage and Done: the body, the link line, a pull request's state. */
 import { describe, expect, test } from 'bun:test';
 import {
   branchKept,
@@ -116,7 +116,7 @@ describe('the body abe factory pr takes', () => {
   });
 });
 
-describe('the Verified line of a run whose checks ran nothing (#159)', () => {
+describe('the Verified line of a run whose checks ran nothing', () => {
   const MARKED =
     '**Verified:** no checks configured: nothing was run. signed in on test with a new account (After).';
 
@@ -289,7 +289,7 @@ describe('where an open pull request leaves the run', () => {
       'auto merge failed: Base branch was modified',
     ],
     ['closed unmerged', { state: 'closed' }, 'the pull request was closed without a merge'],
-    // #199: GitHub runs no checks on it, so the conflict is named, not the missing checks.
+    // GitHub runs no checks on it, so the conflict is named, not the missing checks.
     [
       'conflicting, no checks after NO_CHECKS_READS reads',
       { autoMerge: true, checks: 'none', noChecksReads: NO_CHECKS_READS, mergeable: 'conflicting' },
@@ -351,11 +351,11 @@ describe('where an open pull request leaves the run', () => {
       { mergeable: 'mergeable', headSha: 'n3w' },
       false,
     ],
-  ])('the session is told of a conflict (#199): %s', (_, was, read, told) => {
+  ])('the session is told of a conflict: %s', (_, was, read, told) => {
     expect(newlyConflicting({ ...PR, ...was }, read)).toBe(told);
   });
 
-  // #199: GitHub says unknown while it works mergeability out again (the base moved).
+  // GitHub says unknown while it works mergeability out again (the base moved).
   test.each<
     [string, Partial<RunPr>, { mergeable: RunPr['mergeable']; headSha: string }, RunPr['mergeable']]
   >([
@@ -383,7 +383,7 @@ describe('where an open pull request leaves the run', () => {
       { mergeable: 'mergeable', headSha: 'h3ad' },
       'mergeable',
     ],
-  ])('mergeability as read (#199): %s', (_, was, read, seen) => {
+  ])('mergeability as read: %s', (_, was, read, seen) => {
     const pr = { ...PR, ...was };
 
     expect(seenMergeable(pr, read)).toBe(seen);
@@ -409,7 +409,7 @@ describe('where an open pull request leaves the run', () => {
     ['a person merges', {}, 'no checks configured, nothing was run: a person reviews and merges'],
     ['checks red', { checks: 'failure' }, "the pull request's checks failed"],
     ['merged, deploying', { state: 'merged', mergeCommit: 'abc' }, null],
-  ])('its checks ran nothing (#159), %s', (_, change, reason) => {
+  ])('its checks ran nothing, %s', (_, change, reason) => {
     expect(prWaitReason({ ...PR, ...change }, true)).toBe(reason);
   });
 
@@ -546,7 +546,7 @@ test("prLine: what became of the card's branch on origin", () => {
   );
 });
 
-describe("withClosesLine: the pull request closes the run's spec issue and slices (#200)", () => {
+describe("withClosesLine: the pull request closes the run's spec issue and slices", () => {
   test.each<[string, string, string[], string]>([
     ['none held', 'Body.\n', [], 'Body.\n'],
     [
@@ -569,7 +569,7 @@ describe("withClosesLine: the pull request closes the run's spec issue and slice
   });
 });
 
-describe('the Done setting (#184): a deploy to another environment, or the merge itself', () => {
+describe('the Done setting: a deploy to another environment, or the merge itself', () => {
   const failed = {
     state: 'merged' as const,
     mergeCommit: 'abc',

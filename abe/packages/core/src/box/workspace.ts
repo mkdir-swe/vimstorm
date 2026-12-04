@@ -20,7 +20,7 @@ export const SESSION_USER = 'abe';
 
 export const POSTGRES_IMAGE = 'postgres:17-alpine';
 
-/** Where a repo keeps its workspace image's Dockerfile (#60). */
+/** Where a repo keeps its workspace image's Dockerfile. */
 export const IMAGE_DIR = '.abe/session';
 
 /** Where the workspace's socket directory is mounted, as the base image's `ABE_SOCKET` says. */
@@ -35,7 +35,7 @@ export const NAMES = {
   network: 'abe-net',
   postgres: 'abe-pg',
   postgresVolume: 'abe-pg-data',
-  /** Postgres' socket folder, shared with every workspace (#67). */
+  /** Postgres' socket folder, shared with every workspace. */
   postgresSocket: 'abe-pg-socket',
 } as const;
 
@@ -134,7 +134,7 @@ const labelOf = (image: Image, key: string) =>
   Object.hasOwn(image.labels, key) ? image.labels[key] : undefined;
 
 /**
- * What `workspace up` does with the base image (#62): `reuse` the one labelled with the installed
+ * What `workspace up` does with the base image: `reuse` the one labelled with the installed
  * release, `build` it when missing or built by another abe (one from before the labels has no
  * `abe-run` user); a serve that knows no release (none installed on this machine) uses the one
  * there is, or has none (`missing`).
@@ -189,7 +189,7 @@ export const WorkspaceData = z.object({
    * attached or a session runs; the next `up` with nobody there switches to it.
    */
   imageCurrent: z.boolean(),
-  /** Who the clone's commits are authored as (`up` sets it from the person's GitHub login, #67). */
+  /** Who the clone's commits are authored as (`up` sets it from the person's GitHub login). */
   author: z.string().optional(),
 });
 export type WorkspaceData = z.infer<typeof WorkspaceData>;
@@ -274,7 +274,7 @@ export const NO_CLONE = 3;
  * The workspace container's AppArmor profile (`images/box/apparmor/abe-workspace`, loaded on the
  * box host by `images/box/apparmor.sh` at boot): Docker's docker-default, whose `deny mount`
  * keeps Claude Code's sandbox (bubblewrap) from building its root, with only bubblewrap's mounts
- * allowed (#67).
+ * allowed.
  */
 export const WORKSPACE_APPARMOR = 'abe-workspace';
 
@@ -293,7 +293,7 @@ const CLAUDE_WRITES = '.cc-writes';
 const CLAUDE_PRIVATE = '\\( -name settings.local.json -o -name .credentials.json \\)';
 
 /**
- * Claude Code's project settings folder for the script user (#67): readable, so a check that walks
+ * Claude Code's project settings folder for the script user: readable, so a check that walks
  * the tree (`eslint .`) reads it, and never writable but by the session's user (its hooks,
  * `apiKeyHelper` and status line would run outside the sandbox as that user); its own group, not
  * the shared one; the local settings file and any login the session's user's alone, made so
@@ -316,7 +316,7 @@ export const claudeFolderShell = (dir: string): string =>
     `find ${dir} -type f ! ${CLAUDE_PRIVATE} -exec chmod u+rw,go-w,go+r {} +`,
   ].join(' && ');
 
-/** The group the session's user shares the workspace volume with its script user in (#67). */
+/** The group the session's user shares the workspace volume with its script user in. */
 export const RUN_GROUP = 'abe-work';
 
 /** What the script user may never write or enter: git's own files and Claude Code's settings. */
@@ -324,7 +324,7 @@ const PRUNED =
   '\\( -path /workspace/repo/.git -o -path /workspace/repo/.claude -o -path /workspace/repo-base \\) -prune';
 
 /**
- * The volume shared with the workspace's script user (#67, `CONTAINER.runUser`), on every `up`:
+ * The volume shared with the workspace's script user (`CONTAINER.runUser`), on every `up`:
  * - git's files the session user's alone (`core.sharedRepository 0644`: git writes them so
  *   whatever the umask), so the script user never sets a config, hook or fsmonitor that the
  *   session's or serve's own git would run;
@@ -390,7 +390,7 @@ export const JAIL_PLACEHOLDERS: readonly string[] = [
 
 /**
  * Claude Code's own folder in the clone (its settings writes, writers' worktrees, the sandbox's
- * names there, #67): untracked files in it are never the card's work, so a `git status` shows the
+ * names there): untracked files in it are never the card's work, so a `git status` shows the
  * agent nothing to ignore in the repo itself; a file the repo tracks there is still seen. Its
  * skills (`REPO_SKILLS_DIR`) are the team's: a card's new one is its work, seen and committed (one
  * the Mac has not committed is the sync's to keep out, `BOX_SYNC_SCRIPT`).
@@ -428,7 +428,7 @@ export const cloneScript = (
 ): string =>
   [
     'set -e',
-    // Shared with the script user (#67): what the clone makes is writable for its group too.
+    // Shared with the script user: what the clone makes is writable for its group too.
     'umask 002',
     'if [ ! -d /workspace/repo/.git ]; then',
     ...(mirror
@@ -516,7 +516,7 @@ export const isBusy = (probe: string): boolean =>
   probe.split('\n').some((l) => l === 'c' || l === 'p claude');
 
 /**
- * The workspace's database over Postgres' unix socket (#67): Claude Code's sandbox lets a command
+ * The workspace's database over Postgres' unix socket: Claude Code's sandbox lets a command
  * reach no TCP host but its proxy's, and any unix socket (`allowAllUnixSockets`).
  */
 export const databaseUrl = (password: string, db: string): string =>
@@ -567,7 +567,7 @@ export type WorkspaceSpecInput = {
   imageId: string;
   /** The box's directory holding the socket the workspace reaches `serve` on (its own). */
   socketDir: string;
-  /** The box's seccomp profile: Docker's default plus what Chromium's sandbox needs (#66). */
+  /** The box's seccomp profile: Docker's default plus what Chromium's sandbox needs. */
   seccomp: string;
   databaseUrl: string;
 };

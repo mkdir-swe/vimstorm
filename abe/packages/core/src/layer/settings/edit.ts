@@ -110,7 +110,7 @@ export const dropEntry = (doc: unknown, key: SettingKey): Doc => {
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * Why a plain list entry is no write (#173): it adds nothing to the value above it (a plain
+ * Why a plain list entry is no write: it adds nothing to the value above it (a plain
  * entry of `checks`, `testFiles`, `reach` only adds), yet leaves some of it out, as a drop would;
  * dropping takes an Override. `undefined` when the entry adds something, or is the whole value.
  */

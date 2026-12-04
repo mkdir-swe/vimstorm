@@ -24,7 +24,7 @@ import { DeclaredHooks } from '../../repo-hooks';
 
 /**
  * The Layers, top first: each adds to the ones above (ADR 0030). `feel` is no file: your Feel's
- * bundle (#121), the step a key takes from core's default where the Feel gives another (#174).
+ * bundle, the step a key takes from core's default where the Feel gives another.
  * `individual` is yours.
  */
 export const LAYERS = ['core', 'feel', 'repo', 'individual'] as const;
@@ -75,17 +75,17 @@ const GithubLogin = z
     'a GitHub login (at most 39 characters; a managed user adds _ and a shortcode of up to 20), without URL or credential',
   );
 
-/** The window's density (#108): Compact is today's metrics, Default WebStorm's default density. */
+/** The window's density: Compact is today's metrics, Default WebStorm's default density. */
 export const DENSITIES = ['compact', 'default'] as const;
 
 /**
- * Feel profiles (#121, #214): the bundles of behaviour switches `ui.feel` picks from (`feel.ts`):
+ * Feel profiles: the bundles of behaviour switches `ui.feel` picks from (`feel.ts`):
  * `vim` is stock Vim's keys with your own `~/.config/nvim` on top.
  */
 export const FEELS = ['vimstorm', 'webstorm', 'vscode', 'vim'] as const;
 export type Feel = (typeof FEELS)[number];
 
-/** Each Feel by its name (#325). */
+/** Each Feel by its name. */
 export const FEEL_WORDS = {
   vimstorm: 'VimStorm',
   webstorm: 'WebStorm',
@@ -101,7 +101,7 @@ export const AUTO_SAVES = ['off', 'onFocusChange', 'afterDelay'] as const;
 
 /**
  * Where commands run (`serve.target`): your environment or this Mac. A value Abe does not know is
- * read as `local` (#166): a typo never sends work to AWS.
+ * read as `local`: a typo never sends work to AWS.
  */
 export const SERVE_TARGETS = ['cloud', 'local'] as const;
 
@@ -116,7 +116,7 @@ export const SESSION_MCPS = ['yours', 'abe-only'] as const;
 export const SessionMcp = z.enum(SESSION_MCPS);
 export type SessionMcp = z.infer<typeof SessionMcp>;
 
-/** Claude Code's effort for a new session (#108). */
+/** Claude Code's effort for a new session. */
 export const EFFORTS = ['low', 'medium', 'high'] as const;
 
 /** A font size in px, as the font combos offer them. */
@@ -187,7 +187,7 @@ const SHAPE = {
       active: z.string().min(1).optional(),
       /** The state it moves to at Done (`Closed`). */
       done: z.string().min(1).optional(),
-      /** The state it goes back to when a person abandons its run (`New`, #184). */
+      /** The state it goes back to when a person abandons its run (`New`). */
       new: z.string().min(1).optional(),
       /**
        * Which cards of a shared board are this repo's: an area path (the cards under it) and a
@@ -206,7 +206,7 @@ const SHAPE = {
         .string()
         .regex(/^[\w.-]+\/[\w.-]+$/, 'a GitHub repo, like acme/shop')
         .optional(),
-      /** Your az's login folder (`$AZURE_CONFIG_DIR`, #344): yours, never the repo's. */
+      /** Your az's login folder (`$AZURE_CONFIG_DIR`): yours, never the repo's. */
       azureConfigDir: z.string().min(1).optional(),
     })
     .catchall(z.json()),
@@ -228,13 +228,13 @@ const SHAPE = {
     .nullable(),
   'limits.maxBoxesPerPerson': z.number().int().positive(),
   'limits.maxBoxSize': z.enum(BOX_SIZES),
-  // A box's root disk grows by itself up to this (ADR 0022, #344), in GB.
+  // A box's root disk grows by itself up to this (ADR 0022), in GB.
   'limits.maxBoxDisk': z.number().int().min(40).max(4096),
-  // A new repo box's size (#344): within limits.maxBoxSize.
+  // A new repo box's size: within limits.maxBoxSize.
   'box.size': z.enum(BOX_SIZES),
   'box.idleMinutes': z.number().int().positive().max(MAX_IDLE_MINUTES),
   'box.waitingMinutes': z.number().int().positive().max(MAX_IDLE_MINUTES),
-  // Your environment from a Layer, not the shell (#344, #100): env only overrides each.
+  // Your environment from a Layer, not the shell: env only overrides each.
   'box.profile': z
     .string()
     .regex(/^[\w.+@-]+$/, 'an AWS profile name, like abe-tooling')
@@ -267,16 +267,16 @@ const SHAPE = {
   'ports.fixed': z.array(z.number().int().min(1).max(65535)),
   // Minutes `abe factory pr`'s git push may take: the repo's pre-push hook runs inside it.
   'pr.pushTimeout': z.number().int().min(1).max(240),
-  // Local mode (#24): the checkouts (top folders) where Abe reads but holds every write here.
+  // Local mode: the checkouts (top folders) where Abe reads but holds every write here.
   localMode: z.array(z.string().regex(/^\//, 'a checkout folder, from /')),
   boardReadOnly: z.array(z.string().regex(/^\//, 'a checkout folder, from /')),
-  // A prototype session's own model and effort (#350): fast, held to allowedModels at its launch.
+  // A prototype session's own model and effort: fast, held to allowedModels at its launch.
   'prototype.model': model,
   'prototype.effort': z.enum(EFFORTS),
   views: ViewTweaks,
-  // The look (#108): VimStorm's own settings, layered like the rest.
+  // The look: VimStorm's own settings, layered like the rest.
   'ui.theme': z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'a theme slug, like islands-dark'),
-  // The editor's colours (#345): `theme`, the theme's own, or a theme named for the editor alone.
+  // The editor's colours: `theme`, the theme's own, or a theme named for the editor alone.
   'editor.scheme': z
     .string()
     .regex(/^[a-z0-9][a-z0-9-]*$/, 'theme, or a theme slug like islands-dark'),
@@ -286,7 +286,7 @@ const SHAPE = {
   'ui.font.editorFamily': fontFamily,
   'ui.font.editorSize': fontSize,
   'ui.font.ligatures': z.boolean(),
-  // Feel profiles (#121): the pick, and the behaviour switches it sets where no Layer does.
+  // Feel profiles: the pick, and the behaviour switches it sets where no Layer does.
   'ui.feel': z.enum(FEELS),
   'tree.autoReveal': z.boolean(),
   'tree.singleClick': z.boolean(),
@@ -300,13 +300,13 @@ const SHAPE = {
   'editor.vim': z.boolean(),
   'chat.openByDefault': z.boolean(),
   'chat.width': z.number().int().min(320).max(640),
-  // Agents (#108): each role's model, held to allowedModels where a session launches.
+  // Agents: each role's model, held to allowedModels where a session launches.
   'models.coordinator': model,
   'models.reader': model,
   'models.writer': model,
   effort: z.enum(EFFORTS),
   'subagents.max': z.number().int().min(1).max(16),
-  // Standing notes (#347): Launch notes every launch gets, each Layer adding to the ones above.
+  // Standing notes: Launch notes every launch gets, each Layer adding to the ones above.
   'launch.notes': z.array(z.string().trim().min(1).max(2000)),
 };
 
@@ -332,7 +332,7 @@ export type SettingDef<T> = {
   /**
    * Overrides a Layer may not write even with a reason: why, or `undefined` when it may. Only
    * Reach's write names (credentials, ADR 0010); every other setting takes an Override from any
-   * Layer, yours too (#168).
+   * Layer, yours too.
    */
   overrideGuard?(layer: Layer, written: T): string | undefined;
   /**
@@ -634,7 +634,7 @@ export const SETTINGS: { readonly [K in SettingKey]: SettingDef<Settings[K]> } =
     schema: SHAPE['limits.maxBoxesPerPerson'],
     default: 3,
     add: replace,
-    // A cost limit (ADR 0016, #165): yours may lower it plainly, never raise it.
+    // A cost limit (ADR 0016): yours may lower it plainly, never raise it.
     guard: {
       from: 'individual',
       needs: (above, next) => (next > above ? `raises the box cap over ${above}` : undefined),
@@ -748,7 +748,7 @@ export const SETTINGS: { readonly [K in SettingKey]: SettingDef<Settings[K]> } =
     schema: SHAPE['browser.profiles'],
     default: [],
     add: addProfiles,
-    // this Mac's Chrome profiles (#345): the repo's shared ones, yours on this Mac over them
+    // this Mac's Chrome profiles: the repo's shared ones, yours on this Mac over them
     places: ['repo', 'machine'],
   },
   'browser.default': {
@@ -757,7 +757,7 @@ export const SETTINGS: { readonly [K in SettingKey]: SettingDef<Settings[K]> } =
     schema: SHAPE['browser.default'],
     default: null,
     add: replace,
-    // this Mac's Chrome profiles (#345): the repo's shared ones, yours on this Mac over them
+    // this Mac's Chrome profiles: the repo's shared ones, yours on this Mac over them
     places: ['repo', 'machine'],
   },
   'browser.logins': {

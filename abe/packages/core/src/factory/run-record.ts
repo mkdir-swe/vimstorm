@@ -1,5 +1,5 @@
 /**
- * A card's Run page (3.0 #21): the run as one record, built from what the run already keeps. Its
+ * A card's Run page: the run as one record, built from what the run already keeps. Its
  * stage moves (`run.json`, `FactoryRunData`), its session's transcript (Claude Code's JSONL as
  * `TranscriptEntry`s), the After verification's report (the verify skill's numbered steps) and
  * the spec issue. `abe factory record <card>` answers it: live while the run goes (read where the
@@ -720,7 +720,7 @@ const said = (
         ? going(`Pull request #${pr.number} open`)
         : ok(`Pull request #${pr.number} ${pr.state}`);
     }
-    // a workflow's own skill (#15): its name is `Run.step`'s, not the stage's
+    // a workflow's own skill: its name is `Run.step`'s, not the stage's
     case 'step':
       return live ? going(run.step ?? 'Step') : ok(run.step ?? 'Step');
     case 'done':

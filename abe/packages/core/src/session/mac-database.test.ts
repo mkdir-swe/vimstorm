@@ -14,7 +14,7 @@ import {
   PORT_BASE,
 } from './mac-database';
 
-describe('the Mac database (#349)', () => {
+describe('the Mac database', () => {
   test("a session's and a prototype's database names: Postgres identifiers of their own", () => {
     expect(macDbName.session('4-a1b2')).toBe('abe_4_a1b2');
     expect(macDbName.session('improve-Ab12')).toBe('abe_improve_ab12');
@@ -138,7 +138,7 @@ describe('the Mac database (#349)', () => {
   });
 });
 
-describe('a database failure in words (#349)', () => {
+describe('a database failure in words', () => {
   const table: [Parameters<typeof dbFailureWords>[0], string][] = [
     [
       { kind: 'docker-down', repo: 'demo-shop' },

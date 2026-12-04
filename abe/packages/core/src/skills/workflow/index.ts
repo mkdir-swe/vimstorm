@@ -1,4 +1,4 @@
-/** Workflows as files (#15): the format, the load check, loops' conditions, a run's workflow. */
+/** Workflows as files: the format, the load check, loops' conditions, a run's workflow. */
 export * from './kinds';
 export * from './expr';
 export * from './schema';

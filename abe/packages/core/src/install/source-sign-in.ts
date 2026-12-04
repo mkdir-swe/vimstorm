@@ -1,5 +1,5 @@
 /**
- * A source's sign-in (ADR 0027, the i3-1 spike on #53): Claude Code's own MCP OAuth, started with
+ * A source's sign-in (ADR 0027): Claude Code's own MCP OAuth, started with
  * no TTY and no model call. Serve runs a headless `claude -p` in stream-json on a generated MCP
  * config of that one server, asks it `mcp_authenticate` (a control request Claude Code does not
  * document), opens the URL it answers in the person's browser, and polls `mcp_status` until the

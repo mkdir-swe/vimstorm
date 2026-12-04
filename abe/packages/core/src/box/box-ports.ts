@@ -1,8 +1,8 @@
 /**
- * A dev server on a box, opened on this Mac (#16, like VS Code's Ports). Each box workspace (a
- * card's container, ADR 0022; several on one box, #9) is looked at on its own: the ports a server
+ * A dev server on a box, opened on this Mac (like VS Code's Ports). Each box workspace (a
+ * card's container, ADR 0022; several on one box) is looked at on its own: the ports a server
  * listens on there (`/proc/net/tcp`, the dev range only) and the ports the repo's auth callback
- * fixes (its env example, as Factory install's Read finds them, #22). The Mac's `serve` holds a
+ * fixes (its env example, as Factory install's Read finds them). The Mac's `serve` holds a
  * forward per workspace and port, `(box, card, port)`: the box's `serve` relays a port on its own
  * loopback into the workspace (`abe port pipe` inside it, so a server bound to 127.0.0.1 there is
  * reached too) and the Mac's ssh forward reaches that relay. The local port is the box's when

@@ -1,5 +1,5 @@
 /**
- * serve's PATH on the Mac (#145): the one its tools check, its sessions and their checks all use.
+ * serve's PATH on the Mac: the one its tools check, its sessions and their checks all use.
  * serve inherits whatever PATH started it (the app from the Dock: launchd's minimal one), which
  * leaves out the node a version manager (Volta, nvm, fnm, asdf, mise) puts on a terminal's PATH.
  * So serve reads its person's login shell's PATH once at start and puts it first, its own after,

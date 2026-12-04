@@ -28,7 +28,7 @@ describe("boxName: the repo's box (ADR 0022), a host name of at most 32", () => 
   });
 });
 
-describe('isCloudTarget: your environment only when serve.target says cloud (#166)', () => {
+describe('isCloudTarget: your environment only when serve.target says cloud', () => {
   test.each([
     ['cloud', true],
     ['local', false],
@@ -151,7 +151,7 @@ describe('resizeRefusal: a box within its team maximum, asked first while sessio
   });
 });
 
-describe('doneByItsPr: a run carried to Done past its session stops it (#304)', () => {
+describe('doneByItsPr: a run carried to Done past its session stops it', () => {
   const end = { as: 'done', reason: 'by hand', at: '2026-10-25T00:00:00Z', from: 'pr' };
 
   test.each([

@@ -7,7 +7,7 @@ const HERE: RepoHere = {
   github: 'mkdir-swe/demo-shop',
 };
 
-describe('isHere (#256): a session, run or box is the shown repo’s by its repo, never its card', () => {
+describe('isHere: a session, run or box is the shown repo’s by its repo, never its card', () => {
   test.each<[string, RepoHere | undefined, string | null, boolean]>([
     ['a cloud one of the repo', HERE, 'mkdir-swe/demo-shop', true],
     ['a cloud one, the owner in another case', HERE, 'MKDIR-SWE/Demo-Shop', true],

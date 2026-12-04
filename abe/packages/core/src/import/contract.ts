@@ -1,4 +1,4 @@
-/** Imported config (#120): what a source would bring, as rows, and `abe settings import`'s result. */
+/** Imported config: what a source would bring, as rows, and `abe settings import`'s result. */
 import { z } from 'zod';
 import { KeymapActionName } from '../theme/keymap';
 import { SettingKeyName } from '../layer/settings/keys';
@@ -21,7 +21,7 @@ export const ImportRow = z.strictObject({
   /** As the source writes it: `editor.fontSize: 14`. */
   from: z.string(),
   to: z.strictObject({ key: SettingKeyName, value: SettingValue }).nullable(),
-  /** A key binding's match (#129): your key (`⌘Y`) and the Keymap action it does, for keys.json. */
+  /** A key binding's match: your key (`⌘Y`) and the Keymap action it does, for keys.json. */
   bind: z.strictObject({ key: z.string().min(1), action: KeymapActionName }).nullable(),
   /** Why there is no match, or what a near match leaves out. */
   note: z.string().nullable(),
@@ -35,7 +35,7 @@ export const ImportFile = z.strictObject({
   found: z.boolean(),
   /** It is there but does not read (`not JSON: …`). */
   error: z.string().nullable(),
-  /** Left out on purpose, and why: VimStorm's own nvim/ config is no other editor's (#213). */
+  /** Left out on purpose, and why: VimStorm's own nvim/ config is no other editor's. */
   skipped: z.string().optional(),
 });
 export type ImportFile = z.infer<typeof ImportFile>;
@@ -49,7 +49,7 @@ export const SettingsImportData = z.strictObject({
   dryRun: z.boolean(),
   /** The keys written to your Layer (none with --dry-run). */
   written: z.array(SettingKeyName),
-  /** Your Layer's keys.json, and the keys written to it (#129; none with --dry-run). */
+  /** Your Layer's keys.json, and the keys written to it (none with --dry-run). */
   keysFile: z.string(),
   keysWritten: z.array(z.string()),
   /** Ticked rows the merge refused (`override-required`, …): not written. */

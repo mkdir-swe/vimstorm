@@ -1,5 +1,5 @@
 /**
- * New card (#346): a card written from nothing (`:new <title>`, the Board's New card…, an empty
+ * New card: a card written from nothing (`:new <title>`, the Board's New card…, an empty
  * column), not Make card's prototype finishing. `abe card draft` asks a one-shot with core's
  * make-card skill for the card part only (Why, What, criteria) from the title or the person's
  * words, from an Ask chat's conversation when it is opened there, and again from the earlier

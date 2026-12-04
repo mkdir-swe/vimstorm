@@ -58,7 +58,7 @@ describe('the plan: commands as listed, then the built-ins', () => {
     ['a command green, one not configured', [C('green'), C('not-configured')], 'green'],
     ['a command red', [C('red'), C('green'), B('green')], 'red'],
     ['a built-in red, no command run', [C('not-configured'), B('red')], 'red'],
-    // #159: a repo with no pack: the built-ins pass, no test, typecheck or lint ran
+    // A repo with no pack: the built-ins pass, no test, typecheck or lint ran
     ['nothing configured, the built-ins green', [C('not-configured'), B('green')], 'none'],
     ['the built-ins alone', [B('green'), B('green')], 'none'],
     ['no checks at all', [], 'none'],
@@ -355,7 +355,7 @@ describe('what checks write and say', () => {
     );
   });
 
-  test('a repo with no pack (#159): "no checks configured: nothing was run", never green', () => {
+  test('a repo with no pack: "no checks configured: nothing was run", never green', () => {
     const [, types, suppressions] = report.results;
 
     if (types === undefined || suppressions === undefined) throw new Error('the report has three');

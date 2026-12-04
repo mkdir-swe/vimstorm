@@ -1,5 +1,5 @@
 /**
- * Where a card's box workspace goes (#57; ADR 0022: one box per repo, a workspace per card on
+ * Where a card's box workspace goes (ADR 0022: one box per repo, a workspace per card on
  * it), over your boxes as the `Boxes` port lists them: the repo's box used when it runs or comes
  * up; asleep, woken; none, one made (named for the repo, `boxName`), while your running and
  * starting boxes and the requests Queued ahead stay under the team's `limits.maxBoxesPerPerson`;
@@ -95,8 +95,8 @@ export const placeRepo = (o: {
 };
 
 /**
- * A box woken by its name or instance id (`box start`, the Boxes tab's Wake, `--on`, `box keep`;
- * #191), placed as a launch's wake is: running or starting, `use` (it counts already); asleep or
+ * A box woken by its name or instance id (`box start`, the Boxes tab's Wake, `--on`, `box keep`),
+ * placed as a launch's wake is: running or starting, `use` (it counts already); asleep or
  * stopping, `wake` only with room past those Queued ahead, else `queue` (the caller refuses:
  * `box-limit`, as `box up` does). Undefined: no such box (a terminated one is none).
  */
@@ -141,7 +141,7 @@ export const BoxPlaceData = z.object({
   /** Your running and starting boxes. */
   boxes: z.number().int().nonnegative(),
   limit: z.number().int().positive(),
-  /** Done (`--apply`); absent or false: a dry run that only says what it would do (#194). */
+  /** Done (`--apply`); absent or false: a dry run that only says what it would do. */
   applied: z.boolean().optional(),
 });
 export type BoxPlaceData = z.infer<typeof BoxPlaceData>;

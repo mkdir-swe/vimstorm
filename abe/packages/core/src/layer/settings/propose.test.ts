@@ -1,4 +1,4 @@
-/** Proposals for the repo (#108 S3, ADR 0030): what is offered, branches, words and rows' pull requests. */
+/** Proposals for the repo (ADR 0030): what is offered, branches, words and rows' pull requests. */
 import { describe, expect, test } from 'bun:test';
 import { mergeSettings } from './layers';
 import { listSettings, prsText } from './list';

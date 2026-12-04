@@ -1,4 +1,4 @@
-/** A person's end of a Factory run (#184): what the card and the pull request are told, and the answer. */
+/** A person's end of a Factory run: what the card and the pull request are told, and the answer. */
 import { describe, expect, test } from 'bun:test';
 import { factoryEndText, runEndComment } from './factory-end';
 import { type Verification } from './factory';

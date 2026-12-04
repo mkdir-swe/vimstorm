@@ -1,5 +1,5 @@
 /**
- * A cloud launch's steps (#142): what a session in your environment is waiting on while it is
+ * A cloud launch's steps: what a session in your environment is waiting on while it is
  * `starting`, from the Mac's own view of EC2 and the box's `workspace.step` events. Pure: the
  * steps and how a launch moves through them; what a client says of one, second by second, is
  * ui's (`launch.ts` there), so a launch is never a bare `starting` for minutes.
@@ -55,7 +55,7 @@ export const LaunchProgress = z.object({
   how: z.enum(LAUNCH_HOWS),
   /** What the box said of the step (`step 14/27`, `cloning`), else null. */
   detail: z.string().nullable(),
-  /** The box said steps of its own (an abe from before #142 says none). */
+  /** The box said steps of its own (an older abe says none). */
   told: z.boolean().default(false),
   /** The steps it went through, oldest first, each with how long it took. */
   done: z.array(z.object({ step: z.enum(LAUNCH_STEPS), ms: z.number().int().nonnegative() })),
@@ -91,7 +91,7 @@ const PHASE: Readonly<Record<LaunchStep, number>> = {
 type OnBox = { state: string; launch: LaunchProgress | null };
 
 /**
- * Its box is known to run (#339): its session works or waits, or its launch is past the box's
+ * Its box is known to run: its session works or waits, or its launch is past the box's
  * start and boot (building the workspace there, then starting claude). Else it may sleep: an
  * attach to it wakes it first.
  */
@@ -101,7 +101,7 @@ export const boxRuns = (s: OnBox): boolean =>
   (s.state === 'starting' && s.launch !== null && PHASE[s.launch.step] >= PHASE['base-image']);
 
 /**
- * Its box runs and its workspace is being built there (#339: the images, `abe workspace up`):
+ * Its box runs and its workspace is being built there (the images, `abe workspace up`):
  * no workspace container to attach to yet.
  */
 export const building = (s: OnBox): boolean =>

@@ -1,6 +1,6 @@
 /**
- * `/` in the Settings dialog (#108): one matcher over every page's rows (label, key, value, help,
- * page name) and the pages themselves (their name and path, #152), results grouped under their
+ * `/` in the Settings dialog: one matcher over every page's rows (label, key, value, help,
+ * page name) and the pages themselves (their name and path), results grouped under their
  * page. Other corpora sit beside the settings' (the Colours tokens, the Keymap actions): any list
  * of `SearchItem`s on a page.
  */
@@ -43,13 +43,13 @@ const words = (text: string) =>
 /** A row the dialog draws: a setting or a fixed line, never a table it fills from elsewhere. */
 const drawn = (r: SettingRow) => r.key !== null || r.fixed !== null;
 
-/** The choices a row is found by: its own, the built-in themes for the theme's and the editor scheme's (#299, #345). */
+/** The choices a row is found by: its own, the built-in themes for the theme's and the editor scheme's. */
 const choicesOf = (r: SettingRow): readonly string[] =>
   r.choices ?? (r.key === 'ui.theme' || r.key === 'editor.scheme' ? BUILT_IN_THEMES : []);
 
 /**
  * Every setting row once (mirrors left out), as search items: the rows the dialog draws, so a
- * count is of rows shown (#299: Keymap's Actions table and Appearance's Colours are filled from
+ * count is of rows shown (Keymap's Actions table and Appearance's Colours are filled from
  * elsewhere and searched as their own corpora). `values` gives each row's value in effect as
  * shown, by row id (`abe settings list`'s); without it values are not searched.
  */
@@ -65,14 +65,14 @@ export const settingsCorpus = (values: ReadonlyMap<string, string> = new Map()):
       kind: 'setting',
       label: r.label,
       key: r.key,
-      // a choice in words as the row shows it; every choice by its value and its words (#325)
+      // a choice in words as the row shows it; every choice by its value and its words
       value: worded(r, values.get(r.id)) ?? r.fixed?.value ?? '',
       help: r.help,
       also: [...choicesOf(r), ...Object.values(r.words ?? {})].join(' '),
     }));
 
 /**
- * Every page as a search item of its own (#152: `Import` finds Import config, which has no
+ * Every page as a search item of its own (`Import` finds Import config, which has no
  * setting), found by its own name; its path in the tree is the help, not searched (`box` would
  * find Browser profiles under Boxes & cloud). Problems is no page to find.
  */
@@ -85,7 +85,7 @@ export const pagesCorpus = (): SearchItem[] =>
     key: null,
     value: '',
     help: p.crumb,
-    // its tables found by their name, ⏎ opening the page they are on (#299: `colours`)
+    // its tables found by their name, ⏎ opening the page they are on (`colours`)
     also: p.rows
       .filter((r) => !drawn(r))
       .map((r) => r.label)
@@ -93,7 +93,7 @@ export const pagesCorpus = (): SearchItem[] =>
   }));
 
 /**
- * The Colours tokens of the theme Colours edits (#345: `abe theme show`'s), as search items on
+ * The Colours tokens of the theme Colours edits (`abe theme show`'s), as search items on
  * Editor › Color scheme: found by name (`needs you` too), hex and what it colours.
  */
 export const tokensCorpus = (tokens: readonly ThemeToken[]): SearchItem[] =>

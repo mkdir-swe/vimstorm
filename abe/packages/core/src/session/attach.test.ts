@@ -3,7 +3,7 @@ import { AttachSpec, attachSpecOf, attachSpecText, inWorkspace } from './attach'
 
 const BOX_ATTACH = ['/usr/local/bin/abe', 'box', 'attach'];
 
-describe('attach-spec: what the shell runs for a session’s workspace (#74)', () => {
+describe('attach-spec: what the shell runs for a session’s workspace', () => {
   test('a local session: its worktree as a plain project, argv as on this Mac', () => {
     const spec = attachSpecOf({ where: 'local', root: '/r/shop-wt/4-sign-in', shell: '/bin/zsh' });
 
@@ -30,11 +30,11 @@ describe('attach-spec: what the shell runs for a session’s workspace (#74)', (
       waking: false,
     });
     const via = [...BOX_ATTACH, 'shop-4', '--'];
-    // #89: `abe box attach <box> -- …` runs on the box's host, where the clone is not: in the
+    // `abe box attach <box> -- …` runs on the box's host, where the clone is not: in the
     // workspace container as its user.
     const into = [...via, 'docker', 'exec', '-i'];
 
-    // #93: the tree's listings and git share the box's one SSH connection (a round trip each)
+    // The tree's listings and git share the box's one SSH connection (a round trip each)
     expect(spec.exec).toEqual([
       ...BOX_ATTACH,
       'shop-4',

@@ -1,4 +1,4 @@
-/** Logins & tools' rows (#108): node's version manager named in its row (#145). */
+/** Logins & tools' rows: node's version manager named in its row. */
 import { expect, test } from 'bun:test';
 import { toolCheck } from '../../install/tools';
 import { type LoginStatusData } from '../../logins/logins';
@@ -28,7 +28,7 @@ test("node's row names its manager and where its node is; other rows as they wer
   ]);
 });
 
-test("an Entra refusal is the login's state (#237)", () => {
+test("an Entra refusal is the login's state", () => {
   const rows = checkItems({
     logins: {
       secret: null,
@@ -42,7 +42,7 @@ test("an Entra refusal is the login's state (#237)", () => {
   expect([az?.state, az?.fix]).toEqual(['⚠ blocked by Entra (AADSTS53003)', null]);
 });
 
-test('a read under way draws its rows at once as checking…, in the order they land in (#345)', () => {
+test('a read under way draws its rows at once as checking…, in the order they land in', () => {
   const rows = checkItems({ checking: { logins: true, tools: true } });
 
   expect(rows.map((r) => r.id)).toEqual([
@@ -74,7 +74,7 @@ test('a read under way draws its rows at once as checking…, in the order they 
   expect(half.find((r) => r.id === 'tool:node')?.state).toBe('checking…');
 });
 
-test('a login says who it is signed in as (#345)', () => {
+test('a login says who it is signed in as', () => {
   const rows = checkItems({
     logins: {
       secret: null,
@@ -91,7 +91,7 @@ test('a login says who it is signed in as (#345)', () => {
   ]);
 });
 
-test('a read refused keeps its rows, saying why, so the other read’s rows stay put (#345)', () => {
+test('a read refused keeps its rows, saying why, so the other read’s rows stay put', () => {
   const rows = checkItems({
     tools: { where: 'this Mac', tools: [] },
     refused: { logins: 'this abe serve keeps no logins' },

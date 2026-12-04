@@ -1,5 +1,5 @@
 /**
- * The Mac database (#349): Abe's own Postgres on the Mac, one Docker container `abe-pg` (the
+ * The Mac database: Abe's own Postgres on the Mac, one Docker container `abe-pg` (the
  * boxes' image, `POSTGRES_IMAGE`) on its own volume, on 127.0.0.1 at a port `serve` picks once and
  * keeps (a label on the container), with a role and database of their own per local session
  * (`abe_<session>`) and per prototype (`abe_proto_<hex>`), each closed to the others as a box's

@@ -71,7 +71,7 @@ describe('the org store', () => {
     expect(storeRepoName(o)).toBe(name);
   });
 
-  test('prototype.json keeps each version once, in order; a spec issue made before #351 stays', () => {
+  test('prototype.json keeps each version once, in order; a spec issue made before ADR 0023 stays', () => {
     const v3 = META;
     const v1 = { ...META, version: 1 };
     const index = withUploaded(withUploaded(undefined, v3), v1);

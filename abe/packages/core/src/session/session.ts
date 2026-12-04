@@ -1,5 +1,5 @@
 /**
- * Claude Code sessions (spec #37, ADR 0020): where a session stands, read from Claude Code's hooks
+ * Claude Code sessions (ADR 0020): where a session stands, read from Claude Code's hooks
  * only (never from its transcript, never from the screen), the card's branch and launch prompt,
  * the clean environment a session starts with, the hook settings that register `abe hook` for
  * every event, and the results `abe session` prints.
@@ -32,7 +32,7 @@ import { WAITING_ON, type WaitingOn } from './waits-on';
 
 /**
  * Working, waiting (`waitingOn`: idle at your turn, or on you), or ended; before its first hook a session is starting (its `claude`
- * coming up, #190; in your environment its box too) or, there, queued (at the team's box limit).
+ * coming up; in your environment its box too) or, there, queued (at the team's box limit).
  * Ended stays ended.
  */
 export const SESSION_STATES = ['queued', 'starting', 'working', 'waiting', 'ended'] as const;
@@ -138,7 +138,7 @@ const SCREEN_ESCAPES = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007]*\u0007|\u0
 const FRAME = /^[\s\u2500-\u257f\u2190-\u21ff❯›>·•]+|[\s\u2500-\u257f]+$/g;
 
 /**
- * Why Abe ended a session whose `claude` ran no hook (#190): `NO_START`, and when its terminal
+ * Why Abe ended a session whose `claude` ran no hook: `NO_START`, and when its terminal
  * was read first, what it stopped at (a Settings Error dialog's lines, Claude Code's own error),
  * one line, cut at `NO_START_MAX`.
  */
@@ -166,7 +166,7 @@ export const startOverdue = (
 ): boolean => meta.state !== 'ended' && meta.startBy !== null && now >= Date.parse(meta.startBy);
 
 /**
- * Why a launch on a card is refused while it has a session open (#187), with the way on: attach
+ * Why a launch on a card is refused while it has a session open, with the way on: attach
  * it, or stop it first.
  */
 export const cardHasSession = (card: number | string, session: string, repo: string): string =>
@@ -181,7 +181,7 @@ export const isSessionSocket = (path: string): boolean => path.endsWith(`/${SESS
 /**
  * Where a card's worktree goes: beside the main checkout, `<repo>-wt/<id>-<slug>` (the
  * `vimstorm-wt/` way), so a worktree never nests inside another; a developer's prototype's
- * (`proto/<id>-<slug>`, #83) as `<repo>-wt/proto-<id>-<slug>`.
+ * (`proto/<id>-<slug>`) as `<repo>-wt/proto-<id>-<slug>`.
  */
 export const worktreePath = (mainCheckout: string, branch: string): string => {
   const cut = mainCheckout.replace(/\/+$/, '');
@@ -210,7 +210,7 @@ export const DEFAULT_BRANCH_REFS = [
 ] as const;
 
 /**
- * Where a card's new branch starts (#198): the default branch on origin as just fetched, first
+ * Where a card's new branch starts: the default branch on origin as just fetched, first
  * found; without one the checkout's own default branch, then its `HEAD`.
  */
 export const BRANCH_BASE_REFS = [
@@ -222,7 +222,7 @@ export const BRANCH_BASE_REFS = [
 ] as const;
 
 /**
- * Where a card's branch was made from at launch (#198): `from` the ref (`origin/main`), `commit`
+ * Where a card's branch was made from at launch: `from` the ref (`origin/main`), `commit`
  * its head then, `note` why it is not origin's default branch as fetched now (origin not reached,
  * no origin); null when it is.
  */
@@ -237,7 +237,7 @@ export type BranchBase = z.infer<typeof BranchBase>;
 export const branchBaseText = (b: BranchBase): string =>
   `${b.from} at ${b.commit.slice(0, 7)}${b.note === null ? ', fetched at launch' : `: ${b.note}`}`;
 
-/** The person's words a launch prompt carries after the card (#347). */
+/** The person's words a launch prompt carries after the card. */
 export type PromptNotes = {
   note?: LaunchNote | null | undefined;
   standing?: readonly StandingNote[] | undefined;
@@ -292,7 +292,7 @@ const cardPrompt = (head: string, card: PromptCard, o: PromptNotes): string => {
 /**
  * The core launch prompt: the card's name and title (`board`: the board it is on, Azure Boards
  * when none), description and criteria, its comments oldest first (the whole card: an answer may
- * be in them), then the person's Launch note and the standing notes in force (#347).
+ * be in them), then the person's Launch note and the standing notes in force.
  */
 export const launchPrompt = (card: PromptCard, o: PromptNotes = {}): string =>
   cardPrompt(`Work on card ${boardCardName(card.id, card.board ?? {})}: ${card.title}`, card, o);
@@ -430,8 +430,8 @@ export const HOOK_TIMEOUT_S = 5;
 export const HOOK_WAIT_MS = 500;
 
 /**
- * How long serve holds a PermissionRequest under a live Override for its permission card (#114):
- * ten minutes, then the hook answers nothing and Claude Code's own dialog stays (the #113 spike
+ * How long serve holds a PermissionRequest under a live Override for its permission card:
+ * ten minutes, then the hook answers nothing and Claude Code's own dialog stays (a spike
  * held one 610 s).
  */
 export const PERMISSION_HOLD_MS = 600_000;
@@ -443,14 +443,14 @@ export const PERMISSION_HOLD_MS = 600_000;
 export const PERMISSION_HOOK_TIMEOUT_S = 630;
 
 /**
- * Claude Code's timeout for the UserPromptSubmit hook (#113): it waits for serve's snapshot of the
+ * Claude Code's timeout for the UserPromptSubmit hook: it waits for serve's snapshot of the
  * turn's start (behind the last turn's Stop one, each git's at most five minutes), so Revert sees
  * every write of the turn; past the hook's own deadline (`hooks`' `TURN_START_DEADLINE_MS`).
  */
 export const TURN_START_HOOK_TIMEOUT_S = 630;
 
 /**
- * Claude Code's timeout for the PreToolUse hook (#181): a timeout lets the tool go on, so a fenced
+ * Claude Code's timeout for the PreToolUse hook: a timeout lets the tool go on, so a fenced
  * tool's hook (its own deadline four seconds, then it refuses the tool itself) gets room past a
  * slow start; every other PreToolUse hook still gives up after one second.
  */
@@ -467,7 +467,7 @@ const hookTimeout = (event: string): number => {
 /**
  * The hosts a session's shell reaches: the package registries and GitHub, so installs, git over
  * https, `gh` and tests run unattended. Any other host is refused by the sandbox itself
- * (`strictAllowlist`, #181), whatever the permission mode: never asked of the auto classifier.
+ * (`strictAllowlist`), whatever the permission mode: never asked of the auto classifier.
  */
 export const SANDBOX_DOMAINS = [
   'registry.npmjs.org',
@@ -548,12 +548,12 @@ const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/'));
 
 /**
  * macOS's certificate trust service: Go's `crypto/x509` (so `gh`) verifies a server's certificate
- * through it, and without the lookup every `gh` call fails `x509: OSStatus -26276` (#195).
+ * through it, and without the lookup every `gh` call fails `x509: OSStatus -26276`.
  */
 export const TRUSTD = 'com.apple.trustd.agent';
 
 /**
- * What a person does on GitHub, never an agent (#196): a merge (also auto-merge, and an alias that
+ * What a person does on GitHub, never an agent: a merge (also auto-merge, and an alias that
  * would run one), a branch written through the API (refs, file contents, a commit on a branch),
  * which no pre-push hook sees, and the repository's branch rules or default branch changed. Reads
  * of refs and contents through `gh api` are refused too (no rule tells a read from a write there):
@@ -585,7 +585,7 @@ export const MERGE_DENY = [
 ] as const;
 
 /**
- * What a local session's commands are refused besides the sandbox (#196): `MERGE_DENY`, and its
+ * What a local session's commands are refused besides the sandbox: `MERGE_DENY`, and its
  * worktree's pre-push hook turned off: git's config given on its command line (`-c`,
  * `--config-env`) or in its environment (`GIT_CONFIG_*`, any key, since a rule matches case
  * exactly and git's keys ignore it), `core.hooksPath` named, `--no-verify` however short (git
@@ -655,7 +655,7 @@ export const TMP_NAMES = ['TMPDIR', 'TMP', 'TEMP'] as const;
 const rulePath = (path: string) => `/${path}`;
 
 /**
- * What of a tree a session works in Claude's file tools never write (#181): its `.git` (the
+ * What of a tree a session works in Claude's file tools never write: its `.git` (the
  * repository git runs in), and Claude Code's own config at any depth: `.claude` (settings, hook
  * scripts, and skills, agents and commands) and `.mcp.json`. As Edit rules; its shell writes them
  * (ADR 0029: only environment access is held).
@@ -722,7 +722,7 @@ export const sessionBoundary = (o: {
   /**
    * A card's worktree (`worktreePath`), real: its `.git` file denied by name to the file tools (a
    * branch name with a slash nests it deeper than `<repo>-wt/*`), its Before worktree
-   * (`baseWorktreePath`, #182) held the same. None for a chat's folder.
+   * (`baseWorktreePath`) held the same. None for a chat's folder.
    */
   worktree?: string;
   /**
@@ -742,12 +742,12 @@ export const sessionBoundary = (o: {
   const gitFiles = [
     // Each worktree's own config (`extensions.worktreeConfig`): its pre-push hook's hooksPath.
     `${worktrees}/*/config.worktree`,
-    // Where each worktree's repository is (its `commondir`, its `.git` file, #181).
+    // Where each worktree's repository is (its `commondir`, its `.git` file).
     `${worktrees}/*/commondir`,
     `${worktrees}/*/gitdir`,
     `${parentOf(worktreePath(o.checkout, '*'))}/*/.git`,
     `${o.checkout}/.claude/worktrees/*/.git`,
-    // The main checkout's own worktree config and where its repository is (#181).
+    // The main checkout's own worktree config and where its repository is.
     `${o.checkout}/.git/config.worktree`,
     `${o.checkout}/.git/commondir`,
     // A submodule's (at any depth: `**` takes none or more folders) config, worktree config and
@@ -848,7 +848,7 @@ export type ClaudeSettings = {
   model?: string;
   /** `allowedModels` as Claude Code holds it: the main agent, subagents and a per-call model. */
   availableModels?: string[];
-  /** The `/model` picker's rows (`sessionModelPicker`): what `abe session model` picks from (#180). */
+  /** The `/model` picker's rows (`sessionModelPicker`): what `abe session model` picks from. */
   modelPicker?: ModelPicker;
   /** A writer's worktree (`isolation: worktree`) branches from the card branch, not the default. */
   worktree?: { baseRef: 'head' | 'fresh' };
@@ -912,7 +912,7 @@ export type ClaudeSettings = {
   autoMemoryEnabled?: boolean;
   /** Claude Code's own commit trailer and pull request footer: empty, so none is added. */
   attribution?: { commit: string; pr: string };
-  /** Claude Code's effort for the session (the `effort` setting, #115). */
+  /** Claude Code's effort for the session (the `effort` setting). */
   effortLevel?: Effort;
   /** Variables Claude Code runs with (a box's managed settings: its commands' jail). */
   env?: Record<string, string>;
@@ -934,7 +934,7 @@ export const FACTORY_PERMISSION_MODE: PermissionMode = 'auto';
  * A Factory run's permission mode in a box's workspace: file edits without asking, and (the
  * sandbox's `autoAllowBashIfSandboxed`) every sandboxed command line, compound ones too. Not
  * `auto`, whose classifier may still stop and ask with nobody there; its hook answers the rest
- * (`unattendedAnswer`, #67). `bypassPermissions` is refused anyway (`disableBypassPermissionsMode`).
+ * (`unattendedAnswer`). `bypassPermissions` is refused anyway (`disableBypassPermissionsMode`).
  */
 export const WORKSPACE_PERMISSION_MODE: PermissionMode = 'acceptEdits';
 
@@ -960,7 +960,7 @@ export const hookSettings = (abe: string): { hooks: ClaudeHooks } => ({
 
 /**
  * A local session's settings with the worktree its runner put it in (real path) held by name
- * (#181): the one `sessionBoundary` named, or a person's own worktree on the branch elsewhere,
+ *: the one `sessionBoundary` named, or a person's own worktree on the branch elsewhere,
  * past `<repo>-wt`: its `.git` and Claude Code's config from the file tools, your own settings
  * there (`.abe/settings.local.yaml`, `envReachFiles`) from its shell and file tools. A session with
  * no sandbox of ours (a box's) as it came.
@@ -1028,7 +1028,7 @@ export const sessionSettings = (o: {
     ...(o.mode === undefined ? {} : { defaultMode: o.mode }),
   },
   ...(o.boundary === undefined ? {} : { sandbox: o.boundary.sandbox }),
-  // Auto memory is written under `~/.claude/projects`, past a local session's fence (#181): none.
+  // Auto memory is written under `~/.claude/projects`, past a local session's fence: none.
   ...(o.boundary === undefined ? {} : { autoMemoryEnabled: false }),
   // A repo under HOME reaches `~/.claude/CLAUDE.md` as an ancestor's `.claude/CLAUDE.md`, a
   // project source `--setting-sources` keeps: excluded by path.
@@ -1041,7 +1041,7 @@ export const sessionSettings = (o: {
 });
 
 /**
- * The settings with `paths` read-only (a prototype chat's checkout, #81): Claude Code's Edit and
+ * The settings with `paths` read-only (a prototype chat's checkout): Claude Code's Edit and
  * Write refused under each (an Edit rule holds for every tool that edits a file, NotebookEdit's
  * too: a NotebookEdit path rule never matches), and the sandbox refusing every write there too, so
  * no tool and no command changes them. Everything else of the settings stays as it was.
@@ -1049,9 +1049,9 @@ export const sessionSettings = (o: {
 export const readOnlyPaths = (
   settings: ClaudeSettings,
   paths: readonly string[],
-  /** Single files kept the same way (a developer prototype's `config.worktree`, #83). */
+  /** Single files kept the same way (a developer prototype's `config.worktree`). */
   files: readonly string[] = [],
-  /** More deny rules (a developer prototype's `git push`, #83). */
+  /** More deny rules (a developer prototype's `git push`). */
   rules: readonly string[] = [],
 ): ClaudeSettings => {
   if (paths.length === 0 && files.length === 0 && rules.length === 0) return settings;
@@ -1117,7 +1117,7 @@ export const claudeArgv = (o: {
   personalMcp?: string;
   claudeSession: string;
   /**
-   * A moved (#88) or reopened (#343) session: Claude Code's own session file is there, `--resume`
+   * A moved or reopened session: Claude Code's own session file is there, `--resume`
    * continues it.
    */
   resume?: boolean;
@@ -1228,12 +1228,12 @@ export type AbeChatOf = z.infer<typeof AbeChatOf>;
 export const SESSION_KINDS = ['card', 'prototype', 'abe'] as const;
 export type SessionKind = (typeof SESSION_KINDS)[number];
 
-/** Claude Code's effort levels a session runs at (#115; the `effort` setting's). */
+/** Claude Code's effort levels a session runs at (the `effort` setting's). */
 export const Effort = z.enum(EFFORTS);
 export type Effort = z.infer<typeof Effort>;
 
 /**
- * A message `serve` holds back (#115, #197): a working session gets yours typed in at once, into
+ * A message `serve` holds back: a working session gets yours typed in at once, into
  * Claude Code's own queue, which takes it at the agent's next step; only one that cannot take
  * keys yet (`HOLDS`) has it held, then typed in with the others as one prompt. `n` names it for
  * `abe session unqueue`; `text` is what you typed.
@@ -1264,12 +1264,12 @@ export const SessionRecord = z.object({
   /** The box it runs on in your environment (`<repo>-<card>`); absent for a local one. */
   box: z.string().optional(),
   /**
-   * It never got a box (#234, #246): taken out of the queue (Stop…, End run…) or refused there
+   * It never got a box: taken out of the queue (Stop…, End run…) or refused there
    * before one had it. `box` is the one it waited for, never made: it has no Workspace.
    */
   neverPlaced: z.boolean().optional(),
   /**
-   * A Factory run's session (`abe factory run`, #332); absent for a plain one (`abe session
+   * A Factory run's session (`abe factory run`); absent for a plain one (`abe session
    * launch`). Once its run is no longer shown (cleared), it no longer stands for its card.
    */
   factory: z.literal(true).optional(),
@@ -1280,20 +1280,20 @@ export const SessionRecord = z.object({
   transcriptPath: z.string().nullable(),
   /** From the last `Stop` hook's `last_assistant_message`; null until one came. */
   lastAssistantMessage: z.string().nullable(),
-  /** The models it was launched on (null: launched before #65). */
+  /** The models it was launched on (null: launched by an older abe). */
   models: SessionModels.nullable().default(null),
   /** Its subagent runs, oldest first, from the hooks. */
   subagents: z.array(SubagentRun).default([]),
   /** Why Abe ended it (its `claude` never started, `NO_START`); null otherwise. */
   reason: z.string().nullable().default(null),
   /**
-   * You ended it (`abe session stop`), or Abe did at its run's Done (#304): it did not end on its
-   * own: Stopped, not Failed (#205).
+   * You ended it (`abe session stop`), or Abe did at its run's Done: it did not end on its
+   * own: Stopped, not Failed.
    */
   stopped: z.boolean().default(false),
   /** The repo pack's setup as it ran in the worktree made at launch; null when none ran. */
   setup: SetupRan.nullable().default(null),
-  /** Where its branch was made from at launch (#198); absent when the branch was there already. */
+  /** Where its branch was made from at launch; absent when the branch was there already. */
   base: BranchBase.optional(),
   /**
    * The repo's sources no MCP config names where it runs (a Factory run, a box's session): they
@@ -1303,11 +1303,11 @@ export const SessionRecord = z.object({
   /** `skillsOnTop` as it was at launch: the person's own skills, plugins and rules loaded too. */
   skillsOnTop: z.boolean().default(false),
   /**
-   * The browser profile its verify browser starts in (#103): `--profile` at launch, else
+   * The browser profile its verify browser starts in: `--profile` at launch, else
    * `browser.default`; `default` is the built-in empty one. A Factory run keeps it for Before and After.
    */
   browserProfile: z.string().default('default'),
-  /** Its Overrides (#114), oldest first: each lowers one area until the session ends. */
+  /** Its Overrides, oldest first: each lowers one area until the session ends. */
   overrides: readOverrides.default([]),
   /**
    * Prod on for agents for this session alone (ADR 0029): the person turned it on at its launch
@@ -1321,37 +1321,37 @@ export const SessionRecord = z.object({
    * one from before: the settings in force then, with `prodOn`.
    */
   reach: z.array(AbeEnv).optional(),
-  /** Messages held back (#115, #197), oldest first: they go as one prompt once it takes keys. */
+  /** Messages held back, oldest first: they go as one prompt once it takes keys. */
   queue: z.array(QueuedRow).default([]),
-  /** The coordinator's model now: its launch's, or the last `abe session model`; null before #115. */
+  /** The coordinator's model now: its launch's, or the last `abe session model`; null from an older abe. */
   model: z.string().nullable().default(null),
   /** Claude Code's effort now; null: Claude Code's own default. */
   effort: Effort.nullable().default(null),
   /**
-   * A cloud launch Queued at `limits.maxBoxesPerPerson` (#194): your boxes that counted then
+   * A cloud launch Queued at `limits.maxBoxesPerPerson`: your boxes that counted then
    * (running or starting) and the limit, so it says why and until when.
    */
   queuedFor: z
     .object({ boxes: z.array(z.string()), limit: z.number().int().positive() })
     .optional(),
-  /** While a session in your environment starts: the launch step it is at (#142); else null. */
+  /** While a session in your environment starts: the launch step it is at; else null. */
   launch: LaunchProgress.nullable().default(null),
-  /** Your Launch note (#347); absent or null without. */
+  /** Your Launch note; absent or null without. */
   note: LaunchNote.nullable().optional(),
-  /** The standing notes in force at launch (#347). */
+  /** The standing notes in force at launch. */
   standing: z.array(StandingNote).optional(),
   /**
-   * Each time it was reopened (#343: the same session, worktree and Claude Code conversation),
+   * Each time it was reopened (the same session, worktree and Claude Code conversation),
    * oldest first: Chat's `Reopened <when>` dividers.
    */
   reopened: z.array(z.iso.datetime()).default([]),
   /**
-   * Its question rounds asked so far (#342): each AskUserQuestion call, a grill round or one
+   * Its question rounds asked so far: each AskUserQuestion call, a grill round or one
    * question; a run in its grill waits on round `rounds`, or works on the next.
    */
   rounds: z.number().int().nonnegative().default(0),
   /**
-   * What it waits on while waiting (#115, `WAITING_ON`): its turn ended (`turn`: idle, your turn),
+   * What it waits on while waiting (`WAITING_ON`): its turn ended (`turn`: idle, your turn),
    * a question card of Chat's (`question`), or a dialog of Claude Code's in its terminal
    * (`dialog`), which keys typed into it would answer; null otherwise. Only the last two need you
    * (`waitsOnYou`).
@@ -1400,11 +1400,11 @@ export const withKind = <T extends KindFrom>(s: T): T & { kind: SessionKind } =>
 export const SessionData = SessionRecord.transform(withKind);
 export type SessionData = z.infer<typeof SessionData>;
 
-/** This Mac, or your environment (a Workspace on its box): where a session runs (#88). */
+/** This Mac, or your environment (a Workspace on its box): where a session runs. */
 export const MOVE_SIDES = ['local', 'cloud'] as const;
 export type MoveSide = (typeof MOVE_SIDES)[number];
 
-/** Where a moved session went (#88), on the side it left: it goes on there. */
+/** Where a moved session went, on the side it left: it goes on there. */
 export const Moved = z.object({
   to: z.enum(MOVE_SIDES),
   at: z.iso.datetime(),
@@ -1434,18 +1434,18 @@ const SessionMetaRecord = SessionRecord.extend({
   writers: z.array(z.string()).optional(),
   /** Until its first hook: when its `claude` must have run one by (`startBy`); then null. */
   startBy: z.iso.datetime().nullable().default(null),
-  /** Moved to your environment (#88, Move to cloud): it goes on there, this record is history. */
+  /** Moved to your environment (Move to cloud): it goes on there, this record is history. */
   moved: Moved.nullable().default(null),
   /**
    * Nobody is at its prompts: a Factory run in a workspace, whose permission prompts its hook
-   * answers (`unattendedAnswer`, #67).
+   * answers (`unattendedAnswer`).
    */
   unattended: z.boolean().default(false),
-  /** Its open question, grill and permission cards (#114), oldest first. */
+  /** Its open question, grill and permission cards, oldest first. */
   asks: z.array(AskCard).default([]),
   /** Prompts allowed for the rest of the session from a permission card (`Allow for this session`). */
   allowed: z.array(z.object({ tool: z.string(), input: z.string() })).default([]),
-  /** The queue with each message's prompt (#115). */
+  /** The queue with each message's prompt. */
   queue: z.array(QueuedMessage).default([]),
   /** The next queued message's `n`: never one taken back (`abe session unqueue`) again. */
   queueNext: z.number().int().positive().default(1),
@@ -1463,16 +1463,16 @@ export const SessionListData = z.object({
    * (`boxReachText`).
    */
   boxes: z.string().optional(),
-  /** The repo it was read in (#256): which of the sessions are the shown repo's. */
+  /** The repo it was read in: which of the sessions are the shown repo's. */
   here: RepoHere.optional(),
 });
 export type SessionListData = z.infer<typeof SessionListData>;
 
 /**
- * Why `serve` holds a message back rather than type it in (#197): its `claude` has not started
+ * Why `serve` holds a message back rather than type it in: its `claude` has not started
  * (keys would land in its trust dialog, or wait for its whole first turn), a dialog of Claude
  * Code's asks in its terminal (a permission prompt: keys would answer it), or a question card of
- * Chat's waits for its answer while the agent ends its turn (#114: it goes with the answer).
+ * Chat's waits for its answer while the agent ends its turn (it goes with the answer).
  */
 export const HOLDS = ['starting', 'dialog', 'question'] as const;
 export const Hold = z.enum(HOLDS);
@@ -1482,7 +1482,7 @@ export const SessionSendData = z.object({
   id: z.string(),
   /** The prompt as it goes (or will go): the message and its implicit context (`context.ts`). */
   sent: z.string(),
-  /** Held back (#115, #197): the message's `n`; null when it was typed in now. */
+  /** Held back: the message's `n`; null when it was typed in now. */
   queued: z.number().int().positive().nullable().default(null),
   /** Why it is held; absent: typed in now, or after the messages held before it. */
   held: Hold.optional(),
@@ -1494,7 +1494,7 @@ export const SessionUnqueueData = z.object({ id: z.string(), queue: z.array(Queu
 export type SessionUnqueueData = z.infer<typeof SessionUnqueueData>;
 
 /**
- * `abe session model` (#115): the model and effort recorded. `effortPending`: the effort applies
+ * `abe session model`: the model and effort recorded. `effortPending`: the effort applies
  * at the session's next resume, not now (Claude Code 2.1.310 has a live `/effort`: always false).
  */
 export const SessionModelData = z.object({
@@ -1512,7 +1512,7 @@ export type SessionAttachData = z.infer<typeof SessionAttachData>;
 /**
  * `abe hook`: where the session stands after the event; `answer` is what the hook prints: a
  * PermissionRequest's of a session nobody watches (a Factory run in a workspace) or one answered
- * on its permission card, AskUserQuestion's PreToolUse deny (#114).
+ * on its permission card, AskUserQuestion's PreToolUse deny.
  */
 export const HookData = z.object({
   id: z.string(),
@@ -1558,7 +1558,7 @@ export { modelName };
 export const modelWords = (s: { model: string; effort: Effort | null }): string =>
   s.effort === null ? modelName(s.model) : `${modelName(s.model)} · ${s.effort}`;
 
-/** `waiting on you since 12:35` (`idle since 18:04`), local time (#194); a queued launch says why. */
+/** `waiting on you since 12:35` (`idle since 18:04`), local time; a queued launch says why. */
 const stateLine = (s: SessionData, at?: TextAt) =>
   `${sessionStateWords(s)} since ${localWhen(s.since, at?.now)}${
     s.state === 'queued' && s.queuedFor !== undefined ? `: ${queuedForText(s.queuedFor)}` : ''
@@ -1641,7 +1641,7 @@ const HELD_WORDS: Record<Hold, string> = {
   question: 'a question card waits for your answer; it goes with the answer',
 };
 
-/** Why a message is held, as `abe session send` says it (#197). */
+/** Why a message is held, as `abe session send` says it. */
 export const heldWords = (hold: Hold): string => HELD_WORDS[hold];
 
 export const sessionSendText = (s: SessionSendData): string =>

@@ -1,5 +1,5 @@
 /**
- * A session's transcript as Chat draws it (#113; the platform facts are slice t113a's comment on
+ * A session's transcript as Chat draws it (the platform facts are slice t113a's comment on
  * it): typed entries read from Claude Code's transcript JSONL, one line at a time, and from the
  * hook payloads that come before the JSONL has the same thing (a running tool call, its result).
  * Both give an entry the same kind and id (`tool_use_id`, `prompt_id`), so a reader keeps one list
@@ -11,7 +11,7 @@
  * Kept: the person's messages, the agent's text, tool calls and their results (a file tool's patch
  * with them), compactions; serve adds each turn's `changes` (from git; `changes.ts` reads its
  * diff); your message typed mid-turn is the `queued_command` attachment Claude Code took it as
- * (#197). Dropped quietly: thinking (empty in the JSONL), other attachments, request lines, Claude
+ *. Dropped quietly: thinking (empty in the JSONL), other attachments, request lines, Claude
  * Code's bookkeeping, subagents' hand-backs, command wrappers, and any line or kind this build
  * does not know. Long texts are capped: a result's text and a patch say how much they
  * cut, a long input string ends in `…`.
@@ -317,7 +317,7 @@ const blockText = (content: z.infer<typeof ToolResultBlock>['content']): string 
     .join('\n');
 };
 
-/** Claude Code's marks around a long paste, in the prompt it gives the agent (#197). */
+/** Claude Code's marks around a long paste, in the prompt it gives the agent. */
 const PASTED = /<pasted_content id="([^"]*)">\n([\s\S]*?)\n<\/pasted_content id="\1">/g;
 
 /** The prompts Abe sends the Abe chat itself: no message of the person's. */
@@ -326,12 +326,12 @@ const ABE_SENT: ReadonlySet<string> = new Set([HUB_HELLO, HUB_REOPENED_PROMPT]);
 /** Your message and the context the composer put after it. */
 const userEntry = (c: Common, raw: string): TranscriptEntry[] => {
   if (WRAPPER.test(raw) || raw.startsWith(INTERRUPTED) || raw.trim() === '') return [];
-  // The first mark in one of #115's forms (`context.ts`): a selection's own lines may hold another.
+  // The first mark in one of the context forms (`context.ts`): a selection's own lines may hold another.
   return [
     {
       kind: 'user',
       ...c,
-      // blank lines before it are no part of it: a grill round's answers came with two (#12)
+      // blank lines before it are no part of it: a grill round's answers came with two
       ...splitContext(raw.replace(PASTED, '$2').replace(/^\s*\n/, '')),
       ...(ABE_SENT.has(raw.trim()) ? { abe: true as const } : {}),
     },
@@ -339,7 +339,7 @@ const userEntry = (c: Common, raw: string): TranscriptEntry[] => {
 };
 
 /**
- * A message typed while a turn ran, as Claude Code took it at the next tool result (#197): a
+ * A message typed while a turn ran, as Claude Code took it at the next tool result: a
  * `queued_command` attachment of yours, not a user line. A task's notice queued the same way is not.
  */
 const QueuedCommand = z.looseObject({
@@ -567,7 +567,7 @@ export const askedQuestions = (input: unknown): AskedQuestion[] | null => {
 };
 
 /**
- * `abe session transcript <id> [--since <n>]` (#113): the session's transcript entries numbered
+ * `abe session transcript <id> [--since <n>]`: the session's transcript entries numbered
  * `from` on, as the `session.transcript` events number them (a reader puts each at its number;
  * one already there of the same kind and id is replaced). An earlier `--since` than the oldest
  * entry kept answers from that one.
@@ -580,7 +580,7 @@ export const SessionTranscriptData = z.object({
 export type SessionTranscriptData = z.infer<typeof SessionTranscriptData>;
 
 /**
- * `abe session revert <id> --turn <user entry id> [--file <path>]` (#113): the turn's files put
+ * `abe session revert <id> --turn <user entry id> [--file <path>]`: the turn's files put
  * back as they were at its start, paths relative to the worktree; `removed`: files the turn made.
  */
 export const SessionRevertData = z.object({

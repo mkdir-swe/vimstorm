@@ -1,5 +1,5 @@
 /**
- * A Factory run's permission prompts in a workspace (#67): nobody is at them, and a dialog nobody
+ * A Factory run's permission prompts in a workspace: nobody is at them, and a dialog nobody
  * sees holds the run for good, so its hook answers them. Only an unattended session's (serve's
  * `SessionMeta.unattended`); a person's session keeps Claude Code's own dialog.
  *
@@ -65,7 +65,7 @@ export type PermissionAnswer = z.infer<typeof PermissionAnswer>;
 
 /**
  * What Claude Code reads from a PreToolUse hook's stdout: AskUserQuestion denied, so the question
- * is asked in Abe's Chat and the turn ends (#114).
+ * is asked in Abe's Chat and the turn ends.
  */
 export const PreToolAnswer = z.object({
   hookSpecificOutput: z.object({
@@ -318,7 +318,7 @@ const linkTarget = (
 
 /**
  * A path's real path: its nearest entry that exists resolved (links), the rest as written. A link
- * to a path not there yet (dangling) counts as where it leads (#181: a write through it lands
+ * to a path not there yet (dangling) counts as where it leads (a write through it lands
  * there), when `readlink` is given.
  */
 export const realPathOf = (

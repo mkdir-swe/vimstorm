@@ -214,7 +214,7 @@ test('the text names what was copied, what stayed and the box', () => {
   );
 });
 
-test('a move to the cloud names the box, never "your environment" (#139)', () => {
+test('a move to the cloud names the box, never "your environment"', () => {
   const text = sessionMoveText({
     id: '4-a1b2',
     card: 4,

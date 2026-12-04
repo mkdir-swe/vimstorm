@@ -1,5 +1,5 @@
 /**
- * `/override` (#114 S4): a session limit lowered for one session only, explicit, reasoned and
+ * `/override`: a session limit lowered for one session only, explicit, reasoned and
  * tracked. Sessions run in auto always; an Override names a Reach area (`db write <env>`,
  * `aws write <env>`, their read forms), and with its reason it is kept in the session's meta (it
  * dies with the session) and noted in the pull request's Notes (never commented on the story:

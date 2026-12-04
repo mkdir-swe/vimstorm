@@ -1,5 +1,5 @@
 /**
- * Improve (spec #36 I1–I7, ticket #84): `abe improve <wish>` asks one one-shot with core's improve
+ * Improve: `abe improve <wish>` asks one one-shot with core's improve
  * skill to change VimStorm for you, and answers a proposal: a before and after of files in your
  * personal Layer only (settings, keys, personal commands, personal skills; the Neovim config for a
  * developer). Nothing is written until `apply`; `undo` goes back one applied state at a time. A
@@ -141,7 +141,7 @@ export type ImproveProposal = z.infer<typeof ImproveProposal>;
 export const ProposalRecord = ImproveProposal.extend({
   v: z.literal(1),
   at: z.iso.datetime(),
-  /** What made it: `wish`, `suggest`, or another caller's word (`retro`, #86). */
+  /** What made it: `wish`, `suggest`, or another caller's word (`retro`). */
   from: z.string().min(1),
   /** The one-shot's model; null when no agent made it. */
   model: z.string().nullable(),
@@ -191,7 +191,7 @@ export type UndoStack = z.infer<typeof UndoStack>;
 export const pushUndo = (entries: readonly UndoEntry[], entry: UndoEntry): UndoEntry[] =>
   [...entries, entry].slice(-UNDO_DEPTH);
 
-/** Improve suggests at most once in this long (spec #36 story 48). */
+/** Improve suggests at most once in this long. */
 export const SUGGEST_EVERY_MS = 24 * 60 * 60 * 1000;
 
 /** When the last suggestion was asked (`<state>/improve/suggested.json`). */

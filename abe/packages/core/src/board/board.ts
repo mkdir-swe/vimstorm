@@ -127,7 +127,7 @@ export const isGithubBoard = (b: Pick<BoardRef, 'provider'>): boolean =>
 
 /**
  * The states a Factory run moves its card to: when it starts building, at Done, and back to New
- * when a person abandons it (#184).
+ * when a person abandons it.
  */
 export type BoardColumns = { active: string; done: string; new: string };
 
@@ -422,11 +422,11 @@ export const teamAreas = (
 
 export const isDoneState = (state: string): boolean => DONE_STATES.some((d) => d === state);
 
-/** Days of done cards a board with no current sprint shows (#239), so its column stays short. */
+/** Days of done cards a board with no current sprint shows, so its column stays short. */
 export const DONE_DAYS = 14;
 
 /**
- * The done cards a list takes beside the open ones (#239): a sprint's (its path, and the ones
+ * The done cards a list takes beside the open ones: a sprint's (its path, and the ones
  * under it), or with no sprint those changed in the last `days`. A Removed card never shows.
  */
 export type DoneCards = { iteration: string } | { days: number };
@@ -437,7 +437,7 @@ const list = (values: readonly string[]) => values.map(quote).join(', ');
 /** A team's iteration: `path` is what `System.IterationPath` holds (`Shop\\Sprint 4`). */
 export type Sprint = { name: string; path: string };
 
-/** The done cards `card list --closed` takes (#239): the sprint's, else (none, or not read) the last days'. */
+/** The done cards `card list --closed` takes: the sprint's, else (none, or not read) the last days'. */
 export const doneCardsOf = (sprint: Sprint | null): DoneCards =>
   sprint === null ? { days: DONE_DAYS } : { iteration: sprint.path };
 
@@ -484,7 +484,7 @@ export const cardsQuery = (q: {
   mine: boolean;
   iteration?: string;
   done?: DoneCards;
-  /** Only these cards (#236: which of those changed are on the board). */
+  /** Only these cards (which of those changed are on the board). */
   ids?: readonly number[];
   /** A shared board's cards that are this repo's: under this area path (or any), carrying this tag. */
   area?: string | readonly string[];
@@ -516,7 +516,7 @@ export const cardsQuery = (q: {
   ].join(' AND ')} ORDER BY [System.ChangedDate] DESC`;
 
 /**
- * The WIQL of the board's types changed on its project (#236): after `since` (Azure DevOps' own
+ * The WIQL of the board's types changed on its project: after `since` (Azure DevOps' own
  * time, compared to the second and below only with `timePrecision`), in any state and any area,
  * so a card that left the board is found too, the oldest change first (a look that reads only
  * some goes on from the last next time); without `since`, any one of them: the query's `asOf` is
@@ -544,7 +544,7 @@ export const Person = z.object({ name: z.string(), email: z.string() });
 export type Person = z.infer<typeof Person>;
 
 /**
- * A member of the board's team (B2, #213): their name and login as Azure DevOps knows them
+ * A member of the board's team: their name and login as Azure DevOps knows them
  * (`uniqueName`, an email), and whether they are you (the login the token is).
  */
 export const BoardMember = Person.extend({ you: z.boolean() });
@@ -643,7 +643,7 @@ export const CardData = z.object({
   acceptanceCriteria: z.string(),
   /** The card on Azure Boards. */
   url: z.string(),
-  /** Its story points (`Microsoft.VSTS.Scheduling.StoryPoints`); null: none set (a `serve` before #135 too). */
+  /** Its story points (`Microsoft.VSTS.Scheduling.StoryPoints`); null: none set (an older `serve` too). */
   points: z.number().nonnegative().nullable().default(null),
   /** Who made it (`System.CreatedBy`); null from a `serve` before. */
   createdBy: Person.nullable().default(null),
@@ -660,11 +660,11 @@ export const CardListData = z.object({
     organization: z.string(),
     project: z.string(),
     team: z.string(),
-    /** The card types it lists, the first a New card's default (#346). */
+    /** The card types it lists, the first a New card's default. */
     types: z.array(z.string()).optional(),
   }),
   mine: z.boolean(),
-  /** Done cards listed too (#239): the current sprint's, else the last `DONE_DAYS` days'. */
+  /** Done cards listed too: the current sprint's, else the last `DONE_DAYS` days'. */
   closed: z.boolean().optional(),
   cards: z.array(CardData),
   /** The team's current sprint's name; null when none spans today or it could not be read. */
@@ -685,12 +685,12 @@ export type CardComment = z.infer<typeof CardComment>;
 export const CardDetail = CardData.extend({ comments: z.array(CardComment) });
 export type CardDetail = z.infer<typeof CardDetail>;
 
-/** A card changed outside (#236), as the board now lists it: on Mine too, or only on Team. */
+/** A card changed outside, as the board now lists it: on Mine too, or only on Team. */
 export const BoardChange = z.object({ card: CardData, mine: z.boolean() });
 export type BoardChange = z.infer<typeof BoardChange>;
 
 /**
- * What changed on a board since the last look (#236): the changed cards it lists now (as `card
+ * What changed on a board since the last look: the changed cards it lists now (as `card
  * list --closed` would), newest change first, and the changed ones it does not list (moved out
  * of its areas, removed, done before the sprint, or another team's in the project). `at` is
  * where the next look starts, on Azure DevOps' clock (the query's `asOf`); null only when Azure
@@ -703,7 +703,7 @@ export const BoardChanges = z.object({
 });
 export type BoardChanges = z.infer<typeof BoardChanges>;
 
-/** `board.changed` (#236): a board's cards changed outside Abe, read by their ids. */
+/** `board.changed`: a board's cards changed outside Abe, read by their ids. */
 export const BoardChangedEvent = z.object({
   board: z.object({ organization: z.string(), project: z.string(), team: z.string() }),
   cards: z.array(BoardChange),
@@ -750,7 +750,7 @@ export const cardDetailText = (c: CardDetail): string =>
     .join('')}`;
 
 export const cardListText = (l: CardListData): string => {
-  // the board and its sprint first, as the JSON names it (#187)
+  // the board and its sprint first, as the JSON names it
   const where = `${l.board.project} / ${l.board.team}${l.sprint === null ? '' : ` · ${l.sprint}`}`;
 
   if (l.cards.length === 0)
@@ -766,7 +766,7 @@ export const cardListText = (l: CardListData): string => {
 };
 
 /**
- * A card comment an agent wrote from its session (#187): marked as AI's, as triage's are
+ * A card comment an agent wrote from its session: marked as AI's, as triage's are
  * (`TRIAGE_DISCLAIMER`), naming the session.
  */
 export const agentComment = (session: string, markdown: string): string =>

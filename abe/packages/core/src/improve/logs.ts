@@ -1,5 +1,5 @@
 /**
- * Session logs (spec #37, ADR 0019; ticket #49): what leaves the machine and how it is redacted
+ * Session logs (ADR 0019): what leaves the machine and how it is redacted
  * first. Every session's `meta.json`, `hooks.jsonl`, transcript, the card's checks output and its
  * review and verification reports go to the log store under `<repo>/<github-login>/<session>/`
  * (`<repo>`: the checkout's GitHub repo, `owner_name`).
@@ -309,7 +309,7 @@ export const logSourcesOf = (s: {
       files: [
         { name: 'meta.json', path: `${s.sessionDir}/meta.json`, within: s.sessionDir },
         { name: 'hooks.jsonl', path: `${s.sessionDir}/hooks.jsonl`, within: s.sessionDir },
-        // A Factory run's stages, reviews, verifications, pull request and deploy (#86's retro).
+        // A Factory run's stages, reviews, verifications, pull request and deploy (Improve's retro).
         { name: 'run.json', path: `${s.sessionDir}/run.json`, within: s.sessionDir },
       ],
       dirs: [],

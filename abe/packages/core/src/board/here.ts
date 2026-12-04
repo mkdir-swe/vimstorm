@@ -1,6 +1,6 @@
 /**
- * The repo a list was read in (#256), so a session, run or box is matched to a card by repo and
- * card, never by the card's number alone: two repos' boards may both have a #101.
+ * The repo a list was read in, so a session, run or box is matched to a card by repo and
+ * card, never by the card's number alone: two repos' boards may both have a `#101`.
  */
 import { z } from 'zod';
 
@@ -42,7 +42,7 @@ export const hereOf = (data: { here?: RepoHere | undefined }): { here: RepoHere 
   here: data.here,
 });
 
-/** Whether two sessions or runs are on the same repo's card (#256). */
+/** Whether two sessions or runs are on the same repo's card. */
 export const sameCard = (
   a: { card: number | null; repo: string },
   b: { card: number | null; repo: string },

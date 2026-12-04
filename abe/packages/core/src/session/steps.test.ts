@@ -157,7 +157,7 @@ describe('Bash: the other reading, searching and test forms', () => {
     );
   });
 
-  test("a write Reach refused on a read name is that refusal, naming /override (#114's 11)", () => {
+  test('a write Reach refused on a read name is that refusal, naming /override', () => {
     const refusal = 'Reach: read only · say /override to lower it';
 
     expect(
@@ -398,7 +398,7 @@ describe('file and other tools', () => {
     ).toBe('✗ Edited api/src/cart.ts · String to replace not found in file.');
   });
 
-  test("a tool a hook refused (#181): the hook's reason, not Claude Code's prefix", () => {
+  test("a tool a hook refused: the hook's reason, not Claude Code's prefix", () => {
     expect(
       tool(
         'Write',

@@ -1,5 +1,5 @@
 /**
- * `abe settings propose` (#108 S3): a setting proposed for the repo as one pull request on its
+ * `abe settings propose`: a setting proposed for the repo as one pull request on its
  * GitHub repo (`LayerPulls`), never staged and never written here (ADR 0030: the repo's
  * `abe.yaml`). The rules as pure functions: whether a setting is offered, the value a
  * field row proposes, the pull request's words, and the open pull requests on rows.
@@ -178,7 +178,7 @@ export const settingsProposeText = (d: SettingsProposeData): string =>
 /** An open pull request on the repo, by its head branch. */
 export type OpenProposal = { branch: string; number: number; url: string };
 
-/** The rows with the open pull request proposing each (#175), found by its proposal's branch. */
+/** The rows with the open pull request proposing each, found by its proposal's branch. */
 export const withProposals = (
   data: SettingsListData,
   open: readonly OpenProposal[],

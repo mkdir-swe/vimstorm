@@ -1,5 +1,5 @@
 /**
- * Browser profiles you define (#103): a named profile `{name, purpose}` in a Layer's
+ * Browser profiles you define: a named profile `{name, purpose}` in a Layer's
  * `browser.profiles`, the team's shared ones then yours, and the built-in `default` (empty: a
  * fresh profile every start, 2.0's verify browser). On the Mac a profile's sign-ins are made in
  * its Chrome folder `<config>/chrome/<name>`; 1.0's two fixed Chromes become `work` and

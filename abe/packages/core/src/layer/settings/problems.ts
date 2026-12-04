@@ -1,15 +1,15 @@
 /**
- * Problems first (#108): what the Settings dialog lists on top while there are any, worst first.
+ * Problems first: what the Settings dialog lists on top while there are any, worst first.
  * Each problem is one line of what is wrong, a dim line of where, and its way out: a fix (the
  * exact command, typed into the fix strip, never run unasked) or the row to open.
  *
  * From worst: a login missing or expired (`abe login status`), a tool not found, too old or not
  * answering (`abe tools check`), the setup a new user gets wrong (no board, or AWS to reach boxes
- * on, #158), the checkout's repo with no check that has a command (no repo
- * pack, #159: a Factory run's checks run nothing), a 2.0 Layer Override with no reason, a Layer
+ * on), the checkout's repo with no check that has a command (no repo
+ * pack: a Factory run's checks run nothing), a 2.0 Layer Override with no reason, a Layer
  * file that does not read, a setting the merge dropped (personal-only, not-in-repo, write-below-repo,
  * unknown-node…) or a theme no one has (its fix lists the themes). Last, never counted as a
- * problem: an info row for each of your own Overrides in force (#168), its way out the proposal
+ * problem: an info row for each of your own Overrides in force, its way out the proposal
  * that would make it the repo's (suggested, never required).
  */
 import { z } from 'zod';
@@ -43,9 +43,9 @@ export const PROBLEM_KINDS = [
   'override-reason',
   'layer-file',
   'dropped',
-  /** A browser profile (#127, #345): `browser.default` naming none, sign-ins never stored. */
+  /** A browser profile: `browser.default` naming none, sign-ins never stored. */
   'browser',
-  /** Info, not a problem (#168): one of your Overrides in force. */
+  /** Info, not a problem: one of your Overrides in force. */
   'override',
 ] as const;
 
@@ -56,7 +56,7 @@ export const ProblemWay = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('fix'), command: z.string() }),
   /** Goes to the row (or the page, `row` null), focused. */
   z.object({ kind: z.literal('open'), page: PageName, row: z.string().nullable() }),
-  /** A Layer file that does not read (#126, #345): opened in the editor, where it is fixed. */
+  /** A Layer file that does not read: opened in the editor, where it is fixed. */
   z.object({ kind: z.literal('file'), path: z.string() }),
 ]);
 export type ProblemWay = z.infer<typeof ProblemWay>;
@@ -79,7 +79,7 @@ export const CHECK_PROBLEM_CODES = [
   ...SETUP_PROBLEM_CODES,
   'docker-needed',
   'database-url-ignored',
-  /** A workflow file failing its load check (#15): not offered on a card, not run. */
+  /** A workflow file failing its load check: not offered on a card, not run. */
   'workflow-problem',
 ] as const;
 
@@ -114,19 +114,19 @@ export type ProblemsInput = {
   logins?: LoginStatusData;
   /**
    * The AWS SSO session's login (its `sso-session` name); `undefined` when not checked. Serve
-   * does not check it yet: Logins & tools' AWS SSO row (#108 S6) will.
+   * does not check it yet: Logins & tools' AWS SSO row will.
    */
   awsSso?: { session: string; state: 'ok' | 'expired' | 'missing' };
   /** `abe tools check`'s tools; `undefined` when not checked. */
   tools?: readonly ToolCheck[];
   /** The checks in force in the checkout's repo (its folder's name); `undefined` outside a repo. */
   checks?: { repo: string; entries: readonly CheckEntry[] };
-  /** Your own Overrides in force (`personalOverrides`): an info row each (#168). */
+  /** Your own Overrides in force (`personalOverrides`): an info row each. */
   overrides?: readonly PersonalOverride[];
-  /** The board and cloud as set up (#158); `undefined` when not checked. */
+  /** The board and cloud as set up; `undefined` when not checked. */
   setup?: SetupFacts;
   /**
-   * `abe browser list`'s answer on the Mac (#345); `stored`: your stored sign-ins were read (else
+   * `abe browser list`'s answer on the Mac; `stored`: your stored sign-ins were read (else
    * nothing is said of them). `undefined` when not checked (a box).
    */
   browser?: { list: BrowserListData; stored: boolean };
@@ -136,11 +136,11 @@ export type ProblemsInput = {
    */
   browserLogins?: { mapped: BrowserLogins; profiles: readonly string[] };
   /**
-   * The Mac database (#349): whether the checkout's repo needs one, whether Docker answers, and
+   * The Mac database: whether the checkout's repo needs one, whether Docker answers, and
    * whether serve's environment has a `DATABASE_URL` (ignored); `undefined` when not checked.
    */
   database?: DatabaseFacts;
-  /** The workflow files' load-check problems (#15, `abe workflow list`); `undefined`: not read. */
+  /** The workflow files' load-check problems (`abe workflow list`); `undefined`: not read. */
   workflows?: readonly WorkflowProblem[];
   /** The checkout's repo name, for the where-lines; `home` shortens your files to `~`. */
   scope: { repo: string | null; home?: string };
@@ -155,7 +155,7 @@ export type DatabaseFacts = {
 
 const DATABASE_WAY: ProblemWay = { kind: 'open', page: 'logins-tools', row: 'tools' };
 
-/** Docker not there for a repo that needs a database; serve's own `DATABASE_URL` ignored (#349). */
+/** Docker not there for a repo that needs a database; serve's own `DATABASE_URL` ignored. */
 const databaseProblems = (d: DatabaseFacts): SettingsProblem[] => [
   ...(d.needs && d.docker !== 'up'
     ? [
@@ -189,7 +189,7 @@ const loginProblems = (d: LoginStatusData): SettingsProblem[] =>
     const l = LOGINS[tool];
 
     if (state === 'ok') return [];
-    // #160: the tool's check could not run; its tool row says why and how to get it.
+    // The tool's check could not run; its tool row says why and how to get it.
     if (state === 'unchecked')
       return [
         {
@@ -204,7 +204,7 @@ const loginProblems = (d: LoginStatusData): SettingsProblem[] =>
 
     const blocked = d.blocked?.[tool];
 
-    // #237: Entra refused it, as its Logins row says: no sign-in gets past that, its words say what does.
+    // Entra refused it, as its Logins row says: no sign-in gets past that, its words say what does.
     if (blocked !== undefined)
       return [
         {
@@ -333,7 +333,7 @@ const checksRow = (): { page: PageId; way: ProblemWay } => {
 };
 
 /**
- * The repo's checks as a Problem (#159): none with a command (a repo with no pack), so a Factory
+ * The repo's checks as a Problem: none with a command (a repo with no pack), so a Factory
  * run's checks run nothing. A check named with no command beside one that has is not listed: its
  * result says `not configured`, and silencing it here would take an Override.
  */
@@ -382,7 +382,7 @@ const FILE_CODES: ReadonlySet<ProblemCode> = new Set(['bad-layer-file', 'invalid
 
 const lowerFirst = (text: string) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 
-/** A Layer file's own problem: the file opened, not the Layers page that lists it (#126). */
+/** A Layer file's own problem: the file opened, not the Layers page that lists it. */
 const openFile = (file: string): ProblemWay => ({ kind: 'file', path: file });
 
 const settingProblem = (p: SettingProblem, scope: ProblemsInput['scope']): SettingsProblem => {
@@ -403,7 +403,7 @@ const settingProblem = (p: SettingProblem, scope: ProblemsInput['scope']): Setti
       page: row.page,
       way: { kind: 'open', page: row.page, row: row.id },
     };
-  // Not dropped but read another way: a theme no one has, a target read as local (#172, #166).
+  // Not dropped but read another way: a theme no one has, a target read as local.
   const named = p.code === 'unknown-theme' || p.code === 'unknown-scheme';
   const readAs =
     named ||
@@ -444,7 +444,7 @@ const settingProblem = (p: SettingProblem, scope: ProblemsInput['scope']): Setti
 };
 
 /**
- * One of your Overrides as an info row (#168): what it sets, why, since when; its way out the
+ * One of your Overrides as an info row: what it sets, why, since when; its way out the
  * proposal that would make it the repo's, typed into the fix strip, never run unasked.
  */
 const overrideRow = (o: PersonalOverride): SettingsProblem => {
@@ -462,7 +462,7 @@ const overrideRow = (o: PersonalOverride): SettingsProblem => {
   };
 };
 
-/** A workflow file's problem (#15), as in code: the file opened at its line. */
+/** A workflow file's problem, as in code: the file opened at its line. */
 const workflowProblem = (p: WorkflowProblem): SettingsProblem => {
   const name = p.file.split('/').at(-1) ?? p.file;
 
@@ -479,7 +479,7 @@ const workflowProblem = (p: WorkflowProblem): SettingsProblem => {
   };
 };
 
-/** An info row (#168: your Override), not a problem: never counted, never landed on. */
+/** An info row (your Override), not a problem: never counted, never landed on. */
 export const isInfoRow = (p: SettingsProblem): boolean => p.kind === 'override';
 
 /** The rows that are problems (`isInfoRow` left out): what counts and lands. */

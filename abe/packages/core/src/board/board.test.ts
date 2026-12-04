@@ -336,7 +336,7 @@ describe('cardsQuery: the WIQL of a board’s open cards', () => {
   });
 });
 
-describe('cardsQuery with done cards (#239): the sprint’s, else the last days’; Removed never', () => {
+describe('cardsQuery with done cards: the sprint’s, else the last days’; Removed never', () => {
   const base = { types: ['User Story'], areas: [], mine: false };
   const open = "[System.State] NOT IN ('Removed', 'Closed', 'Done')";
 
@@ -388,7 +388,7 @@ describe("boardColumnsOf: the states a Factory run moves its card to, the Agile 
   });
 });
 
-describe('cardListText: the board and its sprint, then a row a card (#187)', () => {
+describe('cardListText: the board and its sprint, then a row a card', () => {
   const card = {
     id: 4,
     title: 'Cart total',

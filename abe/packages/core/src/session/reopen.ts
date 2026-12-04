@@ -1,5 +1,5 @@
 /**
- * Reopen (#343, GLOSSARY): going back into an ended session, the same worktree (or workspace) and
+ * Reopen (GLOSSARY): going back into an ended session, the same worktree (or workspace) and
  * the same Claude Code conversation (`claude --resume`), under the same Abe session id. A run not
  * over goes on at its stage; a run over is a plain conversation on its own branch. Retry run (a
  * new session from its workflow's first step) and Launch new agent… start a new one instead.

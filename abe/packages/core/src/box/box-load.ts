@@ -1,5 +1,5 @@
 /**
- * Box load (ADR 0022, #344): what a repo's box has left with its workspaces on it (memory, CPU,
+ * Box load (ADR 0022): what a repo's box has left with its workspaces on it (memory, CPU,
  * its root disk and each workspace's share of it), as the box's serve reads it at most every
  * `LOAD_READ_EVERY_MS`. It drives the resize ask at a launch (`launchShort`) and the root disk's
  * growth (`diskGrowth`). Rules only: the box serve reads and acts.

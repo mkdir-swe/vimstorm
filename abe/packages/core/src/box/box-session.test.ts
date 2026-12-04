@@ -157,7 +157,7 @@ describe('managedSettings', () => {
     expect(jail).not.toContain("'/workspace/repo/.abe/abe.prod.env'");
   });
 
-  test("a box session's own gh merges nothing: gh works there, and a person merges (#196)", () => {
+  test("a box session's own gh merges nothing: gh works there, and a person merges", () => {
     expect(m.permissions?.deny).toContain('Bash(gh pr merge:*)');
     expect(m.permissions?.deny).toContain('Bash(gh api *pulls/*/merge*)');
   });

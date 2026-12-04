@@ -1,4 +1,4 @@
-/** Rule tables for the hard-session rule: which runs were hard, and why (ticket #87). */
+/** Rule tables for the hard-session rule: which runs were hard, and why. */
 import { describe, expect, test } from 'bun:test';
 import { checksFailures, type HardFacts, hardReasons } from './hard-session';
 import { newRun, runData, type Run } from '../factory/factory';

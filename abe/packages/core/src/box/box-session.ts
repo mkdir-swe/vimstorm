@@ -1,5 +1,5 @@
 /**
- * A Claude Code session in the box's workspace container (spec #37, ADR 0020): its sockets under
+ * A Claude Code session in the box's workspace container (ADR 0020): its sockets under
  * the workspace's mounted socket folder, its clean environment (the allowlist, `DATABASE_URL`, the
  * Reach names, the person's Claude Code login), and the container's managed settings: the hooks,
  * the sandbox on, the credential files and the other sockets denied, the main model from the
@@ -47,7 +47,7 @@ export const isWorkspaceSessionSocket = (socket: string, socketDir: string): boo
 /** The workspace socket every request on which is the workspace's (`status`, the browser). */
 export const WORKSPACE_SOCKET = 'serve.sock';
 
-/** The session MCP config `abe browser` reads from (#66): `/run/abe/mcp.json` inside. */
+/** The session MCP config `abe browser` reads from: `/run/abe/mcp.json` inside. */
 export const MCP_CONFIG = `${SOCKET_MOUNT}/mcp.json`;
 
 /** Where Claude Code reads managed settings on Linux. */
@@ -60,7 +60,7 @@ export const CONTAINER = {
   uid: 1000,
   home: '/home/abe',
   /**
-   * The workspace's second user (#67): code the agent wrote that runs outside the sandbox (the
+   * The workspace's second user: code the agent wrote that runs outside the sandbox (the
    * checks, the repo pack's `setup`, the Verification pack's scripts through `abe run`) runs as
    * it. It shares the clone and `.scratch` with `abe` through the `group` (setgid folders, umask
    * 002) and never reads `abe`'s home (mode 700: Claude Code's login, gh's), its processes'
@@ -70,7 +70,7 @@ export const CONTAINER = {
   group: RUN_GROUP,
   workdir: '/workspace/repo',
   /**
-   * Claude Code's conversations (`~/.claude/projects`), on the workspace volume (#343): a new
+   * Claude Code's conversations (`~/.claude/projects`), on the workspace volume: a new
    * container (a release's image) keeps them, so a reopen finds its conversation.
    */
   conversations: '/workspace/.claude-conversations',
@@ -279,7 +279,7 @@ const GhUser = z.object({
 });
 
 /**
- * The person's git identity for the workspace's commits (#67): their GitHub name (else login)
+ * The person's git identity for the workspace's commits: their GitHub name (else login)
  * and GitHub's noreply address for their account, `<id>+<login>@users.noreply.github.com`.
  */
 export const gitAuthor = (user: unknown): { name: string; email: string } | undefined => {
@@ -296,7 +296,7 @@ export const gitAuthor = (user: unknown): { name: string; email: string } | unde
 
 /**
  * A workspace session's socket folder on the box (mounted at `/run/abe/s/<id>`): only the
- * session's user goes through it, never the script user (#67). A root serve (the stand-in box)
+ * session's user goes through it, never the script user. A root serve (the stand-in box)
  * gives it to that uid; any other keeps it as its own, closed (a box's serve is that uid; one that
  * is not leaves the session unable to reach its socket, never the folder open to the script user).
  */
@@ -458,7 +458,7 @@ export const managedSettings = (o: {
         ...(o.locked ?? []).map((p) => `Edit(/${CONTAINER.workdir}/${p})`),
         `Edit(~/${SYNC_DIR}/**)`,
         ...PROJECT_SETTINGS_DENY,
-        // gh works here (its login is readable), and a person merges, never an agent (#196).
+        // gh works here (its login is readable), and a person merges, never an agent.
         ...MERGE_DENY,
       ],
       disableBypassPermissionsMode: 'disable',
@@ -487,7 +487,7 @@ export const CardText = z.object({
   acceptanceCriteria: z.string().default(''),
   /** The card's comments, oldest first: the run's prompt carries the whole card. */
   comments: z.array(CardComment).default([]),
-  /** The Launch note and the standing notes at launch (#347). */
+  /** The Launch note and the standing notes at launch. */
   note: LaunchNote.nullable().default(null),
   standing: z.array(StandingNote).default([]),
   /** The card's type and tags: which workflow's `on:` takes it, as on the Mac. */
@@ -498,7 +498,7 @@ export const CardText = z.object({
 });
 export type CardText = z.infer<typeof CardText>;
 
-/** The person's login secrets in the tooling account's Secrets Manager (#55 makes and refreshes them). */
+/** The person's login secrets in the tooling account's Secrets Manager (the logins module, ADR 0016, makes and refreshes them). */
 export const loginSecrets = (owner: string): { claude: string; github: string } => ({
   claude: `abe/${owner}/claude-token`,
   github: `abe/${owner}/github-token`,

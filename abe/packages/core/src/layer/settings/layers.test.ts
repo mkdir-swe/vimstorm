@@ -475,7 +475,7 @@ describe('what else a settings file may get wrong', () => {
     ).toEqual(['cloud', 'individual', []]);
   });
 
-  test('a target Abe does not know is this Mac, never cloud (#166)', () => {
+  test('a target Abe does not know is this Mac, never cloud', () => {
     const merged = mergeSettings([mac({ serve: { target: 'locall' } })]);
 
     expect(merged.values['serve.target']).toBe('local');
@@ -485,7 +485,7 @@ describe('what else a settings file may get wrong', () => {
   });
 });
 
-describe('every setting takes a personal Override, with its reason and since when (#168)', () => {
+describe('every setting takes a personal Override, with its reason and since when', () => {
   test.each<[string, LayerSource[], SettingKey, unknown]>([
     [
       'auto merge switched on',

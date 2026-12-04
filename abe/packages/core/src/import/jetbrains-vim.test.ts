@@ -1,4 +1,4 @@
-/** Imported config from WebStorm and from Vim / Neovim (#120): their files as rows. */
+/** Imported config from WebStorm and from Vim / Neovim: their files as rows. */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -54,7 +54,7 @@ describe('WebStorm', () => {
     expect(of('Editor font size')?.note).toBe('rounded from 13.5');
   });
 
-  test('IdeaVim in use picks the Feel vim (#214): WebStorm’s switches, stock Vim keys', () => {
+  test('IdeaVim in use picks the Feel vim: WebStorm’s switches, stock Vim keys', () => {
     const vim = jetbrainsRows({ ide: 'WebStorm2025.3', ideavim: '~/.ideavimrc' });
 
     expect(vim.slice(0, 2).map((r) => [r.from, r.to, r.ticked])).toEqual([
@@ -130,12 +130,12 @@ describe('WebStorm', () => {
     ]);
   });
 
-  // #129: each key of the active keymap onto the Keymap: a key of one of its actions is yours
+  // Each key of the active keymap onto the Keymap: a key of one of its actions is yours
   test('the active keymap’s keys onto the Keymap: its key and action, or no match with why', () => {
     expect(activeKeymap(ide('options', 'mac', 'keymap.xml'))).toBe('Example keymap');
     const keys = rows.filter((r) => r.group === 'keys');
 
-    // #325: an action in words (the Keymap's title where it has one), its key as macOS writes it
+    // An action in words (the Keymap's title where it has one), its key as macOS writes it
     expect(keys.map((r) => [r.from, r.bind, r.note])).toEqual([
       [
         'Example keymap: Activate Terminal Tool Window = ⌘T',
@@ -180,7 +180,7 @@ describe('WebStorm', () => {
     expect(bind('NextTab', 'ctrl alt RIGHT')).toEqual({ key: '⌃⌥→', action: 'nextTab' });
   });
 
-  // #325: WebStorm writes ⌃ö on a Swedish keyboard as `ctrl #10000d6`
+  // WebStorm writes ⌃ö on a Swedish keyboard as `ctrl #10000d6`
   test('a Swedish letter key reads: ⌃Ö onto an action, words for one VimStorm has not', () => {
     const xml = (id: string, key: string) =>
       `<keymap name="k"><action id="${id}"><keyboard-shortcut first-keystroke="${key}" /></action></keymap>`;
@@ -213,7 +213,7 @@ describe('Vim / Neovim', () => {
   });
   const ticked = rows.filter((r) => r.ticked).map((r) => [r.from, r.to]);
 
-  test('the Feel vim (#214), the font, write-on-switch and the scheme map; the rest is listed', () => {
+  test('the Feel vim, the font, write-on-switch and the scheme map; the rest is listed', () => {
     expect(ticked).toEqual([
       ['Vim / Neovim', { key: 'ui.feel', value: 'vim' }],
       ['set guifont=Fira\\ Code:h15', { key: 'ui.font.editorFamily', value: 'Fira Code' }],
@@ -349,7 +349,7 @@ describe('Vim / Neovim', () => {
     ]);
   });
 
-  // #129: a Ctrl / Cmd / Alt / F-key mapping running one of the Keymap's actions is that key
+  // A Ctrl / Cmd / Alt / F-key mapping running one of the Keymap's actions is that key
   test('a chord mapping onto the Keymap; leader and plain-key mappings stay Vim’s own', () => {
     const vimrc = [
       'nnoremap <silent> <C-p> :Files<CR>',

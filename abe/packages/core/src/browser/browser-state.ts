@@ -1,5 +1,5 @@
 /**
- * A browser profile's sign-ins as they travel (#103 S3): a DevTools storage state (cookies, and
+ * A browser profile's sign-ins as they travel: a DevTools storage state (cookies, and
  * the local storage of the origins they belong to), read from the Mac's Chrome on the profile's
  * folder by `abe browser store`, kept as one secret of yours beside the logins
  * (`abe/<person>/browser/<name>`), and set into a fresh Chromium by `abe browser start` on a box

@@ -1,4 +1,4 @@
-/** Local mode's rules (#24): which checkout a folder is in, and the held ports (every write recorded, none sent). */
+/** Local mode's rules: which checkout a folder is in, and the held ports (every write recorded, none sent). */
 import { describe, expect, test } from 'bun:test';
 import {
   type Board,

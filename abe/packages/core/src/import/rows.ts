@@ -40,7 +40,7 @@ export const unmatched = (
   note: string = NO_MATCH,
 ): ImportRow => ({ id, group, from: clip(from, FROM), to: null, bind: null, note, ticked: false });
 
-/** How `--only` names a key binding's row: `key:<the key>`, `key:⌘Y` (#129). */
+/** How `--only` names a key binding's row: `key:<the key>`, `key:⌘Y`. */
 export const onlyKeyName = (key: string): string => `key:${key}`;
 
 /**
@@ -113,7 +113,7 @@ export const roundedNote = (n: number): string | null =>
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
- * The rows a picked Feel already gives (#171): a ticked row of a key the Feel sets, with the
+ * The rows a picked Feel already gives: a ticked row of a key the Feel sets, with the
  * Feel's own value, is not ticked, so a later Feel switch moves it as `settings feel` promises.
  * It stays ticked where `--only` names its key, or where something else is in force there
  * (`inForce`: the merged value without the row, the Feel picked; a Layer's, yours too).

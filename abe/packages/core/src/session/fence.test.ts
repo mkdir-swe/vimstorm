@@ -40,7 +40,7 @@ const answer = (payload: unknown, realpath = asWritten) =>
 
 const reason = (payload: unknown) => answer(payload)?.hookSpecificOutput.permissionDecisionReason;
 
-describe("fenceAnswer: Claude's file tools write only where the session's shell does (#181)", () => {
+describe("fenceAnswer: Claude's file tools write only where the session's shell does", () => {
   test.each([
     ['Write', { file_path: '/home/kim/src/shop-wt/4-checkout/src/cart.ts', content: 'x' }],
     ['Edit', { file_path: '/home/kim/src/shop-wt/4-checkout/README.md', old_string: 'a' }],
@@ -52,7 +52,7 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     // The package caches the sandbox writes, and Claude Code's own plan files.
     ['Write', { file_path: '/home/kim/.npm/_cacache/x' }],
     ['Write', { file_path: '/home/kim/.claude/plans/plan.md' }],
-    // Its card's Before worktree (#182: Run there).
+    // Its card's Before worktree (Run there).
     ['Write', { file_path: '/home/kim/src/shop-wt/4-checkout-base/src/cart.ts' }],
   ])('%s %j: inside, nothing said (the usual rules decide)', (tool, input) => {
     expect(answer(pre(tool, input))).toBeUndefined();
@@ -125,7 +125,7 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     ['rel', () => '../Desktop/new.txt', 'rel'],
     ['hop', (top: string) => join(top, 'wt', 'out2'), 'hop'],
   ])(
-    'a link %s in the worktree to a path not there yet: refused by where it leads (#181)',
+    'a link %s in the worktree to a path not there yet: refused by where it leads',
     (name, target, written) => {
       const top = realpathSync(mkdtempSync(join(tmpdir(), 'abe-fence-')));
       const worktree = join(top, 'wt');
@@ -182,7 +182,7 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     '/home/kim/src/shop-wt/4-checkout/vendor/lib/.git',
     '/home/kim/src/shop-wt/4-checkout/vendor/lib/.git/config',
     '/home/kim/src/shop/.claude/worktrees/agent-1/.git',
-  ])("%s: git's own, refused even inside the worktree (#181)", (file) => {
+  ])("%s: git's own, refused even inside the worktree", (file) => {
     expect(reason(pre('Write', { file_path: file }))).toMatch(
       /^Write refused: .*\.git is git's own \(where the repository and its hooks are\), which this session's tools never write\.$/i,
     );
@@ -237,16 +237,13 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     '/home/kim/src/shop-wt/4-checkout/.mcp.json',
     '/home/kim/src/shop-wt/4-checkout-base/.claude/skills/x/SKILL.md',
     '/home/kim/src/shop/.claude/worktrees/agent-1/.claude/skills/x/SKILL.md',
-  ])(
-    "%s: Claude Code's own config for the project, refused inside the worktree too (#181)",
-    (file) => {
-      expect(reason(pre('Edit', { file_path: file }))).toMatch(
-        /^Edit refused: .* is Claude Code's own config for this project \(its settings, hooks, skills, agents, commands, MCP servers\), which this session's tools never write/,
-      );
-    },
-  );
+  ])("%s: Claude Code's own config for the project, refused inside the worktree too", (file) => {
+    expect(reason(pre('Edit', { file_path: file }))).toMatch(
+      /^Edit refused: .* is Claude Code's own config for this project \(its settings, hooks, skills, agents, commands, MCP servers\), which this session's tools never write/,
+    );
+  });
 
-  test('a file in the worktree hard linked elsewhere: refused, the write would land in both (#181)', () => {
+  test('a file in the worktree hard linked elsewhere: refused, the write would land in both', () => {
     const top = realpathSync(mkdtempSync(join(tmpdir(), 'abe-fence-')));
     const worktree = join(top, 'wt');
 
@@ -276,7 +273,7 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     }
   });
 
-  test("a skill nested in the worktree's folders (moved in past the sandbox): refused; any other skill: not the fence's (#181)", () => {
+  test("a skill nested in the worktree's folders (moved in past the sandbox): refused; any other skill: not the fence's", () => {
     const top = realpathSync(mkdtempSync(join(tmpdir(), 'abe-fence-')));
     const worktree = join(top, 'wt');
 
@@ -303,7 +300,7 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     }
   });
 
-  test("a nested skill offered by its bare name (#213): found in the folders and refused; the project's own, a personal or a built-in one: not the fence's", () => {
+  test("a nested skill offered by its bare name: found in the folders and refused; the project's own, a personal or a built-in one: not the fence's", () => {
     const top = realpathSync(mkdtempSync(join(tmpdir(), 'abe-fence-')));
     const worktree = join(top, 'wt');
     const moved = join(top, 'claude-tmp', 'web');

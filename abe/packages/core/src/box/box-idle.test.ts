@@ -1,4 +1,4 @@
-/** Rule tables for a box's idle stop (#92, ADR 0021): when the box's own serve shuts it down. */
+/** Rule tables for a box's idle stop (ADR 0021): when the box's own serve shuts it down. */
 import { describe, expect, test } from 'bun:test';
 import {
   boxIdleText,
@@ -93,7 +93,7 @@ describe('idleKeepsOf: what keeps a box up', () => {
   });
 });
 
-describe('a session waiting on you (#192): the box sleeps no sooner than box.waitingMinutes after it began to wait', () => {
+describe('a session waiting on you: the box sleeps no sooner than box.waitingMinutes after it began to wait', () => {
   const waiting = (ago: number) => ({ since: now - ago, minutes: 120 });
 
   test.each<[string, number, number | null, string, boolean, boolean]>([
@@ -176,7 +176,7 @@ describe('a session waiting on you (#192): the box sleeps no sooner than box.wai
   });
 });
 
-describe('boxIdleText: what abe status and abe box list say, in local time (#194)', () => {
+describe('boxIdleText: what abe status and abe box list say, in local time', () => {
   const idle = { minutes: 30, activeAt: at(0), stopsAt: at(30 * MIN), keptBy: [] };
 
   test.each<[string, Parameters<typeof boxIdleText>, string]>([
@@ -249,7 +249,7 @@ const mine = (doc: unknown): LayerSource => ({
   doc,
 });
 
-describe('box.waitingMinutes: yours on this Mac (#192)', () => {
+describe('box.waitingMinutes: yours on this Mac', () => {
   test('core: 2 h; yours shortens it, lengthens it only by an Override', () => {
     expect(coreDefaults()['box.waitingMinutes']).toBe(120);
     expect(mergeSettings([machine({ box: { waitingMinutes: 60 } })]).values).toMatchObject({

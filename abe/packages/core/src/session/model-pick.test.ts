@@ -1,5 +1,5 @@
 /**
- * Reading Claude Code's `/model` picker (#180), on screens Claude Code 2.1.310 drew in tmux
+ * Reading Claude Code's `/model` picker, on screens Claude Code 2.1.310 drew in tmux
  * (`fixtures/model-picker/`, a session's rows from `sessionModelPicker`): which keys pick a
  * model for this session only, and what it said after.
  */
@@ -17,7 +17,7 @@ import {
 const screen = (name: string) =>
   readFileSync(join(import.meta.dir, 'fixtures', 'model-picker', `${name}.txt`), 'utf8');
 
-describe('the /model picker (#180)', () => {
+describe('the /model picker', () => {
   test("a session's rows: the allowed models by their own names, nothing built in", () => {
     expect(sessionModelPicker(['opus', 'sonnet'])).toEqual({
       replaceBuiltInOptions: true,

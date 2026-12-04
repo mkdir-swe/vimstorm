@@ -1,10 +1,10 @@
 /**
- * Core's instructions: what every agent session is told beside its skills (#64 ships the skills;
+ * Core's instructions: what every agent session is told beside its skills (core ships the skills;
  * a session's launch hands this text to Claude Code as `--append-system-prompt`). One section per
  * area; every `abe` command named here is a row of `COMMANDS` (`instructions.test.ts`).
  */
 
-/** Sheets (ticket #78): data to show becomes a page, and the message ends with its Show line. */
+/** Sheets: data to show becomes a page, and the message ends with its Show line. */
 export const SHEETS_INSTRUCTIONS = `## Sheets
 
 When you have data to show (a table, a report, a before and after, numbers to compare), make a Sheet: one self-contained HTML page, read by a person as a page instead of chat text.
@@ -25,14 +25,14 @@ export const CARD_COMMENT_INSTRUCTIONS = `## Card comments
 A card's comments are the person's. Write one (\`abe card comment\`) only when the person asks you to in this session, or to publish the spec where the repo keeps specs on the card (\`spec.where: card\`). Where a skill's step says to comment on the card otherwise, leave the card as it is and put those words in your report.
 `;
 
-/** `subagents.max`'s default (#108): the limit core's text says until a launch puts the setting's in. */
+/** `subagents.max`'s default: the limit core's text says until a launch puts the setting's in. */
 export const SUBAGENTS_DEFAULT = 4;
 
 /** The Subagents section's limit line (`withSubagentsMax`). */
 const subagentsLimit = (max: number): string =>
   `**At most ${max} subagent${max === 1 ? '' : 's'} at once.**`;
 
-/** Subagents (ticket #65): the coordinator delegates, at most 4 at once (`subagents.max`); it merges writers' work. */
+/** Subagents: the coordinator delegates, at most 4 at once (`subagents.max`); it merges writers' work. */
 export const SUBAGENTS_INSTRUCTIONS = `## Subagents
 
 You are the coordinator: you keep your context for the whole card and hand the work to subagents, each with a self-contained brief (the goal, the files or area, the seam to test at, the completion criterion, what to return: a short result, never a transcript). Keep for yourself every decision, every \`abe\` command about the card, the merges and the commits on the card branch.
@@ -60,7 +60,7 @@ export const CORE_INSTRUCTIONS = [
 ].join('\n');
 
 /**
- * A plain session on a card (#186): no Factory run here, so the factory skill and `abe factory`'s
+ * A plain session on a card: no Factory run here, so the factory skill and `abe factory`'s
  * run commands stay out, and the agent does the card's work with the person.
  */
 export const NO_RUN_INSTRUCTIONS = `## No Factory run
@@ -76,7 +76,7 @@ This session is not a Factory run: it has no run to move or show. Work on the ca
 export const PLAIN_SESSION_INSTRUCTIONS = [CORE_INSTRUCTIONS, NO_RUN_INSTRUCTIONS].join('\n');
 
 /**
- * A run (tickets #45, #47): what a run's session is told after core's sections. It runs its
+ * A run: what a run's session is told after core's sections. It runs its
  * card through the workflow the launch picked, and moves the run itself.
  */
 export const FACTORY_INSTRUCTIONS = `## The run

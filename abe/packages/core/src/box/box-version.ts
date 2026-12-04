@@ -1,5 +1,5 @@
 /**
- * A box's abe against this Mac's (#188): a box runs the abe its release pins (`/opt/abe`, put
+ * A box's abe against this Mac's: a box runs the abe its release pins (`/opt/abe`, put
  * there by its boot), the Mac what was built here, so the two can differ. The Mac reads a box's
  * version from its `abe status`; a command or argument the box's abe has not got is said as that
  * (both versions and what to do), never as the box's `unknown command`. Pure: the words and the
@@ -73,7 +73,7 @@ export const abeSkewText = (box: string, theirs: string, here: string): string =
   `${box} runs abe ${theirs}, this machine ${here}: commands newer than the box's abe fail there · ${STEP}`;
 
 /**
- * `box` just woke on abe `theirs`, not this Mac's `here` (#244): its boot reads the boxes' release
+ * `box` just woke on abe `theirs`, not this Mac's `here`: its boot reads the boxes' release
  * (`abe/current`) and, when that is another, installs it and restarts the box's `serve` a minute
  * or two after the wake answered, so the version said now may not be the one that runs then.
  */

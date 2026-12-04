@@ -32,7 +32,7 @@ const layerWords = (layer: SettingExplainData['winner'], feel: SettingExplainDat
 };
 
 /**
- * Your Override in force (#168): yours alone, so the proposal that would make it the repo's is
+ * Your Override in force: yours alone, so the proposal that would make it the repo's is
  * suggested, never required.
  */
 const suggestion = (key: string, value: unknown, reason: string) =>
@@ -46,7 +46,7 @@ const suggestLine = (d: SettingExplainData): string => {
   return mine === undefined ? '' : suggestion(d.key, mine.written, mine.reason ?? '');
 };
 
-/** The environment's row (#344): the variable that overrides the Layers (or stands where they name none), and its value. */
+/** The environment's row: the variable that overrides the Layers (or stands where they name none), and its value. */
 const environmentRow = (d: SettingExplainData, width: number): string => {
   const e = d.environment;
 
@@ -94,8 +94,8 @@ export const settingExplainText = (d: SettingExplainData): string => {
 };
 
 /**
- * `<key> set in <layer> (<file>): <written>`, then the value in force where it differs (#173): a
- * Layer below winning, or a list the entry added to; your Override suggests proposing it (#168).
+ * `<key> set in <layer> (<file>): <written>`, then the value in force where it differs: a
+ * Layer below winning, or a list the entry added to; your Override suggests proposing it.
  */
 export const settingSetText = (d: SettingSetData): string => {
   const wrote = `${d.key} ${d.entry === 'override' ? 'overridden' : 'set'} in ${PLACE_WORDS[d.place]} (${d.file}): ${shown(d.written)}\n${d.note === undefined ? '' : `${d.note}\n`}`;
