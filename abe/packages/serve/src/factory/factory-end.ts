@@ -3,8 +3,9 @@
  * a card's Factory run that cannot go on by itself. Core's `end` move carries it to done (its card
  * moved as every outcome moves it: Done, or New when abandoned); the run's pull request gets the
  * reason (a bug that does not reproduce: with Before's report as its evidence), the card no
- * comment (`NOT_COMMENTED`); its session is stopped. Never from inside a session: the agent says
- * Needs you, the person ends. A run on one of your boxes is ended there (#67); one still Queued
+ * comment (`NOT_COMMENTED`); its session is stopped. From inside a run's session (its coordinator,
+ * when the person asks for it in Chat): that session's own run alone, its card left out, ended as
+ * the person's End run… ends it. A run on one of your boxes is ended there (#67); one still Queued
  * for a box is ended on the Mac, its placement cancelled (#234).
  */
 import {
@@ -24,7 +25,7 @@ import {
 } from '@abe/core';
 import { type EndedHere } from '../box/cloud';
 import { repoHere } from '../contract/here';
-import { type Factory, type FactoryCtx, severalRuns } from './factory';
+import { type Factory, type FactoryCtx, notARun, severalRuns } from './factory';
 
 /** Before's report of a bug that did not reproduce, read from the worktree; null without. */
 const beforeReport = async (f: Factory, run: Run): Promise<string | null> => {
@@ -60,13 +61,32 @@ const stopSession = async (ctx: FactoryCtx, run: Run): Promise<string> => {
     : `${run.session} not stopped: ${stopped.error.message}`;
 };
 
-/** The run ended with `as` and `reason`, then its pull request and session told. */
+/**
+ * How long after its answer a session that ended its own run is stopped: its socket closes with
+ * it, so the answer goes first and its `abe` has the time to print it.
+ */
+const OWN_STOP_MS = 1_000;
+
+/** Its own session stopped once the answer is sent: stopping it now closes the socket it waits on. */
+const stopAfterAnswer = (ctx: FactoryCtx, run: Run): string => {
+  setTimeout(() => {
+    stopSession(ctx, run).catch(() => undefined);
+  }, OWN_STOP_MS);
+
+  return `${run.session} stops once this answer is sent`;
+};
+
+/**
+ * The run ended with `as` and `reason`, then its pull request and session told; `own`: asked on
+ * that session's own socket, so it is stopped after the answer.
+ */
 const endRun = async (
   ctx: FactoryCtx,
   f: Factory,
   run: Run,
   as: Ending,
   reason: string,
+  own = false,
 ): Promise<Outcome<FactoryEndData>> => {
   // What it waited on as it stood, before the end clears it: the comment says so.
   const waited = f.data(run).reason;
@@ -86,7 +106,7 @@ const endRun = async (
     report,
   });
   const pr = await commentPr(ctx, run, text);
-  const session = await stopSession(ctx, run);
+  const session = own ? stopAfterAnswer(ctx, run) : await stopSession(ctx, run);
 
   return {
     ok: true,
@@ -126,6 +146,33 @@ const endedHere = async (ctx: FactoryCtx, here: EndedHere): Promise<Outcome<Fact
   };
 };
 
+/**
+ * `abe factory end` from inside a session: its coordinator ends its own run when the person asks
+ * for it in Chat, as their End run… would; another card's is refused.
+ */
+const endOwn = async (
+  ctx: FactoryCtx,
+  f: Factory,
+  session: string,
+  args: { card?: string | undefined; as: Ending; reason: string },
+): Promise<Outcome<FactoryEndData>> => {
+  const card = args.card === undefined ? undefined : parseCardId(args.card);
+
+  if (args.card !== undefined && card === undefined)
+    return refused('usage', `not a card id (4, AB#4): ${args.card}`, 2);
+  const run = f.get(session);
+
+  if (run === undefined) return notARun(ctx, session, card);
+  if (card !== undefined && card !== run.card)
+    return refused(
+      'not-your-session',
+      `session ${session} may end only its own run, AB#${run.card}'s, not AB#${card}'s`,
+    );
+  if (run.outcome !== null) return refused('run-done', `AB#${run.card}'s run is done already`);
+
+  return endRun(ctx, f, run, args.as, args.reason, true);
+};
+
 export const endHandlers = () =>
   ({
     'factory end': async (args, ctx) => {
@@ -133,6 +180,8 @@ export const endHandlers = () =>
 
       if (factory === undefined)
         return refused('no-sessions', 'this abe serve was started without a session runner');
+      if (ctx.session !== undefined) return endOwn(ctx, factory, ctx.session, args);
+      if (args.card === undefined) return refused('usage', 'which card? abe factory end <card>', 2);
       const card = parseCardId(args.card);
 
       if (card === undefined) return refused('usage', `not a card id (4, AB#4): ${args.card}`, 2);

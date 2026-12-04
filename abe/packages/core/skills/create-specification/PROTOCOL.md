@@ -42,3 +42,5 @@ In a run, end the step:
 ```sh
 abe factory stage-done create-specification --report .scratch/<card>/spec.md --json
 ```
+
+Facts it accepts: `spec.questions.open` (a count: the questions the spec leaves open). A repo's workflow may add more in the step's `reports:`: `abe factory status --json` lists this run's step's as `context.reports`. A fact the step does not accept is not kept, and the answer's `warning` names it.

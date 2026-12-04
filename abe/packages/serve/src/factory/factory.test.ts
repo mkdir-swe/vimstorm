@@ -277,7 +277,12 @@ describe('a Feature run: every step, a gate, Needs you', () => {
       step: 'create-specification',
       state: 'running',
       workflow: { id: 'feature', layer: 'built-in' },
-      context: { step: 'create-specification', skill: 'create-specification', fresh: false },
+      context: {
+        step: 'create-specification',
+        skill: 'create-specification',
+        fresh: false,
+        reports: ['spec.questions.open'],
+      },
       stages: [],
     });
     const session = await w.abe.json(SessionData, 'session', 'show', first.session);
@@ -378,6 +383,12 @@ describe('a Feature run: every step, a gate, Needs you', () => {
       `AB#4  pr  needs you since ${now?.since ?? ''}  ${first.session}`,
     );
     expect(text.stdout).toContain(`\n  checks    ${NO_CHECKS_RUN}\n`);
+    // the facts the step it is in accepts, in its text as in its json
+    expect(text.stdout).toContain('\n  facts     pr.checks.failed, pr.comments.open\n');
+    expect(now?.workflow?.steps.map((s) => [s.name, s.reports])).toContainEqual([
+      'create-specification',
+      ['spec.questions.open'],
+    ]);
     const md = readFileSync(join(first.worktree, '.scratch', '4', 'checks.md'), 'utf8');
 
     expect(md).toContain('No checks configured, nothing was run, at ');
@@ -420,7 +431,8 @@ describe('a Feature run: every step, a gate, Needs you', () => {
       scriptClaude(w.abe.state.dir, [
         factory('status', '4'),
         factory('stage-done', 'build'),
-        factory('stage-done', 'investigate', '--report', 'README.md'),
+        // a fact investigate does not report: not kept, warned of, the report kept all the same
+        factory('stage-done', 'investigate', '--report', 'README.md', '--fact', 'guess=1'),
         { say: 'That is a question: the answer is on the card.' },
       ]);
       // Investigate, picked: no on: preselects it
@@ -442,6 +454,14 @@ describe('a Feature run: every step, a gate, Needs you', () => {
         [1, 'not-this-stage'],
         [0, 'done'],
       ]);
+      const warned = z
+        .object({ stdout: z.string() })
+        .parse(claudeOutput(second.worktree).abe[2]).stdout;
+
+      expect(JSON.parse(warned)).toMatchObject({
+        ok: true,
+        data: { warning: 'investigate reports no facts; not kept: guess' },
+      });
       const [q] = await status(w.abe, '5');
 
       // its ends: the run ended with its report

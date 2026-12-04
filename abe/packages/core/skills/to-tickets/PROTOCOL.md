@@ -31,4 +31,6 @@ In a run, end the step:
 abe factory stage-done to-tickets --report .scratch/<card>/tickets.md --made .scratch/<card>/tickets.json --json
 ```
 
+Facts it accepts: none. A repo's workflow may add more in the step's `reports:`: `abe factory status --json` lists this run's step's as `context.reports`. A fact the step does not accept is not kept, and the answer's `warning` names it.
+
 A file that does not hold is refused `bad-made`, naming what is wrong: fix it and run it again.

@@ -1184,10 +1184,29 @@ describe('the pr stage and Done', () => {
         () => Promise.resolve(stateOf(16)),
         (state) => state === 'Active',
       );
-      expect(await end(16, 'abandoned', 'the team dropped it')).toMatchObject({
-        ok: true,
-        data: { run: { outcome: 'abandoned', state: 'done' } },
+      // its coordinator ends it, as the person asked in Chat: its own run only, as End run… would
+      const own = (...argv: string[]) =>
+        s
+          .requestAs(twelve.data.session, twelve.data.worktree, 'factory', 'end', ...argv, '--json')
+          .then((r) => doc(FactoryEndData, r));
+
+      expect(await own('15', '--as', 'abandoned', '--reason', 'x')).toMatchObject({
+        ok: false,
+        error: { code: 'not-your-session' },
       });
+      expect(await own('--as', 'abandoned', '--reason', 'the team dropped it')).toMatchObject({
+        ok: true,
+        data: {
+          card: 16,
+          session: `${twelve.data.session} stops once this answer is sent`,
+          run: { outcome: 'abandoned', state: 'done' },
+        },
+      });
+      await readUntil(
+        `${twelve.data.session} stopped`,
+        () => sessionState(twelve.data.session),
+        (state) => state === 'ended',
+      );
       await readUntil(
         'AB#16 New',
         () => Promise.resolve(stateOf(16)),
@@ -1635,6 +1654,8 @@ describe('the pr stage and Done', () => {
       error: { code: 'reason-required' },
     });
     expect((await s.request('factory', 'end', '4', '--as', 'gone', '--reason', 'x')).exit).toBe(2);
+    // the card left out: a session's own run only
+    expect((await s.request('factory', 'end', '--as', 'done', '--reason', 'x')).exit).toBe(2);
   });
 
   describe('the playbook step: serve reads the Playbook the session wrote', () => {

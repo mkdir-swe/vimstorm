@@ -302,7 +302,7 @@ The runs that carry cards through their workflows (Feature: create-specification
 _Avoid_: control repo, factory repo, factory job, ledger, stage agents (decider, investigate, spec, build, review-standards, review-spec are the retired first-generation factory)
 
 **End run**:
-A person ending a Factory run that cannot go on by itself (`abe factory end <card> --as done|not-reproduced|abandoned --reason <why>`, the card's and Chat's End run…): the why is kept with the run and goes on the pull request (never on the card), its session stops, the card moves to Done (done, not reproduced) or New (abandoned). An abandoned run reads as ended without shipping: `PR ○ Abandoned`, dim, its rail stopped on the stage it was given up in, never Done or ✓.
+A person ending a Factory run that cannot go on by itself (`abe factory end <card> --as done|not-reproduced|abandoned --reason <why>`, the card's and Chat's End run…, or the run's coordinator when the person asks for it in Chat): the why is kept with the run and goes on the pull request (never on the card), its session stops, the card moves to Done (done, not reproduced) or New (abandoned). An abandoned run reads as ended without shipping: `PR ○ Abandoned`, dim, its rail stopped on the stage it was given up in, never Done or ✓.
 _Avoid_: clear the run, stop the run (Stop… only stops its session)
 
 **Card comment**:

@@ -464,8 +464,8 @@ describe('the command table', () => {
       [
         'factory',
         'end',
-        'abe factory end <card> --as done|not-reproduced|abandoned --reason <reason> [--json]',
-        false,
+        'abe factory end [card] --as done|not-reproduced|abandoned --reason <reason> [--json]',
+        true,
       ],
       ['factory', 'checks', 'abe factory checks <card> [--json]', true],
       ['factory', 'record', 'abe factory record <card> [--json]', false],

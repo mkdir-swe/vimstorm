@@ -1144,6 +1144,24 @@ const withPr = (run: Run, pr: RunPr, at: string): Stepped =>
       }
     : { ok: true, run: { ...run, pr } };
 
+/**
+ * The facts given to `stage-done` that the step the run is in does not report, and its words for
+ * them (`<step> reports a, b (or no facts); not kept: x, y`): dropped, the answer warns; undefined
+ * when there are none.
+ */
+export const unreportedFacts = (
+  run: Pick<Run, 'workflow' | 'stage' | 'step'>,
+  facts: Readonly<Record<string, FactValue>>,
+): string | undefined => {
+  const here = stepsOf(run)[posOf(run)];
+  const reports = here?.reports ?? [];
+  const unknown = Object.keys(facts).filter((f) => !reports.includes(f));
+
+  if (here === undefined || unknown.length === 0) return undefined;
+
+  return `${here.name} reports ${reports.length === 0 ? 'no facts' : reports.join(', ')}; not kept: ${unknown.join(', ')}`;
+};
+
 /** The steps the agent finishes with `stage-done` (#15: a plain step too). */
 const BY_STAGE_DONE: ReadonlySet<Stage> = new Set(['spec', 'build', 'step']);
 
@@ -1179,14 +1197,10 @@ const stageDone = (run: Run, move: Extract<Move, { type: 'stage-done' }>, at: st
   const waits = waitsOnYou(run) ?? judgeFirst(run);
 
   if (waits !== undefined) return waits;
-  const facts = move.facts ?? {};
-  const unknown = Object.keys(facts).filter((f) => !here.reports.includes(f));
-
-  if (unknown.length > 0)
-    return refuse(
-      'unknown-fact',
-      `${here.name} reports ${here.reports.length === 0 ? 'no facts' : here.reports.join(', ')}, not ${unknown.join(', ')}`,
-    );
+  // a fact the step does not report is dropped, never refused: serve's answer warns of it
+  const facts = Object.fromEntries(
+    Object.entries(move.facts ?? {}).filter(([f]) => here.reports.includes(f)),
+  );
   const reported = withFacts(run, i, facts);
   const when = here.doneWhen;
 
@@ -1406,6 +1420,8 @@ export const StepContext = z.object({
   gets: z.array(z.string()),
   /** The findings a loop back carried to this step; null: none. */
   carried: Carried.nullable(),
+  /** The facts it accepts (`stage-done --fact`): a built-in's own and its `reports:`; empty: none. */
+  reports: z.array(z.string()).default([]),
 });
 export type StepContext = z.infer<typeof StepContext>;
 
@@ -1436,6 +1452,7 @@ export const stepContext = (
       ...(fresh ? [] : ['earlier']),
     ],
     carried,
+    reports: [...here.reports],
   };
 };
 
@@ -1602,6 +1619,8 @@ export const FactoryStageData = z.object({
 export const FactoryRunData = z.object({
   /** Its launch's answer only: its branch shared with another checkout (`SessionRecord`'s). */
   branchShared: z.string().optional(),
+  /** Its `stage-done`'s answer only: the facts given that the step does not report, not kept. */
+  warning: z.string().optional(),
   card: z.number().int().positive(),
   title: z.string(),
   session: z.string(),
@@ -1668,6 +1687,8 @@ export const FactoryRunData = z.object({
           gated: z.boolean().default(false),
           /** It may end the run with its report (`ends:`). */
           ends: z.boolean().default(false),
+          /** The facts it accepts (`stage-done --fact`); empty: none; absent: an older serve. */
+          reports: z.array(z.string()).optional(),
         }),
       ),
       /** Its loops: from which step back to which, when, at most how often, what each carries. */
@@ -1799,6 +1820,7 @@ export const runData = (run: Run, session: SessionState | undefined): FactoryRun
       fresh: s.fresh,
       gated: s.when !== null,
       ends: s.ends !== null,
+      reports: [...s.reports],
     })),
     loops: run.workflow.loops.map((l) => ({
       id: l.id,
@@ -1922,6 +1944,7 @@ const contextLines = (r: FactoryRunData) => {
 
   return [
     `  step      ${c.step}${c.skill === null ? '' : ` · skill ${c.skill}`} · ${c.fresh ? 'fresh subagent' : 'subagent'} gets ${c.gets.join(', ')}${carried}`,
+    `  facts     ${c.reports.length === 0 ? 'none' : c.reports.join(', ')}`,
   ];
 };
 
@@ -1942,6 +1965,7 @@ const READY_FOR_REVIEW = 'ready for review';
 const runLines = (r: FactoryRunData) => [
   `AB#${r.card}  ${r.stage === 'step' && r.step !== null ? r.step : r.stage}${r.prototype ? ' (prototype)' : ''}  ${stateWords(r)} since ${sinceOf(r)}  ${r.session}`,
   `  ${r.title}`,
+  ...(r.warning === undefined ? [] : [`  warning   ${r.warning}`]),
   ...(r.reason === null
     ? []
     : [`  ${stateWords(r) === READY_FOR_REVIEW ? READY_FOR_REVIEW : 'needs you'}: ${r.reason}`]),

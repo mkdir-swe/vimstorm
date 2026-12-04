@@ -19,6 +19,8 @@ Abe keeps this file; the repo's `SKILL.md` beside it says how the work is done, 
 abe factory stage-done investigate --report .scratch/<card>/report.md --json
 ```
 
+Facts it accepts: none. A repo's workflow may add more in the step's `reports:`: `abe factory status --json` lists this run's step's as `context.reports`. A fact the step does not accept is not kept, and the answer's `warning` names it.
+
 `abe serve` keeps the report on the run's Run page and the run ends (its workflow's `ends:`).
 
 ## Completion

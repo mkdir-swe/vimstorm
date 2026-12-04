@@ -109,7 +109,7 @@ export const FACTORY_COMMANDS = {
         type: 'string',
         repeats: true,
         summary:
-          'a fact the step reports, name=value (checks.failed=0): what its loops and done_when read (again for more)',
+          "a fact the step reports, name=value (checks.failed=0): what its loops and done_when read (again for more); only the step's own (factory status: context.reports), any other not kept and warned of",
       },
       made: {
         kind: 'flag',
@@ -301,10 +301,15 @@ export const FACTORY_COMMANDS = {
     noun: 'factory',
     verb: 'end',
     summary:
-      "end a card's Factory run that cannot go on by itself, with a reason: done (its deploy failed or never comes), not-reproduced (its bug does not reproduce) or abandoned; the card and its pull request get the reason, the card moves (Done, or New when abandoned), its session stops",
-    inSession: false,
+      "end a card's Factory run that cannot go on by itself, with a reason: done (its deploy failed or never comes), not-reproduced (its bug does not reproduce) or abandoned; its pull request gets the reason, the card moves (Done, or New when abandoned), its session stops. Inside a run's session: its own run, only when the person asks for it in Chat",
+    inSession: true,
+    inWorkspace: 'session',
     args: {
-      card: CARD_ID,
+      card: {
+        kind: 'positional',
+        type: 'string',
+        summary: "the card (`4`, `AB#4`); inside a run's session its own, left out",
+      },
       as: {
         kind: 'flag',
         type: 'string',

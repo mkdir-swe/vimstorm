@@ -43,6 +43,8 @@ Each step runs its main skill (`workflow.steps[].skill`; any other skill is ther
 | step           | its skill (to-tickets, playbook, investigate, any other)          | `abe factory stage-done <step>`, with `--report <file>` and `--fact name=value` it reports |
 | done           | nothing: say so in one line and stop                              |                                                                                            |
 
+A step's facts (`--fact name=value`) are only the keys it accepts: `context.reports` in `abe factory status --json`, its `PROTOCOL.md`'s **Facts it accepts** for Abe's workflows. Give none when it is empty. Any other is not kept; the answer's `warning` names it.
+
 Every step that writes text people read (the spec, card comments, a report, the playbook, the pull request body) runs that text through the unslop skill before it leaves the session.
 
 - **spec.** The create-specification skill settles the card's open decisions (found out first, cited, then asked) and writes the spec. Its questions go to the person in rounds; away from them, it asks in this Chat and waits as Needs you.
@@ -108,7 +110,17 @@ abe factory needs-you --reason "Keep the branch's old commits or start fresh?" -
 
 Until they answer, `stage-done`, `judge`, `review`, `verify` and `pr` are refused `needs-you`.
 
-A bug that does not reproduce outside reproduce and verify (in build, say) is a Needs you too: `abe factory needs-you --reason "not reproduced: <what you tried and saw>"`. A bug that shows in the app is looked for there first, in the browser the verify skill's **The session's browser** starts (`abe browser start --json`); a not reproduced while your session's browser never ran is recorded as inconclusive. Only the person ends a run otherwise (End run… on its card, or abe factory end from their terminal: refused inside a session); never try it yourself or tell them to clear the card from the Board.
+A bug that does not reproduce outside reproduce and verify (in build, say) is a Needs you too: `abe factory needs-you --reason "not reproduced: <what you tried and saw>"`. A bug that shows in the app is looked for there first, in the browser the verify skill's **The session's browser** starts (`abe browser start --json`); a not reproduced while your session's browser never ran is recorded as inconclusive. Only the person ends a run otherwise: End run… on its card, or by asking you in Chat. Never end it on your own or tell them to clear the card from the Board.
+
+## Ending the run when the person asks
+
+When the person asks you in Chat to end the run (the wrong card, the work no longer wanted, finished some other way), say in one line what you end and why, then run:
+
+```sh
+abe factory end --as abandoned|done|not-reproduced --reason "<their why, in a line>"
+```
+
+Abandoned is work given up (its card back to New), done is work finished outside the run, not-reproduced a bug that does not reproduce. It ends the run as End run… does: the why kept with the run and on its pull request, the card moved, this session stopped. It acts on this session's run alone; leave the card out.
 
 ## Someone else's decision, and handoff
 

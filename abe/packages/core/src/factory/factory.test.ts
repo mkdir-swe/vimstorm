@@ -24,6 +24,7 @@ import {
   stageEventOf,
   step,
   stepContext,
+  unreportedFacts,
   VERIFIED,
   type VerifyResult,
   withoutBrowser,
@@ -1136,12 +1137,6 @@ describe("a run's workflow (#15): its steps and loops, not fixed stages", () => 
   test.each<[string, Run, Move, string]>([
     ['a step not in the workflow', run(plain()), done('spec'), 'not-this-stage'],
     [
-      'a fact the step does not report',
-      run(plain()),
-      { type: 'stage-done', stage: 'poke', report: null, facts: { other: 1 } },
-      'unknown-fact',
-    ],
-    [
       'done_when not holding',
       run(plain({ done_when: { check: 'seen > 0' } })),
       done('poke'),
@@ -1159,13 +1154,22 @@ describe("a run's workflow (#15): its steps and loops, not fixed stages", () => 
     expect(s.ok ? 'moved' : s.code).toBe(code);
   });
 
-  test('done_when holding over the facts it reported: on', () => {
-    const r = after(
-      [{ type: 'stage-done', stage: 'poke', report: null, facts: { seen: 2 } }],
-      run(plain({ done_when: { check: 'seen > 0' } })),
-    );
+  test.each<[string, Record<string, number>, string | undefined]>([
+    ['done_when holding over the facts it reported: on', { seen: 2 }, undefined],
+    [
+      'a fact the step does not report: dropped, warned of, the step done',
+      { seen: 2, other: 1 },
+      'poke reports seen; not kept: other',
+    ],
+  ])('%s', (_, facts, warning) => {
+    const r0 = run(plain({ done_when: { check: 'seen > 0' } }));
+    const r = after([{ type: 'stage-done', stage: 'poke', report: null, facts }], r0);
 
-    expect([at(r), r.facts]).toEqual([['build', 'implement'], { seen: 2 }]);
+    expect([at(r), r.facts, unreportedFacts(r0, facts)]).toEqual([
+      ['build', 'implement'],
+      { seen: 2 },
+      warning,
+    ]);
   });
 
   test('a judge loop waits on the step agent; its answers are decisions; past max Needs you', () => {
@@ -1382,6 +1386,8 @@ describe("a run's workflow (#15): its steps and loops, not fixed stages", () => 
           fresh: false,
           gets: ['card', 'earlier'],
           carried: null,
+          // the facts it accepts: the protocol and status name them
+          reports: ['spec.questions.open'],
         },
       ],
       [
@@ -1393,6 +1399,8 @@ describe("a run's workflow (#15): its steps and loops, not fixed stages", () => 
           fresh: false,
           gets: ['card', 'spec', 'earlier'],
           carried: null,
+          // the facts it accepts: the protocol and status name them
+          reports: ['checks.failed', 'checks.output'],
         },
       ],
       [
@@ -1404,6 +1412,8 @@ describe("a run's workflow (#15): its steps and loops, not fixed stages", () => 
           fresh: true,
           gets: ['card', 'spec', 'diff'],
           carried: null,
+          // the facts it accepts: the protocol and status name them
+          reports: ['review.findings', 'review.findings.high'],
         },
       ],
       ['done: none', doneRun(), null],
@@ -1429,6 +1439,7 @@ describe("a run's workflow (#15): its steps and loops, not fixed stages", () => 
           facts: { 'review.findings': 2 },
           at: T(1),
         },
+        reports: ['checks.failed', 'checks.output'],
       });
       expect([on.carried, stepContext(on)?.gets]).toEqual([
         null,

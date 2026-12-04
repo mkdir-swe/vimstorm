@@ -27,4 +27,6 @@ In a Factory run, end the stage:
 abe factory stage-done build --made .scratch/<card>/build.json --json
 ```
 
+Facts it accepts: `checks.failed`, `checks.output`. Both are Abe's own, from the checks it runs inside this call: give none yourself. A repo's workflow may add more in the step's `reports:`: `abe factory status --json` lists this run's step's as `context.reports`. A fact the step does not accept is not kept, and the answer's `warning` names it.
+
 Go on at the stage it names (review is its own stage there). A file that does not hold is refused `bad-made`, naming what is wrong: fix it and run it again.

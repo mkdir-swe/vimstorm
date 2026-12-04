@@ -13,7 +13,12 @@ import {
   INSTALL_SKILLS,
 } from './skills';
 import { VENDORED_SKILLS } from '../shipped';
-import { BUILT_IN_SKILL_FILES, BUILT_IN_SKILLS } from './workflow';
+import {
+  BUILT_IN_SKILL_FILES,
+  BUILT_IN_SKILLS,
+  BUILT_IN_WORKFLOWS,
+  loadWorkflows,
+} from './workflow';
 
 const SKILLS_DIR = join(import.meta.dir, '..', '..', 'skills');
 
@@ -353,8 +358,38 @@ describe('core skills', () => {
     ],
     ['handoff only when asked', 'The handoff skill runs only when the person asks for a handoff'],
     ['skills never commit', 'no skill commits on its own'],
+    ["a step's facts are only those it accepts", 'only the keys it accepts: `context.reports`'],
+    [
+      'the run ends when the person asks in Chat, as End run… does',
+      'abe factory end --as abandoned|done|not-reproduced --reason',
+    ],
   ])('the factory skill says %s', (_, phrase) => {
     expect(skills.find((s) => s.folder === FACTORY_SKILL)?.text).toContain(phrase);
+  });
+
+  test("each step of Abe's workflows ended by stage-done: its PROTOCOL.md names the facts it accepts", () => {
+    const { workflows } = loadWorkflows({
+      sources: BUILT_IN_WORKFLOWS.map((w) => ({
+        layer: 'built-in' as const,
+        file: `workflows/${w.id}.yaml`,
+        id: w.id,
+        read: { doc: Bun.YAML.parse(w.text) },
+      })),
+      skills: [],
+    });
+    const steps = workflows
+      .flatMap((w) => w.steps)
+      .filter((s) => ['spec', 'build', 'step'].includes(s.kind) && s.skill !== null);
+
+    expect(workflows.every((w) => w.ok) && steps.length).toBeGreaterThan(4);
+    for (const s of steps) {
+      const at = `skills/${s.skill ?? ''}/PROTOCOL.md`;
+      const protocol = CORE_SKILLS.find((f) => f.path === at)?.text ?? '';
+      const said = /^Facts it accepts: (none|`[^`]+`(?:, `[^`]+`)*)/m.exec(protocol)?.[1] ?? '';
+      const keys = said === 'none' ? [] : [...said.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+
+      expect({ at, keys }).toEqual({ at, keys: s.reports });
+    }
   });
 
   test("the playbook skill: one agent, the person's steps never run, the coordinator commits", () => {

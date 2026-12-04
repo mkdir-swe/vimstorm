@@ -95,6 +95,7 @@ import {
   type SetupRan,
   setupReason,
   step,
+  unreportedFacts,
   DEFAULT_PROFILE,
   packRefusal,
   REPO_SKILLS_DIR,
@@ -899,7 +900,7 @@ const noFactory = () =>
  * so, and who starts one (#186). `card`, the one asked about: its own card with no run anywhere is
  * `no run on AB#<card>`; any other's run is never named to it.
  */
-const notARun = async (
+export const notARun = async (
   ctx: FactoryCtx,
   session: string,
   card?: number,
@@ -1408,8 +1409,13 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
         );
 
         if (moved.ok) keepReported(ctx, f, run, moved.data);
+        // a fact the step does not report was not kept: said, never refused
+        const warning = unreportedFacts(run, facts.facts);
+        const said = answer(f, moved);
 
-        return answer(f, moved);
+        return said.ok && warning !== undefined
+          ? { ...said, data: { ...said.data, warning } }
+          : said;
       }),
     'factory judge': (args, ctx) =>
       ownRun(ctx, 'judge', async (f, run) => {
