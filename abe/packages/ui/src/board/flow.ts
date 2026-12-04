@@ -826,9 +826,12 @@ export const isTheirs = (
   mine: readonly Pick<CardData, 'id' | 'assignee'>[],
 ): boolean => tab === 'team' && card.assignee !== null && !isYours(card, mine);
 
-/** The type badge: `Bug`, `US` for a User Story, else the first three capitals. */
+/**
+ * The type badge: a one-word type its own word (`Bug`, a GitHub `Issue`), else its first three
+ * capitals (`US` for a User Story).
+ */
 export const typeBadge = (type: string): string => {
-  if (type === 'Bug') return 'Bug';
+  if (/^[A-Z][a-z]*$/.test(type)) return type;
   const capitals = type.replace(/[^A-Z]/g, '').slice(0, 3);
 
   return capitals === '' ? type.slice(0, 3) : capitals;

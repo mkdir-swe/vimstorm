@@ -783,6 +783,7 @@ describe('cards', () => {
   test.each([
     ['User Story', 'US'],
     ['Bug', 'Bug'],
+    ['Issue', 'Issue'],
     ['Product Backlog Item', 'PBI'],
     ['task', 'tas'],
   ])('type %s → %s', (type, badge) => {
