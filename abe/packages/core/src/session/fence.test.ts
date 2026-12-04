@@ -192,13 +192,20 @@ describe("fenceAnswer: Claude's file tools write only where the session's shell 
     // Claude Code's sandbox's TMPDIR: its shell writes there too.
     ['/tmp/claude/probe.sh', undefined],
     ['/private/tmp/claude/x/y.txt', undefined],
-    ['/private/tmp/claude-501/x.txt', 'refused'],
-    ['/tmp/other.txt', 'refused'],
-  ])('%s: the sandbox TMPDIR only', (file, refused) => {
+    // Claude Code's scratchpad root, each session's scratchpad below it.
+    ['/private/tmp/claude-501/-home-kim-src-shop/4e2a/scratchpad/x.txt', undefined],
+    ['/tmp/claude-501/x.txt', undefined],
+    ['/tmp/claude-501/p/s/scratchpad/.claude/settings.json', "Claude Code's own config"],
+    ['/tmp/claude-anything-evil/x.txt', 'Write refused'],
+    ['/tmp/claude-501x/x.txt', 'Write refused'],
+    ['/tmp/claude-/x.txt', 'Write refused'],
+    ['/var/tmp/claude-501/x.txt', 'Write refused'],
+    ['/tmp/other.txt', 'Write refused'],
+  ])('%s: the sandbox TMPDIR and the scratchpad root only', (file, refused) => {
     const said = reason(pre('Write', { file_path: file }));
 
     if (refused === undefined) expect(said).toBeUndefined();
-    else expect(said).toContain('Write refused');
+    else expect(said).toContain(refused);
   });
 
   test('while its worktree is not known yet, only the other places count (never every path)', () => {

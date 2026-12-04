@@ -57,6 +57,12 @@ export type SessionFence = {
 const SANDBOX_TMP = ['/tmp/claude', '/private/tmp/claude'] as const;
 
 /**
+ * Claude Code's scratchpad root (`/tmp/claude-<uid>`, each session's scratchpad below it), as
+ * written and as its real path; no other `/tmp/claude-…`.
+ */
+const SCRATCHPAD_ROOT = /^(?:\/private)?\/tmp\/claude-\d+(?=\/|$)/;
+
+/**
  * The fence of a session working in `worktree` of `checkout`: the places its sandbox writes, and
  * Claude Code's own plan files (`~/.claude/plans`, plan mode's), nothing else of `~/.claude`.
  * Nowhere a `.git` (`gitRefusal`).
@@ -102,6 +108,10 @@ const deny = (reason: string): PreToolAnswer => ({
 
 const under = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
 
+/** The root `path` is written under: one of the fence's, or Claude Code's scratchpad root. */
+const writableRoot = (path: string, fence: SessionFence): string | undefined =>
+  fence.writable.find((r) => under(path, r)) ?? SCRATCHPAD_ROOT.exec(path)?.[0];
+
 /**
  * A write refused, why first (a step row keeps a line's start): `what` the path, or how it ends up
  * outside (`<path> is a link to <real>`).
@@ -135,7 +145,7 @@ const gitRefusal = (tool: string, git: string) =>
  * reads them). The roots' own `.claude` (`~/.claude/plans`, `.claude/worktrees`) do not count.
  */
 const claudeConfig = (path: string, fence: SessionFence): boolean => {
-  const root = fence.writable.find((r) => under(path, r));
+  const root = writableRoot(path, fence);
 
   if (root === undefined) return false;
   const parts = path.slice(root.length).toLowerCase().split('/');
@@ -197,7 +207,7 @@ const writeAnswer = (
   const git = gitPart(at) ?? gitPart(real);
 
   if (git !== undefined) return gitRefusal(tool, git);
-  if (!fence.writable.some((root) => under(real, root)))
+  if (writableRoot(real, fence) === undefined)
     return writeRefusal(tool, fence, real === at ? at : `${at} is a link to ${real}`);
   if (claudeConfig(at, fence) || claudeConfig(real, fence)) return claudeRefusal(tool, at);
   // A hard link's other name may be anywhere: the write lands there too.
