@@ -6,7 +6,11 @@
                                                     an env under /tmp/qr/<name>: fake Azure DevOps on
                                                     a free port, fake az / gh / claude, a Layer, abe serve;
                                                     the demo repo's origin is github.com/qa-rig/demo-shop
-  qarig up <name> --real [--seed-offset n]          a release gate env: a private copy of the gate repo
+  qarig up <name> --demo                            the demo env: the demo app (examples/demo-shop) as `abe demo new`
+                                                    makes it, its board GitHub Issues (board.provider: github): the
+                                                    seed's cards the fake gh's issues, assigned to you (ada-example);
+                                                    the pr stage opens its pull requests there
+  qarig up <name> --real [--seed-offset n]        a release gate env: a private copy of the gate repo
                                                     (<org>/gate-<name>-<4hex>), your gh / aws / claude logins where
                                                     they live, an Override limits.maxBoxesPerPerson 6,
                                                     the fake board on the repo's seed,
@@ -396,6 +400,47 @@ def make_repo(repo, remote):
     g("remote", "set-url", "origin", f"https://github.com/{DEMO_REPO}.git")
 
 
+DEMO = BUILD / "examples/demo-shop"  # the demo app `abe demo new` makes yours
+DEMO_ME = "ada-example"  # the demo env's gh login: the fake gh's `gh api user`, the cards' assignee
+DEMO_SKIPPED = ("board", "node_modules", "dist", ".scratch", ".git")  # core's DEMO_SKIPPED
+# The demo env's run-app pack, as its install would commit it: the rig has no Postgres, so its `db`
+# hook names one and starts nothing (no session of the rig reaches it).
+DEMO_PACK = {
+    ".claude/skills/run-app/SKILL.md": "---\nname: run-app\ndescription: Start, seed and stop the demo shop.\n---\n\n# Run the demo shop\n\n`npm run seed`, then `npm run dev -w api` and `npm run dev -w web` (README.md).\n",
+    ".claude/skills/run-app/scripts/db": "#!/bin/sh\n# The shop's database: start prints its URL last; stop has nothing to stop.\ncase \"$1\" in\n  start) echo \"postgres://shop:shop@127.0.0.1:5432/${ABE_DB_NAME:-shop}\" ;;\n  stop) ;;\nesac\n",
+}
+
+
+def make_demo(d, repo, remote):
+    """The demo app as `abe demo new` makes it (copied without DEMO_SKIPPED, one commit, pushed),
+    its origin the demo repo's GitHub URL on a bare origin (make_repo), and its seed's cards the
+    fake gh's issues #1…, in order, assigned to you (<env>/gh/github.json; qarig_gh.py)."""
+    shutil.copytree(DEMO, repo, ignore=lambda at, names: [n for n in names if n in DEMO_SKIPPED and Path(at) == DEMO])
+    g = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True)
+    g("init", "-q", "-b", "main")
+    write(repo / ".git/info/exclude", ".abe/settings.local.yaml\n")  # yours, out of git as Abe keeps it
+    g("-c", "user.name=Ada Example", "-c", "user.email=ada@example.com", "add", "-A")
+    g("-c", "user.name=Ada Example", "-c", "user.email=ada@example.com", "commit", "-qm", "Start the demo shop.")
+    # its install's run-app pack: a `db` hook, so a local session needs no Docker for its database
+    for rel, text in DEMO_PACK.items():
+        write(repo / rel, text, 0o755 if "/scripts/" in rel else None)
+    g("add", "-A")
+    g("-c", "user.name=Ada Example", "-c", "user.email=ada@example.com", "commit", "-qm", "Set up Abe.")
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True, capture_output=True)
+    g("remote", "add", "origin", str(remote))
+    g("push", "-q", "origin", "main")
+    g("remote", "set-url", "origin", f"https://github.com/{DEMO_REPO}.git")
+    cards = json.loads((DEMO / "board/seed.json").read_text())["cards"]
+    first = int(time.time() * 1000) - len(cards) * 60_000
+    issues = [
+        {"number": n, "title": c["title"], "body": c["body"], "state": "open", "state_reason": None, "labels": c.get("labels", []), "assignees": [DEMO_ME], "user": DEMO_ME, "created": first + n * 60_000, "updated": first + n * 60_000, "closed": None, "comments": []}
+        for n, c in enumerate(cards, 1)
+    ]
+    # the fake claude's own files kept beside, so no checkout on film shows a .fake-claude/
+    write(d / "home/fake-claude-out", str(d / "fake-claude") + "\n")
+    write(d / "gh/github.json", json.dumps({"me": DEMO_ME, "next": len(cards) + 1, "assignees": [DEMO_ME], "issues": issues, "pulls": []}, indent=1) + "\n")
+
+
 def origin_rewrite(d):
     """The env's ~/.gitconfig lines sending the demo repo's GitHub URL to its bare origin (git
     reads them under the env's HOME; `git remote get-url` on no global config still says GitHub's)."""
@@ -437,18 +482,24 @@ def cmd_up(a):
     # the testing package's fake EC2: the Boxes tab and box states without AWS (state in bin/)
     write(d / "bin/aws", f"#!{bun}\nimport {json.dumps(str(FAKE_EC2))};\n", 0o755)
     write(d / "bin/state.json", json.dumps(EC2_STATE))
-    write(
-        d / "home/.gitconfig",
-        "[user]\n\tname = QA Rig\n\temail = qa@example.test\n[init]\n\tdefaultBranch = main\n" + ("" if a.path else origin_rewrite(d)),
-    )
+    who = "[user]\n\tname = Ada Example\n\temail = ada@example.com\n" if a.demo else "[user]\n\tname = QA Rig\n\temail = qa@example.test\n"
+    write(d / "home/.gitconfig", who + "[init]\n\tdefaultBranch = main\n" + ("" if a.path else origin_rewrite(d)))
     # yours on this Mac; the board is the repo's .abe/settings.local.yaml (installed())
     write(d / "cfg/settings.yaml", "serve.target: local\n")
     if a.path:
         path = Path(a.path).resolve()
+    elif a.demo:
+        make_demo(d, d / "demo-shop", d / "origin.git")  # named as `abe demo new` names it
+        path = Path(real(d / "demo-shop"))
+        # its packages installed, so a card's worktree links them instead of running `npm ci`
+        npm = shutil.which("npm", path=":".join(real_tool_dirs()) + ":/opt/homebrew/bin:/usr/local/bin")
+        p = subprocess.run([npm or "npm", "ci", "--prefer-offline", "--no-audit", "--no-fund"], cwd=path, capture_output=True, text=True)
+        if p.returncode != 0:
+            print(f"qarig: npm ci in the demo failed (a card's worktree runs it then): {p.stderr.strip()[-200:]}", file=sys.stderr)
     else:
         make_repo(d / "repo", d / "origin.git")
         path = Path(real(d / "repo"))  # /private/tmp/…: what serve's checkouts say
-    installed(d, path, seed)
+    installed(d, path, seed, github=a.demo)
     rig = {
         "version": RIG_VERSION,
         "name": a.name,
@@ -466,7 +517,7 @@ def cmd_up(a):
 INSTALL_PARTS = ("logins", "board", "sources", "env-files", "worktree", "checks", "workflows", "skills", "verify", "done")
 
 
-def installed(d, path, seed):
+def installed(d, path, seed, github=False):
     """The project as `abe install` leaves it, so cards start there (3.3): a finished install record
     in serve's state (`s/installs/<sha256 of the checkout>[:16]/install.json`, by the path serve or
     the app may name: /private/tmp/… and /tmp/…) and the board in its `.abe/settings.local.yaml`
@@ -487,6 +538,8 @@ def installed(d, path, seed):
         key = hashlib.sha256(repo.encode()).hexdigest()[:16]
         write(d / "s/installs" / key / "install.json", json.dumps(record, indent=2) + "\n")
     local = path / ".abe/settings.local.yaml"
+    if github and not local.exists():
+        write(local, "board:\n  provider: github\n")
     if not local.exists():
         s = json.loads(Path(seed).read_text())
         write(
@@ -1095,6 +1148,161 @@ def sc_factory_stages(d, rig, o):
     script_claude(d, steps)
     p = launch(d, rig, o.card, True)
     print(p.stdout.strip() or p.stderr.strip())
+
+
+CART_BUG = "  return lines.reduce((sum, line) => sum + line.unitPriceCents, 0);"
+CART_FIX = "  return lines.reduce((sum, line) => sum + lineTotal(line), 0);"
+TEST_SKIP = [
+    '  // Skipped on purpose: the demo\'s known bug (card "The cart total ignores quantity").',
+    "  // Unskip it with the fix; it is the bug's expected behaviour.",
+    "  it.skip(\"counts each line's quantity (known bug: the total ignores quantity)\", () => {",
+]
+TEST_ON = "  it(\"counts each line's quantity\", () => {"
+DEMO_URL = "http://127.0.0.1:5173/"
+
+
+def once(d):
+    """A script's first step: the script taken away, so only the session it was meant for runs it
+    (a chat started after it gets the fake's default turn)."""
+    return {"run": ["rm", "-f", str(d / "home/fake-claude.json")]}
+
+
+def tool(name, inp, resp, ms):
+    """A tool call as Chat shows it: its PreToolUse, ms of work, its PostToolUse with the result."""
+    return [{"hook": "PreToolUse", "payload": {"tool_name": name, "tool_input": inp}}, {"sleep": ms}, {"hook": "PostToolUse", "payload": {"tool_name": name, "tool_input": inp, "tool_response": resp}}]
+
+
+def edit(path, old, new, start, before, after, ms):
+    """An Edit of path: old lines → new lines at line start, with a context line before and after."""
+    lines = [f" {before}", *(f"-{x}" for x in old), *(f"+{x}" for x in new), f" {after}"]
+    hunk = {"oldStart": start - 1, "oldLines": len(old) + 2, "newStart": start - 1, "newLines": len(new) + 2, "lines": lines}
+    return tool("Edit", {"file_path": path, "old_string": "\n".join(old), "new_string": "\n".join(new)}, {"filePath": path, "structuredPatch": [hunk]}, ms)
+
+
+def bash(command, stdout, ms):
+    return tool("Bash", {"command": command, "description": command}, {"stdout": stdout, "stderr": "", "interrupted": False}, ms)
+
+
+DEMO_VERIFY_HTML = """<section class="ab-verify-feature" data-feature="cart" data-verdict="pass" data-env="local">
+  <h4 class="ab-verify-head">The cart total counts each line's quantity</h4>
+{shots}  <div class="ab-verify-judged">The Total is the sum of each line's price times its quantity: €29.70 + €16.00 = €45.70.</div>
+</section>
+"""
+DEMO_PAIR = """  <div class="ab-verify-pair">
+    <figure class="ab-verify-shot" data-url="{url}" data-account="guest"><img src="verify/evidence/cart/before.png" alt="The cart on main"><figcaption>Before, on main: Assam Breakfast × 3 and a mug, Total €25.90</figcaption></figure>
+    <figure class="ab-verify-shot" data-url="{url}" data-account="guest"><img src="verify/evidence/cart/after.png" alt="The cart on the branch"><figcaption>After, on the branch: the same cart, Total €45.70</figcaption></figure>
+  </div>
+"""
+DEMO_PR = """The cart counted each product once, whatever its quantity: `cartTotal` summed unit prices.
+
+**Verified:** `api/test/cart.test.ts` "counts each line's quantity" runs and passes, and the cart with Assam Breakfast × 3 and a mug totals €45.70.
+
+## Notes
+
+- `cartTotal` sums `lineTotal`.
+- The skipped test runs again.
+"""
+
+
+@scenario("demo-fix", "the next session the demo env's Bug run starts (--card 2, The cart total ignores quantity): reproduces it, fixes api/src/cart.ts for real with the skipped test on, commits, review, verify (--evidence <dir> with before.png and after.png: its pictures), playbook no, and pr opens the pull request on the fake gh; a tool every --every/3 ms, a stage every --every (4000). Launch it in the app (⏎ on the card, Launch) or with --factory")
+def sc_demo_fix(d, rig, o):
+    card = o.card if o.card != 4 else 2  # 4 is the scenarios' default; the demo's bug is #2
+    every, ms = o.every, max(300, o.every // 3)
+    scratch = f".scratch/{card}"
+    shots = ""
+    if o.evidence:
+        ev = d / "evidence"
+        for name in ("before.png", "after.png"):
+            src = Path(o.evidence) / name
+            if not src.exists():
+                die(f"no {src}")
+            ev.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src, ev / name)
+        shots = DEMO_PAIR.format(url=DEMO_URL)
+    copy = lambda name: {"run": ["cp", str(d / "evidence" / name), f"{scratch}/verify/evidence/cart/{name}"]}
+    w = {"sleep": every}
+    write_step = lambda path, text: {"write": {"path": path, "text": text}}
+    cart = (Path(rig["path"]) / "api/src/cart.ts").read_text()
+    test = (Path(rig["path"]) / "api/test/cart.test.ts").read_text()
+    test_on = test.replace("\n".join(TEST_SKIP), TEST_ON)
+    failing = "FAIL test/cart.test.ts > cartTotal > counts each line's quantity\nAssertionError: expected 2890 to be 4650\n\n Test Files  1 failed | 2 passed (3)\n      Tests  1 failed | 11 passed (12)\n"
+    steps = [
+        once(d),
+        *tool("Read", {"file_path": "api/src/cart.ts"}, {"type": "text"}, ms),
+        *tool("Read", {"file_path": "api/test/cart.test.ts"}, {"type": "text"}, ms),
+        *tool("Grep", {"pattern": "cartTotal"}, "Found 2 files\napi/src/cart.ts\napi/test/cart.test.ts", ms),
+        write_step(f"{scratch}/verify-before.md", f"# Verify · before\n\n1. On main, the cart with Assam Breakfast × 3 and a Stoneware Mug: Total €25.90; it should be €45.70.\n\nReproduced: the total counts each product once.\n"),
+        {"run": ["mkdir", "-p", f"{scratch}/verify/evidence/cart"]},
+        *([copy("before.png")] if shots else []),
+        factory_cmd("verify", "--phase", "before", "--result", "pass", "--report", f"{scratch}/verify-before.md"),
+        w,
+        *edit("api/test/cart.test.ts", TEST_SKIP, [TEST_ON], 23, "", "    expect(cartTotal([{ ...tea, quantity: 3 }, mug])).toBe(4650);", ms),
+        write_step("api/test/cart.test.ts", test_on),
+        *bash("npm test -w api", failing, ms * 2),
+        *edit("api/src/cart.ts", [CART_BUG], [CART_FIX], 18, "export function cartTotal(lines: readonly CartLine[]): number {", "}", ms),
+        write_step("api/src/cart.ts", cart.replace(CART_BUG, CART_FIX)),
+        *bash("npm test -w api", " Test Files  3 passed (3)\n      Tests  12 passed (12)\n", ms * 2),
+        *bash("npm run typecheck && npm run lint", "", ms),
+        *bash("git add api && git commit -m \"Fix: the cart total counts each line's quantity.\"", f"[card/{card} 1a2b3c4] Fix: the cart total counts each line's quantity.\n 2 files changed, 2 insertions(+), 4 deletions(-)\n", ms // 2),
+        {"run": ["git", "add", "api"]},
+        {"run": ["git", "commit", "-q", "-m", "Fix: the cart total counts each line's quantity."]},
+        write_step(f"{scratch}/build.md", "# Build\n\n`cartTotal` sums `lineTotal(line)`; the skipped test runs and passes.\n"),
+        factory_cmd("stage-done", "build", "--report", f"{scratch}/build.md"),
+        w,
+        write_step(f"{scratch}/review.md", "# Review\n\nStandards: fine. Spec: the total counts quantity, the test pins it.\n"),
+        factory_cmd("review", "--findings", "0", "--report", f"{scratch}/review.md"),
+        w,
+        *bash("curl -s 127.0.0.1:3001/api/carts/$CART | jq .totalCents", "4570\n", ms),
+        *([copy("after.png")] if shots else []),
+        write_step(f"{scratch}/verify-after.md", "# Verify · after\n\n## Features\n\n- cart: pass. Judged by: the Total is €29.70 + €16.00 = €45.70.\n"),
+        write_step(f"{scratch}/verify-after.html", DEMO_VERIFY_HTML.format(shots=shots)),
+        factory_cmd("verify", "--phase", "after", "--result", "pass", "--report", f"{scratch}/verify-after.md", "--html", f"{scratch}/verify-after.html"),
+        w,
+        factory_cmd("judge", "--answer", "no", "--reason", "the diff needs no manual steps after merge"),
+        w,
+        write_step(f"{scratch}/pr.md", DEMO_PR),
+        factory_cmd("pr", "--title", f"#{card} The cart total counts each line's quantity.", "--body-file", f"{scratch}/pr.md"),
+        {"say": "Fixed: the cart total counts each line's quantity. The pull request is open for you."},
+    ]
+    script_claude(d, steps)
+    if o.factory:
+        p = launch(d, rig, card, True)
+        print(p.stdout.strip() or p.stderr.strip())
+    else:
+        print(f"demo-fix: the next session runs it; launch #{card} in the app (⏎ on the card, Launch)")
+
+
+SOLD_OUT = {
+    "question": "How should a product that is sold out look?",
+    "header": "Sold out",
+    "multiSelect": False,
+    "options": [
+        {"label": "Out of stock, Add to cart disabled (Recommended)", "description": "What the card's criteria say"},
+        {"label": "Hidden from the list", "description": "Shoppers never see it"},
+    ],
+}
+
+
+@scenario("demo-ask", "the next session the demo env's Feature run on --card 1 starts (Show stock on a product card): reads the code and asks how a sold-out product looks, Needs you in Chat with a question card. Launch it in the app or with --factory")
+def sc_demo_ask(d, rig, o):
+    card = o.card if o.card != 4 else 1  # 4 is the scenarios' default; the demo's feature is #1
+    stop_card(d, rig, card)
+    ms = max(300, o.every // 3)
+    steps = [
+        once(d),
+        *tool("Read", {"file_path": "web/src/ProductList.tsx"}, {"type": "text"}, ms),
+        *tool("Read", {"file_path": "api/src/store.ts"}, {"type": "text"}, ms),
+        *tool("Read", {"file_path": "api/migrations/001_products.sql"}, {"type": "text"}, ms),
+        *tool("Grep", {"pattern": "stock"}, "Found 2 files\napi/migrations/001_products.sql\napi/src/seed.ts", ms),
+        ask_step(SOLD_OUT),
+        {"say": "I read the card and the code. One question before I write the spec."},
+    ]
+    script_claude(d, steps, {answer_line(SOLD_OUT): [{"say": "Out of stock it is: writing the spec."}]})
+    if o.factory:
+        p = launch(d, rig, card, True)
+        print(p.stdout.strip().splitlines()[0] if p.stdout.strip() else p.stderr.strip())
+    else:
+        print(f"demo-ask: the next session runs it; launch #{card} in the app (⏎ on the card, Launch)")
 
 
 @scenario("needs-you", "a Factory run on --card that, after --after ms (3000) in its first step, needs you with a reason")
@@ -2187,6 +2395,7 @@ def main():
     u.add_argument("name")
     u.add_argument("--seed", help="a fake Azure DevOps seed JSON (default the testing package's)")
     u.add_argument("--path", help="the project folder (default a demo repo with a bare origin); sessions make <path>-wt/ beside it and fetch its origin: use a throwaway copy")
+    u.add_argument("--demo", action="store_true", help="the demo env: the demo app as `abe demo new` makes it, its board GitHub Issues on the fake gh (issues and pull requests)")
     u.add_argument("--box", help="not yet: boxes need AWS; see the README")
     u.add_argument("--real", action="store_true", help="a release gate env: a private copy of the gate repo (qarig.local.toml), your gh / aws / claude logins in place, real boxes (deleted by down)")
     u.add_argument("--seed-offset", type=int, default=0, help="add this to every seed card's number (gate testers: 100, 200); {card:N} in gate scripts")
@@ -2214,6 +2423,7 @@ def main():
     x.add_argument("--held", action="store_true")
     x.add_argument("--repo", help="box: the repo it is tagged with (owner/name; default qa-rig/demo-shop)")
     x.add_argument("--runs", type=int, default=40, help="pipelines: how many runs (0: none again)")
+    x.add_argument("--evidence", help="demo-fix: a folder with the shop's before.png and after.png (its verify pictures)")
     x.set_defaults(fn=cmd_scenario)
     x = sub.add_parser("diff", help="frame-diff a film: qarig diff <name> <label> | <folder>")
     qarig_diff.add_args(x)

@@ -29,7 +29,7 @@ import type {
   VerifyShot,
   VerifyWhere,
 } from '@abe/core';
-import { prName } from '@abe/core/local-names';
+import { cardName, prName } from '@abe/core/local-names';
 import type { RunFlowStep } from '@abe/core/run-flow';
 import { screenClock } from '@abe/core/when';
 import { notReachedLine } from '@abe/core/verify-html';
@@ -259,7 +259,11 @@ const fromLabel = (body: string, line: string): string => {
 // ── Shared reads ───────────────────────────────────────────────────────────────────────────
 
 const cardRef = (r: RunRecordData) =>
-  [`AB#${r.card}`, (r.cardDetail?.type ?? r.type ?? '').toLowerCase(), r.cardDetail?.state ?? '']
+  [
+    `#${cardName(r.card)}`,
+    (r.cardDetail?.type ?? r.type ?? '').toLowerCase(),
+    r.cardDetail?.state ?? '',
+  ]
     .filter((w) => w !== '')
     .join(' · ');
 
@@ -646,7 +650,7 @@ const specColumns = (s: ColumnsStep): Columns => {
         : rb('', [
             {
               kind: 'doc',
-              eyebrow: [specRef(r), `from AB#${r.card}`].join(' · '),
+              eyebrow: [specRef(r), `from #${cardName(r.card)}`].join(' · '),
               title: spec.title,
               meta: [spec.url ?? '', 'by create-specification'].filter((w) => w !== '').join(' · '),
               markdown: spec.body,
@@ -1230,7 +1234,7 @@ const reviewColumns = (s: ColumnsStep): Columns => {
       rb('Spec', [
         list([
           {
-            text: `AB#${r.card} · the card`,
+            text: `#${cardName(r.card)} · the card`,
             note: spec === null ? 'no spec: the Spec axis reads the card' : '',
           },
           ...(spec === null
@@ -1652,7 +1656,7 @@ const prColumns = (s: ColumnsStep): Columns => {
               rung(
                 GOOD,
                 'Opened',
-                `#${prName(pr.number)}${pr.openedAt === undefined ? '' : ` · ${screenClock(pr.openedAt, s.now)}`} · linked from AB#${r.card}`,
+                `#${prName(pr.number)}${pr.openedAt === undefined ? '' : ` · ${screenClock(pr.openedAt, s.now)}`} · linked from #${cardName(r.card)}`,
               ),
               rung(
                 CHECKS_RUNG[pr.checks] ?? TODO,
@@ -1973,9 +1977,9 @@ export const reportedColumns = (r: RunRecordData, now: string | undefined): Colu
       ]),
     ]),
     made: col(
-      `a comment on AB#${r.card}${spike === null ? '' : ' · the branch pushed'} · the run ended`,
+      `a comment on #${cardName(r.card)}${spike === null ? '' : ' · the branch pushed'} · the run ended`,
       [
-        reportDoc(r, `Comment on AB#${r.card}`) ??
+        reportDoc(r, `Comment on #${cardName(r.card)}`) ??
           rb('', [text('Its report could not be read here.', 'dim')]),
         mb(
           'Run ended',

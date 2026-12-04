@@ -140,7 +140,7 @@ export const runSchemas = (d: { nodeId: z.ZodString; hue: z.ZodType<Hue> }) => {
    * decisions, numbered steps (the Playbook's).
    */
   const part = z.discriminatedUnion('kind', [
-    /** `AB#4 · story · Sprint 1` in accent, its title, its words quiet (markdown, drawn). */
+    /** `#4 · story · Sprint 1` in accent, its title, its words quiet (markdown, drawn). */
     z.strictObject({
       kind: z.literal('card'),
       ref: z.string(),
@@ -229,7 +229,7 @@ export const runSchemas = (d: { nodeId: z.ZodString; hue: z.ZodType<Hue> }) => {
       ),
     }),
     /**
-     * A document on a paper: a dim mono eyebrow (`Spec · issue #40 · from AB#4`), its title, a
+     * A document on a paper: a dim mono eyebrow (`Spec · issue #40 · from #4`), its title, a
      * dim line under it, then its markdown (headings, paragraphs, lists, quotes, fenced code).
      */
     z.strictObject({
@@ -406,7 +406,7 @@ export const runSchemas = (d: { nodeId: z.ZodString; hue: z.ZodType<Hue> }) => {
         /** `Spec #41 on GitHub ↗`; the page's click is `run:spec:page`. */
         head: z.string(),
         title: z.string(),
-        /** `Spec · issue #41 · from AB#2`. */
+        /** `Spec · issue #41 · from #2`. */
         meta: z.string(),
         /** Markdown, the shell's renderer; the criteria section is drawn from `criteria`. */
         body: z.string(),

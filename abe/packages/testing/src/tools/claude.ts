@@ -44,6 +44,8 @@ export type FakeStep =
   | { abe: string[] }
   /** A file written in the folder it runs in. */
   | { write: { path: string; text: string } }
+  /** A command run in the folder it runs in, such as the commit a pr step pushes. */
+  | { run: string[] }
   | { say: string }
   | { sleep: number }
   /** Esc mid-turn: the turn stops with Claude Code's interrupt line, no hook. */

@@ -241,7 +241,7 @@
                   "parts": [
                     {
                       "kind": "card",
-                      "ref": "AB#2 · bug · Active",
+                      "ref": "#2 · bug · Active",
                       "title": "The cart total ignores quantity",
                       "text": ""
                     }
@@ -301,7 +301,7 @@
           "props": {
             "head": "Spec #41 on GitHub ↗",
             "title": "Cart total counts each line's quantity",
-            "meta": "Spec · issue #41 · from AB#2",
+            "meta": "Spec · issue #41 · from #2",
             "body": "## Why\n\nA cart with 3 mugs charges for one. The total sums prices and ignores quantity.\n\n## What\n\n- a line's total is price × quantity, rounded to two decimals per line\n- the cart total is the sum of the lines, in cents\n- a line at quantity 0 is removed\n\n## Out of scope\n\nShipping and discounts (AB#7).",
             "criteria": [
               {

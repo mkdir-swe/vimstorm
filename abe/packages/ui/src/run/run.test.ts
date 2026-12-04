@@ -189,6 +189,16 @@ describe('what it reads and draws', () => {
     });
   });
 
+  test.each([
+    ['a board’s card by its number', RUN_RECORD_LIVE, '#2 · '],
+    ['a held card by its local name', { ...RUN_RECORD_LIVE, card: localNumber(3) }, '#LC3 · '],
+  ])('the card it reads: %s, as its bar names it', (_, record, ref) => {
+    const d = driveRun().answer(recordReplies(record));
+
+    expect(parts(d.tree, 'read', 'card')[0]?.ref).toStartWith(ref);
+    expect(JSON.stringify(d.tree)).not.toContain('AB#');
+  });
+
   test('a round: its skill, ⟲ fresh, its round, who sent it back and with what', () => {
     const d = driveRun({ now: runAt(50) })
       .answer(recordReplies(RUN_RECORD_DONE))

@@ -27,7 +27,7 @@ import {
   type Stage,
   type VerifyShot,
 } from '@abe/core';
-import { isLocalNumber, prName } from '@abe/core/local-names';
+import { cardName, isLocalNumber, prName } from '@abe/core/local-names';
 import { FEATURE_FLOW, judgeKindOf, type RunFlowStep } from '@abe/core/run-flow';
 import { screenClock } from '@abe/core/when';
 import { empty, type Hue, type Node, stack } from '../runtime/components';
@@ -871,7 +871,7 @@ const specOf = (r: RunRecordData): RunSpecPane => {
             title: spec.title,
             meta: [
               issue === null ? 'Spec · the run’s report' : `Spec · issue ${issue}`,
-              `from AB#${r.card}`,
+              `from #${cardName(r.card)}`,
             ].join(' · '),
             body: withoutCriteria(spec.body),
             criteria: criteriaOf(r),

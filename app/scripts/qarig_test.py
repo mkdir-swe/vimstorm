@@ -452,6 +452,46 @@ class FakeEnv(unittest.TestCase):
         self.assertEqual(json.loads(run("api", "user"))["login"], "qa-rig")
         self.assertEqual(run("api", "user", "-q", ".login"), "qa-rig")
 
+    def test_the_demo_env_fake_gh_serves_issues_and_opens_pull_requests(self):
+        (self.d / "bin").mkdir()
+        gh = self.d / "bin/gh"
+        gh.write_text((Path(qarig.__file__).parent / "qarig_gh.py").read_text())
+        origin, work = self.d / "origin.git", self.d / "work"
+        g = lambda *a, cwd=work: subprocess.run(["git", "-c", "user.name=Ada", "-c", "user.email=ada@example.com", *a], cwd=cwd, check=True, capture_output=True)
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origin)], check=True)
+        work.mkdir()
+        g("init", "-q", "-b", "main")
+        (work / "cart.ts").write_text("a\n")
+        g("add", "-A")
+        g("commit", "-qm", "one")
+        g("push", "-q", str(origin), "main")
+        g("checkout", "-qb", "card/2-cart")
+        (work / "cart.ts").write_text("b\n")
+        g("commit", "-qam", "Fix the cart.")
+        g("push", "-q", str(origin), "card/2-cart")
+        issue = {"number": 2, "title": "The cart total", "body": "", "state": "open", "state_reason": None, "labels": ["bug"], "assignees": ["ada"], "user": "ada", "created": 1, "updated": 1, "closed": None, "comments": []}
+        (self.d / "gh").mkdir()
+        (self.d / "gh/github.json").write_text(json.dumps({"me": "ada", "next": 3, "issues": [issue], "pulls": []}))
+
+        def run(*a, body=None):
+            p = subprocess.run([sys.executable, "-I", str(gh), *a], input=body, capture_output=True, text=True)
+            return p.returncode, p.stdout.strip()
+
+        R = "repos/qa-rig/demo-shop"
+        self.assertEqual(run("api", "user", "-q", ".login"), (0, "ada"))
+        code, listed = run("api", f"{R}/issues?state=open&per_page=100&page=1")
+        self.assertEqual([(i["number"], [l["name"] for l in i["labels"]]) for i in json.loads(listed)], [(2, ["bug"])])
+        self.assertEqual(run("api", "-X", "POST", f"{R}/pulls", "--input", "-", body=json.dumps({"head": "nope", "base": "main", "title": "x"}))[0], 1)
+        code, made = run("api", "-X", "POST", f"{R}/pulls", "--input", "-", body=json.dumps({"head": "card/2-cart", "base": "main", "title": "#2 Fix.", "body": "b"}))
+        self.assertEqual((code, json.loads(made)["number"]), (0, 3))
+        head = subprocess.run(["git", "--git-dir", str(origin), "rev-parse", "refs/pull/3/head"], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(json.loads(run("pr", "view", "3", "-R", "qa-rig/demo-shop", "--json", "number,headRefOid,state")[1]), {"number": 3, "headRefOid": head, "state": "OPEN"})
+        self.assertEqual([p["number"] for p in json.loads(run("api", "-X", "GET", f"{R}/pulls", "-f", "head=qa-rig:card/2-cart", "-f", "state=open")[1])], [3])
+        (files,) = json.loads(run("api", "--paginate", "--slurp", f"{R}/pulls/3/files?per_page=100")[1])
+        self.assertEqual([(f["filename"], f["additions"], f["deletions"]) for f in files], [("cart.ts", 1, 1)])
+        self.assertEqual(json.loads(run("api", f"{R}/issues/3")[1])["pull_request"]["url"].rsplit("/", 1)[-1], "3")
+        self.assertEqual(run("api", f"{R}/issues/9")[0], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -193,7 +193,7 @@
                   "parts": [
                     {
                       "kind": "card",
-                      "ref": "AB#2 · bug · Active",
+                      "ref": "#2 · bug · Active",
                       "title": "The cart total ignores quantity",
                       "text": ""
                     }

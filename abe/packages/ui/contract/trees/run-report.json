@@ -119,7 +119,7 @@
               ]
             },
             "made": {
-              "note": "a comment on AB#8 · the run ended",
+              "note": "a comment on #8 · the run ended",
               "blocks": [
                 {
                   "title": "",
@@ -127,7 +127,7 @@
                   "parts": [
                     {
                       "kind": "doc",
-                      "eyebrow": "Comment on AB#8",
+                      "eyebrow": "Comment on #8",
                       "title": "Password reset link opens a blank page",
                       "meta": ".scratch/8/verify-before.md",
                       "markdown": "# Before: AB#8 Password reset link opens a blank page\n\nMerge base a9f3c21 · the shop through the pack’s Playwright\n\n1. Browser: ask for a reset, open the link from the stub outbox → the reset form renders · verify/evidence/password-reset/before-1.png · ▶ 0:03\n2. Browser: the same with a Safari user agent → the form renders · verify/evidence/password-reset/before-2.png\n3. Browser: a link older than an hour → the expired page, not blank · verify/evidence/password-reset/before-3.png\n\nResult: not reproduced\nRecording: verify/evidence/password-reset/before.webm · 0:21\n\n## What would help\n\n- The browser and its version.\n- Whether the link was opened from the mail app’s preview pane."

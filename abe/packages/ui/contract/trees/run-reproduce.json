@@ -102,7 +102,7 @@
                   "parts": [
                     {
                       "kind": "card",
-                      "ref": "AB#8 · bug · Active",
+                      "ref": "#8 · bug · Active",
                       "title": "Password reset link opens a blank page",
                       "text": "1. Ask for a password reset on /sign-in/forgot.\n2. Open the link from the email.\nExpected: the reset form. Actual: a blank page."
                     }

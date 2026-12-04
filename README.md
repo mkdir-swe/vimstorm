@@ -2,7 +2,7 @@
 
 **A native IDE shell around Neovim**, with Claude Code agents working your cards beside the code.
 
-[![VimStorm: ⏎ on a Board card opens it, Launch starts the agent, the run ticks through build, checks, review and verify with Chat beside it, its commit opens as a diff in the code view's Git log, and its pull request opens](docs/media/flow.gif)](https://raw.githubusercontent.com/mkdir-swe/vimstorm/main/docs/media/flow.gif)
+[![VimStorm: ⏎ on a Board card opens it, Launch starts the agent, the run ticks through build, checks, review and verify with Chat beside it, its commit opens as a diff in the code view's Git log, and Review changes opens its pull request there](docs/media/flow.gif)](https://raw.githubusercontent.com/mkdir-swe/vimstorm/main/docs/media/flow.gif)
 
 [Watch the video](docs/media/hero.mp4)
 

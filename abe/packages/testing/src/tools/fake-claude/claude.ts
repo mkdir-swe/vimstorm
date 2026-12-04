@@ -16,6 +16,8 @@
  * - `{ "hook": <event>, "payload"?: {} }`
  * - `{ "abe": [argv…] }`
  * - `{ "write": { path, text } }`, a file in its folder
+ * - `{ "run": [argv…] }`, a command run in its folder (`.fake-claude/run.jsonl` logs each), such
+ *   as the commit a pr step pushes or a picture its report shows copied in
  * - `{ "say": <text> }`, the turn's answer
  * - `{ "sleep": <ms> }`
  * - `{ "interrupt": true }`, Esc pressed mid-turn: as Claude Code, the turn stops there with its
@@ -39,6 +41,9 @@
  * Like Claude Code, it first asks whether to trust a folder that `$HOME/.claude.json` does not
  * trust (`projects[<cwd>].hasTrustDialogAccepted`). It asks before any hook and waits for a typed
  * line. `.fake-claude/trust.json` says whether it asked.
+ *
+ * With a folder named in `$HOME/fake-claude-out` it keeps those files in `<folder>/<its folder, as
+ * a name>/` instead, so a checkout a person looks at has no `.fake-claude/`.
  *
  * With `"dialog": <text>` in its script it shows that text and never starts or runs a hook, as a
  * `claude` stuck on a settings error does.
@@ -82,6 +87,7 @@ const Step = z.union([
   z.object({ abe: z.array(z.string()) }),
   /** A file written in the folder it runs in, such as a prototype chat's change file. */
   z.object({ write: z.object({ path: z.string(), text: z.string() }) }),
+  z.object({ run: z.array(z.string()).min(1) }),
   z.object({ say: z.string() }),
   z.object({ sleep: z.number() }),
   z.object({ interrupt: z.literal(true) }),
@@ -126,6 +132,13 @@ if (argv[0] === '--version') {
   process.stdout.write('2.1.310 (Claude Code)\n');
   process.exit(0);
 }
+// `claude auth status --json` as a signed-in Claude Code answers it: no session, no turn.
+if (argv[0] === 'auth' && argv[1] === 'status') {
+  process.stdout.write(
+    `${JSON.stringify({ loggedIn: true, authMethod: 'claude.ai', email: 'qa@example.test' })}\n`,
+  );
+  process.exit(0);
+}
 if (argv.includes('-p')) {
   const home = process.env.HOME ?? process.cwd();
   const calls = join(home, 'fake-claude-p.jsonl');
@@ -159,7 +172,10 @@ const sessionId = resumed ?? flag(argv, '--session-id') ?? crypto.randomUUID();
 const prompt = argv.at(-2) === '--append-system-prompt' ? '' : (argv.at(-1) ?? '');
 const cwd = process.cwd();
 const home = process.env.HOME ?? cwd;
-const out = join(cwd, '.fake-claude');
+const outFile = join(home, 'fake-claude-out');
+const out = existsSync(outFile)
+  ? join(readFileSync(outFile, 'utf8').trim(), cwd.replace(/[^A-Za-z0-9]/g, '-'))
+  : join(cwd, '.fake-claude');
 
 mkdirSync(out, { recursive: true });
 // Its own files are no change to the worktree, so checks' diff never sees them.
@@ -317,8 +333,9 @@ const subagent = async (s: {
   });
 };
 
-const runAbe = async (args: readonly string[]) => {
-  const child = Bun.spawn(['abe', ...args], {
+/** `argv` in its folder, logged to `<file>.jsonl` (`abe`'s with its arguments only). */
+const runIn = async (file: 'abe' | 'run', argv: readonly string[]) => {
+  const child = Bun.spawn([...argv], {
     cwd,
     stdout: 'pipe',
     stderr: 'pipe',
@@ -330,7 +347,7 @@ const runAbe = async (args: readonly string[]) => {
     child.exited,
   ]);
 
-  log('abe.jsonl', { argv: args, exit, stdout, stderr });
+  log(`${file}.jsonl`, { argv: file === 'abe' ? argv.slice(1) : argv, exit, stdout, stderr });
 };
 
 /**
@@ -431,7 +448,8 @@ const turn = async (text: string, steps: readonly z.infer<typeof Step>[] | undef
           : {};
 
       await hook(step.hook, { ...tool, ...step.payload });
-    } else if ('abe' in step) await runAbe(step.abe);
+    } else if ('abe' in step) await runIn('abe', ['abe', ...step.abe]);
+    else if ('run' in step) await runIn('run', step.run);
     else if ('write' in step) {
       mkdirSync(dirname(join(cwd, step.write.path)), { recursive: true });
       writeFileSync(join(cwd, step.write.path), step.write.text);

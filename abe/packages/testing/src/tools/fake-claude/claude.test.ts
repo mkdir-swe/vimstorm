@@ -1,5 +1,12 @@
 import { afterEach, expect, test } from 'bun:test';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -67,4 +74,69 @@ test('each tool call gets its own tool_use_id, shared by its PreToolUse and Post
   expect(bashPost?.tool_use_id).toBe(bashPre?.tool_use_id ?? '');
   expect(given?.tool_use_id).toBe('toolu_given');
   expect(new Set([readPre, ask, bashPre, given].map((c) => c?.tool_use_id)).size).toBe(4);
+});
+
+test.each([
+  ['in `.fake-claude/` there', false],
+  ['beside, in the folder `$HOME/fake-claude-out` names', true],
+])('a run step runs its command in its folder; its log kept %s', async (_, beside) => {
+  const root = mkdtempSync(join(tmpdir(), 'fake-claude-run-'));
+  const kept = mkdtempSync(join(tmpdir(), 'fake-claude-out-'));
+  const fake = fakeClaude();
+  const as = ['-c', 'user.name=Ada', '-c', 'user.email=ada@example.com'];
+
+  made.push(root, kept, fake.dir);
+  writeFileSync(
+    join(root, '.claude.json'),
+    JSON.stringify({ projects: { [root]: { hasTrustDialogAccepted: true } } }),
+  );
+  if (beside) writeFileSync(join(root, 'fake-claude-out'), `${kept}\n`);
+  scriptClaude(root, [
+    { run: ['git', 'init', '-q', '-b', 'main'] },
+    { write: { path: 'src/cart.ts', text: 'export const total = 0;\n' } },
+    { run: ['git', 'add', '-A', 'src'] },
+    { run: ['git', ...as, 'commit', '-qm', 'Fix the cart total.'] },
+  ]);
+  const child = Bun.spawn([join(fake.dir, 'claude'), 'go'], {
+    cwd: root,
+    env: { PATH: fake.path, HOME: root },
+    stdin: 'ignore',
+    stdout: 'ignore',
+    stderr: 'ignore',
+  });
+
+  await child.exited;
+  const log = Bun.spawnSync(['git', 'log', '--format=%s', '--name-only'], { cwd: root });
+  const name = realpathSync(root).replace(/[^A-Za-z0-9]/g, '-');
+  const out = beside ? join(kept, name) : join(root, '.fake-claude');
+  const ran = readFileSync(join(out, 'run.jsonl'), 'utf8').trim().split('\n');
+
+  expect(log.stdout.toString().trim().split('\n')).toEqual([
+    'Fix the cart total.',
+    '',
+    'src/cart.ts',
+  ]);
+  expect(ran).toHaveLength(3);
+  expect(existsSync(join(root, '.fake-claude'))).toBe(!beside);
+});
+
+test('`claude auth status` answers signed in and runs no turn: its script is left for a session', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'fake-claude-auth-'));
+  const fake = fakeClaude();
+
+  made.push(root, fake.dir);
+  scriptClaude(root, [{ write: { path: 'touched', text: 'a turn ran\n' } }]);
+  const child = Bun.spawn([join(fake.dir, 'claude'), 'auth', 'status', '--json'], {
+    cwd: root,
+    env: { PATH: fake.path, HOME: root },
+    stdin: 'ignore',
+    stdout: 'pipe',
+    stderr: 'ignore',
+  });
+  const said = await new Response(child.stdout).text();
+
+  expect(await child.exited).toBe(0);
+  expect(JSON.parse(said)).toMatchObject({ loggedIn: true });
+  expect(existsSync(join(root, 'touched'))).toBe(false);
+  expect(existsSync(join(root, '.fake-claude'))).toBe(false);
 });
