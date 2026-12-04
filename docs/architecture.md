@@ -12,7 +12,7 @@ Once you set up [the cloud](cloud.md) (`serve.target: cloud`), agents run on you
 flowchart LR
   subgraph mac["Your Mac"]
     direction TB
-    vs["VimStorm<br/>Chat · Editor · tree, git, terminals<br/>Preview · Board, Run, Pipelines"]
+    vs["VimStorm<br/>Chat · Editor · tree, git, terminals<br/>Board, Run, Pipelines · a prototype's Preview"]
     cli["abe CLI<br/>you, scripts, agents<br/>abe noun verb --json"]
     ms["abe serve · Mac<br/>launch queue · box placement<br/>parity sync · port forwards<br/>follows each box's events"]
     vs <-->|"commands · events"| ms
@@ -68,7 +68,7 @@ Thick lines go over SSH through the endpoint; dotted ones are AWS calls made as 
 - Queues launches and puts each card on its repo's box.
 - Makes or wakes boxes through EC2 with your AWS login.
 - Parity sync: your uncommitted `abe.yaml` and skills, your Claude Code tokens and short-lived AWS keys, sent into the workspace on stdin (never an argument, never a log).
-- Holds port forwards for the Preview, and follows the box's events, so `abe watch` on the Mac shows them.
+- Holds port forwards for dev servers in box workspaces (`abe port`; a prototype's Preview among them), and follows the box's events, so `abe watch` on the Mac shows them.
 
 **`abe serve` on the box**
 
@@ -128,6 +128,6 @@ VimStorm shows each step (box starting, images, workspace, claude starting) from
 
 ## Sessions on this Mac
 
-With `serve.target: local` the same pieces run on the Mac: `abe serve` makes a worktree per card beside the checkout, starts `claude` in tmux there with the same hooks and sandbox, and gives the session a database of its own in a local Postgres container (`abe-pg`). Chat attaches to that tmux directly, and the Preview opens the app on a local port. `abe session move-to-cloud` and `abe session download` move a session between the two.
+With `serve.target: local` the same pieces run on the Mac: `abe serve` makes a worktree per card beside the checkout, starts `claude` in tmux there with the same hooks and sandbox, and gives the session a database of its own in a local Postgres container (`abe-pg`). Chat attaches to that tmux directly, and the card's app runs on a local port of its own, where Verify drives it. `abe session move-to-cloud` and `abe session download` move a session between the two.
 
 Drawn from ADRs 0015 (the CLI is the contract), 0016, 0020 (Claude Code is the only agent runtime), 0021 (our own box layer), 0022 (one box per person per repo) and 0042 (sessions run on this Mac until you set up boxes), and from `abe/packages`: `core/box`, `serve/box`, `ports/aws` and `ports/docker`. The details: [Boxes](reference/boxes.md), [Sessions in your environment](reference/cloud-sessions.md), [Sessions](reference/sessions.md).

@@ -72,8 +72,7 @@ vimstorm ~/projects/demo-shop
 ⌘⌥A opens the Board with the demo's cards: its open issues, the ones assigned to you on Mine. ⏎ on a card opens its page; its first action is Launch agent. A card assigned to no one asks you to take it first: ⌘⏎ on it, Assign… › Me. The session runs on this Mac, in a worktree of its own on the card's branch:
 
 - **Chat** (the right column) shows the agent's turns as it reads, plans and writes code. Type there to steer it. ⌃⌘→ shows Claude Code itself.
-- **The Preview** shows the app the agent is building, running on this Mac with its own database.
-- **The Run page** shows the card's stages: the work, the checks, Verify driving the app in a browser.
+- **The Run page** shows the card's stages: the work, the checks, then Verify, which runs the app from the card's worktree on this Mac with its own database, drives it in a browser and shows each acceptance criterion with its proof.
 - The card moves along the Board as GitHub labels: `active` while it is built, `resolved` after, closed when done ([the board](reference/board.md#github-issues)).
 - At the end a **pull request** opens on `<you>/demo-shop` for you to review and merge. Agents never merge.
 
