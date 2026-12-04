@@ -1,12 +1,13 @@
 //! Chat's cards (2.1), the Rust half of `abe/packages/ui/src/chat/cards.ts`, drawn as
 //! canvas boards R-Question and C-States draw them in the 420 px column: the QuestionCard (a
-//! question, a permission, a run's Needs you, a grill question; `.nv-q`: a purple-edged block on
-//! the column's ground, the ◆ and the bold title, the dim why and where lines, the context folded
-//! to one `▸ More context` line, 30 px option rows with the key in the accent (a 2 px edge always
-//! there, the accent on the selected one: nothing moves as the selection does), the own row (a
-//! field while typed), the keys' line, the stack's `2 of 3` and the edges of the cards under it),
-//! a CardLine (an answered card folded to one dim line), a GrillRound (its header, progress dots
-//! and its one question), the OverrideCard (the warn-edged reason card)
+//! question, a permission, a run's Needs you, a grill question; `.nv-q`: an edged block on the
+//! column's ground, the ◆ and a question's header as its kicker over the bold title (a
+//! permission's or a Needs you's why and where lines dim under it), the question's context always
+//! shown under the title, 30 px option rows (the selected one washed in the accent, its key in the
+//! accent; `recommended` a green badge), the own row (a field while typed), the keys' line under a
+//! hairline, the stack's `2 of 3` and the edges of the cards under it), a CardLine (an answered
+//! card folded to one dim line), a GrillRound (one block: its header and progress dots, its one
+//! question, its keys), the OverrideCard (the warn-edged reason card)
 //! and the DeferredPill above the composer. Props in, pixels out: a row's id (`<card>:<n>`,
 //! `<card>:own`) and a node's id send their clicks.
 
@@ -42,6 +43,12 @@ const ROW_H: f32 = 30.;
 const ROW_GAP: f32 = 10.;
 const MARK_W: f32 = 12.;
 const INDENT: f32 = 20.;
+/// A question card's words column: past the 8 px row padding, the 12 px key / ◆ column and its
+/// 10 px gap, so the title, the context and the option labels line up.
+const ROW_X: f32 = 8.;
+const TEXT_X: f32 = MARK_W + ROW_GAP;
+const CONTEXT_LINE: f32 = 17.;
+const BADGE_H: f32 = 16.;
 const LINE: f32 = 18.;
 const SMALL_LINE: f32 = 16.;
 const EDGE_H: f32 = 4.;
@@ -129,10 +136,8 @@ pub struct QuestionCardProps {
     pub foot: Option<String>,
     pub expired: Option<String>,
     pub whose: Option<String>,
-    /// The question's context, folded under its title; `more_open`: unfolded.
+    /// The question's context, always shown under its title.
     pub more: Option<String>,
-    #[serde(default, rename = "moreOpen")]
-    pub more_open: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -319,20 +324,17 @@ fn caret() -> gpui_kit::Div {
         .bg(look::CARET)
 }
 
-/// The head: ◆, the title (its `mono` part in mono), the stack's `2 of 3` at the right. The title
-/// wraps, whole (board C-NeedsYou's `nv-q__text--wrap`; a question's too: an agent's
-/// question is often two sentences); a permission's with its command in mono stays on one line,
-/// the command giving way with `…` at the column's edge.
-fn head(
-    p: &QuestionCardProps,
-    mark_color: Rgba,
-    title_color: Rgba,
-    drawn: &mut Drawn,
-) -> gpui_kit::Div {
+/// The head: ◆, a question's header as its kicker over the title (its `mono` part in mono), the
+/// stack's `2 of 3` at the right. The title wraps, whole (board C-NeedsYou's `nv-q__text--wrap`; a
+/// question's too: an agent's question is often two sentences); a permission's with its command in
+/// mono stays on one line, the command giving way with `…` at the column's edge. In a round the
+/// round's header has the ◆ and the place: the words alone, in the words column.
+fn head(p: &QuestionCardProps, in_round: bool, drawn: &mut Drawn) -> gpui_kit::Div {
+    let title_color = look::TEXT.rgba();
     let wraps = p.mono.is_none();
     let mut title = div()
-        .flex_1()
-        .min_w_0()
+        .flex_none()
+        .w_full()
         .flex()
         .items_baseline()
         .overflow_hidden()
@@ -345,8 +347,8 @@ fn head(
     {
         _ if wraps => {
             title = div()
-                .flex_1()
-                .min_w_0()
+                .flex_none()
+                .w_full()
                 .whitespace_normal()
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(title_color)
@@ -369,21 +371,60 @@ fn head(
         }
         None => title = title.child(shrinking(p.title.clone(), title_color)),
     }
+    let kicker = kicker_of(p).map(|k| {
+        drawn.add("CardWhy", k);
+        div()
+            .debug_selector(|| "factory-card-kicker".into())
+            .flex_none()
+            .w_full()
+            .h(px(SMALL_LINE))
+            .mb(px(2.))
+            .overflow_hidden()
+            .text_ellipsis()
+            .whitespace_nowrap()
+            .line_height(px(SMALL_LINE))
+            .text_size(px(look::UI_SMALL_FONT_SIZE))
+            .font_weight(FontWeight::MEDIUM)
+            .text_color(look::TEXT_DIM)
+            .child(SharedString::from(k.to_owned()))
+    });
+    let first_line = if kicker.is_some() { SMALL_LINE } else { LINE };
+    let words = div()
+        .flex_1()
+        .min_w_0()
+        .flex()
+        .flex_col()
+        .children(kicker)
+        .child(title);
+    let stack = (!in_round)
+        .then(|| stack_of(p, drawn).map(|d| d.h(px(first_line)).flex().items_center()))
+        .flatten();
     div()
         .flex_none()
         .flex()
-        .map(|d| {
-            if wraps {
-                d.items_start()
-            } else {
-                d.items_baseline()
-            }
-        })
-        .gap(px(GAP))
+        .items_start()
+        .gap(px(ROW_GAP))
+        .pl(px(ROW_X))
         .line_height(px(LINE))
-        .child(mark(mark_color))
-        .child(title)
-        .children(stack_of(p, drawn))
+        .when(in_round, |d| d.pl(px(ROW_X + TEXT_X)))
+        .when(!in_round, |d| {
+            d.child(
+                mark(look::ABE_NEEDS_YOU.rgba())
+                    .h(px(first_line))
+                    .items_center()
+                    .text_size(px(look::UI_SMALL_FONT_SIZE)),
+            )
+        })
+        .child(words)
+        .children(stack)
+}
+
+/// A question's header (AskUserQuestion's `header`: `Source`), drawn as the title's kicker; a
+/// permission's and a Needs you's why is a line under the title.
+fn kicker_of(p: &QuestionCardProps) -> Option<&str> {
+    matches!(p.ask, CardKind::Question | CardKind::Grill)
+        .then_some(p.why.as_deref())
+        .flatten()
 }
 
 /// The stack's `2 of 3`, dim.
@@ -445,13 +486,7 @@ fn option_row(
         .gap(px(ROW_GAP))
         .children(tick)
         .child(shrinking(o.label.clone(), fg.rgba()))
-        .when(o.recommended, |d| {
-            d.child(text(
-                "recommended",
-                look::UI_SMALL_FONT_SIZE,
-                look::TEXT_DIM.rgba(),
-            ))
-        })
+        .when(o.recommended, |d| d.child(badge("recommended", grey)))
         .when_some(o.key.clone(), |d, k| {
             d.child(text(k, look::UI_SMALL_FONT_SIZE, look::TEXT_DIM.rgba()).ml_auto())
         });
@@ -485,16 +520,15 @@ fn option_row(
         .flex()
         .items_start()
         .gap(px(ROW_GAP))
-        .px(px(8.))
+        .px(px(ROW_X))
         .py(px(pad_y))
         .rounded(px(look::LIST_SELECTION_ARC))
-        .map(|d| selection_bar(d, selected))
-        .when(selected, |d| d.bg(selection_bg(drawn)))
+        .when(selected, |d| d.bg(row_selection(drawn)))
         .when(!selected && !grey, |d| d.hover(|s| s.bg(look::HOVER_BG)))
         .when_some(o.reason.clone().or_else(|| o.note.clone()), |d, r| {
             d.tooltip(crate::kit::tooltip(r, None))
         })
-        .child(key_col(shown, grey).h(px(LINE)).items_center())
+        .child(key_col(shown, grey, selected).h(px(LINE)).items_center())
         .child(
             div()
                 .flex_1()
@@ -512,18 +546,40 @@ fn option_row(
     }
 }
 
-/// A row's 2 px left edge, always there (nothing moves as the selection does): the accent on the
-/// selected row, clear on the others.
-fn selection_bar<D: gpui_kit::Styled>(d: D, selected: bool) -> D {
-    d.border_l_2().border_color(if selected {
-        look::hsla(look::ABE_ACCENT.rgba())
+/// The selected row's wash: the accent, faint, while the card has the keys; else the inactive
+/// selection.
+fn row_selection(drawn: &Drawn) -> Rgba {
+    if drawn.focused {
+        look::abe_badge_bg(look::ABE_ACCENT.rgba())
     } else {
-        gpui_kit::transparent_black()
-    })
+        look::SELECTION_BG_INACTIVE.rgba()
+    }
 }
 
-/// The 12 px key column: the digit or `o`, mono, in the accent.
-fn key_col(k: &str, grey: bool) -> gpui_kit::Div {
+/// A small badge after a label (`recommended`): its words in the good hue on a faint wash of it.
+fn badge(t: &str, grey: bool) -> gpui_kit::Div {
+    let hue = if grey {
+        look::TEXT_DISABLED.rgba()
+    } else {
+        look::ABE_GOOD.rgba()
+    };
+    div()
+        .flex_none()
+        .h(px(BADGE_H))
+        .px(px(6.))
+        .flex()
+        .items_center()
+        .rounded(px(BADGE_H / 2.))
+        .bg(look::abe_badge_bg(hue))
+        .whitespace_nowrap()
+        .text_size(px(look::UI_SMALL_FONT_SIZE))
+        .line_height(px(BADGE_H))
+        .text_color(hue)
+        .child(SharedString::from(t.to_owned()))
+}
+
+/// The 12 px key column: the digit or `o`, mono; the selected row's in the accent, the others dim.
+fn key_col(k: &str, grey: bool, selected: bool) -> gpui_kit::Div {
     div()
         .flex_none()
         .w(px(MARK_W))
@@ -534,8 +590,10 @@ fn key_col(k: &str, grey: bool) -> gpui_kit::Div {
         .text_size(px(look::UI_SMALL_FONT_SIZE))
         .text_color(if grey {
             look::TEXT_DISABLED
-        } else {
+        } else if selected {
             look::ABE_ACCENT
+        } else {
+            look::TEXT_DIM
         })
         .child(SharedString::from(k.to_owned()))
 }
@@ -633,15 +691,18 @@ fn own_row(
         })
         .flex()
         .gap(px(ROW_GAP))
-        .pl(px(8.))
-        .pr(px(if typing { 0. } else { 8. }))
+        .pl(px(ROW_X))
+        .pr(px(if typing { 0. } else { ROW_X }))
         .rounded(px(look::LIST_SELECTION_ARC))
-        .map(|d| selection_bar(d, selected))
         .when(selected && p.typing.is_none(), |d| {
-            d.bg(selection_bg(drawn))
+            d.bg(row_selection(drawn))
         })
         .when(!selected && !grey, |d| d.hover(|s| s.bg(look::HOVER_BG)))
-        .child(key_col("o", grey).h(px(look::FIELD_HEIGHT)).items_center())
+        .child(
+            key_col("o", grey, selected)
+                .h(px(look::FIELD_HEIGHT))
+                .items_center(),
+        )
         .child(body);
     if grey {
         row.into_any_element()
@@ -691,31 +752,36 @@ fn question(id: Option<&str>, p: &QuestionCardProps, drawn: &mut Drawn) -> AnyEl
     let sel = selector("QuestionCard", ix, id);
     let grey = p.expired.is_some();
     let read_only = p.whose.is_some();
+    // a grill question is drawn inside its round's block: no block, ◆ or place of its own
+    let in_round = p.ask == CardKind::Grill;
     let edge = alpha(look::ABE_NEEDS_YOU.rgba(), EDGE_ALPHA);
-    // the why line 2 px under the head, the where line right under it (`.nv-q__why`'s margins)
+    // a permission's or a Needs you's why line 2 px under the head, the where line right under it
+    // (`.nv-q__why`'s margins); a question's why is the head's kicker
     let why = p
         .why
         .as_deref()
-        .map(|w| under_line(w, "CardWhy", drawn).mt(px(2.)));
-    let place = p
-        .place
-        .as_deref()
-        .map(|w| under_line(w, "CardWhere", drawn).when(p.why.is_none(), |d| d.mt(px(2.))));
-    let context = p.more.as_deref().map(|m| more(id, m, p.more_open, drawn));
+        .filter(|_| kicker_of(p).is_none())
+        .map(|w| {
+            under_line(w, "CardWhy", drawn)
+                .pl(px(ROW_X + TEXT_X))
+                .mt(px(2.))
+        });
+    let has_why = why.is_some();
+    let place = p.place.as_deref().map(|w| {
+        under_line(w, "CardWhere", drawn)
+            .pl(px(ROW_X + TEXT_X))
+            .when(!has_why, |d| d.mt(px(2.)))
+    });
+    let context = p.more.as_deref().map(|m| context(m, drawn));
     let top = div()
         .flex_none()
         .flex()
         .flex_col()
-        .child(head(
-            p,
-            look::ABE_NEEDS_YOU.rgba(),
-            look::TEXT.rgba(),
-            drawn,
-        ))
+        .child(head(p, in_round, drawn))
         .children(why)
         .children(place)
         .children(context);
-    let mut rows = div().flex_none().flex().flex_col();
+    let mut rows = div().flex_none().flex().flex_col().mt(px(2.));
     for o in &p.options {
         let selected = matches!(p.selected, Some(Selected::Option(n)) if n == o.n);
         rows = rows.child(option_row(
@@ -730,14 +796,28 @@ fn question(id: Option<&str>, p: &QuestionCardProps, drawn: &mut Drawn) -> AnyEl
         rows = rows.child(own_row(id, p, grey || read_only, drawn));
     }
     let foot = if let Some(e) = &p.expired {
-        Some(foot(e, "CardExpired", 8., look::ABE_WARN.rgba(), drawn))
+        Some(foot(e, "CardExpired", ROW_X, look::ABE_WARN.rgba(), drawn))
     } else if let Some(w) = &p.whose {
-        Some(foot(w, "CardWhose", 8., look::TEXT_DIM.rgba(), drawn))
+        Some(foot(w, "CardWhose", ROW_X, look::TEXT_DIM.rgba(), drawn))
     } else {
         p.foot
             .as_deref()
-            .map(|f| foot(f, "CardFoot", 8., look::TEXT_DIM.rgba(), drawn))
-    };
+            .map(|f| foot(f, "CardFoot", ROW_X, look::TEXT_DIM.rgba(), drawn))
+    }
+    .map(ruled);
+    if in_round {
+        let d = div()
+            .debug_selector(move || sel)
+            .flex_none()
+            .w_full()
+            .flex()
+            .flex_col()
+            .gap(px(GAP))
+            .child(top)
+            .child(rows)
+            .children(foot);
+        return clickable(d, id, drawn).into_any_element();
+    }
     let b = block(edge)
         .debug_selector(move || sel)
         .child(top)
@@ -772,55 +852,36 @@ fn question(id: Option<&str>, p: &QuestionCardProps, drawn: &mut Drawn) -> AnyEl
     clickable(d, id, drawn).into_any_element()
 }
 
-/// The question's context under its title: folded, one 16 px line `▸ More context  m` (a click or
-/// `m` unfolds it); unfolded, `▾ Less` and the text, dim and wrapped, a line per paragraph.
-fn more(card_id: Option<&str>, text: &str, open: bool, drawn: &mut Drawn) -> gpui_kit::Div {
-    let words = if open { "▾ Less" } else { "▸ More context" };
-    let ix = drawn.add("CardMore", words);
-    let rid = card_id.map(|c| format!("{c}:more"));
-    let sel = selector("CardMore", ix, rid.as_deref());
-    let toggle = div()
-        .id(SharedString::from(sel.clone()))
-        .debug_selector(move || sel)
-        .flex_none()
-        .h(px(SMALL_LINE))
-        .flex()
-        .items_center()
-        .gap(px(6.))
-        .text_size(px(look::UI_SMALL_FONT_SIZE))
-        .text_color(look::TEXT_DIM)
-        .hover(|s| s.text_color(look::TEXT))
-        .cursor_pointer()
-        .child(SharedString::from(words))
-        .child(key_col("m", false));
-    let body = open.then(|| {
-        drawn.add("CardMoreText", text);
-        div()
-            .debug_selector(|| "factory-card-more-text".into())
-            .flex_none()
-            .w_full()
-            .flex()
-            .flex_col()
-            .gap(px(4.))
-            .whitespace_normal()
-            .line_height(px(SMALL_LINE))
-            .text_size(px(look::UI_SMALL_FONT_SIZE))
-            .text_color(look::TEXT_DIM)
-            .children(
-                text.split('\n')
-                    .filter(|l| !l.trim().is_empty())
-                    .map(|l| div().child(SharedString::from(l.to_owned()))),
-            )
-    });
+/// The keys' line under a hairline: the card's own words above it, its chrome below.
+fn ruled(d: gpui_kit::Div) -> gpui_kit::Div {
+    d.mt(px(2.))
+        .pt(px(8.))
+        .border_t_1()
+        .border_color(look::SEPARATOR)
+}
+
+/// The question's context under its title, always shown: the rest of what the agent wrote, in the
+/// words column, wrapped, a block per paragraph; quieter than the title, louder than the chrome.
+fn context(text: &str, drawn: &mut Drawn) -> gpui_kit::Div {
+    drawn.add("CardContext", text);
     div()
+        .debug_selector(|| "factory-card-context".into())
         .flex_none()
-        .mt(px(4.))
-        .pl(px(INDENT))
+        .w_full()
+        .mt(px(6.))
+        .pl(px(ROW_X + TEXT_X))
         .flex()
         .flex_col()
-        .gap(px(4.))
-        .child(clickable(toggle, rid.as_deref(), drawn))
-        .children(body)
+        .gap(px(6.))
+        .whitespace_normal()
+        .line_height(px(CONTEXT_LINE))
+        .text_size(px(look::UI_SMALL_FONT_SIZE))
+        .text_color(look::ABE_STORY)
+        .children(
+            text.split('\n')
+                .filter(|l| !l.trim().is_empty())
+                .map(|l| div().child(SharedString::from(l.to_owned()))),
+        )
 }
 
 fn line(id: Option<&str>, p: &CardLineProps, drawn: &mut Drawn) -> AnyElement {
@@ -914,6 +975,8 @@ fn line(id: Option<&str>, p: &CardLineProps, drawn: &mut Drawn) -> AnyElement {
     clickable(d, id, drawn).into_any_element()
 }
 
+/// A grill round as one block: its header (◆ `Round 2`, a dot per question, `1 of 3 answered`), its
+/// one question (or every answer's line, read over before ⏎ sends them), its keys under a hairline.
 fn round(
     id: Option<&str>,
     p: &GrillRoundProps,
@@ -921,12 +984,7 @@ fn round(
     drawn: &mut Drawn,
     cx: &mut gpui_kit::App,
 ) -> AnyElement {
-    let title = format!(
-        "Round {} · {} question{}",
-        p.round,
-        p.questions,
-        if p.questions == 1 { "" } else { "s" }
-    );
+    let title = format!("Round {}", p.round);
     let progress = format!("{} of {} answered", p.answered, p.questions);
     let ix = drawn.add("GrillRound", format!("◆ {title}  {progress}"));
     let sel = selector("GrillRound", ix, id);
@@ -955,19 +1013,30 @@ fn round(
     let stack = p.stack.map(|s| {
         let words = format!("{} of {}", s.n, s.of);
         drawn.add("CardStack", words.clone());
-        text(words, look::UI_SMALL_FONT_SIZE, look::TEXT_DIM.rgba())
+        text(
+            format!("· {words}"),
+            look::UI_SMALL_FONT_SIZE,
+            look::TEXT_DIM.rgba(),
+        )
     });
     let header = div()
         .flex_none()
         .flex()
         .items_center()
-        .gap(px(GAP))
-        .px(px(4.))
-        .line_height(px(20.))
+        .gap(px(ROW_GAP))
+        .pl(px(ROW_X))
+        .pb(px(8.))
+        .mb(px(2.))
+        .border_b_1()
+        .border_color(look::SEPARATOR)
+        .line_height(px(SMALL_LINE))
         .whitespace_nowrap()
         .text_size(px(look::UI_SMALL_FONT_SIZE))
         .child(mark(look::ABE_NEEDS_YOU.rgba()))
-        .child(text(title, look::UI_SMALL_FONT_SIZE, look::TEXT.rgba()))
+        .child(
+            text(title, look::UI_SMALL_FONT_SIZE, look::TEXT_DIM.rgba())
+                .font_weight(FontWeight::MEDIUM),
+        )
         .child(
             div()
                 .ml_auto()
@@ -979,6 +1048,7 @@ fn round(
                     div()
                         .flex()
                         .gap(px(4.))
+                        .mr(px(2.))
                         .children(dots.iter().map(|d| dot(d))),
                 )
                 .child(text(
@@ -993,23 +1063,24 @@ fn round(
         .map(|c| node(c, drawn, cx))
         .collect::<Vec<_>>();
     let foot = match (&p.whose, &p.foot) {
-        (Some(w), _) => Some(foot(w, "CardWhose", 4., look::TEXT_DIM.rgba(), drawn)),
-        (None, Some(f)) => Some(foot(f, "CardFoot", 4., look::TEXT_DIM.rgba(), drawn).pt(px(2.))),
+        (Some(w), _) => Some(foot(w, "CardWhose", ROW_X, look::TEXT_DIM.rgba(), drawn)),
+        (None, Some(f)) => Some(foot(f, "CardFoot", ROW_X, look::TEXT_DIM.rgba(), drawn)),
         _ => None,
-    };
-    let d = div()
+    }
+    .map(ruled);
+    let b = block(alpha(look::ABE_NEEDS_YOU.rgba(), EDGE_ALPHA))
         .debug_selector(move || sel)
-        .flex_none()
-        .w_full()
-        .flex()
-        .flex_col()
-        .gap(px(6.))
-        .text_size(px(look::UI_FONT_SIZE))
-        .line_height(px(LINE))
         .child(header)
-        .children(cards)
+        .child(
+            div()
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap(px(6.))
+                .children(cards),
+        )
         .children(foot);
-    clickable(d, id, drawn).into_any_element()
+    clickable(b, id, drawn).into_any_element()
 }
 
 fn override_card(id: Option<&str>, p: &OverrideCardProps, drawn: &mut Drawn) -> AnyElement {

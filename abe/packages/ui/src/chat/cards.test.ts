@@ -212,11 +212,10 @@ describe('a question card', () => {
       'Sign-in',
       'The story says "sign in with email" and the comments disagree.',
     ]);
-    // m (or a click on its line) unfolds the context and folds it again; nothing else moves
-    expect(node(keys(read, 'm').cards)).toMatchObject({ props: { moreOpen: true, selected: 1 } });
-    expect(node(keys(read, 'm m').cards)).not.toHaveProperty('props.moreOpen');
-    expect(cardsClick(read, 'card:q-2:more', FACTS)?.cards.more).toBe('q-2');
-    // context first, the question last: the question is still the title, the context folded
+    // the context always shown: no key or click folds it, m is no key of the card's
+    expect(node(keys(read, 'm').cards)).toEqual(n);
+    expect(cardsClick(read, 'card:q-2:more', FACTS)).toBeUndefined();
+    // context first, the question last: the question is still the title, the context under it
     const late = node(
       cardsRead(
         NO_CARDS,
@@ -542,7 +541,7 @@ describe('the stack', () => {
 describe('a grill round: one card per question, one send', () => {
   const round = cardsRead(NO_CARDS, asked(ROUND, 'q-7'));
 
-  test('drawn as C-Grill: the round header, one question at a time with its place, 1 of 3', () => {
+  test('drawn as C-Grill: the round header, one question at a time, its dot the current one', () => {
     expect(node(round)).toEqual({
       kind: 'GrillRound',
       id: 'round:q-7',
@@ -567,16 +566,19 @@ describe('a grill round: one card per question, one send', () => {
             ],
             own: 'Type your own answer…',
             selected: 1,
-            stack: { n: 1, of: 3 },
           },
         },
       ],
     });
-    // picked: the next one in its place, 2 of 3
-    expect(childOf(keys(round, 'y').cards, 0)).toMatchObject({
+    // picked: the next one in its place, its dot the current one
+    const next = keys(round, 'y').cards;
+
+    expect(childOf(next, 0)).toMatchObject({
       id: 'card:q-7.2',
-      props: { title: 'Status bar per view?', stack: { n: 2, of: 3 } },
+      props: { title: 'Status bar per view?' },
     });
+    expect(childOf(next, 0)).not.toHaveProperty('props.stack');
+    expect(node(next)).toMatchObject({ props: { dots: ['done', 'now', 'todo'] } });
   });
 
   test('a question with no recommendation: no y on it (#286)', () => {
@@ -597,10 +599,10 @@ describe('a grill round: one card per question, one send', () => {
 
     expect(childOf(r, 0)).toMatchObject({
       id: 'card:q-8.2',
-      props: { title: 'Keep the old password form behind a flag?', stack: { n: 2, of: 2 } },
+      props: { title: 'Keep the old password form behind a flag?' },
     });
     expect(node(r)).toMatchObject({
-      props: { foot: '1–9 pick · o own words · ⏎ send all · Tab next' },
+      props: { dots: ['todo', 'now'], foot: '1–9 pick · o own words · ⏎ send all · Tab next' },
     });
   });
 

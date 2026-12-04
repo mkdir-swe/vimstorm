@@ -65,11 +65,7 @@
                   }
                 ],
                 "own": "Type your own answer…",
-                "selected": 1,
-                "stack": {
-                  "n": 2,
-                  "of": 3
-                }
+                "selected": 1
               }
             }
           ]

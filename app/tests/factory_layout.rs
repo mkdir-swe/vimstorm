@@ -2016,12 +2016,15 @@ fn deferred_pill(w: &mut Win) {
 
 fn grill_round(w: &mut Win) {
     card_in_column(w, "trees/cards-grill.json", 1, |_| {});
-    // one question at a time: the current one with its place, the others not drawn
+    // one question at a time, inside the round's block, its place the round's dot; the others
+    // not drawn
     let q2 = node(w, "card:q-7.2");
     assert!(maybe(w, "factory-node-card:q-7.1:line").is_none());
     assert!(maybe(w, "factory-node-card:q-7.3").is_none());
-    assert_eq!(w.drawn("CardStack"), ["2 of 3"]);
-    assert!(node(w, "round:q-7").bottom() >= q2.bottom());
+    assert!(w.drawn("CardStack").is_empty());
+    let round = node(w, "round:q-7");
+    assert!(within(q2, round), "{q2:?} in {round:?}");
+    assert!(round.bottom() > q2.bottom(), "the keys inside the round: {round:?}");
     // the round's dots are the ones the bridge sends, never worked out from its cards
     let mut tree = tree_of("trees/cards-grill.json");
     find_kind(&mut tree, "GrillRound").unwrap()["props"]["dots"] = json!(["done", "todo", "now"]);
@@ -2135,20 +2138,14 @@ fn question_context(w: &mut Win) {
     card_in_column(w, "trees/cards-question.json", 1, |c| {
         c["props"]["more"] = json!(context)
     });
-    // folded: one 16 px line under the title, the context not drawn
-    let line = node(w, "card:q-1:more");
-    assert_eq!(line.size.height, px(16.));
-    assert!(maybe(w, "factory-card-more-text").is_none());
-    let one = node(w, "card:q-1:1");
-    assert!(line.bottom() <= one.top());
-    // unfolded: the text under it, every paragraph, the rows below it
-    card_in_column(w, "trees/cards-question.json", 2, |c| {
-        c["props"]["more"] = json!(context);
-        c["props"]["moreOpen"] = json!(true);
-    });
-    let text = at(w, "factory-card-more-text");
+    // always shown, no toggle: every paragraph under the title, the rows below it
+    assert!(maybe(w, "factory-node-card:q-1:more").is_none());
+    let text = at(w, "factory-card-context");
     assert!(text.size.height >= px(2. * 16.), "{text:?}");
     assert!(text.bottom() <= node(w, "card:q-1:1").top());
+    // the question's header is its kicker, over the title
+    let kicker = at(w, "factory-card-kicker");
+    assert!(kicker.bottom() <= text.top(), "{kicker:?} {text:?}");
     // the selection moved to row 2: no row moves or changes height
     card_in_column(w, "trees/cards-question.json", 3, |_| {});
     let rows = |w: &mut Win| ["card:q-1:1", "card:q-1:2", "card:q-1:own"].map(|id| node(w, id));

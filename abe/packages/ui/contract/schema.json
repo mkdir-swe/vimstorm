@@ -3540,9 +3540,6 @@
                 "more": {
                   "type": "string",
                   "minLength": 1
-                },
-                "moreOpen": {
-                  "type": "boolean"
                 }
               },
               "required": [

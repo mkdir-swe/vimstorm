@@ -5,10 +5,10 @@
  *
  * - **QuestionCard**: a question (AskUserQuestion's, `core/src/session/ask.ts`), a permission held under an
  *   Override, a Factory run's Needs you, or one question of a grill round: the question itself as
- *   the title (bold, short), the why line, the rest of what was written folded under it (`m`
- *   unfolds it), the options 1–9 (the recommended one first, marked), then `o` for your own words.
- * - **GrillRound**: a round under `◆ Round 2 · 3 questions  1 of 3 answered`, one question at a
- *   time with its place (`2 of 3`), sent as one numbered message.
+ *   the title (bold, short) under its why (the header), the rest of what was written under it,
+ *   the options 1–9 (the recommended one first, marked), then `o` for your own words.
+ * - **GrillRound**: a round under `◆ Round 2  1 of 3 answered` and a dot per question, one
+ *   question at a time (its dot the current one), sent as one numbered message.
  * - **CardLine**: an answered card folded to one dim line (`◆ Answered · The existing market table
  *   (1)`), a grill's answered question (`◆ Q1 · No, static widths (2)`).
  * - **OverrideCard**: `/override <what>`'s reason card (`◆ Override · Test DB write`).
@@ -17,7 +17,7 @@
  * Types and schemas live here; `components.ts` adds them to the closed set; Rust draws them
  * (`app/src/factory/cards.rs`). The model below is pure: the open cards as `serve` keeps them
  * (`session asks`, `session.ask`, `session.answered`), a run's Needs you, what is selected, typed,
- * picked, left for later and answered; the keys (1–9, ⏎, y, Tab / ⇧Tab, o, m, l / ö, Esc) and the
+ * picked, left for later and answered; the keys (1–9, ⏎, y, Tab / ⇧Tab, o, l / ö, Esc) and the
  * commands they run (`session answer`, `session send`, `session stop`, `session override`). The
  * `chat` screen holds a `Cards` per session, gives it the keys while a card is open, and places
  * its nodes: the shown card at the end of the transcript, the pill above the composer, the
@@ -100,12 +100,10 @@ export type QuestionCard = {
     /** A teammate's session: read-only, `waiting on Ada Example` in place of the keys. */
     whose?: string | undefined;
     /**
-     * The question's context, folded under its title (the title is the question itself, short):
-     * the rest of what the agent wrote. A click on `<card>:more` or `m` unfolds it.
+     * The question's context, always shown under its title (the title is the question itself,
+     * short): the rest of what the agent wrote.
      */
     more?: string | undefined;
-    /** The context unfolded. */
-    moreOpen?: boolean | undefined;
   };
 };
 
@@ -230,7 +228,6 @@ export const cardSchemas = (d: { nodeId: z.ZodString; node: () => z.ZodType<Node
         expired: z.string().optional(),
         whose: z.string().optional(),
         more: z.string().min(1).optional(),
-        moreOpen: z.boolean().optional(),
       }),
     }),
     z.strictObject({
@@ -361,8 +358,6 @@ export type Cards = {
   at?: string | undefined;
   /** An answered grill question opened again with ⏎. */
   unfolded?: string | undefined;
-  /** The card whose context (`more`) is unfolded. */
-  more?: string | undefined;
   /** Cards (a round by its id) left for later, oldest first. */
   later: readonly string[];
   folded: readonly Folded[];
@@ -494,7 +489,6 @@ const settled = (c: Cards): Cards => {
     typing: c.typing !== undefined && ids.has(c.typing.card) ? c.typing : undefined,
     at: c.at !== undefined && ids.has(c.at) ? c.at : undefined,
     unfolded: c.unfolded !== undefined && ids.has(c.unfolded) ? c.unfolded : undefined,
-    more: c.more !== undefined && ids.has(c.more) ? c.more : undefined,
     later: c.later.filter((g) => groups.has(g)),
     stacked: groups.size === 0 ? 0 : c.stacked,
   };
@@ -1136,7 +1130,6 @@ const grillKey = (c: Cards, g: Group, key: string, f: CardFacts): KeyOut => {
 
   // on an answered question's line: ⏎ opens it again, nothing else picks
   if (answered) return done(key === '<CR>' ? { ...c, unfolded: card.id } : c);
-  if (key === 'm') return done(toggleMore(c, card));
   const n = digit(key);
 
   // a multiSelect question: a digit or Space ticks, ⏎ picks what is ticked
@@ -1210,7 +1203,6 @@ const oneKey = (
 
   if (c.typing?.card === card.id) return typingKey(c, g, card, key, f);
   if (key === '<Esc>') return done({ cards: later(c, g), commands: [] });
-  if (key === 'm') return done({ cards: toggleMore(c, card), commands: [] });
   // ran out (a held permission's 600 s): answered in Terminal mode now, only Esc here
   if (card.expired !== null) return done({ cards: c, commands: [] });
   // an allow typed before the card could be read: a key meant for the field, taken by nothing
@@ -1346,11 +1338,6 @@ export const cardsReopen = (c: Cards): Cards => {
 export const cardsClick = (c: Cards, id: string, f: CardFacts): KeyOut | undefined => {
   if (id === 'cards:pill') return { cards: cardsReopen(c), commands: [], handled: true };
   const g = shownGroup(c);
-  // the context unfolds on a read-only card too
-  const reading = g?.cards.find((x) => id === `card:${x.id}:more`);
-
-  if (reading !== undefined) return { cards: toggleMore(c, reading), commands: [], handled: true };
-
   if (g === undefined || f.whose !== undefined || g.cards.some((x) => askEnded(f, x)))
     return undefined;
   for (const card of g.cards) {
@@ -1522,7 +1509,7 @@ const ASKS = /\?["'”’)]*$/;
 
 /**
  * What a card says, read first: its title the question itself (the first sentence asking
- * something, else the first sentence), `more` the rest of what was written, in its order, folded
+ * something, else the first sentence), `more` the rest of what was written, in its order, shown
  * under it; `why` only when it is not part of that text (a header, the stage the run waits in). A
  * permission's title is its command and stays whole.
  */
@@ -1554,13 +1541,6 @@ export const askParts = (
 
   return { title: ask, more: rest === '' ? null : rest, why };
 };
-
-/** Whether the card has context folded under its title. */
-const hasMore = (card: HeldCard): boolean => askParts(card).more !== null;
-
-/** `m` / a click on the context line: it unfolds, or folds again. */
-const toggleMore = (c: Cards, card: HeldCard): Cards =>
-  hasMore(card) ? { ...c, more: c.more === card.id ? undefined : card.id } : c;
 
 const span = (n: number) => (n === 1 ? '1' : `1–${n}`);
 
@@ -1658,7 +1638,7 @@ const questionCard = (
       title: asks,
       ...(mono === undefined ? {} : { mono }),
       ...(why === null ? {} : { why }),
-      ...(more === null ? {} : { more, ...(c.more === card.id ? { moreOpen: true } : {}) }),
+      ...(more === null ? {} : { more }),
       ...(card.where === undefined ? {} : { where: card.where }),
       options: optionsOf(c, card),
       ...(card.multi === true ? { multi: true } : {}),
@@ -1713,8 +1693,8 @@ const roundNode = (
       },
     };
   };
-  // one question at a time, its place `2 of 3` at its title's right; every one answered: their
-  // lines, read over before ⏎ sends them all
+  // one question at a time, its place the round's current dot; every one answered: their lines,
+  // read over before ⏎ sends them all
   const shown = current ?? g.cards.find((x) => c.picks[x.id] === undefined);
   const children: Node[] =
     shown === undefined
@@ -1726,11 +1706,10 @@ const roundNode = (
       : [
           ((): Node => {
             const p = c.picks[shown.id];
-            const place = { n: g.cards.indexOf(shown) + 1, of: g.cards.length };
 
             return p !== undefined && c.unfolded !== shown.id
               ? lineOf(shown, p, true)
-              : questionCard(c, shown, f, { stack: place, foot: false });
+              : questionCard(c, shown, f, { foot: false });
           })(),
         ];
   const dots = g.cards.map((card): GrillDot => {

@@ -808,7 +808,6 @@ describe('the component set', () => {
           expired: 'Answer in Terminal mode · ⌘4',
           whose: 'waiting on Ada Example',
           more: 'The story says sign in with email.',
-          moreOpen: true,
         },
       },
       CardLine: {

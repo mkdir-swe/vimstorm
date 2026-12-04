@@ -233,7 +233,6 @@ export const CARDS_GALLERY: Node = column('gallery', [
       why: 'Reach: Test DB read, overridden for this session: Seed the shop',
       where: 'This machine · the command runs outside the sandbox',
       more: 'The seed script writes the shop’s products and markets.\nIt runs against the Test DB the Override lowered.',
-      moreOpen: true,
       options: [
         { n: 1, label: 'Allow once', recommended: true },
         {
