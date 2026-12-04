@@ -411,8 +411,13 @@ pub fn open_review(dir: PathBuf, open: crate::git::window::ReviewOpen, cx: &mut 
         let _ = h.window.update(cx, |_, window, cx| {
             if let Some(root) = h.root.upgrade() {
                 root.update(cx, |p, cx| {
-                    // the review is the Git window's: the code shows
-                    p.editor_next(&dir);
+                    // the review is the Git window's: the code shows, an open workspace's from
+                    // another tile or its Run or Card page too
+                    if p.index_of(&dir).is_some() {
+                        p.code_for_diff(&dir, window, cx);
+                    } else {
+                        p.editor_next(&dir);
+                    }
                     p.open_worktree(dir.clone(), window, cx);
                     let Some(ws) = p.index_of(&dir).and_then(|ix| p.open[ix].ws().cloned()) else {
                         return;

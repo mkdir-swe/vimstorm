@@ -186,8 +186,9 @@ impl Projects {
     }
 
     /// The code of the workspace at `root` shown, for a diff the bridge opens there
-    /// (`show-diff`): from another tile (the Board's local pull request) or page (Run's Review
-    /// changes) it goes there; already on its code, nothing moves (the keys stay).
+    /// (`show-diff`) or a pull request reviewed there (`review-open`): from another tile (the
+    /// Board's local pull request) or page (Run's Review changes) it goes there; already on its
+    /// code, nothing moves (the keys stay).
     pub(in crate::shell) fn code_for_diff(
         &mut self,
         root: &Path,

@@ -233,7 +233,7 @@ fn the_review_effects_reach_the_git_window_of_the_project_reviewed() {
     common::table(&[
         ("a_comment_drafted_in_the_diff_reaches_the_screen_and_review_said_marks_the_gutter", welcome_stripe_review::a_comment_drafted_in_the_diff_reaches_the_screen_and_review_said_marks_the_gutter),
         ("pr_pick_lists_the_screens_rows_and_review_open_reviews_the_pr_in_its_worktree", welcome_stripe_review::pr_pick_lists_the_screens_rows_and_review_open_reviews_the_pr_in_its_worktree),
-        ("show_diff_from_the_board_shows_its_workspaces_code_with_the_diff", welcome_stripe_review::show_diff_from_the_board_shows_its_workspaces_code_with_the_diff),
+        ("show_diff_from_the_board_or_review_open_from_run_shows_its_workspaces_code", welcome_stripe_review::show_diff_from_the_board_or_review_open_from_run_shows_its_workspaces_code),
     ]);
 }
 
@@ -1164,8 +1164,9 @@ mod welcome_stripe_review {
     }
 
     /// `show-diff` from off the code (a local pull request's Diff on the Board): its workspace's
-    /// code shown with the diff, the head named by its local name.
-    pub(super) fn show_diff_from_the_board_shows_its_workspaces_code_with_the_diff() {
+    /// code shown with the diff, the head named by its local name. `review-open` from its Run
+    /// page (a GitHub pull request's Review changes): its code shown too.
+    pub(super) fn show_diff_from_the_board_or_review_open_from_run_shows_its_workspaces_code() {
         let r = pr_repo();
         let local = json!({"v": 2, "type": "shell", "effect": {
             "kind": "show-diff", "root": r.tree.to_string_lossy(),
@@ -1173,7 +1174,23 @@ mod welcome_stripe_review {
             "index": 1, "base": r.base, "head": r.head, "line": 1,
             "pr": {"number": 900_000_001, "head": r.head}
         }});
-        let mut v = start(&r, vec![(r#""key":"w""#.into(), vec![local])]);
+        let review = json!({"v": 2, "type": "shell", "effect": {
+            "kind": "review-open", "path": r.tree.to_string_lossy(), "repo": "o/r",
+            "number": 7, "unchecked": null
+        }});
+        // Run drawn when opened (the Board on every other open)
+        let run = json!({"v": 2, "type": "tree", "screen": "run", "rev": 1,
+            "tree": {"kind": "Empty", "props": {"title": "run", "line": ""}}});
+        let mut rules = opened(&r);
+        rules.extend([
+            (r#""key":"w""#.to_owned(), vec![local]),
+            (r#""key":"e""#.to_owned(), vec![review]),
+            (
+                r#""type":"open","v":2,"screen":"run""#.to_owned(),
+                vec![run],
+            ),
+        ]);
+        let mut v = start(&r, rules);
         let projects = v.projects.clone().unwrap();
         let tree = r.tree.clone();
         v.cx.update(|_, cx| vimstorm::shell::projects::open_worktree(tree, cx));
@@ -1192,6 +1209,17 @@ mod welcome_stripe_review {
         wait_diff_of(&mut v, &ws, "src/b.ts");
         let d = viewer(&mut v, &ws).unwrap();
         assert_eq!(d.panes[1].title.path.as_deref(), Some("head of #L1"));
+        // ⌃2: its Run page; Review changes there (`review-open`) shows its code, not Run
+        v.key("ctrl+digit_2");
+        v.wait_until("its Run page", |v| {
+            projects.read_with(&v.cx, |p, cx| p.page_now(cx) == Page::Run)
+        });
+        v.key("e");
+        v.wait_until("its code shown for the review", |v| {
+            projects.read_with(&v.cx, |p, cx| {
+                p.page_now(cx) == Page::Code && p.tile_now(cx) == Tile::Workspace(r.tree.clone())
+            })
+        });
     }
 
     pub(super) fn pr_pick_lists_the_screens_rows_and_review_open_reviews_the_pr_in_its_worktree() {
