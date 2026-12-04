@@ -1,6 +1,6 @@
 -- File icons like WebStorm's New UI set, served through mini.icons so every list uses the same ones:
 -- tree, tabs, status bar, pickers, switcher, git changes, usages popup. Most are WebStorm's own icons
--- (intellij-community expui/*_dark.svg) in the "WebStorm Icons" font (WebStormIcons.otf, bundled with the app),
+-- (intellij-community expui/*_dark.svg) in the "VimStorm Icons" font (VimStormIcons.otf, bundled with the app),
 -- code point U+10F000 + the icon's index; the app maps glyphs back to icon names (config/app/menu.lua). Icons only in WebStorm's own plugins (React tsx / jsx, less, sass, eslint, prettier)
 -- stay the closest Nerd Font glyph. Colored with the SVG's main fill (WsIcon* groups,
 -- colors/darcula-contrast.lua "File icons").

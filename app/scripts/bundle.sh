@@ -84,8 +84,8 @@ rm -rf "$iconset"
 [ -s "$tmp/Contents/Resources/VimStorm.icns" ] || { echo "bundle.sh: no icon" >&2; exit 1; }
 
 # licenses of what the binary embeds (fonts) and ports (NOTICE)
-cp "$app_dir/NOTICE" "$app_dir"/assets/fonts/*-OFL.txt "$app_dir"/assets/fonts/WebStormIcons-NOTICE.txt \
-  "$app_dir"/assets/fonts/WebStormIcons-LICENSE-Apache-2.0.txt "$tmp/Contents/Resources/"
+cp "$app_dir/NOTICE" "$app_dir"/assets/fonts/*-OFL.txt "$app_dir"/assets/fonts/VimStormIcons-NOTICE.txt \
+  "$app_dir"/assets/fonts/VimStormIcons-LICENSE-Apache-2.0.txt "$tmp/Contents/Resources/"
 cp "$app_dir/assets/icons/NOTICE" "$tmp/Contents/Resources/ICONS-NOTICE.txt"
 
 # the demo app `abe demo new` copies (abe/README.md § Demo): Abe finds it beside Contents/MacOS/abe

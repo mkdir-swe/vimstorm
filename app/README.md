@@ -28,7 +28,7 @@ VIMSTORM_TIMING=1 cargo run -- <path>   # startup milestones (ms) + per-key late
 
 Startup: "editor frame painted" = first frame with an editor split (as `config/app/layout.lua` reports it) with text; the tree is native since M2. Key latency (`VIMSTORM_TIMING`): per key, ms from the key reaching the view to `nvim_input` sent / flush read / flush applied / frame draw / paint / next vsync (≈ on screen). Bench on a real window: `VIMSTORM_BENCH_KEYS='#normal ö ö ä #insert o c o n s t escape' cargo run --release -- <path>` dispatches GPUI keystrokes (space separated; `#name` starts a summary section) one at a time, prints median / p95 / max per section, then quits nvim without saving (`VIMSTORM_BENCH_DELAY_MS`, default 3000, waits for plugins / LSP first). `~<ms>` waits, `open:<dir>` opens / shows a project (switch / memory runs with `cmd-down`, `cmd-q`). macOS draws no frames for a window that's covered (`VIMSTORM_BACKGROUND` runs behind your work): a key then logs up to the flush after `VIMSTORM_BENCH_KEY_TIMEOUT_MS` (default 500); frame numbers come from the test context (`tests/perf.rs`).
 
-The repo (the `nvim/` config) is `$VIMSTORM_REPO`, else an ancestor of the binary, else the path the binary was built from. Fonts (JetBrains Mono, Inter, the WebStorm Icons font for icon glyphs in nvim text; all in `assets/fonts/`) are compiled in.
+The repo (the `nvim/` config) is `$VIMSTORM_REPO`, else an ancestor of the binary, else the path the binary was built from. Fonts (JetBrains Mono, Inter, the VimStorm Icons font for icon glyphs in nvim text; all in `assets/fonts/`) are compiled in.
 
 Release builds print a harmless `rust-objcopy ... libLLVM.dylib` warning with this toolchain (debug info isn't stripped).
 
@@ -42,7 +42,7 @@ State ownership: Rust owns git data (`src/git`: log + graph, status, commit, pus
 
 Keys: Rust owns detecting and routing them (`src/editor/input`: nvim notation on the Swedish layout, IME, double Shift; `src/editor/input/keymap.rs` lists every WebStorm shortcut, its owner and which keys a focused native surface lets through to nvim) and the window-level shortcuts (`src/app/menu.rs`: menu bar, Hide Cmd+H, Hide Others Cmd+Alt+H, Minimize Cmd+M, Toggle Full Screen Ctrl+Cmd+F, editor + terminal font size Ctrl+Cmd+= / + / -, Cmd+0 reset, kept for the app run). Actions that depend on nvim's mode / focus / view stay Lua maps on the `<D-…>` notation Rust sends (`config/webstorm.lua`, `config/app.lua`). Menu items do what their shortcut does by typing it into the window, except the direct actions (Close Project, Quit VimStorm, Down / Up the Rail, New Workspace…, the font sizes and the window items above).
 
-Licenses of what's bundled: `nucleo-matcher` is MPL-2.0 (used unmodified as a dependency); the icons in `assets/icons` are IntelliJ IDEA Community Edition's (Apache-2.0) or VimStorm's own (its NOTICE lists each file's source), the WebStorm Icons font in `assets/fonts` (`WebStormIcons-NOTICE.txt`, Apache-2.0; `scripts/bundle.sh` copies these notices into the bundle).
+Licenses of what's bundled: `nucleo-matcher` is MPL-2.0 (used unmodified as a dependency); the icons in `assets/icons` are IntelliJ IDEA Community Edition's (Apache-2.0) or VimStorm's own (its NOTICE lists each file's source), the VimStorm Icons font in `assets/fonts` (`VimStormIcons-NOTICE.txt`, Apache-2.0; `scripts/bundle.sh` copies these notices into the bundle).
 
 ## Screenshots
 

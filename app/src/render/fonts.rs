@@ -9,9 +9,9 @@ use gpui_kit::{App, Font, FontFallbacks, FontFeatures, FontStyle, FontWeight, fo
 pub const EDITOR_FONT: FontName = FontName::Editor;
 /// UI font for later milestones (WebStorm New UI: Inter 13).
 pub const UI_FONT: FontName = FontName::Ui;
-/// WebStorm's file icons at U+10F000.. (`assets/fonts/WebStormIcons.otf`; its build script is in git
+/// WebStorm's file icons at U+10F000.. (`assets/fonts/VimStormIcons.otf`; its build script is in git
 /// history before the M5 switch).
-pub const ICON_FONT: &str = "WebStorm Icons";
+pub const ICON_FONT: &str = "VimStorm Icons";
 /// Nerd Font glyphs (PUA): the status bar's lock, plugin glyphs in nvim's grids, shell prompts.
 /// Not bundled:
 /// `~/Library/Fonts`; CoreText's cascade covers a missing one with whatever it finds.
@@ -31,7 +31,7 @@ static BUNDLED: &[&[u8]] = &[
     include_bytes!("../../assets/fonts/Inter-Bold.ttf"),
     include_bytes!("../../assets/fonts/Inter-Italic.ttf"),
     // the icon font, so icons don't depend on what's installed
-    include_bytes!("../../assets/fonts/WebStormIcons.otf"),
+    include_bytes!("../../assets/fonts/VimStormIcons.otf"),
 ];
 
 /// Registers the bundled fonts with GPUI's text system.

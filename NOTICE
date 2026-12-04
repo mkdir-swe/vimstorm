@@ -4,7 +4,7 @@ Copyright 2026 mkdir
 Licensed under the Apache License, Version 2.0 (LICENSE).
 
 Third-party content and its notices:
-- app/NOTICE: the app's fonts (JetBrains Mono, Inter: SIL OFL 1.1), the WebStorm Icons font and
+- app/NOTICE: the app's fonts (JetBrains Mono, Inter: SIL OFL 1.1), the VimStorm Icons font and
   the code ported from Ghostty (MIT) and IntelliJ IDEA Community Edition (Apache License 2.0).
 - app/assets/icons/NOTICE: each bundled icon's source (IntelliJ IDEA Community Edition, Apache
   License 2.0, or VimStorm's own).

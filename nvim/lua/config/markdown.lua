@@ -15,7 +15,7 @@ local M = {}
 local MODES = { "editor", "split", "preview" } ---@type MdMode[]
 M.DEFAULT = "split" ---@type MdMode
 local LABEL = { editor = "Editor Only", split = "Editor and Preview", preview = "Preview Only" }
-local ICON = { editor = "\u{eae9}", split = "\u{eb56}", preview = "\u{eb2f}" } -- menu icons (WebStorm Icons font)
+local ICON = { editor = "\u{eae9}", split = "\u{eb56}", preview = "\u{eb2f}" } -- menu icons (VimStorm Icons font)
 local MIN_WIDTH = 30 -- narrower editors get no toolbar / preview
 -- The preview's share of its pair's width: the last one dragged to (any file's, this Neovim session), as
 -- WebStorm keeps one splitter proportion for its editors with preview; at first half

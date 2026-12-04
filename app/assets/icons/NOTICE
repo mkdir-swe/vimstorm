@@ -15,7 +15,7 @@ endorsed by JetBrains.
 
 From https://github.com/JetBrains/intellij-community, Copyright 2000-2025 JetBrains s.r.o. and
 contributors, licensed under the Apache License 2.0 (a copy:
-app/assets/fonts/WebStormIcons-LICENSE-Apache-2.0.txt). Each file below is byte-identical to the
+app/assets/fonts/VimStormIcons-LICENSE-Apache-2.0.txt). Each file below is byte-identical to the
 path beside it at commit d8074d411dcaa249dc393948d37f29ff50abfd5d (`<name>_dark.svg` the dark
 theme's, `<name>.svg` the light theme's). Files named `@14x14` / `@12x12` keep JetBrains' size
 suffix (their viewBox is 14x14 / 12x12, not 16x16).

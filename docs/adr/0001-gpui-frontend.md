@@ -7,7 +7,7 @@ M5 amendments (the decision below stands; these details changed):
 - One window, one embedded nvim per open project; only the shown project is drawn (hidden ones keep running).
 - No branch widget in the main toolbar: the branch popup opens from the Branches… / New Branch… menu items (the branch shows in the status bar).
 - No project widget either (the user removed it): Recent Projects (Cmd+Shift+O, the app / editor menus) opens projects, the title shows the project.
-- The WebStorm Icons font stays: bundled in the app (`app/assets/fonts/WebStormIcons.otf`), not deleted.
+- The VimStorm Icons font stays: bundled in the app (`app/assets/fonts/VimStormIcons.otf`), not deleted.
 - Key releases aren't routed to nvim: Rust detects double Shift natively.
 
 ## Decision
