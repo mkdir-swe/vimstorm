@@ -5,9 +5,9 @@
  * client draws the line.
  */
 import { boxName, splitOn } from '../box';
-import { parseCardId } from '../board';
+import { boardCardName, parseCardId } from '../board';
 import { elapsedText } from '../command';
-import { BOX_STEP_WORDS, type Event } from './events';
+import { BOX_STEP_WORDS, type Event, type EventBoard } from './events';
 import { parse } from './parse';
 
 /** The events a progress line is moved on by: `serve` streams only these beside the answer. */
@@ -58,9 +58,13 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : und
 
 /**
  * What `argv` waits on, when it is a command that may wait past a second: box
- * commands, launches and moves, and anything sent `--on` a box; undefined for the rest.
+ * commands, launches and moves, and anything sent `--on` a box; undefined for the rest. A card
+ * is named as `board` names it (`#4` on a GitHub board; none said, `AB#4`), read only then.
  */
-export const progressOf = (argv: readonly string[]): ProgressSubject | undefined => {
+export const progressOf = (
+  argv: readonly string[],
+  board: () => EventBoard = () => ({}),
+): ProgressSubject | undefined => {
   const on = splitOn(argv);
 
   if (!on.ok) return undefined;
@@ -86,11 +90,12 @@ export const progressOf = (argv: readonly string[]): ProgressSubject | undefined
     const repo = str(a.repo);
 
     if (card === undefined) return undefined;
-    if (verb === 'place' && a.apply !== true) return { name: `AB#${card}`, words: 'placing' };
+    if (verb === 'place' && a.apply !== true)
+      return { name: boardCardName(card, board()), words: 'placing' };
 
     return {
       // The repo's box (ADR 0022); one of another name (a clash's hex) is said by its own events.
-      name: repo?.includes('/') === true ? boxName(repo) : `AB#${card}`,
+      name: repo?.includes('/') === true ? boxName(repo) : boardCardName(card, board()),
       words: 'placing its box',
       box: repo?.includes('/') === true ? { name: boxName(repo) } : { card },
     };
@@ -100,7 +105,12 @@ export const progressOf = (argv: readonly string[]): ProgressSubject | undefined
 
     return card === undefined
       ? undefined
-      : { name: `AB#${card}`, words: 'launching', box: { card }, session: { card } };
+      : {
+          name: boardCardName(card, board()),
+          words: 'launching',
+          box: { card },
+          session: { card },
+        };
   }
   const id = str(a.id);
 

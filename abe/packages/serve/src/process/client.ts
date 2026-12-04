@@ -37,6 +37,7 @@ import {
   type LoginTool,
   usageText,
   Event,
+  type EventBoard,
   progressLine,
   progressNarrowed,
   progressOf,
@@ -111,6 +112,11 @@ export type ClientOptions = {
   progress?: ProgressIo;
   /** This abe's build, compared with serve's (default `VERSION`). */
   version?: string;
+  /**
+   * The board of the checkout the command is typed in: how a progress line and `abe watch` name
+   * its cards (`#4` on a GitHub board). Absent: Azure Boards' `AB#4`.
+   */
+  board?: () => EventBoard;
 };
 
 export type ProgressIo = {
@@ -343,7 +349,7 @@ const remote = async (
   /** Filled in once serve replied: `version`, its build when it sent one; `refused`, its code. */
   seen?: Seen,
 ) => {
-  const subject = json || o.progress === undefined ? undefined : progressOf(argv);
+  const subject = json || o.progress === undefined ? undefined : progressOf(argv, o.board);
 
   // A command that may wait on a box or a session draws its progress line instead.
   if (subject !== undefined && o.progress !== undefined)

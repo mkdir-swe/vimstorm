@@ -65,7 +65,7 @@ export const CONTRACT_COMMANDS = {
     },
     // Each line, not one document: `--json` prints every event as its own line.
     result: Event,
-    text: eventText,
+    text: (e) => eventText(e),
   }),
   'ui render': command({
     noun: 'ui',

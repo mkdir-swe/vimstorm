@@ -45,6 +45,17 @@ describe('what a command waits on', () => {
     expect(progressOf(argv)).toMatchObject({ name, words });
   });
 
+  test.each([
+    [
+      ['session', 'launch', '--card', '102', '--repo', '.'],
+      { provider: 'github' as const },
+      '#102',
+    ],
+    [['factory', 'run', 'L-12'], { provider: 'local' as const }, 'L-12'],
+  ])('%j: its card as a %o board names it, %s', (argv, board, name) => {
+    expect(progressOf(argv, () => board)?.name).toBe(name);
+  });
+
   test('--json, --help and commands that answer at once draw no line', () => {
     expect(progressOf(['box', 'list', '--json'])).toBeUndefined();
     expect(progressOf(['box', 'start', '--help'])).toBeUndefined();

@@ -11,6 +11,7 @@
  * git's diff for deleted tests and added suppressions, and the words written and typed.
  */
 import { z } from 'zod';
+import { boardCardName, type BoardRef } from '../board';
 import { type CheckEntry, isBuiltInCheck, type BuiltInCheck } from '../layer/settings/checks';
 import { LOCALE } from '../session/session';
 
@@ -539,5 +540,8 @@ export const checksEvent = (d: FactoryChecksData): FactoryChecksEvent => ({
   })),
 });
 
-export const factoryChecksEventText = (d: FactoryChecksEvent): string =>
-  `AB#${d.card} checks ${verdictWords(d)}: ${d.results.map((r) => `${r.name} ${r.status}`).join(', ')} (${d.cause})`;
+export const factoryChecksEventText = (
+  d: FactoryChecksEvent,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
+  `${boardCardName(d.card, board)} checks ${verdictWords(d)}: ${d.results.map((r) => `${r.name} ${r.status}`).join(', ')} (${d.cause})`;

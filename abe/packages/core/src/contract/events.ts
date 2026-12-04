@@ -47,6 +47,8 @@ import {
   WorkspaceStepData,
 } from '../box';
 import {
+  boardCardName,
+  type BoardRef,
   BoardChangedEvent,
   boardChangedText,
   GithubChangedEvent,
@@ -57,16 +59,22 @@ import {
 import { InstallView, RepoMoved, repoMovedText, SourcesData } from '../install';
 import { PROTOCOL } from './contract';
 
+/**
+ * The board an event's line names its cards as (`boardCardName`): `#4` on a GitHub board, `L-4`
+ * on one on this machine; none said, Azure Boards' `AB#4`.
+ */
+export type EventBoard = Pick<BoardRef, 'provider'>;
+
 type EventDef<D extends z.ZodType> = {
   readonly data: D;
-  /** What `abe watch` prints after the number, time and type. */
-  text(data: z.output<D>): string;
+  /** What `abe watch` prints after the number, time and type, its cards as `board` names them. */
+  text(data: z.output<D>, board: EventBoard): string;
 };
 
 /** A row, plus its text for data not yet read (a line off the socket). */
 const event = <D extends z.ZodType>(def: EventDef<D>) => ({
   ...def,
-  say: (data: unknown) => def.text(def.data.parse(data)),
+  say: (data: unknown, board: EventBoard = {}) => def.text(def.data.parse(data), board),
 });
 
 const seqNumber = z.number().int().nonnegative();
@@ -157,7 +165,8 @@ export const EVENTS = {
       card: z.number().int().positive().nullable(),
       session: z.string().nullable(),
     }),
-    text: (d) => `${d.title} v${d.version} (${d.id})${d.card === null ? '' : ` for AB#${d.card}`}`,
+    text: (d, b) =>
+      `${d.title} v${d.version} (${d.id})${d.card === null ? '' : ` for ${boardCardName(d.card, b)}`}`,
   }),
   /** A Sheet's version copied to the org store under a card. */
   'sheet.attached': event({
@@ -168,7 +177,7 @@ export const EVENTS = {
       card: z.number().int().positive(),
       key: z.string(),
     }),
-    text: (d) => `${d.title} v${d.version} (${d.id}) on AB#${d.card}`,
+    text: (d, b) => `${d.title} v${d.version} (${d.id}) on ${boardCardName(d.card, b)}`,
   }),
   /**
    * A session's state changed: by a hook (`cause` is its event), its launch, `abe session stop`, or
@@ -189,8 +198,8 @@ export const EVENTS = {
       /** Working with its own turn ended: only its background subagents work; absent otherwise. */
       turnEnded: z.literal(true).optional(),
     }),
-    text: (d) =>
-      `${d.id} ${d.card === null ? 'chat' : `AB#${d.card}`} ${sessionStateWords(d)} (${d.cause})${d.reason === undefined ? '' : `: ${d.reason}`}`,
+    text: (d, b) =>
+      `${d.id} ${d.card === null ? 'chat' : boardCardName(d.card, b)} ${sessionStateWords(d)} (${d.cause})${d.reason === undefined ? '' : `: ${d.reason}`}`,
   }),
   /**
    * A session in your environment moved to its next launch step while `starting`: the Mac's
@@ -203,7 +212,7 @@ export const EVENTS = {
       card: z.number().int().positive(),
       launch: LaunchProgress,
     }),
-    text: (d) => `${d.id} AB#${d.card} ${launchText(d.launch)}`,
+    text: (d, b) => `${d.id} ${boardCardName(d.card, b)} ${launchText(d.launch)}`,
   }),
   /**
    * A card's launch was asked (`factory run`, `session launch`), from any screen or the CLI: it is
@@ -218,7 +227,8 @@ export const EVENTS = {
       repo: z.string(),
       note: z.string().optional(),
     }),
-    text: (d) => `AB#${d.card} from ${d.repo}${d.note === undefined ? '' : ` · ${d.note}`}`,
+    text: (d, b) =>
+      `${boardCardName(d.card, b)} from ${d.repo}${d.note === undefined ? '' : ` · ${d.note}`}`,
   }),
   /**
    * That launch answered: its `session`, listed soon; or none and why (`refused`), so the card is
@@ -231,10 +241,10 @@ export const EVENTS = {
       session: z.string().nullable(),
       refused: z.object({ code: z.string(), message: z.string() }).nullable(),
     }),
-    text: (d) =>
+    text: (d, b) =>
       d.refused === null
-        ? `AB#${d.card} launched ${d.session ?? '?'}`
-        : `AB#${d.card} refused: ${d.refused.message} (${d.refused.code})`,
+        ? `${boardCardName(d.card, b)} launched ${d.session ?? '?'}`
+        : `${boardCardName(d.card, b)} refused: ${d.refused.message} (${d.refused.code})`,
   }),
   /**
    * A box's `abe workspace up` at its next step: the mirror fetched, an image built (its
@@ -258,8 +268,8 @@ export const EVENTS = {
       box: z.string(),
       worktree: z.string(),
     }),
-    text: (d) =>
-      `${d.id} AB#${d.card} moved to ${d.to === 'local' ? `this machine (${d.worktree})` : `box ${d.box}`}`,
+    text: (d, b) =>
+      `${d.id} ${boardCardName(d.card, b)} moved to ${d.to === 'local' ? `this machine (${d.worktree})` : `box ${d.box}`}`,
   }),
   /**
    * An ended session was reopened (`abe session reopen`): the same id, worktree and Claude
@@ -273,8 +283,8 @@ export const EVENTS = {
       at: z.iso.datetime(),
       recreated: z.boolean(),
     }),
-    text: (d) =>
-      `${d.id} ${d.card === null ? 'chat' : `AB#${d.card}`} reopened in ${d.worktree}${d.recreated ? ' (worktree made again from its branch)' : ''}`,
+    text: (d, b) =>
+      `${d.id} ${d.card === null ? 'chat' : boardCardName(d.card, b)} reopened in ${d.worktree}${d.recreated ? ' (worktree made again from its branch)' : ''}`,
   }),
   /** A session's logs shipped to the log store, redacted: every five minutes while it runs, at its end, or `abe log ship`. */
   'log.shipped': event({
@@ -286,8 +296,8 @@ export const EVENTS = {
       files: z.number().int().nonnegative(),
       redacted: z.number().int().nonnegative(),
     }),
-    text: (d) =>
-      `${d.session} AB#${d.card} to ${d.prefix} (${d.reason}): ${d.files} files, ${d.redacted} redacted`,
+    text: (d, b) =>
+      `${d.session} ${boardCardName(d.card, b)} to ${d.prefix} (${d.reason}): ${d.files} files, ${d.redacted} redacted`,
   }),
   /** Shipping a session's logs on its own (`interval` or `end`) failed; the next shipment tries again, whole. */
   'log.failed': event({
@@ -353,8 +363,8 @@ export const EVENTS = {
       cause: z.string(),
       reason: z.string().nullable().default(null),
     }),
-    text: (d) =>
-      `${d.id}${d.card === null ? '' : ` AB#${d.card}`} ${d.state}${d.url === null ? '' : ` at ${d.url}`} (${d.cause})${d.reason === null ? '' : `: ${d.reason}`}`,
+    text: (d, b) =>
+      `${d.id}${d.card === null ? '' : ` ${boardCardName(d.card, b)}`} ${d.state}${d.url === null ? '' : ` at ${d.url}`} (${d.cause})${d.reason === null ? '' : `: ${d.reason}`}`,
   }),
   /** A prototype's version saved in your environment: v1, v2… */
   'prototype.saved': event({
@@ -394,7 +404,8 @@ export const EVENTS = {
       call: z.string().nullable().optional(),
       transcript: z.string().nullable().optional(),
     }),
-    text: (d) => `${d.id} ${d.card === null ? 'chat' : `AB#${d.card}`} ${subagentText(d)}`,
+    text: (d, b) =>
+      `${d.id} ${d.card === null ? 'chat' : boardCardName(d.card, b)} ${subagentText(d)}`,
   }),
   /**
    * New entries of a session's transcript: `from` is the first one's number in the session's
@@ -421,8 +432,8 @@ export const EVENTS = {
       card: z.number().int().positive().nullable(),
       cards: z.array(AskCard),
     }),
-    text: (d) =>
-      `${d.id} ${d.card === null ? 'chat' : `AB#${d.card}`} asks: ${d.cards.map((c) => `${c.title}${c.expired === null ? '' : ` (${c.expired})`}`).join(' · ')}`,
+    text: (d, b) =>
+      `${d.id} ${d.card === null ? 'chat' : boardCardName(d.card, b)} asks: ${d.cards.map((c) => `${c.title}${c.expired === null ? '' : ` (${c.expired})`}`).join(' · ')}`,
   }),
   /**
    * Cards answered, cleared everywhere: `answer` what was sent or decided, null when they
@@ -435,8 +446,8 @@ export const EVENTS = {
       cards: z.array(z.string()),
       answer: z.string().nullable(),
     }),
-    text: (d) =>
-      `${d.id} ${d.card === null ? 'chat' : `AB#${d.card}`} answered ${d.cards.join(', ')}${d.answer === null ? ' outside Chat' : `: ${d.answer.split('\n')[0] ?? ''}`}`,
+    text: (d, b) =>
+      `${d.id} ${d.card === null ? 'chat' : boardCardName(d.card, b)} answered ${d.cards.join(', ')}${d.answer === null ? ' outside Chat' : `: ${d.answer.split('\n')[0] ?? ''}`}`,
   }),
   /** An Abe chat conversation was named by your first message to it (`hubName`). */
   'session.titled': event({
@@ -450,8 +461,8 @@ export const EVENTS = {
       card: z.number().int().positive().nullable(),
       override: SessionOverride,
     }),
-    text: (d) =>
-      `${d.id} ${d.card === null ? 'chat' : `AB#${d.card}`} override: ${d.override.words} · reason: ${d.override.reason}`,
+    text: (d, b) =>
+      `${d.id} ${d.card === null ? 'chat' : boardCardName(d.card, b)} override: ${d.override.words} · reason: ${d.override.reason}`,
   }),
   /**
    * A session's queue changed: a message sent while it worked was queued, taken back
@@ -652,13 +663,13 @@ export const EventLine = z.object({
 export type EventLine = z.infer<typeof EventLine>;
 
 /**
- * `abe watch` without `--json`: one line, the number, time and type, then the row's words, and
- * `on <box>` for a box's own.
+ * `abe watch` without `--json`: one line, the number, time and type, then the row's words (its
+ * cards as `board` names them), and `on <box>` for a box's own.
  */
-export const eventText = (line: EventLine): string => {
+export const eventText = (line: EventLine, board: EventBoard = {}): string => {
   const words =
     isEventType(line.type) && Event.safeParse(line).success
-      ? EVENTS[line.type].say(line.data)
+      ? EVENTS[line.type].say(line.data, board)
       : JSON.stringify(line.data);
 
   return `${line.seq} ${line.at} ${line.type} ${words}${line.box === undefined ? '' : `  on ${line.box}`}\n`;

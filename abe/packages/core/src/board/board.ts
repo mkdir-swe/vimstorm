@@ -711,10 +711,13 @@ export const BoardChangedEvent = z.object({
 });
 export type BoardChangedEvent = z.infer<typeof BoardChangedEvent>;
 
-export const boardChangedText = (d: BoardChangedEvent): string =>
+export const boardChangedText = (
+  d: BoardChangedEvent,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
   `${d.board.project} / ${d.board.team}: ${[
-    ...d.cards.map((c) => `AB#${c.card.id} ${c.card.state}`),
-    ...d.gone.map((id) => `AB#${id} not on the board`),
+    ...d.cards.map((c) => `${boardCardName(c.card.id, board)} ${c.card.state}`),
+    ...d.gone.map((id) => `${boardCardName(id, board)} not on the board`),
   ].join(', ')}`;
 
 /**

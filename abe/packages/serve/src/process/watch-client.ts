@@ -51,6 +51,8 @@ export const runWatch = async (
     got.following?.close();
   };
 
+  // its cards as the checkout's board names them
+  const board = json ? {} : (o.board?.() ?? {});
   const see = (line: string) => {
     if (got.broken !== undefined || got.replied !== undefined) return;
     let doc: unknown;
@@ -67,7 +69,7 @@ export const runWatch = async (
     if (frame.success) {
       const { event } = frame.data;
 
-      io.write(json ? `${JSON.stringify(event)}\n` : eventText(event), '');
+      io.write(json ? `${JSON.stringify(event)}\n` : eventText(event, board), '');
 
       return;
     }

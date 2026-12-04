@@ -12,6 +12,7 @@
  * are given.
  */
 import { z } from 'zod';
+import { boardCardName, type BoardRef } from '../board';
 import { type Run, STAGES, type Visit } from './factory';
 import { runStageWord } from './run-record';
 import { checksFile } from './checks';
@@ -360,5 +361,8 @@ export const FactorySummaryEvent = z.object({
 });
 export type FactorySummaryEvent = z.infer<typeof FactorySummaryEvent>;
 
-export const factorySummaryText = (d: FactorySummaryEvent): string =>
-  `AB#${d.card} ${d.stage} summarised${d.brief ? ', brief written' : ''}`;
+export const factorySummaryText = (
+  d: FactorySummaryEvent,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
+  `${boardCardName(d.card, board)} ${d.stage} summarised${d.brief ? ', brief written' : ''}`;

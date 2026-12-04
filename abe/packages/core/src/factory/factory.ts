@@ -26,6 +26,7 @@
  * hook state (`runState`); the transcript is never read for it.
  */
 import { z } from 'zod';
+import { boardCardName, type BoardRef } from '../board';
 import { judgeKindOf } from './run-flow';
 import { FeatureResult } from './verification-pack';
 import {
@@ -2006,8 +2007,11 @@ export const FactoryCardEvent = z.object({
 });
 export type FactoryCardEvent = z.infer<typeof FactoryCardEvent>;
 
-export const factoryCardText = (d: FactoryCardEvent): string =>
-  `AB#${d.card} ${d.error === null ? `moved to ${d.state}` : `not moved to ${d.state}: ${d.error}`} (${d.column})`;
+export const factoryCardText = (
+  d: FactoryCardEvent,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
+  `${boardCardName(d.card, board)} ${d.error === null ? `moved to ${d.state}` : `not moved to ${d.state}: ${d.error}`} (${d.column})`;
 
 export const factoryRunText = (r: FactoryRunData): string => `${runLines(r).join('\n')}\n`;
 
@@ -2095,5 +2099,8 @@ export const stageEventOf = (
   };
 };
 
-export const factoryStageText = (d: FactoryStageEvent): string =>
-  `AB#${d.card} ${d.from === null ? d.stage : `${d.from} → ${d.stage}`} ${STATE_WORDS[d.state]} (${d.cause})`;
+export const factoryStageText = (
+  d: FactoryStageEvent,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
+  `${boardCardName(d.card, board)} ${d.from === null ? d.stage : `${d.from} → ${d.stage}`} ${STATE_WORDS[d.state]} (${d.cause})`;

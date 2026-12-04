@@ -134,6 +134,33 @@ describe('the event union', () => {
       `2 2026-10-01T09:00:00.000Z ${event.type} ${words}\n`,
     );
   });
+
+  test.each([
+    [
+      { type: 'launch.started', data: { card: 4, repo: '/r' } },
+      { provider: 'github' as const },
+      '#4 from /r',
+    ],
+    [
+      {
+        type: 'factory.checks',
+        data: {
+          card: 4,
+          session: 's1',
+          green: true,
+          cause: 'on-demand',
+          file: '/c.md',
+          results: [{ name: 'tests', status: 'green', exit: 0, durationMs: 900 }],
+        },
+      },
+      { provider: 'local' as const },
+      'L-4 checks green: tests green (on-demand)',
+    ],
+  ])("its cards as the checkout's board names them: %o on %o", (event, board, words) => {
+    expect(eventText({ seq: 2, at: '2026-10-01T09:00:00.000Z', ...event }, board)).toBe(
+      `2 2026-10-01T09:00:00.000Z ${event.type} ${words}\n`,
+    );
+  });
 });
 
 describe('the journal', () => {

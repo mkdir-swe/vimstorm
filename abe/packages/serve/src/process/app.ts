@@ -7,7 +7,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import {
   AWS_LOGIN_HOME,
+  boardOf,
   COMMANDS,
+  type EventBoard,
   textOf,
   EXIT,
   LOCAL_BROWSER,
@@ -169,6 +171,13 @@ const boxProfileIn = (cwd: string): string | null => {
   return pinned !== ''
     ? pinned
     : loadSettings(settingsPlaces(env, homedir()), repoRoot(cwd)).values['box.profile'];
+};
+
+/** The board in force in `cwd`, how the CLI's lines name its cards; none read: Azure's. */
+const boardIn = (cwd: string): EventBoard => {
+  const board = boardOf(loadSettings(settingsPlaces(env, homedir()), repoRoot(cwd)).values.board);
+
+  return board.ok ? board.board : {};
 };
 
 /**
@@ -763,6 +772,7 @@ const main = async (): Promise<number> => {
     sleep: (ms: number) => Bun.sleep(ms),
     now: () => Date.now(),
     personalCommands: () => personalCommandsIn(settingsPlaces(env, homedir()).configDir),
+    board: () => boardIn(process.cwd()),
     // The logins on your environment from the Layers, as serve's own: az in your Layer's folder
     // (never az's default one), the box profile and region for your secret.
     ...(inWorkspace
