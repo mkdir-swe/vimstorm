@@ -69,7 +69,7 @@ The queries you ran, items you opened, and places you looked. Be specific. This 
 For each item that explicitly addresses the question:
 
 - **What it says**: verbatim quote or accurate paraphrase
-- **Where it's from**: PR #123, ticket ID, doc URL, chat permalink, commit hash, or file:line
+- **Where it's from**: `PR #123`, ticket ID, doc URL, chat permalink, commit hash, or file:line
 - **Author and date** (if available)
 - **Relevance**: one sentence on how it bears on the question
 

@@ -62,10 +62,10 @@ H.run(function()
   end
   H.check("unused code: gray, no underline", gray and #line == 0, vim.inspect(looks))
 
-  -- a look (#108 S4, config/app/look.lua): Islands Dark's tokens leave every group as it is, Islands
+  -- a look (config/app/look.lua): Islands Dark's tokens leave every group as it is, Islands
   -- Light's turn the editor light, Islands Dark again puts every group back
   local repo = vim.fn.fnamemodify(os.getenv("NVT_HARNESS"), ":p:h:h")
-  -- as app/src/look/mod.rs `tell_nvim` sends it: the editor scheme's background and mapping (#345)
+  -- as app/src/look/mod.rs `tell_nvim` sends it: the editor scheme's background and mapping
   local function look(name)
     local f = vim.json.decode(table.concat(vim.fn.readfile(repo .. "/abe/packages/ui/contract/frames/" .. name), "\n"))
     local editor = f.effect.look.scheme or f.effect.look.theme
@@ -110,7 +110,7 @@ H.run(function()
   }
   bad = diff(got)
   H.check("Islands Light: syntax, selection, icons and 'background' follow its tokens", #bad == 0, table.concat(bad, ", "))
-  -- #345: Islands Dark as the editor scheme under Islands Light: the editor stays Darcula's, dark
+  -- Islands Dark as the editor scheme under Islands Light: the editor stays Darcula's, dark
   local mixed = look("bridge-shell-look-light-scheme-dark.json")
   H.call("config.app.look", "apply", mixed)
   H.expect("a named scheme under a light theme: the editor's ground dark", function()
@@ -124,7 +124,7 @@ H.run(function()
   }
   bad = diff(got)
   H.check("a named scheme: syntax and 'background' are the scheme's, not the theme's", #bad == 0, table.concat(bad, ", "))
-  -- Dark Modern (#129): VS Code's capture mapping, not Darcula's: function calls and methods in the function
+  -- Dark Modern: VS Code's capture mapping, not Darcula's: function calls and methods in the function
   -- colour, primitive and other type names in the type colour; Islands Dark's keeps calls plain, primitives keywords
   local modern = look("bridge-shell-look-dark-modern.json")
   H.check("Dark Modern's look names VS Code's mapping", modern.syntax == "vscode" and dark.syntax == "darcula")
@@ -154,7 +154,7 @@ H.run(function()
     return #moved == 0 and back.background == "dark"
   end, function() return table.concat(moved, ", ") end)
 
-  -- the minimap (#122, config/app/minimap.lua): a window's lines as the app draws them, one byte a column
+  -- the minimap (config/app/minimap.lua): a window's lines as the app draws them, one byte a column
   -- coloured as treesitter colours the text (Normal elsewhere), tabs to their tabstop, a multibyte char one
   -- column; a scroll keeps the cursor in view; a look's colours once it's in force
   H.lua([[vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'export const LIMIT = 10;', '', '\tconst å = "x";' })

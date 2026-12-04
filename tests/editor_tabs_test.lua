@@ -115,7 +115,7 @@ H.run(function()
   H.expect("click another tab and back: the same view", function() return vim.deep_equal(view(), { "long.txt", 100, 105 }) end,
     function() return vim.inspect(view()) end)
 
-  -- The caret in the status bar's parts (#119): the file relative to the project, its line, the selected lines;
+  -- The caret in the status bar's parts: the file relative to the project, its line, the selected lines;
   -- the app hands it to Chat as its implicit context
   edit("b.ts")
   H.keys("ox<Esc>")
@@ -297,7 +297,7 @@ H.run(function()
   H.settle(200)
   H.check("autoReveal off: no follow", #H.bridge("tree", "follow") == 0, vim.inspect(H.bridge("tree", "follow")))
 
-  -- Feel vscode's breadcrumbs under the tabs (#128): the file's folders (no project name), its name, the
+  -- Feel vscode's breadcrumbs under the tabs: the file's folders (no project name), its name, the
   -- symbols around the caret, following it; the layout keeps their strip under the split's tab bar
   local function crumbs_of(p)
     for _, b in ipairs(p.bars or {}) do
@@ -313,7 +313,7 @@ H.run(function()
   H.check("vscode: the layout keeps the breadcrumbs strip", H.wait_bridge("layout", "windows", strip) ~= nil,
     vim.inspect(H.last("layout", "windows")))
   edit("src/deep/x.ts")
-  -- (Feel vscode with Vim mode on: stock Vim keys, #214)
+  -- (Feel vscode with Vim mode on: stock Vim keys)
   H.keys("j")
   local got = H.wait_bridge("tabs", "bars", function(p)
     local c = crumbs_of(p)

@@ -1,4 +1,4 @@
--- The Feels' editor keys and your own nvim configs (#214, config/feel_keys.lua): Feel vim's stock Vim keys (h j k l,
+-- The Feels' editor keys and your own nvim configs (config/feel_keys.lua): Feel vim's stock Vim keys (h j k l,
 -- no leader `,`) with your ~/.config/nvim loaded on top, the personal Layer's nvim/ over VimStorm's config under Feel
 -- vimstorm and vim, everything back as it was on a switch, and a broken config a balloon, the editor still working.
 local H = dofile(os.getenv("NVT_HARNESS"))
@@ -59,7 +59,7 @@ local function desc(lhs) return H.lua("return vim.fn.maparg(..., 'n', false, tru
 local function loaded() return table.concat(H.call("config.userconfig", "loaded") or {}, ",") end
 local function g(name) return H.lua("return vim.g[...]", { name }) end
 -- lazy.nvim's change check (a 2 s timer, run here at once) warns "set vim.g.mapleader BEFORE loading lazy" when the
--- leader differs from the one lazy started with: a Feel switch changes it on purpose, so none (#229)
+-- leader differs from the one lazy started with: a Feel switch changes it on purpose, so none
 local function lazy_warned()
   H.lua("require('lazy.manage.reloader').check()")
   H.settle(50, 500)
@@ -207,7 +207,7 @@ H.run(function()
     function() return { map(" y"), map(",y") } end)
   H.stop()
 
-  -- A ~/.config/nvim that is VimStorm's own nvim/ (#226): this checkout's (the app's config link target) or another
+  -- A ~/.config/nvim that is VimStorm's own nvim/: this checkout's (the app's config link target) or another
   -- checkout's is not a config of yours: left out with one quiet line, once; stock Vim keys stay
   local repo = vim.fn.fnamemodify(os.getenv("NVT_HARNESS"), ":p:h:h")
   vim.fn.mkdir(F .. "/feel-xdg-self", "p")

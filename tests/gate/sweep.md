@@ -6,7 +6,7 @@ need no box, each with a film the coordinator reads with `qarig diff`. Same rule
 
 ## C1 · Find your way
 
-`:` asks first and types every letter (#346); the Welcome is the Board (#212).
+`:` asks first and types every letter; the Welcome is the Board.
 
 ```gate
 wait Factory in view within 30s
@@ -19,7 +19,7 @@ judge the films/C1-colon frames show the `:` menu filtering on each letter, no j
 
 ## C2 · Errors clear themselves
 
-The fake board goes away and comes back; the error shows, then goes with no key pressed (#348).
+The fake board goes away and comes back; the error shows, then goes with no key pressed.
 
 ```gate
 snap C2-before
@@ -34,7 +34,7 @@ snap C2-after
 
 ## C3 · Linked opens at once
 
-A story's Linked shows with no wait (#341).
+A story's Linked shows with no wait.
 
 ```gate
 do {@super+3}{wait:500}{@:}{type:card {card:4}}{@enter}
@@ -45,7 +45,7 @@ judge films/C3-linked shows Linked's rows on its first frames, no empty state be
 
 ## C4 · Settings walk and one theme switch
 
-Settings opens, its sections walk, one theme switch repaints (#345).
+Settings opens, its sections walk, one theme switch repaints.
 
 ```gate
 film C4-settings 40 150 {@super+,}{wait:300}{@ö}{@ö}{@ö}{@ö}{wait:300}{type:/theme}{@enter}
@@ -56,7 +56,7 @@ judge films/C4-settings walks the sections with no flicker and C4-theme shows th
 
 ## C5 · Story comments and images
 
-A story's comments and images show (#238).
+A story's comments and images show.
 
 ```gate
 do {@super+3}{wait:500}{@:}{type:card {card:4}}{@enter}

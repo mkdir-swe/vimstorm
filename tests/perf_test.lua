@@ -217,7 +217,7 @@ H.run(function()
     return (latency(10, { key = function(i) return i % 2 == 0 and ",s" or ",S" end }))
   end)
 
-  -- Minimap (#122, Feel vscode): config/app/minimap.lua makes the lines a window's minimap shows (the app asks
+  -- Minimap (Feel vscode): config/app/minimap.lua makes the lines a window's minimap shows (the app asks
   -- for the span its layout shows; treesitter's colours per column). A 450-line span from scratch (a file opened,
   -- typing rested after an edit): ~17 ms of work, made 100 lines a main-loop turn, so the longest stall a key
   -- could wait for is one chunk: ~8 ms; scrolled on 40 lines, the kept lines reused: ~0.1 ms.

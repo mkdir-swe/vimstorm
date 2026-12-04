@@ -40,7 +40,7 @@ H.run(function()
   if second then H.call("config.app.menu", "cancel", second.id, true) end
   H.lua("vim.api.nvim_win_set_cursor(0, { 1, 0 })")
 
-  -- `:` in the Editor (#346): Neovim's Ex names, the caret, the context menu's runnable items go with the colon;
+  -- `:` in the Editor: Neovim's Ex names, the caret, the context menu's runnable items go with the colon;
   -- choosing one in Command mode runs it here
   H.lua([[vim.g.colon_probe_on = true require('config.menu').provider(10000, function()
     if not vim.g.colon_probe_on then return nil end
@@ -64,7 +64,7 @@ H.run(function()
   -- the test's provider off again: the editor's own menu for what follows
   H.lua("vim.g.colon_probe_on = nil")
 
-  -- balloons: Copilot's server download and ready lines are no balloon (#320: two on every cloud attach); others are
+  -- balloons: Copilot's server download and ready lines are no balloon (two on every cloud attach); others are
   H.bridge_clear()
   H.lua([[vim.notify("[Copilot.lua] Downloading Copilot server 1.552.0 (linux-arm64)", vim.log.levels.INFO)]])
   H.lua([[vim.notify("[Copilot.lua] Copilot server 1.552.0 ready", vim.log.levels.INFO)]])

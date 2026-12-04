@@ -165,7 +165,7 @@ H.run(function()
   H.keys(K.cmdL)
   H.expect("Cmd+L again closes it", function() return not peek_open() end)
   -- in a split narrower than the popup (the Chat column beside the editor): the popup stays inside its split,
-  -- the islands beside it would cover what pokes out (#211)
+  -- the islands beside it would cover what pokes out
   H.lua("vim.cmd('rightbelow vsplit') vim.cmd('vertical resize 40')")
   at(3, 17)
   until_peek(K.cmdL)
@@ -179,7 +179,7 @@ H.run(function()
   H.expect("closed", function() return not peek_open() end)
   H.lua("vim.cmd('close')")
   -- the app's grid narrower than the split's logical width (the Chat column takes its pixels off the island,
-  -- nvim_win_get_width stays logical): the popup fits the grid nvim draws, winwidth / winheight (#216)
+  -- nvim_win_get_width stays logical): the popup fits the grid nvim draws, winwidth / winheight
   local split = H.lua("return { win = vim.api.nvim_get_current_win(), w = vim.api.nvim_win_get_width(0), h = vim.api.nvim_win_get_height(0) }")
   H.resize_grid(split.win, 50, split.h - 4)
   at(3, 17)

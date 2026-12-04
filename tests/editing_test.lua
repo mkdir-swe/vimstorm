@@ -277,7 +277,7 @@ H.run(function()
   end, function() return rows(48, 51) end)
   H.keys(ESC .. ESC)
 
-  -- ...and a language server sees the same text, the other carets' edits as one change per key (#225: nvim's
+  -- ...and a language server sees the same text, the other carets' edits as one change per key (nvim's
   -- change tracking costs ~25 µs per edit and client, so 50 carets were half the keystroke's budget)
   fresh("carets.txt")
   H.lua("local l = {} for i = 1, 60 do l[i] = 'row ' .. i end vim.api.nvim_buf_set_lines(0, 0, -1, false, l)")
@@ -824,7 +824,7 @@ H.run(function()
     ["<D-w>"] = "Close tab", ["<D-k>"] = "⌘K chord (⌘K ⌘S key help, ⌘K ⌘D skip occurrence)", ["<D-S-f>"] = "Find in files",
     ["<M-D-S-7>"] = "Split right", ["<C-S-´>"] = "Toggle terminal",
     ["<D-S-m>"] = "Problems", ["<D-M>"] = "Problems",
-    -- VS Code's keys for WebStorm's actions (#129, the menu bar shows them)
+    -- VS Code's keys for WebStorm's actions (the menu bar shows them)
     ["<M-D-s>"] = "Save all", ["<M-D-r>"] = "Reveal in Finder", ["<M-D-f>"] = "Replace",
     ["<C-D-S-Right>"] = "Expand selection", ["<C-D-S-Left>"] = "Shrink selection",
     ["<M-D-Left>"] = "Previous tab", ["<M-D-Right>"] = "Next tab",
@@ -860,7 +860,7 @@ H.run(function()
   end, function() return vim.inspect(H.bridge("pane")) end)
   H.call("config.app.pane", "restore_panel", vim.NIL)
   H.expect("restore_panel with no tab: hidden", function() return not pane_open() and not term_open() end)
-  -- ⌘⇧M: the pane on Problems (#128), the workspace's diagnostics by file, errors first; ⏎ opens the spot
+  -- ⌘⇧M: the pane on Problems, the workspace's diagnostics by file, errors first; ⏎ opens the spot
   fresh("text.txt")
   H.lua([[
     local ns = vim.api.nvim_create_namespace('editing_problems')
@@ -900,7 +900,7 @@ H.run(function()
   H.keys("<M-Up>")
   H.check("...without an error", text() == "beta two|alpha one|gamma three||delta four", text())
   at(2, 0)
-  -- (Feel vscode with Vim mode on here: stock Vim keys, #214)
+  -- (Feel vscode with Vim mode on here: stock Vim keys)
   H.keys("Vj<M-Down>")
   H.expect("⌥↓ on a selection moves its lines and keeps them selected", function()
     return text() == "beta two||alpha one|gamma three|delta four" and H.mode() == "V" and sel() ~= nil
@@ -978,7 +978,7 @@ H.run(function()
   H.call("config.keymap_vscode", "webstorm", "<D-w>")
   H.expect("...and Extend Selection still selects the word", function() return H.mode() == "v" end, H.mode)
   H.keys(ESC)
-  -- VS Code's keys for WebStorm's actions (#129): ⌃⇧⌘→ is Extend Selection, ⌥⌘S saves; ⌘⇧G stays Find Previous
+  -- VS Code's keys for WebStorm's actions: ⌃⇧⌘→ is Extend Selection, ⌥⌘S saves; ⌘⇧G stays Find Previous
   fresh("text.txt")
   H.keys("<C-D-S-Right>")
   H.expect("⌃⇧⌘→ extends the selection (VS Code's Expand Selection)", function() return H.mode() == "v" end, H.mode)
@@ -993,7 +993,7 @@ H.run(function()
   H.keys("<D-d>")
   H.expect("...⌘D duplicates again", function() return text() == "alpha one|alpha one|beta two|gamma three||delta four" end, text)
 
-  -- Your keys (#129, keys.json with the Feel, config/keys.lua): a key of yours does its action's VimStorm key, over
+  -- Your keys (keys.json with the Feel, config/keys.lua): a key of yours does its action's VimStorm key, over
   -- any Feel (⌘Y Duplicate under vscode, whose ⌘D is Add Next Occurrence); a new set puts back what it covered
   local repo = vim.fn.fnamemodify(os.getenv("NVT_HARNESS"), ":p:h:h")
   local catalogue = table.concat(vim.fn.readfile(repo .. "/abe/packages/core/src/theme/keymap.ts"), "\n")
@@ -1023,7 +1023,7 @@ H.run(function()
   H.call("config.feel", "set", { feel = "vimstorm" })
   H.check("no keys: every map back as it was", snapshot() .. H.lua(SNAPSHOT, { { "<D-y>", "<D-u>" } }) == mine)
 
-  -- Vim mode off (#131, the Feel's editor.vim false): always typing, arrows, ⇧ arrows select, no modes --------
+  -- Vim mode off (the Feel's editor.vim false): always typing, arrows, ⇧ arrows select, no modes --------
   local VIM_KEYS = { "<Esc>", "<D-a>", "<Up>", "<Down>", "<Left>", "<Right>", "<D-S-a>", "<D-A>" }
   local function vim_keys() return H.lua(SNAPSHOT, { VIM_KEYS }) .. "|" .. H.lua("return vim.o.keymodel .. '/' .. vim.o.selectmode") end
   fresh("text.txt")

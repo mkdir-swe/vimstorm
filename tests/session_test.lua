@@ -84,7 +84,7 @@ H.run(function()
     function() return vim.inspect(carets()) end)
   H.stop()
 
-  -- The bottom tool window's height is the project's (#156): the pane dragged to 14 rows and left open, the
+  -- The bottom tool window's height is the project's: the pane dragged to 14 rows and left open, the
   -- project opens again with the pane hidden (hidden by default) and it comes back 14 rows tall; a project
   -- whose session kept a 2-row Git window opens its pane 8 rows tall
   H.start("proj", { "a.ts" })

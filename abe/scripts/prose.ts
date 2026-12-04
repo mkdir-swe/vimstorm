@@ -1,8 +1,9 @@
 /**
  * The prose check (ADR 0024). Code comments, test names and docs never cite an issue, since git
- * and the tracker hold that. Comments and docs also carry no em dash and none of unslop's words. A
- * folder still on an unswept list is skipped, and a listed folder with nothing left to fix fails
- * until it comes off. `bun scripts/prose.ts <path>...` prints every finding under those paths, listed or not.
+ * and the tracker hold that. Comments and docs also carry no em dash and none of unslop's words,
+ * but where a skill names them. A folder still on an unswept list is skipped, and a listed folder
+ * with nothing left to fix fails until it comes off. `bun scripts/prose.ts <path>...` prints every
+ * finding under those paths, listed or not.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
@@ -27,7 +28,7 @@ export const ROOTS = [
 ] as const;
 
 /** Text outside the packages' `src` not swept yet, by path from the repository's root. */
-export const UNSWEPT: readonly string[] = ['abe/packages/core/skills', 'docs', 'tests'];
+export const UNSWEPT: readonly string[] = [];
 
 const READ = /\.(tsx?|rs|lua|md)$/;
 
@@ -95,6 +96,22 @@ const WORDS = new RegExp(
   ].join('|')})\\b`,
   'gi',
 );
+
+/** Places that name unslop's words instead of using them, by path from the repository's root. */
+const NAMED: readonly (readonly [place: string, words: RegExp])[] = [
+  // Unslop lists the words it bans; technical-writing quotes two as what not to write.
+  ['abe/packages/core/skills/unslop/SKILL.md', /./],
+  ['abe/packages/core/skills/technical-writing/SKILL.md', /^(?:utilize|facilitate)$/i],
+  // The last word is a term of codebase-design's vocabulary, and the skills using it name it.
+  ['abe/packages/core/skills/codebase-design', /^leverage$/i],
+  ['abe/packages/core/skills/improve-codebase-architecture', /^leverage$/i],
+  ['abe/packages/core/skills/tdd/SKILL.md', /^leverage$/i],
+];
+
+const named = (path: string, word: string) =>
+  NAMED.some(
+    ([place, words]) => (path === place || path.startsWith(`${place}/`)) && words.test(word),
+  );
 
 const lineAt = (text: string, at: number) => text.slice(0, at).split('\n').length;
 
@@ -252,7 +269,8 @@ export const findings = (path: string, text: string): Finding[] => {
   const found: Finding[] = [];
   const scan = (piece: Piece, re: RegExp, kind: Kind) => {
     for (const m of piece.text.matchAll(re))
-      found.push({ line: lineAt(text, piece.at + m.index), kind, text: m[0] });
+      if (kind !== 'word' || !named(path, m[0]))
+        found.push({ line: lineAt(text, piece.at + m.index), kind, text: m[0] });
   };
 
   for (const read of pieces) {

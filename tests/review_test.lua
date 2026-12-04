@@ -166,7 +166,7 @@ H.run(function()
   H.check("its ⏎ saves the draft's new text", e and e.seq == 5 and e.body == "New words", vim.inspect(e))
   H.call("config.app.review", "drafts", {})
 
-  -- a card's rows follow the grid the app drew the pane at (#213: nvim_ui_try_resize_grid narrows it when the
+  -- a card's rows follow the grid the app drew the pane at (nvim_ui_try_resize_grid narrows it when the
   -- Chat column takes pixels; nvim_win_get_width stays the window's logical width)
   local long = string.rep("words that wrap ", 14)
   local function draft_rows()

@@ -1,6 +1,6 @@
 # Release gate · demo-shop
 
-The 3.0 release gate (#352, #232): one tester's pass through the product on its own env, run by
+The 3.0 release gate: one tester's pass through the product on its own env, run by
 `qarig gate <env> tests/gate/demo-shop.md` against the env's live app (the shots build of the
 release commit). Each `## G<n>` step says what a person does and why; its ```gate block is what the
 runner does (verbs: `app/scripts/qarig_gate.py`). `judge` rows are the tester agent's verdicts

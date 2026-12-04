@@ -29,6 +29,8 @@ describe('the prose check', () => {
     ['a.lua', '--[[ a block\n that leverages #3 ]]', 'word leverages'],
     ['a.md', '# Title\n\nAs #37 says.', 'issue #37'],
     ['a.md', `A doc ${DASH} with a dash.`, `dash ${DASH}`],
+    ['abe/packages/core/skills/codebase-design/SKILL.md', 'Leverage is crucial.', 'word crucial'],
+    ['abe/packages/core/skills/unslop/SKILL.md', `Never ${DASH} at all.`, `dash ${DASH}`],
   ])('%s breaks it: %j', (path, text, found) => {
     expect(findings(path, text).map((f) => `${f.kind} ${f.text}`)).toContain(found);
   });
@@ -44,6 +46,8 @@ describe('the prose check', () => {
     ['a.lua', 'local s = "-- #4 in a string"'],
     ['a.md', '```sh\nbun test # #12\n```\n\nSee `#7` and [tests](#tests).'],
     ['a.sh', '# fixed in #1'],
+    ['abe/packages/core/skills/unslop/SKILL.md', 'Additionally, crucial. Not "serves as".'],
+    ['abe/packages/core/skills/codebase-design/SKILL.md', '**Leverage**: what callers get.'],
   ])('%s keeps it: %j', (path, text) => {
     expect(findings(path, text)).toEqual([]);
   });

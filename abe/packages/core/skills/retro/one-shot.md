@@ -29,7 +29,7 @@ A **moment** is one line: `<session>/<file>#<line>`, exactly as numbered (`4-a1b
 - **Instructions**: are there steering instructions that should be moved to coding standards (or automated checks) instead? _Use when_ an instructions file is particularly large.
 - **Tool economy**: did the agent make expensive tool calls that could be streamlined? Is there any custom tooling that is particularly token-inefficient? _Use when_ the agent made an expensive tool call.
 - **No-ops**: instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
-- **Information access**: opportunities to increase the agent's access to information: teeing dev server logs, read-only access to third-party services, a script for what it kept doing by hand. _Use when_ a crucial piece of information was not available to the agent.
+- **Information access**: opportunities to increase the agent's access to information: teeing dev server logs, read-only access to third-party services, a script for what it kept doing by hand. _Use when_ a needed piece of information was not available to the agent.
 
 3. Rank by **severity**: `critical` (work lost or shipped broken), `high` (a round or a person's time lost, more than once), `medium` (time lost once), `low` (friction). Most severe first.
 

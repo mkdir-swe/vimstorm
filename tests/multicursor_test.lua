@@ -1,4 +1,4 @@
--- VS Code's multi-cursor under the Feel vscode (#123, config/multicursor.lua "VS Code", config/keymap_vscode.lua):
+-- VS Code's multi-cursor under the Feel vscode (config/multicursor.lua "VS Code", config/keymap_vscode.lua):
 -- ⌘D selects the word, then adds its next occurrence (whole word, case sensitive; a selection you made: any case,
 -- anywhere), ⌘K ⌘D skips one, ⌥click adds / removes a caret, typing edits at every caret as one undo step, Esc
 -- back to one caret (Vim mode off: still typing). The other carets' cells for the app (`vimstorm.carets`,
@@ -75,7 +75,7 @@ H.run(function()
   -- a selection you made: any case, inside words ------------------------------------------------------------
   fresh("words.txt")
   at(1, 0)
-  -- (Feel vscode with Vim mode on here: stock Vim keys, #214)
+  -- (Feel vscode with Vim mode on here: stock Vim keys)
   H.keys("vll")
   H.keys(D .. D .. D .. D .. D)
   H.expect("⌘D on a selection you made: every foo, any case, inside words too", function() return n() == 6 end, state)
@@ -117,7 +117,7 @@ H.run(function()
   H.expect("typing goes to the clicked caret too", function() return text() == "Qfoo bar foo|Foo foo.x|Qfood foo" end, state)
   fresh("words.txt")
   H.keys("A")
-  -- typing first (under load the ⌥click could land before `A` ran, #213): wait on the mode, not time
+  -- typing first (under load the ⌥click could land before `A` ran): wait on the mode, not time
   H.expect("A: typing at the line's end", function() return H.mode() == "i" end, state)
   H.click(win, 1, textoff() + 3, "M")
   H.expect("⌥click while typing: a caret there, still typing", function() return n() == 2 and H.mode() == "i" end, state)

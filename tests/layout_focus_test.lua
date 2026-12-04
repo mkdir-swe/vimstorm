@@ -66,7 +66,7 @@ H.run(function()
   end)
   toggle("boxes")
   H.expect("Boxes on Sessions: Boxes, keys kept", function() return shown() == "boxes" and H.focus() == "pane" end)
-  -- (10: above bottom.lua's 8-row floor, #156)
+  -- (10: above bottom.lua's 8-row floor)
   H.lua("vim.api.nvim_win_set_height(require('config.app.pane').win(), 10) return true")
   toggle("boxes")
   H.expect("Boxes again: hidden, the keys in the code", function() return shown() == nil and H.focus() == "split" end)
@@ -97,7 +97,7 @@ H.run(function()
   H.lua("require('config.app.pane').hide() return true")
   H.wait_focus("split")
 
-  -- ⌥⌘⏎ (#102): the app gives one split's grid the body's cells (wider and taller than its window) and leaves
+  -- ⌥⌘⏎: the app gives one split's grid the body's cells (wider and taller than its window) and leaves
   -- the others' as they are; nvim gives that window the text area (winwidth / winheight), the other split and the
   -- logical layout stay
   H.keys(",v")
@@ -141,7 +141,7 @@ H.run(function()
   H.keys("<Esc>")
   H.expect("nothing to do: esc_idle", function() return H.wait_bridge("maximize", "esc_idle") ~= nil end)
 
-  -- the jumps (2.1 #106): in a split ⌃W stays Vim's window prefix and ⌃I its jump forward; ⌃⌥L is the app's (Rust
+  -- the jumps: in a split ⌃W stays Vim's window prefix and ⌃I its jump forward; ⌃⌥L is the app's (Rust
   -- takes it before nvim), ⌃⌥W ⌃⌥I no one's, so no map here takes them
   local function splits()
     return H.lua([[local f, n = require('config.focus'), 0
@@ -166,7 +166,7 @@ H.run(function()
       return true]])
   end)
 
-  -- the Chat column (2.1 #119, #213): layout beside nvim's screen, never an nvim window. With the keyboard it is a
+  -- the Chat column: layout beside nvim's screen, never an nvim window. With the keyboard it is a
   -- native surface (Rust's native_focus "chat", its keys never typed into nvim); given back, the split as it was
   local wins = H.lua("return #vim.api.nvim_tabpage_list_wins(0)")
   local caret = H.cursor()

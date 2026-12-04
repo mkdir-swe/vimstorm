@@ -389,7 +389,7 @@ function H.click(win, row, col, mods)
   H.mouse("left", "release", win, row, col, mods)
 end
 
--- Resize one window's grid as the app's layout does (nvim_ui_try_resize_grid: a maximized island, #102); waits
+-- Resize one window's grid as the app's layout does (nvim_ui_try_resize_grid: a maximized island); waits
 -- until nvim gives the window that text area (winwidth / winheight: the grid's; nvim_win_get_width stays the
 -- window's logical width)
 function H.resize_grid(win, cols, rows)
