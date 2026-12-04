@@ -6,7 +6,8 @@ The `abe` command and `abe serve`, the one long-running process every client tal
 
 ```sh
 cd abe && bun install
-bun test                  # every package's tests
+bun test                  # every package's tests but the Docker suites
+bun run test:docker       # the Docker suites alone (real Docker; `bun run check` runs them last)
 bun run typecheck         # strict tsc: the workspace, plus core and ui with no Bun/Node types
 bun run lint              # eslint (type-aware) + prettier --check; lint:fix rewrites
 bun run build             # dist/abe-darwin-arm64, dist/abe-linux-arm64 (bun build --compile)
@@ -133,6 +134,7 @@ Each rule has one owning layer: core owns rules, serve tests wiring once per com
 - **Screens**: `driveScreen(screen, { params, size, now, replies })` drives one screen as the bridge does. Its menus, confirms and dialogs go to Command mode over it, keys go to the top layer, and Command mode's rows come back to the screen. A test reads `tree`, `layer`, `commands`, `effects` and `here`, never the state, and answers reads by their argv (`answer(repliesBy({ 'card list': … }))`), so a screen's read ids can change. `driveLayer(layer)` drives Command mode or another layer alone. `driveBoard({ world })` is the Board on it, its reads answered from a sprint of cards, runs and sessions (`boardReplies`); a Board mode's tests go through it too.
 - **Rule tables** in `core`: plain `test.each` over a pure function (`parse.test.ts`, `dispatch.test.ts`).
 - Run your own files while working: `bun test packages/<pkg>/src/<file>.test.ts`.
+- **Docker suites**: a describe that needs a real Docker carries `DOCKER_SUITE` in its name and skips unless `dockerSuite(image)` (`@abe/testing`). It runs only in `bun run test:docker` (`scripts/docker-tests.ts`), one file after another after the parallel run, since OrbStack stops answering under its load; there a Docker that is down or does not answer `docker info` in 20s fails at once with what to do. CI's `abe-docker` job runs them on Linux.
 
 ## Roles
 

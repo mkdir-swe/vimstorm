@@ -53,6 +53,8 @@ import {
   type ServeScenario,
   until,
   installDone,
+  DOCKER_SUITE,
+  dockerSuite,
 } from '@abe/testing';
 import { findDocker, macDatabase, sessionSocket } from '@abe/ports';
 import { z } from 'zod';
@@ -856,14 +858,10 @@ describe.skipIf(process.platform !== 'darwin')("a local session's own database",
 });
 
 const realDocker = findDocker(process.env);
-const realUp =
-  realDocker !== null &&
-  Bun.spawnSync([realDocker, 'image', 'inspect', POSTGRES_IMAGE], { stdout: 'ignore' }).exitCode ===
-    0;
 
 /** On real Docker, in a container and volume of its own (never `abe-pg`), removed after. */
-describe.skipIf(process.platform !== 'darwin' || !realUp)(
-  "a local session's own database on real Docker",
+describe.skipIf(process.platform !== 'darwin' || !dockerSuite(POSTGRES_IMAGE))(
+  `a local session's own database ${DOCKER_SUITE}`,
   () => {
     let root: string;
     let repo: string;

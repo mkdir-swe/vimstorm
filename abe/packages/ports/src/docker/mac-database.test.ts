@@ -1,7 +1,7 @@
 /**
  * The Mac database (#349) over a fake Docker (the CLI adapter is `docker.test.ts`'s): the container
  * made once, each database made and dropped idempotently, its URL the same after a restart. A
- * real-Docker run at the end, skipped when Docker or the Postgres image is not on this machine.
+ * real-Docker run at the end, a Docker suite (`bun run test:docker`).
  */
 import { describe, expect, test } from 'bun:test';
 import { randomBytes } from 'node:crypto';
@@ -15,7 +15,7 @@ import {
   MAC_PG_HBA,
   POSTGRES_IMAGE,
 } from '@abe/core';
-import { tempState } from '@abe/testing';
+import { DOCKER_SUITE, dockerSuite, tempState } from '@abe/testing';
 import { dockerCli } from './docker';
 import { findDocker, macDatabase } from './mac-database';
 
@@ -352,13 +352,9 @@ describe('the Mac database (#349)', () => {
 });
 
 const realDocker = findDocker(process.env);
-const realUp =
-  realDocker !== null &&
-  Bun.spawnSync([realDocker, 'image', 'inspect', POSTGRES_IMAGE], { stdout: 'ignore' }).exitCode ===
-    0;
 
-describe('the Mac database on real Docker (#349)', () => {
-  test.skipIf(!realUp)(
+describe(`the Mac database ${DOCKER_SUITE}`, () => {
+  test.skipIf(!dockerSuite(POSTGRES_IMAGE))(
     'made, reached by its own role only, dropped; its own container and volume removed after',
     async () => {
       const state = tempState();

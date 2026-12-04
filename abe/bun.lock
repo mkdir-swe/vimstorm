@@ -48,7 +48,7 @@
     },
     "packages/serve": {
       "name": "@abe/serve",
-      "version": "3.5.26",
+      "version": "3.6.0",
       "dependencies": {
         "@abe/core": "workspace:*",
         "@abe/hooks": "workspace:*",

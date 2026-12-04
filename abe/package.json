@@ -13,7 +13,8 @@
     "build": "bun run build:darwin && bun run build:linux",
     "build:darwin": "scripts/build.sh darwin",
     "build:linux": "scripts/build.sh linux",
-    "check": "bun run typecheck && bun run lint && bun test",
+    "test:docker": "bun scripts/docker-tests.ts",
+    "check": "bun run typecheck && bun run lint && bun test && bun run test:docker",
     "contract": "ABE_WRITE_CONTRACT=1 bun test packages/ui/src/contract.test.ts",
     "prose": "bun scripts/prose.ts",
     "count": "bun scripts/count.ts"

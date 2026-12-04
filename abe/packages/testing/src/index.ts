@@ -20,6 +20,7 @@ export * from './servers/fake-chromium';
 export * from './in-process/workspace';
 export * from './in-process/prototype-app';
 export * from './until';
+export * from './docker-suite';
 export * from './screens/ui';
 export * from './screens/chat-turn';
 export * from './screens/cards';

@@ -3,7 +3,8 @@
 # Left out, because they need a real editor or tools a runner does not have:
 # - app/tests (the `app`, `perf` and `theme` test binaries) and tests/run.sh: a real nvim with
 #   the app's plugins, treesitter parsers and language servers installed (app/scripts/warmup.sh).
-# - abe's Docker suites skip themselves when no Docker answers, as on a macOS runner.
+# - abe's Docker suites on macOS: its runner has no Docker, so `bun run test:docker` passes there
+#   saying so; the abe-docker job runs them on Linux.
 name: CI
 
 on:
@@ -37,6 +38,23 @@ jobs:
       - run: bun run check
         env:
           NODE_OPTIONS: --max-old-space-size=6144
+
+  abe-docker:
+    name: abe (Docker suites)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: abe
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run test:docker
+        env:
+          ABE_DOCKER_REQUIRED: "1"
 
   app:
     name: app (fmt, clippy, unit tests)
