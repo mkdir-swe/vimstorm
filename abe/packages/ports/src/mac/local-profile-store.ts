@@ -5,7 +5,8 @@
  * text a box's secret holds. Chrome is its source: what the profile watch and `abe browser store`
  * read from the open Chrome is written here, and a read that finds the Chrome folder newer than
  * the file (or no file) reads the folder now (`Chrome.readFolder`: the open Chrome's cookies, else
- * a headless Chrome started on it) and keeps that. No AWS: boxes off, nothing here leaves the Mac.
+ * a headless Chrome started on it) and keeps that: only the profile's sites' when it has them
+ * (`sitesOf`). No AWS: boxes off, nothing here leaves the Mac.
  */
 import {
   chmodSync,
@@ -61,6 +62,8 @@ export const localProfileStore = (o: {
   root: string;
   /** The Mac's Chrome, which reads a folder; none: only what was kept is read. */
   chrome?: Chrome | undefined;
+  /** The sites whose sign-ins profile `name` keeps (`profileSites`); `undefined`: every site's. */
+  sitesOf?: ((name: string) => readonly string[] | undefined) | undefined;
   now?: () => number;
 }): ProfileStore => {
   const now = o.now ?? (() => Date.now());
@@ -134,6 +137,15 @@ export const localProfileStore = (o: {
       const had = keptOf(name);
       const dir = folderOf(name);
       const changed = cookiesAt(dir);
+      const sites = o.sitesOf?.(name);
+      // as kept, only its sites' (kept before they were named, it may hold more)
+      const asKept = (k: { secret: string; text: string; at: number }) => {
+        const state = sites === undefined ? undefined : readState(k.text);
+        const text =
+          state === undefined ? k.text : stateText(storageState(state, state.storedAt, sites));
+
+        return { ok: true as const, data: { secret: k.secret, text, storedAt: iso(k.at) } };
+      };
 
       // kept since Chrome last wrote its cookies (or no Chrome folder to read): as kept
       if (
@@ -141,22 +153,20 @@ export const localProfileStore = (o: {
         o.chrome === undefined ||
         (had !== undefined && had.at >= changed)
       )
-        return had === undefined
-          ? { ok: true, data: null }
-          : { ok: true, data: { secret: had.secret, text: had.text, storedAt: iso(had.at) } };
-      const read = await o.chrome.readFolder(dir);
+        return had === undefined ? { ok: true, data: null } : asKept(had);
+      const read = await o.chrome.readFolder(dir, { sites });
 
       if (!read.ok)
         return had === undefined
           ? fail('profile-unreadable', `${dir}: ${read.error.message}`)
-          : { ok: true, data: { secret: had.secret, text: had.text, storedAt: iso(had.at) } };
+          : asKept(had);
       // the open Chrome's cookies alone: the local storage kept before stays
       const origins =
         read.data.origins.length > 0 || had === undefined
           ? read.data.origins
           : (readState(had.text)?.origins ?? []);
       const at = now();
-      const text = stateText(storageState({ cookies: read.data.cookies, origins }, iso(at)));
+      const text = stateText(storageState({ cookies: read.data.cookies, origins }, iso(at), sites));
       const written = keep(name, text);
 
       if (!written.ok) return written;

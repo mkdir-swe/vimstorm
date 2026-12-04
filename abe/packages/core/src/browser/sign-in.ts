@@ -9,7 +9,7 @@
  */
 import { z } from 'zod';
 import { macAwsLoginArgv, macAzLoginArgv } from '../logins';
-import { ProfileName } from './browser-profiles';
+import { type BrowserProfile, ProfileName } from './browser-profiles';
 
 /** How long a run waits quietly for a sign-in it started before it goes to Needs you. */
 export const SIGN_IN_WAIT_MS = 60_000;
@@ -42,6 +42,47 @@ export const browserOfLogin = (
   logins: BrowserLogins | null | undefined,
   login: LoginId | null,
 ): string | null => (login === null ? null : (logins?.[login] ?? null));
+
+/**
+ * The sites a login signs in on, whose sign-ins the profile it maps to keeps: an AWS SSO login's
+ * start page, portal and device page (`awsapps.com`, `signin.aws`, `amazonaws.com`); az's
+ * Microsoft sign-in; GitHub's; a source's own site where Abe knows it (else its profile names it).
+ */
+const LOGIN_SITES = {
+  aws: ['awsapps.com', 'signin.aws', 'aws.amazon.com', 'amazonaws.com'],
+  az: ['microsoftonline.com', 'microsoft.com', 'live.com', 'azure.com'],
+  github: ['github.com'],
+} as const;
+
+const SOURCE_SITES: Readonly<Record<string, readonly string[]>> = {
+  figma: ['figma.com'],
+  sentry: ['sentry.io'],
+};
+
+export const loginSites = (login: LoginId): readonly string[] => {
+  if (login === 'az' || login === 'github') return LOGIN_SITES[login];
+  if (login.startsWith('aws:')) return LOGIN_SITES.aws;
+
+  return SOURCE_SITES[login.slice('source:'.length)] ?? [];
+};
+
+/**
+ * The sites whose sign-ins profile `name` keeps: those it names (`sites`) and those of every
+ * login `browser.logins` maps to it. `undefined` when none are: every site's, as before.
+ */
+export const profileSites = (o: {
+  name: string;
+  profiles: readonly BrowserProfile[] | null | undefined;
+  logins: BrowserLogins | null | undefined;
+}): string[] | undefined => {
+  const own = o.profiles?.find((p) => p.name === o.name)?.sites ?? [];
+  const mapped = Object.entries(o.logins ?? {}).flatMap(([login, profile]) =>
+    profile === o.name ? loginSites(login) : [],
+  );
+  const sites = [...new Set([...own, ...mapped])].sort();
+
+  return sites.length === 0 ? undefined : sites;
+};
 
 type Section = { header: string; values: Map<string, string> };
 

@@ -25,6 +25,29 @@ const FLAGS: readonly string[] = [
   '--no-default-browser-check',
 ];
 const START_MS = 15_000;
+/** How long a Chrome whose DevTools closed is given to be seen gone, and its words to arrive. */
+const QUIT_WAIT_MS = 2_000;
+
+/**
+ * How Chrome quit, for a message: its signal (a crash: SIGTRAP is its own CHECK) or exit code,
+ * and its last fatal line when it printed one. Never a cookie: Chrome logs none.
+ */
+export const chromeQuit = (
+  how: { exitCode: number | null; signalCode: string | number | null },
+  stderr: string,
+): string => {
+  const fatal = stderr
+    .split('\n')
+    .filter((l) => /FATAL|Check failed/.test(l))
+    .at(-1)
+    ?.trim();
+  const ended =
+    how.signalCode !== null
+      ? `Chrome crashed (${String(how.signalCode)}; its report in ~/Library/Logs/DiagnosticReports)`
+      : `Chrome quit (exit ${String(how.exitCode)})`;
+
+  return fatal === undefined ? ended : `${ended}: ${fatal}`;
+};
 const POLL_MS = 200;
 
 export type ChromeOptions = {
@@ -161,7 +184,7 @@ export const macChrome = (
         : fail(`${argv.slice(0, 4).join(' ')} did not start`);
     },
     read: readSignIns,
-    readFolder: async (dir) => {
+    readFolder: async (dir, r = {}) => {
       if (!existsSync(dir)) return fail(`${dir} is no Chrome folder`);
       const open = await answering(dir);
 
@@ -176,23 +199,46 @@ export const macChrome = (
       ];
 
       if (bin === undefined) return fail('no Chrome to read with');
-      let child: ReturnType<typeof Bun.spawn>;
+      let child: Bun.Subprocess<'ignore', 'ignore', 'pipe'>;
 
       try {
-        child = Bun.spawn([bin, ...args], { stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' });
+        child = Bun.spawn([bin, ...args], { stdin: 'ignore', stdout: 'ignore', stderr: 'pipe' });
       } catch {
         return fail(`${bin} did not start`);
       }
+      // drained as it comes, so Chrome never blocks on it; its last words say why it quit
+      const said = new Response(child.stderr).text().catch(() => '');
+      const quitWhy = async (): Promise<string | undefined> => {
+        await Promise.race([child.exited, Bun.sleep(QUIT_WAIT_MS)]);
+        if (child.exitCode === null && child.signalCode === null) return undefined;
+
+        return chromeQuit(
+          child,
+          await Promise.race([said, Bun.sleep(QUIT_WAIT_MS).then(() => '')]),
+        );
+      };
+
       try {
         for (let waited = 0; waited < startMs; waited += pollMs) {
           const endpoint = await answering(dir);
 
-          if (endpoint !== undefined) return await readSignIns(endpoint);
-          if (child.exitCode !== null) break;
+          if (endpoint !== undefined) {
+            const read = await readSignIns(endpoint, { sites: r.sites });
+
+            if (read.ok) return read;
+            const quit = await quitWhy();
+
+            return quit === undefined
+              ? read
+              : { ok: false, error: { ...read.error, message: `${read.error.message}; ${quit}` } };
+          }
+          if (child.exitCode !== null || child.signalCode !== null) break;
           await Bun.sleep(pollMs);
         }
 
-        return fail(`Chrome did not start headless for ${dir}`);
+        return fail(
+          `Chrome did not start headless for ${dir}${await quitWhy().then((q) => (q === undefined ? '' : `: ${q}`))}`,
+        );
       } finally {
         child.kill('SIGTERM');
         await Promise.race([child.exited, Bun.sleep(5_000)]);

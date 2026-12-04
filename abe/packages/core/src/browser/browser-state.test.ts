@@ -74,6 +74,39 @@ describe('the origins whose local storage is read', () => {
       'https://legacy.example.test',
     ]);
   });
+
+  test.each([
+    {
+      why: "Chrome's own sites never: a setup tab there crashes Chrome",
+      domains: ['chromewebstore.google.com', '.chrome.google.com', 'mail.google.com'],
+      sites: undefined,
+      read: ['https://mail.google.com'],
+    },
+    {
+      why: "a profile's sites alone, their subdomains with them",
+      domains: ['.microsoftonline.com', 'login.microsoftonline.com', '.criteo.com', 'figma.com'],
+      sites: ['microsoftonline.com', 'figma.com'],
+      read: [
+        'https://figma.com',
+        'https://login.microsoftonline.com',
+        'https://microsoftonline.com',
+      ],
+    },
+    {
+      why: 'a site is no suffix of another name',
+      domains: ['notfigma.com', 'figma.com.evil.test'],
+      sites: ['figma.com'],
+      read: [],
+    },
+  ])('$why', ({ domains, sites, read }) => {
+    expect(
+      stateOrigins(
+        domains.map((domain) => ({ domain, secure: true })),
+        [],
+        sites,
+      ),
+    ).toEqual([...read]);
+  });
 });
 
 describe('the stored state', () => {
@@ -96,6 +129,33 @@ describe('the stored state', () => {
     expect(secretTooLarge(text)).toBeUndefined();
     expect(readState('{"v":2}')).toBeUndefined();
     expect(readState('not json')).toBeUndefined();
+  });
+
+  test("a profile with sites keeps only theirs: another site's cookies and storage dropped", () => {
+    const state = storageState(
+      {
+        cookies: [
+          cookie({ domain: '.microsoftonline.com' }),
+          cookie({ domain: 'login.microsoftonline.com' }),
+          cookie({ domain: '.rubiconproject.com' }),
+        ],
+        origins: [
+          {
+            origin: 'https://login.microsoftonline.com',
+            localStorage: [{ name: 'a', value: 'b' }],
+          },
+          { origin: 'https://ads.criteo.com', localStorage: [{ name: 'c', value: 'd' }] },
+        ],
+      },
+      AT,
+      ['microsoftonline.com'],
+    );
+
+    expect(state.cookies.map((c) => c.domain)).toEqual([
+      '.microsoftonline.com',
+      'login.microsoftonline.com',
+    ]);
+    expect(state.origins.map((o) => o.origin)).toEqual(['https://login.microsoftonline.com']);
   });
 
   test("above a secret's limit: kept whole, a secret refusing it names the biggest origins", () => {

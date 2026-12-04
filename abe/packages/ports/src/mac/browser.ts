@@ -83,6 +83,15 @@ c=$(cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk -v p="$hex" '$4 == "01" &
 printf '%s\\n' '--version--' "$v" '--list--' "$l" '--clients--' "$c" '--pid--'
 cat "$dir/chromium.pid" 2>/dev/null || true`;
 
+/**
+ * `$1` the dir: whether the Chromium its pid file names still runs (`running`, else `quit`), then
+ * its log's last fatal line (a CHECK), if any.
+ */
+const QUIT = `dir=$1
+pid=$(cat "$dir/chromium.pid" 2>/dev/null) || pid=
+if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then echo running; else echo quit; fi
+grep -E 'FATAL|Check failed' "$dir/chromium.log" 2>/dev/null | tail -n 1`;
+
 /** `$1` the dir. */
 const STOP = `dir=$1
 ${STOP_OLD}
@@ -242,7 +251,7 @@ export const chromiumBrowser = (exec: Exec, devtools: DevtoolsReach): Browser =>
       if (ran.exit !== 0)
         throw new Error(tail(ran.stderr) || `the browser's stop exited ${ran.exit}`);
     },
-    restore: async ({ port, state }) => {
+    restore: async ({ port, state, dir }) => {
       let reach: Awaited<ReturnType<DevtoolsReach>>;
 
       try {
@@ -256,11 +265,27 @@ export const chromiumBrowser = (exec: Exec, devtools: DevtoolsReach): Browser =>
           },
         };
       }
+      let set: Awaited<ReturnType<typeof restoreState>>;
+
       try {
-        return await restoreState(reach.http, state);
+        set = await restoreState(reach.http, state);
       } finally {
         reach.close();
       }
+      if (set.ok || dir === undefined) return set;
+      // Chromium gone meanwhile: said as that, from its log, not as the call left waiting
+      const [how, ...fatal] = (await sh(QUIT, dir)).stdout.trim().split('\n');
+
+      if (how !== 'quit') return set;
+      const last = fatal.join(' ').trim();
+
+      return {
+        ok: false,
+        error: {
+          ...set.error,
+          message: `${set.error.message}; Chromium quit${last === '' ? ` (its log: ${dir}/chromium.log)` : `: ${last}`}`,
+        },
+      };
     },
   };
 };

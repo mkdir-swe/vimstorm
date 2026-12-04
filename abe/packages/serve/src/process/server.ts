@@ -158,6 +158,7 @@ import {
   type BrowserStoreCtx,
   PROFILE_WATCH_MS,
   signInStores,
+  sitesOfProfile,
   startBrowserService,
   startProfileWatch,
   storeNow,
@@ -1053,6 +1054,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           clock: o.clock,
           every: o.browserProfiles?.watchMs ?? PROFILE_WATCH_MS,
           emit: (data) => events.emit('browser.profile', data),
+          sitesOf: (name) => sitesOfProfile(settings, '/', name),
         });
   /** Each card's workspace's browser on a box, made on its first use. */
   const browsers = new Map<string, BrowserService>();

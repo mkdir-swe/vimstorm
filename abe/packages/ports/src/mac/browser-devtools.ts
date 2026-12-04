@@ -1,19 +1,24 @@
 /**
  * A browser's sign-ins through Chrome DevTools (#103 S3), IO only: a small client on the browser's
  * own WebSocket (flat sessions), reading every cookie and the local storage of the origins core's
- * `stateOrigins` names, and setting them into another browser. Local storage needs a frame of its
- * origin, so each origin gets a setup tab whose request DevTools answers itself
- * (`Fetch.fulfillRequest`, a blank page): nothing reaches the site and none of its code runs
- * (`.scratch/2.1/t103/report.md`). No message ever carries a cookie's or an item's value.
+ * `stateOrigins` names, and setting them into another browser. Cookies need no page; local storage
+ * needs a frame of its origin, so each origin gets a setup tab whose every request DevTools answers
+ * itself (`Fetch.fulfillRequest`, a blank page): nothing reaches any site and none of its code
+ * runs, an `http://` one Chrome upgrades to `https://` (HTTPS-Upgrades) too
+ * (`.scratch/2.1/t103/report.md`). A read skips an origin whose tab fails or lands elsewhere and
+ * names it. No message ever carries a cookie's or an item's value.
  */
 import {
   type Answered,
   cookieParam,
   type SignIns,
+  type SkippedOrigin,
   StateCookie,
   type StateOrigin,
   stateOrigins,
   type StorageState,
+  setupTabOpens,
+  webOrigin,
 } from '@abe/core';
 import { z } from 'zod';
 
@@ -46,10 +51,22 @@ export type Devtools = {
   ) => Promise<T>;
   /** Every `method` event from now on; the answer stops listening. */
   on: (method: string, listener: Listener) => () => void;
+  /** Its WebSocket still open: a call can still be answered. */
+  open: () => boolean;
   close: () => void;
 };
 
 class DevtoolsError extends Error {}
+
+/** A setup tab that failed: `reason` says why without its origin, the message with it. */
+class SetupTabError extends DevtoolsError {
+  constructor(
+    origin: string,
+    readonly reason: string,
+  ) {
+    super(`the setup tab of ${origin}: ${reason}`);
+  }
+}
 
 /**
  * Connects to the browser behind `http` (DevTools' HTTP endpoint): its `/json/version` names the
@@ -180,6 +197,7 @@ export const connectDevtools = async (http: string, callMs = CALL_MS): Promise<D
 
       return () => set.delete(listener);
     },
+    open: () => ws.readyState === WebSocket.OPEN,
     close: () => {
       ws.close();
     },
@@ -202,8 +220,9 @@ const Items = z.object({ entries: z.array(z.array(z.string())) });
 const BLANK = Buffer.from('<!doctype html><title>abe</title>').toString('base64');
 
 /**
- * A tab at `origin` whose requests DevTools answers with a blank page, for `use` to read or set
- * its local storage on; closed after, whatever `use` did.
+ * A tab at `origin` whose every request DevTools answers with a blank page, for `use` to read or
+ * set its local storage on; closed after, whatever `use` did. One that does not load, or lands on
+ * another origin (Chrome upgraded `http://` to `https://`), fails with a `SetupTabError`.
  */
 const setupTab = async <T>(
   dt: Devtools,
@@ -211,13 +230,19 @@ const setupTab = async <T>(
   use: (sessionId: string, storageId: { storageKey: string; isLocalStorage: true }) => Promise<T>,
   o: { background: boolean },
 ): Promise<T> => {
-  const { targetId } = await dt.call(Created, 'Target.createTarget', {
-    url: 'about:blank',
-    ...(o.background ? { background: true } : {}),
-  });
+  const open = openTabs.get(dt) ?? new Set<string>();
+
+  openTabs.set(dt, open.add(origin));
   const stops: (() => void)[] = [];
+  let made: string | undefined;
 
   try {
+    const { targetId } = await dt.call(Created, 'Target.createTarget', {
+      url: 'about:blank',
+      ...(o.background ? { background: true } : {}),
+    });
+
+    made = targetId;
     const { sessionId } = await dt.call(Attached, 'Target.attachToTarget', {
       targetId,
       flatten: true,
@@ -241,11 +266,12 @@ const setupTab = async <T>(
         ).catch(() => undefined);
       }),
     );
-    await dt.call(Empty, 'Fetch.enable', { patterns: [{ urlPattern: `${origin}/*` }] }, sessionId);
+    // every request: one Chrome sends elsewhere (an http one upgraded to https) is answered too
+    await dt.call(Empty, 'Fetch.enable', { patterns: [{ urlPattern: '*' }] }, sessionId);
     await dt.call(Empty, 'Page.enable', {}, sessionId);
     const loaded = new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
-        reject(new DevtoolsError(`the setup tab of ${origin} did not load`));
+        reject(new SetupTabError(origin, `did not load in ${CALL_MS / 1000} s`));
       }, CALL_MS);
 
       stops.push(
@@ -264,16 +290,37 @@ const setupTab = async <T>(
     const nav = await dt.call(Navigated, 'Page.navigate', { url: `${origin}/` }, sessionId);
 
     if (nav.errorText !== undefined && nav.errorText !== '')
-      throw new DevtoolsError(`the setup tab of ${origin}: ${nav.errorText}`);
+      throw new SetupTabError(origin, nav.errorText);
     await loaded;
+    const { targetInfos } = await dt.call(Targets, 'Target.getTargets');
+    const landed = webOrigin(targetInfos.find((t) => t.targetId === targetId)?.url ?? '');
+
+    if (landed !== origin)
+      throw new SetupTabError(origin, `Chrome opens it as ${landed ?? 'no web page'}`);
     await dt.call(Empty, 'DOMStorage.enable', {}, sessionId);
 
     return await use(sessionId, { storageKey: `${origin}/`, isLocalStorage: true });
+  } catch (err) {
+    // DevTools gone mid-tab: Chrome itself quit, said as that with every tab open then (the one
+    // it quit on among them), not as the call that waited
+    if (!dt.open()) {
+      const tabs = [...(openTabs.get(dt) ?? [origin])].sort();
+
+      throw new DevtoolsError(
+        `Chrome quit with setup tabs open on ${tabs.join(', ')} (${why(err)})`,
+      );
+    }
+    throw err;
   } finally {
+    openTabs.get(dt)?.delete(origin);
     for (const stop of stops) stop();
-    await dt.call(Empty, 'Target.closeTarget', { targetId }).catch(() => undefined);
+    if (made !== undefined)
+      await dt.call(Empty, 'Target.closeTarget', { targetId: made }).catch(() => undefined);
   }
 };
+
+/** Each browser's origins with a setup tab open now: who was open when Chrome quit. */
+const openTabs = new WeakMap<Devtools, Set<string>>();
 
 /** `work` over `items`, at most `n` at once, answers in order. */
 const pooled = async <A, B>(items: readonly A[], n: number, work: (a: A) => Promise<B>) => {
@@ -339,11 +386,12 @@ const withDevtools = async <T>(
 /**
  * The sign-ins of the browser behind `http`: every cookie of its default context, and the local
  * storage of the cookies' origins and its open tabs' (each through a setup tab behind the others).
- * `cookiesOnly`: the cookies alone, no tab opened.
+ * An origin whose tab fails is skipped and named (`skipped`), the rest read all the same; DevTools
+ * itself gone fails the read. `cookiesOnly`: the cookies alone, no tab opened.
  */
 export const readSignIns = (
   http: string,
-  o: { cookiesOnly?: boolean } = {},
+  o: { cookiesOnly?: boolean; sites?: readonly string[] | undefined } = {},
 ): Promise<Answered<SignIns>> => {
   const secrets = new Set<string>();
 
@@ -354,33 +402,45 @@ export const readSignIns = (
     if (o.cookiesOnly === true) return { cookies, origins: [] };
     const { targetInfos } = await dt.call(Targets, 'Target.getTargets');
     const tabs = targetInfos.filter((t) => t.type === 'page').map((t) => t.url);
-    const origins = await pooled(
-      stateOrigins(cookies, tabs),
+    const read = await pooled(
+      stateOrigins(cookies, tabs, o.sites),
       TABS_AT_ONCE,
-      (origin): Promise<StateOrigin> =>
-        setupTab(
-          dt,
-          origin,
-          async (sessionId, storageId) => {
-            const { entries } = await dt.call(
-              Items,
-              'DOMStorage.getDOMStorageItems',
-              { storageId },
-              sessionId,
-            );
-            const localStorage = entries.flatMap(([name, value]) =>
-              name === undefined || value === undefined ? [] : [{ name, value }],
-            );
+      async (origin): Promise<StateOrigin | SkippedOrigin> => {
+        try {
+          return await setupTab(
+            dt,
+            origin,
+            async (sessionId, storageId) => {
+              const { entries } = await dt.call(
+                Items,
+                'DOMStorage.getDOMStorageItems',
+                { storageId },
+                sessionId,
+              );
+              const localStorage = entries.flatMap(([name, value]) =>
+                name === undefined || value === undefined ? [] : [{ name, value }],
+              );
 
-            for (const item of localStorage) secrets.add(item.value);
+              for (const item of localStorage) secrets.add(item.value);
 
-            return { origin, localStorage };
-          },
-          { background: true },
-        ),
+              return { origin, localStorage };
+            },
+            { background: true },
+          );
+        } catch (err) {
+          // one origin failing never fails the read; DevTools gone does
+          if (!dt.open()) throw err;
+
+          return { origin, reason: err instanceof SetupTabError ? err.reason : why(err) };
+        }
+      },
     );
+    const origins = read.filter((r) => 'localStorage' in r);
+    const skipped = read
+      .filter((r) => 'reason' in r)
+      .map((r) => ({ origin: r.origin, reason: scrubbed(r.reason, secrets) }));
 
-    return { cookies, origins };
+    return { cookies, origins, skipped };
   });
 };
 
@@ -396,7 +456,7 @@ export const restoreState = (
     ...state.cookies.map((c) => c.value),
     ...state.origins.flatMap((o) => o.localStorage.map((i) => i.value)),
   ]);
-  const origins = state.origins.filter((o) => o.localStorage.length > 0);
+  const origins = state.origins.filter((o) => o.localStorage.length > 0 && setupTabOpens(o.origin));
 
   return withDevtools(http, secrets, async (dt) => {
     if (state.cookies.length > 0)

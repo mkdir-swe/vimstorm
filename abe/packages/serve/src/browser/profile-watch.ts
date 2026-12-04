@@ -17,6 +17,7 @@ import {
   type EventData,
   type ProfileStore,
   type SignIns,
+  inSites,
   type StorageState,
   stateText,
   storageState,
@@ -35,8 +36,9 @@ export const storeSignIns = async (
   name: string,
   signIns: SignIns,
   now: number,
+  sites?: readonly string[],
 ): Promise<Answered<{ secret: string; state: StorageState; bytes: number }>> => {
-  const state = storageState(signIns, new Date(now).toISOString());
+  const state = storageState(signIns, new Date(now).toISOString(), sites);
   const text = stateText(state);
   const written = await store.write(name, text);
 
@@ -83,6 +85,8 @@ export const startProfileWatch = (o: {
   clock: Clock;
   every: number;
   emit: (data: EventData<'browser.profile'>) => void;
+  /** The sites whose sign-ins profile `name` keeps (`profileSites`); `undefined`: every site's. */
+  sitesOf?: ((name: string) => readonly string[] | undefined) | undefined;
 }): ProfileWatch => {
   const watched = new Map<string, Watched>();
   const failures = new Map<string, string>();
@@ -125,11 +129,14 @@ export const startProfileWatch = (o: {
 
     // not read this once (Chrome busy, quitting): the next reading tries again
     if (!read.ok) return;
-    const names = namesOf(read.data);
+    // only its sites' cookies count: another site's coming and going is no sign-in
+    const sites = o.sitesOf?.(name);
+    const cookies = read.data.cookies.filter((c) => inSites(c.domain, sites));
+    const names = namesOf({ cookies, origins: [] });
     const still = names === w.seenNames;
 
     w.seenNames = names;
-    w.latest = { cookies: read.data.cookies, origins: [] };
+    w.latest = { cookies, origins: [] };
     // first seen: what it holds already is no sign-in
     if (w.storedNames === undefined) {
       w.storedNames = names;

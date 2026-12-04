@@ -20,9 +20,21 @@ export const ProfileName = z
   .regex(PROFILE_NAME, 'a profile is a name of a-z, 0-9 and -')
   .refine((n) => n !== DEFAULT_PROFILE, 'default is the built-in empty profile');
 
+/** A site a profile keeps the sign-ins of: a domain, its subdomains with it (`microsoftonline.com`). */
+export const SiteName = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)*$/, 'a site is a domain: example.com');
+
 export const BrowserProfile = z.strictObject({
   name: ProfileName,
   purpose: z.string().trim().min(1, 'a purpose, one line'),
+  /**
+   * The sites whose sign-ins it keeps, beside those of the logins `browser.logins` maps to it;
+   * none named anywhere: every site's.
+   */
+  sites: z.array(SiteName).optional(),
 });
 export type BrowserProfile = z.infer<typeof BrowserProfile>;
 

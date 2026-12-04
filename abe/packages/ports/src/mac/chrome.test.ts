@@ -2,7 +2,7 @@
  * The Mac's Chrome adapter against the fake Chromium as a real process, started apart as `open`
  * would: its argv, a start waited for through `DevToolsActivePort`, a second open handed to the
  * one running, and the sign-ins read through DevTools from cookies shaped as a real Chrome's
- * `Storage.getCookies` answers them.
+ * `Storage.getCookies` answers them, an origin whose setup tab lands elsewhere skipped.
  */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { Database } from 'bun:sqlite';
@@ -177,7 +177,6 @@ describe('macChrome', () => {
     // Every cookie as Chrome answered it: HttpOnly, session, Secure and partitioned ones.
     expect(read.data.cookies).toEqual(COOKIES);
     expect(read.data.origins).toEqual([
-      { origin: 'http://example.test', localStorage: [] },
       {
         origin: 'http://localhost:4300',
         localStorage: [{ name: 'dev', value: 'storage-value-dev' }],
@@ -189,7 +188,11 @@ describe('macChrome', () => {
       { origin: 'https://example.test', localStorage: [] },
       { origin: 'https://widget.example.test', localStorage: [] },
     ]);
-    // Reading reached no site: only the tab the second open asked for did.
+    // The csrf cookie's http origin Chrome opens as https: skipped and named, the rest read.
+    expect(read.data.skipped).toEqual([
+      { origin: 'http://example.test', reason: 'Chrome opens it as https://example.test' },
+    ]);
+    // Reading reached no site, the upgraded tab's neither: only the tab the second open asked for did.
     const after = Hits.parse(await (await fetch(`${first.data.endpoint}/fake/state`)).json());
 
     expect(after.siteHits).toBe(1);
@@ -229,6 +232,46 @@ describe('macChrome', () => {
       ok: false,
       error: { code: 'chrome-failed' },
     });
+  });
+
+  test.each([
+    {
+      why: "Chrome's own site: no setup tab opens there, the read goes through",
+      crashOn: 'chromewebstore.google.com',
+      said: undefined,
+    },
+    {
+      why: 'a crash on a read: said as the crash, its signal and fatal line, never DevTools closed alone',
+      crashOn: 'app.example.test',
+      said: [
+        'Chrome quit with setup tabs open on ',
+        'https://app.example.test',
+        'Chrome crashed (SIGTRAP; its report in ~/Library/Logs/DiagnosticReports): [0:0:FATAL:navigation_request.cc] Check failed: intercepted app.example.test',
+      ],
+    },
+  ])('$why', async ({ crashOn, said }) => {
+    const dir = temp();
+    const preload = join(temp(), 'state.json');
+    const first = COOKIES[0];
+
+    if (first === undefined) throw new Error('no cookie');
+    const store: StateCookie = { ...first, domain: 'chromewebstore.google.com' };
+
+    writeFileSync(preload, JSON.stringify({ cookies: [...COOKIES, store], localStorage: {} }));
+    const chrome = macChrome({
+      headless: [...fakeChromiumArgv(), `--fake-state=${preload}`, `--crash-on=${crashOn}`],
+      startMs: 10_000,
+      pollMs: 50,
+    });
+    const read = await chrome.readFolder(dir);
+
+    if (said === undefined) {
+      if (!read.ok) throw new Error(read.error.message);
+      expect(read.data.cookies).toHaveLength(COOKIES.length + 1);
+    } else {
+      if (read.ok) throw new Error('read despite the crash');
+      for (const words of said) expect(read.error.message).toContain(words);
+    }
   });
 
   test('a Chrome that never answers is chrome-failed; a stale DevToolsActivePort is removed', async () => {

@@ -276,12 +276,14 @@ describe('signing in and storing it', () => {
     config: string;
   };
 
-  const mac = async (o: { box?: true; noStore?: true; watchMs?: number } = {}): Promise<Mac> => {
+  const mac = async (
+    o: { box?: true; noStore?: true; watchMs?: number; settings?: string } = {},
+  ): Promise<Mac> => {
     const state = tempState();
     const config = join(state.dir, '.config', 'abe');
 
     mkdirSync(config, { recursive: true });
-    writeFileSync(join(config, 'settings.yaml'), PROFILES);
+    writeFileSync(join(config, 'settings.yaml'), o.settings ?? PROFILES);
     const chrome = fakeChrome();
     const store = fakeProfileStore('ada', () => '2026-10-25T03:00:00.000Z');
     const copies = fakeChromeCopies(LOCAL_STATE);
@@ -339,7 +341,10 @@ describe('signing in and storing it', () => {
     await using m = await mac();
     const { s, chrome, store, config } = m;
     await s.request('browser', 'open', 'work', '--json');
-    chrome.signIns.set(join(config, 'chrome', 'work'), SIGN_INS);
+    // an origin whose setup tab failed: stored without it, named in the reply
+    const skipped = [{ origin: 'http://example.test', reason: 'net::ERR_NAME_NOT_RESOLVED' }];
+
+    chrome.signIns.set(join(config, 'chrome', 'work'), { ...SIGN_INS, skipped });
     const reply = await s.request('browser', 'store', 'work', '--json');
     const r = doc(BrowserStoreData, reply);
 
@@ -350,10 +355,16 @@ describe('signing in and storing it', () => {
         secret: 'abe/ada/browser/work',
         cookies: 1,
         origins: ['https://app.example.test'],
+        skipped,
       },
     });
     expect(reply.stdout).not.toContain('never-printed');
-    expect((await s.request('browser', 'store', 'work')).stdout).not.toContain('never-printed');
+    const text = (await s.request('browser', 'store', 'work')).stdout;
+
+    expect(text).not.toContain('never-printed');
+    expect(text).toEndWith(
+      '\nwarning, local storage not read for 1 origin: http://example.test (net::ERR_NAME_NOT_RESOLVED)\n',
+    );
     expect(store.writes.map((w) => w.name)).toEqual(['work', 'work']);
     const written = StorageState.parse(JSON.parse(store.writes[0]?.text ?? ''));
 
@@ -385,6 +396,35 @@ describe('signing in and storing it', () => {
 
     expect(r.ok).toBe(true);
     expect(store.writes.map((w) => w.name)).toEqual(['work']);
+  });
+
+  test("a profile's sites (its own, its logins'): only theirs read and stored, ads dropped", async () => {
+    await using m = await mac({
+      settings:
+        'browser:\n  profiles:\n    - { name: work, purpose: app user, sites: [app.example.test] }\n  logins:\n    github: work\n',
+    });
+    const { s, chrome, store, config } = m;
+    const sid = SIGN_INS.cookies[0];
+
+    if (sid === undefined) throw new Error('no cookie');
+    await s.request('browser', 'open', 'work', '--json');
+    chrome.signIns.set(join(config, 'chrome', 'work'), {
+      cookies: [sid, { ...sid, domain: '.criteo.com' }, { ...sid, domain: 'github.com' }],
+      origins: [
+        ...SIGN_INS.origins,
+        { origin: 'https://ads.criteo.com', localStorage: [{ name: 'id', value: 'x' }] },
+      ],
+    });
+    const r = doc(BrowserStoreData, await s.request('browser', 'store', 'work', '--json'));
+
+    expect(r).toMatchObject({
+      ok: true,
+      data: { cookies: 2, origins: ['https://app.example.test'] },
+    });
+    expect(chrome.sitesRead).toEqual([['app.example.test', 'github.com']]);
+    const written = StorageState.parse(JSON.parse(store.writes[0]?.text ?? ''));
+
+    expect(written.cookies.map((c) => c.domain)).toEqual(['.app.example.test', 'github.com']);
   });
 
   test('the built-in default has nothing to sign in to; a box never opens or stores', async () => {

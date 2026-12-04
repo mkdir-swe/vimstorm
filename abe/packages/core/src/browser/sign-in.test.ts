@@ -6,6 +6,7 @@ import {
   LoginId,
   loginOfCommand,
   loginSignInArgv,
+  profileSites,
   signInOpenerScript,
 } from './sign-in';
 
@@ -112,6 +113,34 @@ describe('a login’s browser profile', () => {
     ['claude', false],
   ])('%p is a login: %p', (id, ok) => {
     expect(LoginId.safeParse(id).success).toBe(ok);
+  });
+
+  // the sites whose sign-ins a profile keeps: its own, and its logins'
+  const profiles = [
+    { name: 'work', purpose: 'p', sites: ['portal.example.test'] },
+    { name: 'work-admin', purpose: 'p' },
+    { name: 'spare', purpose: 'p' },
+  ];
+  const mapped = { ...logins, 'source:figma': 'work', 'source:acme': 'spare' };
+
+  test.each([
+    [
+      'work',
+      [
+        'figma.com',
+        'live.com',
+        'microsoft.com',
+        'microsoftonline.com',
+        'azure.com',
+        'portal.example.test',
+      ].sort(),
+    ],
+    ['work-admin', ['amazonaws.com', 'aws.amazon.com', 'awsapps.com', 'signin.aws']],
+    // a source Abe knows no site of, and nothing named: every site's
+    ['spare', undefined],
+    ['none', undefined],
+  ])('%p keeps the sign-ins of %p', (name, sites) => {
+    expect(profileSites({ name, profiles, logins: mapped })).toEqual(sites);
   });
 });
 

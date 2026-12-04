@@ -18,6 +18,7 @@ import {
   type ServeData,
   SOCKET_MOUNT,
   PERSONAL_ENV_NAMES,
+  profileSites,
   SIGN_IN_OPENER,
   signInOpenerScript,
   withPersonalEnv,
@@ -389,11 +390,22 @@ const freshTimes = () => {
  */
 const macSignIns = () => {
   const chrome = macChrome();
+  const places = settingsPlaces(env, homedir());
 
   return {
     store: localProfileStore({
-      root: join(settingsPlaces(env, homedir()).configDir, 'chrome'),
+      root: join(places.configDir, 'chrome'),
       chrome,
+      // as this machine's Layers name them at each read: a profile's sites, its logins'
+      sitesOf: (name) => {
+        const { values } = loadSettings(places, undefined);
+
+        return profileSites({
+          name,
+          profiles: values['browser.profiles'],
+          logins: values['browser.logins'],
+        });
+      },
     }),
     secrets: (profile: string | null) =>
       profileStoreFrom(profile === null ? env : { ...env, ABE_BOX_PROFILE: profile }),

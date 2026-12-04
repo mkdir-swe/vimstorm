@@ -122,7 +122,8 @@ export const startLocalBrowsers = (
       writeFileSync(portFile(id), String(port));
 
       return (worktree) => {
-        const cwd = join(o.stateDir, 'browsers');
+        // `/`: the session's jail reads nothing of serve's state, and no agent writes there
+        const cwd = '/';
         const text = `${JSON.stringify(localBrowserMcpConfig({ port, npx, worktree, cwd }), null, 2)}\n`;
 
         mkdirSync(sessionDir(o.stateDir, id), { recursive: true, mode: 0o700 });

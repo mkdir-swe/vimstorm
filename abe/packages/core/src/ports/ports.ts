@@ -984,6 +984,8 @@ export type Browser = {
   restore: (b: {
     port: number;
     state: StorageState;
+    /** The browser's dir: Chromium quitting meanwhile is said from its log there. */
+    dir?: string;
   }) => Promise<Answered<{ cookies: number; origins: number }>>;
 };
 
@@ -1011,16 +1013,23 @@ export type Chrome = {
   running: (dir: string) => Promise<string | undefined>;
   /**
    * Its sign-ins through DevTools: every cookie, and the local storage of `stateOrigins` (a
-   * background setup tab per origin). `cookiesOnly`: the cookies alone, no tab opened (origins
-   * empty), cheap enough to read every few seconds.
+   * background setup tab per origin, only `sites`' when given). `cookiesOnly`: the cookies alone,
+   * no tab opened (origins empty), cheap enough to read every few seconds.
    */
-  read: (endpoint: string, o?: { cookiesOnly?: boolean }) => Promise<Answered<SignIns>>;
+  read: (
+    endpoint: string,
+    o?: { cookiesOnly?: boolean; sites?: readonly string[] | undefined },
+  ) => Promise<Answered<SignIns>>;
   /**
    * The sign-ins Chrome keeps in `dir` with none of yours open on it: a headless Chrome started
    * on the folder for the read (its cookies, their origins' local storage), quit after. The one
-   * open on it is read instead, its cookies alone (never a tab opened in your window).
+   * open on it is read instead, its cookies alone (never a tab opened in your window). A Chrome
+   * that crashes on the read is said as that (its signal, its last fatal line).
    */
-  readFolder: (dir: string) => Promise<Answered<SignIns>>;
+  readFolder: (
+    dir: string,
+    o?: { sites?: readonly string[] | undefined },
+  ) => Promise<Answered<SignIns>>;
 };
 
 /**

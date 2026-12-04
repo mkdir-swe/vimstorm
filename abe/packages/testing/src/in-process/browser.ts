@@ -206,8 +206,9 @@ export const fakeProfileStore = (
  * A stand-in for the Mac's Chrome. `signIns` holds what DevTools would read in each folder. `open`
  * marks a folder's Chrome running and keeps the call in `opened`; `front` keeps its folder in
  * `fronted`; each full read (local storage too, its setup tabs) counts in `fullReads`, each cookies-only
- * one in `cookieReads`, each headless read of a folder no Chrome is open on in `folderReads`. A
- * folder taken out of `runningOn` is that Chrome quit.
+ * one in `cookieReads`, each headless read of a folder no Chrome is open on in `folderReads`; the
+ * sites each full or folder read was limited to in `sitesRead` (`all`: none given). A folder taken
+ * out of `runningOn` is that Chrome quit.
  */
 export type FakeChrome = Chrome & {
   runningOn: Set<string>;
@@ -216,6 +217,7 @@ export type FakeChrome = Chrome & {
   fullReads: number;
   cookieReads: number;
   folderReads: number;
+  sitesRead: (readonly string[] | 'all')[];
   signIns: Map<string, SignIns>;
 };
 
@@ -228,6 +230,7 @@ export const fakeChrome = (): FakeChrome => {
     fullReads: 0,
     cookieReads: 0,
     folderReads: 0,
+    sitesRead: [],
     signIns: new Map(),
     open: ({ dir, urls, front }) => {
       const started = !c.runningOn.has(dir);
@@ -259,12 +262,14 @@ export const fakeChrome = (): FakeChrome => {
         return Promise.resolve({ ok: true, data: { cookies: found.cookies, origins: [] } });
       }
       c.fullReads += 1;
+      c.sitesRead.push(o?.sites ?? 'all');
 
       return Promise.resolve({ ok: true, data: found } satisfies Answered<SignIns>);
     },
-    readFolder: (dir) => {
+    readFolder: (dir, o) => {
       if (c.runningOn.has(dir)) return c.read(endpointOf(dir), { cookiesOnly: true });
       c.folderReads += 1;
+      c.sitesRead.push(o?.sites ?? 'all');
 
       return Promise.resolve({
         ok: true,

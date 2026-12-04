@@ -6,6 +6,8 @@ Status: accepted, 25 Nov 2026.
 
 **Signs in with.** `browser.logins` (yours on this machine) maps each login (`aws:<sso-session>`, `az`, `github`, `source:<id>`) to a browser profile. Every sign-in Abe or a session's agent starts gets Abe's opener as `$BROWSER` (`<state>/bin/abe-sign-in`); serve opens the page in that profile's Chrome, in front; one not mapped opens in the default browser.
 
+**Kept sites.** A profile keeps the sign-ins of its sites alone: those it names (`sites` in `browser.profiles`) and those of the logins mapped to it (AWS SSO's, Microsoft's, GitHub's, a known source's). It drops a real profile's hundreds of ad and tracker cookies, which made it larger than a secret holds and slow to restore. With no site named anywhere, it keeps every site's. Local storage is never read or set on Chrome's own sites (the Web Store): a tab there whose requests DevTools answers crashes Chrome 158.
+
 **Expired mid-run.** A run whose aws or az login expired: serve starts the sign-in itself and the run waits up to a minute (`SSO · finish in Chrome (<profile>)`); not done, Needs you with Sign in again; once the login lands the run goes on by itself.
 
 Why: `aws sso login` opened whichever Chrome was last in front, so the wrong account signed in, and every expiry stopped a run until someone noticed.

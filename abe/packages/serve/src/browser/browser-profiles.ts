@@ -41,6 +41,7 @@ import {
   profileList,
   ProfileName,
   type ProfileStore,
+  profileSites,
   putEntry,
   type SignInStores,
   readCopy,
@@ -463,6 +464,25 @@ const moveStored = async (store: ProfileStore, from: string, to: string) => {
 const storeOf = (ctx: BrowserStoreCtx): ProfileStore | undefined =>
   ctx.serve.signInStores?.at(ctx.cwd);
 
+/**
+ * The sites whose sign-ins profile `name` keeps, as the Layers at `cwd` name them (its `sites`,
+ * the logins `browser.logins` maps to it); `undefined`: every site's.
+ */
+export const sitesOfProfile = (
+  settings: SettingsService | undefined,
+  cwd: string,
+  name: string,
+): string[] | undefined => {
+  if (settings === undefined) return undefined;
+  const { values } = settings.at(resolve(cwd));
+
+  return profileSites({
+    name,
+    profiles: values['browser.profiles'],
+    logins: values['browser.logins'],
+  });
+};
+
 const liveOf = (ctx: BrowserStoreCtx): Live => ({
   chrome: ctx.serve.onBox ? undefined : ctx.serve.chrome,
   watch: ctx.serve.profileWatch,
@@ -640,7 +660,13 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
       const written =
         store === undefined
           ? undefined
-          : await storeSignIns(store, args.name, copied.data.signIns, ctx.serve.clock.now());
+          : await storeSignIns(
+              store,
+              args.name,
+              copied.data.signIns,
+              ctx.serve.clock.now(),
+              sitesOfProfile(ctx.settings, ctx.cwd, args.name),
+            );
       const stored = (() => {
         if (written === undefined || (!written.ok && NOT_SET_UP.has(written.error.code)))
           return null;
@@ -810,10 +836,11 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
           'chrome-not-running',
           `${args.name}'s Chrome is not open: abe browser open ${args.name}, sign in, then store again`,
         );
-      const read = await at.data.chrome.read(endpoint);
+      const sites = sitesOfProfile(ctx.settings, ctx.cwd, args.name);
+      const read = await at.data.chrome.read(endpoint, { sites });
 
       if (!read.ok) return refused(read.error.code, read.error.message);
-      const written = await storeSignIns(store, args.name, read.data, ctx.serve.clock.now());
+      const written = await storeSignIns(store, args.name, read.data, ctx.serve.clock.now(), sites);
 
       if (!written.ok)
         return refused(
@@ -833,6 +860,8 @@ export const browserProfileHandlers = <Ctx extends BrowserStoreCtx>(
           cookies: state.cookies.length,
           origins: state.origins.map((o) => o.origin),
           bytes: written.data.bytes,
+          // their setup tab failed: stored without their local storage, named
+          skipped: read.data.skipped ?? [],
         },
       };
     },

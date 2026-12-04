@@ -71,6 +71,7 @@ When you need the person: `abe factory needs-you` with options that each end in 
 
 - `abe browser start --json` starts it: one per session, in the run's browser profile, signed in already when the run names one. Your `chrome-devtools` tools drive it.
 - Refused `profile-not-stored` or `profile-unreadable`: a step a person must fix. Run `abe factory needs-you` with what it said.
+- A page asks you to sign in: the run's browser profile (`data.browserProfile` of the start; `default` has no sign-ins) holds none for that site. A step a person must fix, never you: `abe factory needs-you --reason "sign-in needed at <host>, browser profile <browserProfile>: sign in to a profile (abe browser open <profile>, then abe browser store <profile>), make it the default (abe browser default <profile>) and run the card again; a run keeps the profile it launched with"`.
 - `Could not connect to Chrome` (from the tools): it is not running. Start it again.
 - Recording the After pass, or a Before that did not reproduce, stops it; else `abe browser stop --json`.
 

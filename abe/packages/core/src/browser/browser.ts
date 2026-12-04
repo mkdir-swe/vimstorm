@@ -124,8 +124,9 @@ export const localChromeArgv = (executable: string, dir: string, port: number): 
 /**
  * A local session's MCP config: chrome-devtools-mcp through `npx` (the pinned version) on its own
  * browser's port, its files (a screenshot's `filePath`) under the session's worktree only. npx
- * runs from `cwd` (serve's state), never the worktree: a package the agent put in the worktree's
- * `node_modules` is never the one that runs.
+ * runs from `cwd` (`/`), never the worktree: a package the agent put in the worktree's
+ * `node_modules` is never the one that runs. Never serve's state either: the session's jail (its
+ * MCP servers' too) reads none of it, so a `cd` there fails and no tool connects.
  */
 export const localBrowserMcpConfig = (o: {
   port: number;

@@ -39,8 +39,15 @@ export const StateOrigin = z.object({
 });
 export type StateOrigin = z.infer<typeof StateOrigin>;
 
-/** What DevTools gave of a Chrome's sign-ins. */
-export type SignIns = { cookies: StateCookie[]; origins: StateOrigin[] };
+/** An origin whose local storage was not read (its setup tab failed), and why: never a value. */
+export const SkippedOrigin = z.object({ origin: z.string(), reason: z.string() });
+export type SkippedOrigin = z.infer<typeof SkippedOrigin>;
+
+/**
+ * What DevTools gave of a Chrome's sign-ins. `skipped`: the origins whose local storage could not
+ * be read, left out, the rest read all the same.
+ */
+export type SignIns = { cookies: StateCookie[]; origins: StateOrigin[]; skipped?: SkippedOrigin[] };
 
 export const StorageState = z.object({
   v: z.literal(1),
@@ -84,6 +91,39 @@ export const webOrigin = (url: string): string | undefined => {
 };
 
 /**
+ * Chrome's own sites: a tab on one whose requests DevTools answers (a setup tab) makes Chrome 158
+ * crash itself (SIGTRAP, headless or not), so their local storage is never read or set.
+ */
+export const CHROME_OWN_HOSTS: readonly string[] = [
+  'chromewebstore.google.com',
+  'chrome.google.com',
+];
+
+/** An origin's host, its port left off; `undefined` for anything but http(s). */
+const hostOfOrigin = (origin: string): string | undefined =>
+  webOrigin(origin)
+    ?.replace(/^https?:\/\//, '')
+    .replace(/:\d+$/, '');
+
+/**
+ * Whether `host` (a cookie's domain, its leading dot ignored) is one of `sites` or under one:
+ * `login.microsoftonline.com` is under `microsoftonline.com`. No `sites`: every host is.
+ */
+export const inSites = (host: string, sites: readonly string[] | undefined): boolean => {
+  if (sites === undefined) return true;
+  const h = host.replace(/^\./, '').toLowerCase();
+
+  return sites.some((s) => h === s || h.endsWith(`.${s}`));
+};
+
+/** Whether a setup tab may open `origin`: never Chrome's own sites, and only within `sites`. */
+export const setupTabOpens = (origin: string, sites?: readonly string[]): boolean => {
+  const host = hostOfOrigin(origin);
+
+  return host !== undefined && !inSites(host, CHROME_OWN_HOSTS) && inSites(host, sites);
+};
+
+/**
  * The origins whose local storage is read: each stored cookie's domain (`https://<domain>`, and
  * `http://` too when the cookie is not Secure) and every open tab's. DevTools cannot list every
  * origin holding local storage, so these are the ones a sign-in is likely to use.
@@ -91,6 +131,7 @@ export const webOrigin = (url: string): string | undefined => {
 export const stateOrigins = (
   cookies: readonly Pick<StateCookie, 'domain' | 'secure'>[],
   tabs: readonly string[],
+  sites?: readonly string[],
 ): string[] => {
   const out = new Set<string>();
 
@@ -107,15 +148,24 @@ export const stateOrigins = (
     if (o !== undefined) out.add(o);
   }
 
-  return [...out].sort();
+  return [...out].filter((o) => setupTabOpens(o, sites)).sort();
 };
 
-/** The state as stored, dated `at`; origins with no local storage are left out. */
-export const storageState = (signIns: SignIns, at: string): StorageState => ({
+/**
+ * The state as stored, dated `at`: only `sites`' cookies and local storage when the profile
+ * names its sites (`profileSites`), else every site's; origins with no local storage left out.
+ */
+export const storageState = (
+  signIns: SignIns,
+  at: string,
+  sites?: readonly string[],
+): StorageState => ({
   v: 1,
   storedAt: at,
-  cookies: signIns.cookies,
-  origins: signIns.origins.filter((o) => o.localStorage.length > 0),
+  cookies: signIns.cookies.filter((c) => inSites(c.domain, sites)),
+  origins: signIns.origins.filter(
+    (o) => o.localStorage.length > 0 && inSites(hostOfOrigin(o.origin) ?? '', sites),
+  ),
 });
 
 /** The state's text as stored: on this Mac whatever its size. */
@@ -143,7 +193,7 @@ export const secretTooLarge = (text: string): string | undefined => {
     .slice(0, 3)
     .map(([what, n]) => `${what} ${kb(n)}`);
 
-  return `the sign-ins are ${kb(size)}, more than a secret holds (${kb(STATE_MAX_BYTES)}): ${biggest.join(', ')}`;
+  return `the sign-ins are ${kb(size)}, more than a secret holds (${kb(STATE_MAX_BYTES)}): ${biggest.join(', ')}; name the sites it needs (its sites in browser.profiles, or the logins browser.logins maps to it)`;
 };
 
 const kb = (n: number) => `${Math.ceil(n / 1000)} KB`;
@@ -275,13 +325,20 @@ export const BrowserStoreData = z.object({
   /** The origins whose local storage was stored. */
   origins: z.array(z.string()),
   bytes: z.number().int().nonnegative(),
+  /** The origins whose local storage could not be read: stored without it. */
+  skipped: z.array(SkippedOrigin).default([]),
 });
 export type BrowserStoreData = z.infer<typeof BrowserStoreData>;
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-export const browserStoreText = (d: BrowserStoreData): string =>
-  `stored ${d.name}'s sign-ins in ${d.secret}: ${plural(d.cookies, 'cookie')}, local storage of ${plural(d.origins.length, 'origin')} (${Math.ceil(d.bytes / 1000)} KB)\n`;
+export const browserStoreText = (d: BrowserStoreData): string => {
+  const stored = `stored ${d.name}'s sign-ins in ${d.secret}: ${plural(d.cookies, 'cookie')}, local storage of ${plural(d.origins.length, 'origin')} (${Math.ceil(d.bytes / 1000)} KB)\n`;
+
+  if (d.skipped.length === 0) return stored;
+
+  return `${stored}warning, local storage not read for ${plural(d.skipped.length, 'origin')}: ${d.skipped.map((s) => `${s.origin} (${s.reason})`).join(', ')}\n`;
+};
 
 /** A page `abe browser open` takes: http, https or file (or a file's path), as 1.0's. */
 export const isPageUrl = (url: string): boolean => /^(https?:\/\/|file:\/\/|\/)\S*$/.test(url);

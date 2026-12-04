@@ -700,7 +700,7 @@ _Avoid_: go to workspace, g w, ⌃W
 _Avoid_: fullscreen (that is the window's), zoom
 
 **Browser profile**:
-A named browser identity a session or verify step runs in (name, purpose, default), listed in a layer. Its sign-ins live on this Mac: its Chrome folder `~/.config/abe/chrome/<profile>`, and the state a run's browser restores kept beside it (`chrome/.sign-ins/<profile>.json`, yours alone). Only with boxes on is a copy also in your secrets (Secrets Manager), which a box restores; boxes off, nothing of them reaches AWS. The 1.0 work / work-admin Chromes become the first two profiles. Its Chrome folder may be a copy of one of your real Chrome profiles.
+A named browser identity a session or verify step runs in (name, purpose, default), listed in a layer. Its sign-ins live on this Mac: its Chrome folder `~/.config/abe/chrome/<profile>`, and the state a run's browser restores kept beside it (`chrome/.sign-ins/<profile>.json`, yours alone). Only with boxes on is a copy also in your secrets (Secrets Manager), which a box restores; boxes off, nothing of them reaches AWS. The 1.0 work / work-admin Chromes become the first two profiles. Its Chrome folder may be a copy of one of your real Chrome profiles. It keeps the sign-ins of its sites alone (its `sites`, its logins'; none named: every site's).
 _Avoid_: Chrome (as the concept), the admin Chrome
 
 **Copy (of a Chrome profile)**:

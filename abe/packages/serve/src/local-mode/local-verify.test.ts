@@ -535,10 +535,11 @@ describe.skipIf(process.platform !== 'darwin')("a local Factory run's own browse
         })
         .parse(JSON.parse(readFileSync(file, 'utf8'))).mcpServers['chrome-devtools'];
 
-      // npx from serve's state, never the worktree, on the pinned version.
+      // npx from `/`: never the worktree, never serve's state (the session's jail reads none of
+      // it), on the pinned version.
       expect(config.command).toBe('/bin/sh');
       expect(config.args.slice(2, 6)).toEqual([
-        join(s.state.dir, 'browsers'),
+        '/',
         join(claude.dir, 'npx'),
         '-y',
         'chrome-devtools-mcp@1.11.0',

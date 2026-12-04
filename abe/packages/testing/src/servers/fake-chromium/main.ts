@@ -8,11 +8,15 @@
  * profile's sign-ins. It has an in-memory cookie jar (`Storage.*`), page targets with flat
  * sessions (`Target.*`) and `Page.navigate` with `Fetch` interception. It keeps local storage per
  * origin (`DOMStorage.*`), and as in Chromium only a session whose page is at that origin may touch
- * it. A navigation nothing intercepted counts as a site hit. `--remote-debugging-port=0` picks a
- * free port, and it writes `<user-data-dir>/DevToolsActivePort` as Chrome does. Started again on a
+ * it. As Chrome's HTTPS-Upgrades does, `Page.navigate` to `http://` on a host other than localhost
+ * or an IP goes as `https://` before any interception sees it. A navigation nothing intercepted
+ * counts as a site hit. `--remote-debugging-port=0` picks a free port, and it writes
+ * `<user-data-dir>/DevToolsActivePort` as Chrome does. Started again on a
  * folder whose fake answers, it hands its URLs to that one and exits, like Chrome's process
  * singleton. `--fake-state=<json file>` preloads `{cookies, localStorage: {origin: {key: value}}}`.
- * `/json/activate/<id>` counts the activation (`activated`). Test endpoints are `GET /fake/state`,
+ * `/json/activate/<id>` counts the activation (`activated`). `--crash-on=<host>`: an intercepted
+ * navigation to that host prints a FATAL line and kills it with SIGTRAP, as Chrome 158 does on
+ * its own sites (the Web Store). Test endpoints are `GET /fake/state`,
  * which returns `{cookies, localStorage, siteHits, activated, tabsMade}`, and
  * `GET /fake/quit`.
  */
@@ -28,6 +32,7 @@ if (process.argv.includes('--exit-at-once')) {
   process.exit(1);
 }
 const asked = Number(flag('remote-debugging-port') ?? '0');
+const crashOn = flag('crash-on');
 const profile = flag('user-data-dir');
 const urls = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const activePort = profile === undefined ? undefined : join(profile, 'DevToolsActivePort');
@@ -143,6 +148,21 @@ const setCookie = (input: Json) => {
   else jar[at] = c;
 };
 
+/** `url` as Chrome's HTTPS-Upgrades sends it: `http://` to a public host goes as `https://`. */
+const upgraded = (url: string): string => {
+  try {
+    const u = new URL(url);
+    const local = u.hostname === 'localhost' || /^[\d.]+$|^\[/.test(u.hostname);
+
+    if (u.protocol !== 'http:' || local) return url;
+    u.protocol = 'https:';
+
+    return u.toString();
+  } catch {
+    return url;
+  }
+};
+
 const glob = (pattern: string) =>
   new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*')}$`);
 
@@ -254,10 +274,17 @@ const handle = async (
     }
     case 'Page.navigate': {
       const s = onPage();
-      const url = text(params.url);
+      const url = upgraded(text(params.url));
       const target = targets.get(s.targetId);
 
       if (target === undefined) throw new Refused('No target with given id found');
+      // as Chrome 158 on its own sites: an intercepted navigation there is a CHECK, a crash
+      if (crashOn !== undefined && s.fetch.length > 0 && new URL(url).hostname === crashOn) {
+        process.stderr.write(
+          `[0:0:FATAL:navigation_request.cc] Check failed: intercepted ${crashOn}\n`,
+        );
+        process.kill(process.pid, 'SIGTRAP');
+      }
       if (s.fetch.some((p) => p.test(url))) {
         const requestId = nextId('interception-job-');
         const answered = new Promise<void>((resolve) => paused.set(requestId, resolve));

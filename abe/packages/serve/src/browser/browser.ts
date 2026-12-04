@@ -256,7 +256,11 @@ export const startBrowserService = (o: BrowserServiceOptions): BrowserService =>
           return refused(ran.error.code, ran.error.message);
         }
         if (signIns.data !== undefined) {
-          const restored = await o.browser.restore({ port: where.port, state: signIns.data });
+          const restored = await o.browser.restore({
+            port: where.port,
+            state: signIns.data,
+            dir: where.dir,
+          });
 
           // Never left running empty in its place: nothing held, so a stop that fails leaves a
           // browser the next start does not take for this profile.

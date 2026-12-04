@@ -9,6 +9,7 @@ export {
   openProfile,
   profileFolder,
   signInStores,
+  sitesOfProfile,
   storeNow,
 } from './browser-profiles';
 export { PROFILE_WATCH_MS, type ProfileWatch, startProfileWatch } from './profile-watch';
