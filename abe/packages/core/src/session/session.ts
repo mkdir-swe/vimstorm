@@ -535,6 +535,11 @@ export type SandboxSettings = {
 export type SessionBoundary = {
   sandbox: SandboxSettings;
   deny: string[];
+  /**
+   * Abe's own files it uses without asking: its plugin copy read (by a read-only command too), its
+   * writers' worktrees written. Every deny rule still wins inside them.
+   */
+  allow: string[];
   /** Claude's file tools' working folders besides its own: its writers' worktrees. */
   directories: string[];
 };
@@ -705,6 +710,8 @@ export const sessionBoundary = (o: {
   serveSocket: string;
   /** Where each session's copy of core's plugin is written: read-only to sessions. */
   plugins: string;
+  /** This session's own copy (`<plugins>/<id>`): read without asking. */
+  plugin: string;
   /** Your own Layer's folder (`ABE_CONFIG_DIR`, `~/.config/abe`): read-only to sessions. */
   config?: string;
   /** The session's own socket (`<state>/sessions/<id>/session.sock`). */
@@ -757,6 +764,7 @@ export const sessionBoundary = (o: {
   ];
   const treesEdit = trees.flatMap(treeHeld).filter((r) => !r.endsWith('/*/.git)'));
   const reach = envReachFiles({ checkout: o.checkout, trees });
+  const writers = `${o.checkout}/.claude/worktrees`;
 
   return {
     sandbox: {
@@ -792,7 +800,13 @@ export const sessionBoundary = (o: {
       },
     },
     // a writer's worktree (`isolation: worktree`) is a working folder: no ask per path in it
-    directories: [`${o.checkout}/.claude/worktrees`],
+    directories: [writers],
+    allow: [
+      // a skill's files (its PROTOCOL.md) by `cat`, `sed -n`, `grep` too, never a prompt
+      `Read(${rulePath(o.plugin)}/**)`,
+      // written in any mode, the fence's writers' folder; the deny rules below still hold there
+      `Edit(${rulePath(writers)}/**)`,
+    ],
     deny: [
       ...states.flatMap((state) => [`Read(${rulePath(state)}/**)`, `Edit(${rulePath(state)}/**)`]),
       // the person's secrets, from its file tools too
@@ -839,7 +853,8 @@ export type ClaudeSettings = {
   /** A writer's worktree (`isolation: worktree`) branches from the card branch, not the default. */
   worktree?: { baseRef: 'head' | 'fresh' };
   /**
-   * `allow`: the `abe` commands the session runs without asking (`inSessionRules`); `deny`: what
+   * `allow`: the `abe` commands the session runs without asking (`inSessionRules`), and a local
+   * session's own plugin read and writers' worktrees written (`sessionBoundary`); `deny`: what
    * Claude's file tools may never touch (a local session's `sessionBoundary`) or what a
    * workspace's managed settings keep from every tool (credential files, other sockets).
    */
@@ -980,7 +995,10 @@ export const sessionSettings = (o: {
   abe: string;
   models: SessionModels;
   allowedModels: readonly string[];
-  /** Permission rules allowed without asking: every in-session `abe` command (`inSessionRules`). */
+  /**
+   * Permission rules allowed without asking: every in-session `abe` command (`inSessionRules`);
+   * a boundary's own follow (`SessionBoundary.allow`).
+   */
   allow: readonly string[];
   /** A local session's (`sessionBoundary`); none in a workspace, whose container is its boundary. */
   boundary?: SessionBoundary;
@@ -1003,7 +1021,7 @@ export const sessionSettings = (o: {
       }),
   worktree: { baseRef: 'head' },
   permissions: {
-    allow: [...o.allow],
+    allow: [...o.allow, ...(o.boundary?.allow ?? [])],
     ...(o.boundary === undefined
       ? {}
       : { deny: [...o.boundary.deny], additionalDirectories: [...o.boundary.directories] }),

@@ -1402,6 +1402,7 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
                             : { defaultStates: o.defaultStates.map(realPath) }),
                           serveSocket: realPath(o.serveSocket),
                           plugins: realPath(plugins),
+                          plugin: realPath(join(plugins, id)),
                           socket: realPath(socket),
                           checkout: realPath(repo),
                           home: boundaryHome,

@@ -66,6 +66,7 @@ const jailAt = (tree: string, id: string) => {
       state,
       serveSocket: join(state, 'serve.sock'),
       plugins: join(top, 'plugins'),
+      plugin: join(top, 'plugins', '4'),
       socket: join(folder, 'session.sock'),
       checkout,
       home,

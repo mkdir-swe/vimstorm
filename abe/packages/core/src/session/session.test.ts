@@ -40,6 +40,7 @@ const BOUNDARY = sessionBoundary({
   state: '/state',
   serveSocket: '/state/serve.sock',
   plugins: '/plugins',
+  plugin: '/plugins/4-a1b2',
   socket: '/state/sessions/4-a1b2/session.sock',
   checkout: '/src/shop',
   home: '/home/kim',
@@ -470,7 +471,7 @@ test('sessionSettings: the hooks, the coordinator model, allowedModels held, wor
     // `abe session model` picks from these rows, for this session only (#180)
     modelPicker: { replaceBuiltInOptions: true, options: [{ model: 'sonnet', label: 'sonnet' }] },
     worktree: { baseRef: 'head' },
-    permissions: { allow: ['Bash(abe factory decide:*)'] },
+    permissions: { allow: ['Bash(abe factory decide:*)', ...BOUNDARY.allow] },
     // A repo under HOME would load ~/.claude/CLAUDE.md as an ancestor's: kept out.
     claudeMdExcludes: ['/home/kim/.claude/**'],
     // Claude Code's own Co-Authored-By trailer and PR footer stay out: the repo's commit style rules.
@@ -484,6 +485,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
     state: '/home/kim/.local/state/abe',
     serveSocket: '/home/kim/.local/state/abe/serve.sock',
     plugins: '/home/kim/.cache/abe/plugins',
+    plugin: '/home/kim/.cache/abe/plugins/4-a1b2',
     socket: '/home/kim/.local/state/abe/sessions/4-a1b2/session.sock',
     checkout: '/home/kim/src/shop',
     home: '/home/kim',
@@ -492,6 +494,12 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
   test('Bash jailed on environment access only: the state hidden but its abe and own folder, what decides its reach never written', () => {
     expect(sessionBoundary(at)).toEqual({
       directories: ['/home/kim/src/shop/.claude/worktrees'],
+      // Abe's own files: its plugin copy read (a skill's PROTOCOL.md by `sed -n` or `grep` too),
+      // never another session's; its writers' worktrees written, the deny rules below held there.
+      allow: [
+        'Read(//home/kim/.cache/abe/plugins/4-a1b2/**)',
+        'Edit(//home/kim/src/shop/.claude/worktrees/**)',
+      ],
       sandbox: {
         enabled: true,
         failIfUnavailable: true,
@@ -775,7 +783,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
 
     expect(settings.sandbox).toEqual(boundary.sandbox);
     expect(settings.permissions).toEqual({
-      allow: ['Bash(abe status:*)'],
+      allow: ['Bash(abe status:*)', ...boundary.allow],
       deny: boundary.deny,
       additionalDirectories: boundary.directories,
     });

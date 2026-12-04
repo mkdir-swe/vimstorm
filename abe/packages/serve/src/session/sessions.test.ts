@@ -342,8 +342,6 @@ describe('a session: launch, hooks, state, send, scope', () => {
       .parse(JSON.parse(readFileSync(argv[argv.indexOf('--settings') + 1] ?? '', 'utf8')));
 
     expect(Object.keys(settings.hooks)).toEqual([...HOOK_EVENTS]);
-    // every Bash command without asking: its jail holds them (ADR 0029)
-    expect(settings.permissions.allow).toEqual([...inSessionRules(), 'Bash']);
   });
 
   test("the settings carry the session's boundary on real paths, its plugin outside the state", () => {
@@ -363,6 +361,7 @@ describe('a session: launch, hooks, state, send, scope', () => {
       defaultStates: [join(state, '.local', 'state', 'abe')],
       serveSocket: join(state, 's.sock'),
       plugins,
+      plugin: join(plugins, s.id),
       // your own Layer's folder (`ABE_CONFIG_DIR`): never written
       config: realpathSync(join(w.root, 'mine')),
       socket: join(state, 'sessions', s.id, 'session.sock'),
@@ -398,6 +397,9 @@ describe('a session: launch, hooks, state, send, scope', () => {
       expect([path, profile.includes(`(literal "${path}")`)]).toEqual([path, true]);
     expect(settings.permissions.deny).toEqual([...boundary.deny, ...access.deny, ...AWS_HOME_DENY]);
     expect(settings.permissions.deny).toContain(`Read(/${state}/**)`);
+    // its own plugin copy read without asking (`sed -n` on a PROTOCOL.md too), its writers'
+    // worktrees written, and every Bash command: its jail holds them (ADR 0029)
+    expect(settings.permissions.allow).toEqual([...inSessionRules(), ...boundary.allow, 'Bash']);
     expect(argv[argv.indexOf('--plugin-dir') + 1]).toBe(
       join(`${w.abe.state.dir}-cache`, 'plugins', s.id),
     );

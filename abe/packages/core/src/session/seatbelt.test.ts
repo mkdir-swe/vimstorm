@@ -94,6 +94,7 @@ describe("a jailed session's settings: Claude Code's sandbox off, every Bash com
     state: '/s/state',
     serveSocket: '/s/state/s.sock',
     plugins: '/s/cache/plugins',
+    plugin: '/s/cache/plugins/4',
     socket: '/s/state/sessions/4/session.sock',
     checkout: '/r/shop',
     home: '/h',
@@ -114,7 +115,13 @@ describe("a jailed session's settings: Claude Code's sandbox off, every Bash com
 
   test('its settings', () => {
     expect(jail?.settings.sandbox).toEqual({ enabled: false });
-    expect(jail?.settings.permissions?.allow).toEqual(['Bash(abe card show:*)', 'Bash']);
+    // bare `Bash` is dropped in auto mode: the plugin read and writers' folder stay allowed by path
+    expect(jail?.settings.permissions?.allow).toEqual([
+      'Bash(abe card show:*)',
+      'Read(//s/cache/plugins/4/**)',
+      'Edit(//r/shop/.claude/worktrees/**)',
+      'Bash',
+    ]);
     expect(jail?.settings.permissions?.deny).toEqual(settings.permissions?.deny);
     expect(jail?.settings.permissions?.defaultMode).toBe('auto');
   });
