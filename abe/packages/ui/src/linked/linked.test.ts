@@ -1,9 +1,9 @@
 /**
- * The Linked popup (#109 S2–S3, board W-Linked) as Command mode's layer: ⌃L reads `abe story
- * linked`, a run per part (#341) drawn as each lands, the nine rows in Search Everywhere's look,
+ * The Linked popup (board W-Linked) as Command mode's layer: ⌃L reads `abe story
+ * linked`, a run per part drawn as each lands, the nine rows in Search Everywhere's look,
  * every letter filters at once while ↑ ↓ ⌃N ⌃P move, ⏎ opens the row (each row's target), a dim row
  * only says its words, Esc closes, and the rows follow `abe watch` with the cursor kept on its
- * row, one run of a part out at a time (#124).
+ * row, one run of a part out at a time.
  */
 import { describe, expect, test } from 'bun:test';
 import {
@@ -39,7 +39,7 @@ const answer = (id: string, data: StoryLinkedData = DATA): Input => ({
   reply: { ok: true, data },
 });
 
-/** Command mode with ⌃L handed on for #2, its first read answered unless `read` is false. */
+/** Command mode with ⌃L handed on for `#2`, its first read answered unless `read` is false. */
 const drive = (read = true) => {
   const layer = mountLayer(commandMode(WORDS));
   const out: Command[] = [];
@@ -84,7 +84,7 @@ const text = (p: LinkedLayerNode['props'], id: string) =>
     .join('');
 
 describe('⌃L opens Linked on the story', () => {
-  test('it opens at once: the nine rows Reading…, each part its own run; the title, ⌃L dim and the footer (#341)', () => {
+  test('it opens at once: the nine rows Reading…, each part its own run; the title, ⌃L dim and the footer', () => {
     const d = drive(false);
 
     expect(d.runs()).toEqual(
@@ -140,7 +140,7 @@ describe('⌃L opens Linked on the story', () => {
     ]);
   });
 
-  test('each part draws its own rows as it lands, the others still Reading…; the title with the card (#341)', () => {
+  test('each part draws its own rows as it lands, the others still Reading…; the title with the card', () => {
     const d = drive(false).send(answer(RUN_OF.run ?? '', partOf('sessions', 'worktree')));
 
     expect(d.props.story).toBe('#2 The cart total ignores quantity');
@@ -204,7 +204,7 @@ describe('its keys', () => {
     expect(d.props.selected).toBe('linked:row:spec');
   });
 
-  test('Home / End the first and the last row (#334)', () => {
+  test('Home / End the first and the last row', () => {
     const d = drive().keys('<End>');
     const rows = d.props.rows;
 
@@ -250,7 +250,7 @@ describe('its keys', () => {
       id: 'linked:7:12',
       argv: ['story', 'linked', '7', '--part', 'box'],
     });
-    // #2's answers are no one's now
+    // `#2`'s answers are no one's now
     d.send(answer(RUN_OF.run ?? ''));
     expect(text(d.props, 'linked:row:sessions')).toBe('Reading…');
   });
@@ -297,7 +297,7 @@ describe('live from abe watch', () => {
     expect(d.props.selected).toBe('linked:row:worktree');
   });
 
-  test('events while a part is out: one run each at a time, read once more after (#124)', () => {
+  test('events while a part is out: one run each at a time, read once more after', () => {
     const d = drive(false);
     const before = d.runs().length;
 
@@ -313,7 +313,7 @@ describe('live from abe watch', () => {
     expect(d.runs()).toHaveLength(before + 1);
   });
 
-  test('an answer read before an event leaves the rows it says in; the read after it asks the run part again (#341)', () => {
+  test('an answer read before an event leaves the rows it says in; the read after it asks the run part again', () => {
     const d = drive();
     const before = d.runs().length;
 
@@ -328,7 +328,7 @@ describe('live from abe watch', () => {
     expect(again?.argv).toEqual(['story', 'linked', '2', '--part', 'run']);
   });
 
-  test('an answer that is not Linked’s is that part’s failure: no row left Reading… (#341)', () => {
+  test('an answer that is not Linked’s is that part’s failure: no row left Reading…', () => {
     const d = drive(false);
 
     for (const p of PARTS)
@@ -350,7 +350,7 @@ describe('live from abe watch', () => {
   });
 });
 
-describe('what ⏎ opens (#109 Behaviour 5)', () => {
+describe('what ⏎ opens', () => {
   test.each<[string, LinkedOpens, Command[]]>([
     [
       'Story: the story dialog',

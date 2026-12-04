@@ -1,5 +1,5 @@
 /**
- * The bridge's text field (#314): what is typed and where the caret is, and the keys of a macOS
+ * The bridge's text field: what is typed and where the caret is, and the keys of a macOS
  * field on it, the app's own field's (`app/src/ui/field.rs`): ← → a character, ⌥← ⌥→ a word,
  * ⌘← ⌘→ (Home End) the start and the end, ⌫ ⌦ a character, ⌥⌫ ⌥⌦ a word, ⌘⌫ (⌃U) to the
  * start. No selection. Every field the bridge draws keeps one: Command mode's filter and prompt,
@@ -155,7 +155,7 @@ export const fromDraft = (
 export const caretOf = (caret: number | undefined): { caret?: number } =>
   caret === undefined ? {} : { caret };
 
-/** The caret for a frame: absent at the text's end, so frames from before #314 read the same. */
+/** The caret for a frame: absent at the text's end, so older frames read the same. */
 export const caretProp = (f: Field): number | undefined =>
   f.caret >= chars(f.text).length ? undefined : f.caret;
 

@@ -1,5 +1,5 @@
 /**
- * Settings' ⌘⏎ (S-Propose; #345 split of `settings.ts`): a value and its reason for the repo, one
+ * Settings' ⌘⏎ (S-Propose; split from `settings.ts`): a value and its reason for the repo, one
  * pull request on its `abe.yaml`.
  */
 import { type SettingsDialogRules } from '@abe/core';
@@ -99,7 +99,7 @@ export const propose = (r: SettingsDialogRules, s: SettingsState, line: Line | u
     key: row.key,
     field: row.field,
     label: row.label,
-    // what the Layers above yours give: the value the proposal changes (#300: never yours)
+    // what the Layers above yours give: the value the proposal changes (never yours)
     from: valueShown(r, row, aboveOf(listed)),
     words: row.words,
     value,
@@ -210,7 +210,7 @@ export const proposeKey = (
 
         return put({ ...p, value: { ...v, at } });
       }
-      // Home / End the first and last choice, the pages (`list-moves.ts`, #334)
+      // Home / End the first and last choice, the pages (`list-moves.ts`)
       if (v.kind === 'pick') {
         const m = filterMove(key, PAGE_ROWS);
 
@@ -288,7 +288,7 @@ export const proposed = (s: SettingsState, p: Proposing, input: Answer | Refused
   return { state: reread.state, commands: [...reread.commands, status(said)] };
 };
 
-/** A proposal refused, with the way out where the dialog knows it (#300). */
+/** A proposal refused, with the way out where the dialog knows it. */
 const proposeRefusal = (e: { code: string; message: string }): string => {
   const give = 'give this checkout its GitHub remote';
 

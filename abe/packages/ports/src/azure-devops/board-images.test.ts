@@ -1,5 +1,5 @@
 /**
- * A card's images through the Board port (#238), on the fake Azure DevOps: only the board org's
+ * A card's images through the Board port, on the fake Azure DevOps: only the board org's
  * attachments are read, with the token, into the images folder, each once.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';

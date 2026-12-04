@@ -1,9 +1,9 @@
 /**
  * A card's new worktree starts from origin's default branch as fetched at launch, never the
- * checkout's `HEAD` (#198), and Before's merge base is taken against it: a real git checkout of a
+ * checkout's `HEAD`, and Before's merge base is taken against it: a real git checkout of a
  * bare origin that a teammate pushed to after the checkout last pulled.
  *
- * A session's worktree (#196): its pre-push hook refuses a push to the default branch with a
+ * A session's worktree: its pre-push hook refuses a push to the default branch with a
  * readable reason, lets the card's branch through, and every hook the repository has (its own
  * `core.hooksPath` too) still runs there. The main checkout keeps its own push and hooks.
  */
@@ -59,7 +59,7 @@ const commit = (repo: string, file: string, text: string) => {
   return git(repo, 'rev-parse', 'HEAD');
 };
 
-describe("a card's worktree branches from origin's default branch, fetched at launch (#198)", () => {
+describe("a card's worktree branches from origin's default branch, fetched at launch", () => {
   let root: string;
   let origin: string;
   let checkout: string;
@@ -212,7 +212,7 @@ describe("a card's worktree branches from origin's default branch, fetched at la
   });
 });
 
-describe("a session worktree's pre-push hook (#196)", () => {
+describe("a session worktree's pre-push hook", () => {
   let root: string;
   let repo: string;
   let remote: string;
@@ -269,7 +269,7 @@ describe("a session worktree's pre-push hook (#196)", () => {
     expect(gitIn(remote, 'log', '--format=%s', '2-cart-total')).toBe('cart.ts\nREADME.md\n');
   });
 
-  test("the card's Before worktree refuses a push to the default branch too (#181, #196)", async () => {
+  test("the card's Before worktree refuses a push to the default branch too", async () => {
     const wt = await worktree('2-cart-total');
 
     commitIn(wt, 'cart.ts');
@@ -376,7 +376,7 @@ describe("a session worktree's pre-push hook (#196)", () => {
   });
 });
 
-describe('launches at once in one repository (#301)', () => {
+describe('launches at once in one repository', () => {
   let root: string;
   let repo: string;
 
@@ -444,7 +444,7 @@ describe('launches at once in one repository (#301)', () => {
   }, 20_000);
 });
 
-describe("a card's branch from origin, checked out on this Mac (`card checkout`, #4)", () => {
+describe("a card's branch from origin, checked out on this Mac (`card checkout`)", () => {
   let root: string;
   let checkout: string;
   let teammate: string;

@@ -79,7 +79,7 @@ describe('the docker CLI adapter', () => {
     state.remove();
   });
 
-  test("runFlags: the Mac database's loopback port as --publish (#349)", () => {
+  test("runFlags: the Mac database's loopback port as --publish", () => {
     expect(
       runFlags({
         image: 'postgres:17-alpine',
@@ -287,7 +287,7 @@ describe('the docker CLI adapter', () => {
     state.remove();
   });
 
-  test("build: its output's lines handed on as they come, the last without a newline too (#142)", async () => {
+  test("build: its output's lines handed on as they come, the last without a newline too", async () => {
     const state = tempState();
     const { docker } = fake(state);
     const lines: string[] = [];

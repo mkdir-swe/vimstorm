@@ -1,5 +1,5 @@
 /**
- * The Settings dialog's tree (#345 split of `settings.ts`): the nodes shown (folded, searched), the
+ * The Settings dialog's tree (split from `settings.ts`): the nodes shown (folded, searched), the
  * cursor's page, Problems' count.
  */
 import { type PageId, type SearchHits, type SettingsDialogRules, type TreeNode } from '@abe/core';
@@ -18,7 +18,7 @@ export const pick = (s: SettingsState, node: string): SettingsState => ({
 
 type Visible = { node: TreeNode; depth: number };
 
-/** Every row of Problems: the problems, then the info rows (#168: your Overrides). */
+/** Every row of Problems: the problems, then the info rows (your Overrides). */
 export const problemRows = (s: SettingsState) => s.problems?.problems ?? [];
 
 /** The problems alone (info rows left out): what counts, and lands the dialog on Problems. */
@@ -39,7 +39,7 @@ export const visible = (r: SettingsDialogRules, s: SettingsState): Visible[] => 
 
 /**
  * The tree's rows ↑ ↓ visit: while searching only those with hits (a page with hits, a group over
- * one), the greyed ones passed over (#152).
+ * one), the greyed ones passed over.
  */
 export const walkable = (r: SettingsDialogRules, s: SettingsState): Visible[] => {
   const q = searching(s);

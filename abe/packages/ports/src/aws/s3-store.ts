@@ -1,7 +1,7 @@
 /**
  * A store as an S3 bucket through the `aws` CLI, on `serve`'s own AWS: the box's instance role on
  * a box, the person's SSO profile (`AWS_PROFILE`) on the Mac. The log store
- * (`$ABE_LOG_STORE=s3://<bucket>[/<prefix>]`, #58) and the org store (`$ABE_ORG_STORE`, #82) are
+ * (`$ABE_LOG_STORE=s3://<bucket>[/<prefix>]`) and the org store (`$ABE_ORG_STORE`) are
  * each one bucket in the tooling account; the bucket encrypts what it holds and its policy fences
  * who may write, so a refused put is the store failing, AWS's words kept. Bodies go through
  * temporary files, so bytes stay bytes.
@@ -48,7 +48,7 @@ export type S3StoreOptions = {
 /** The log store's bucket. */
 export const s3LogStore = (o: S3StoreOptions): LogStore => s3Store(o, 'log store');
 
-/** The org store's bucket (#82): Sheets attached to cards, prototypes Make card uploaded. */
+/** The org store's bucket: Sheets attached to cards, prototypes Make card uploaded. */
 export const s3OrgStore = (o: S3StoreOptions): OrgStore => s3Store(o, 'org store');
 
 /** Either store on a bucket; `name` is what its refusals call it. */

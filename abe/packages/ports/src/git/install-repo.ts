@@ -1,5 +1,5 @@
 /**
- * Factory install's local reads (#22, `InstallRepo`): the checkout through `git`, its files from
+ * Factory install's local reads (`InstallRepo`): the checkout through `git`, its files from
  * disk, and whether the app's URL answers. IO only; the rules are core's `install*.ts`.
  */
 import { createHash } from 'node:crypto';

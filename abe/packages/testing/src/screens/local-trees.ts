@@ -343,7 +343,7 @@ export const LM_VIEW: LocalModeView = localView({
 });
 
 /**
- * The board read-only alone (`abe board read-only on`, local mode off): #1240's title edited and
+ * The board read-only alone (`abe board read-only on`, local mode off): `#1240`'s title edited and
  * two comments on it held here, drawn over the real card, never sent.
  */
 export const READ_ONLY_VIEW: LocalModeView = localView({

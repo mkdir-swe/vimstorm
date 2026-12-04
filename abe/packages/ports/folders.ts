@@ -16,6 +16,6 @@ export default {
   },
   unswept: {
     imports: ['.', 'aws', 'azure-devops', 'claude-code', 'docker', 'git', 'github', 'mac'],
-    prose: ['aws', 'azure-devops', 'claude-code', 'docker', 'git', 'github', 'mac'],
+    prose: [],
   },
 } satisfies FolderTable;

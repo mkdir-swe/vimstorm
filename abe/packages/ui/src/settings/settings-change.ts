@@ -1,5 +1,5 @@
 /**
- * The Settings dialog's changes (#345 split of `settings.ts`): ⏎ on a row changes it for you, saved
+ * The Settings dialog's changes (split from `settings.ts`): ⏎ on a row changes it for you, saved
  * at once (an Override's reason asked in place, a refusal under the row), a combo / segmented /
  * field / records editor opened, Problems' ways out.
  */
@@ -68,7 +68,7 @@ import { type ListMove, menuMove, movedRow, PAGE_ROWS } from '../runtime/list-mo
 import { type Command } from '../runtime/runtime';
 import { writeChange } from './settings-writes';
 
-/** What `abe settings set` / `propose` get for a value read: emptied to no value is `null` (#298). */
+/** What `abe settings set` / `propose` get for a value read: emptied to no value is `null`. */
 export const cliTyped = (value: unknown, typed: string): string =>
   value === null && typed.trim() === '' ? 'null' : typed;
 
@@ -99,7 +99,7 @@ const beforeOf = (
 
 /**
  * A value for a row, saved at once (`abe settings set`): checked first as the CLI reads it, a
- * refusal under the row and nothing written (#298); an Override's reason asked in place when the
+ * refusal under the row and nothing written; an Override's reason asked in place when the
  * change lowers an upper value.
  */
 export const save = (
@@ -115,7 +115,7 @@ export const save = (
   const id = row.id;
   const changed = Object.keys(s.colours?.changed ?? {}).length;
 
-  // the theme Colours edit is not picked away from under their changes being saved (#345)
+  // the theme Colours edit is not picked away from under their changes being saved
   if (key === coloursKey(s) && changed > 0 && Object.keys(s.writing).length > 0)
     return {
       state: { ...s, mode: unedit(s) },
@@ -131,7 +131,7 @@ export const save = (
       ? { ok: true as const, value: undefined }
       : r.read(key, typed, row.field ?? undefined);
 
-  // refused: the field stays open with what was typed, the words under it (#298)
+  // refused: the field stays open with what was typed, the words under it
   if (!got.ok) return same({ ...s, errors: { ...s.errors, [id]: got.message } });
   const errors = without(s.errors, id);
   // the value the row shows already: nothing to write
@@ -259,7 +259,7 @@ export const change = (r: SettingsDialogRules, s: SettingsState, line: Line): Ou
   }
 };
 
-/** ⏎ on a link row (#345): its home row's page, the cursor on that row. */
+/** ⏎ on a link row: its home row's page, the cursor on that row. */
 const goTo = (r: SettingsDialogRules, s: SettingsState, link: RowLink): Out => {
   const next: SettingsState = { ...pick(s, nodeOfPage(r, link.page)), focus: 'page' };
   const at = pageLines(r, next, link.page).findIndex((l) => isRow(l, link.row));
@@ -267,7 +267,7 @@ const goTo = (r: SettingsDialogRules, s: SettingsState, link: RowLink): Out => {
   return same({ ...next, row: Math.max(0, at) });
 };
 
-/** A link row's value (#345): its settings' values as their home rows show them, changes too. */
+/** A link row's value: its settings' values as their home rows show them, changes too. */
 export const linkText = (r: SettingsDialogRules, s: SettingsState, link: RowLink): string =>
   link.keys
     .map((key) => {
@@ -344,7 +344,7 @@ export const comboChoices = (
   const all = [...(row.clearable ? [''] : []), ...choicesOf(row, listed)];
   const f = filter.toLowerCase();
   const shown: ComboPick[] = all
-    // by what the list shows: a choice in words is found by its words (#325)
+    // by what the list shows: a choice in words is found by its words
     .filter((c) => comboWords(row, c).toLowerCase().includes(f))
     .map((choice) => ({ choice, greyed: greyedOf(listed, choice) }));
   const typed = filter.trim();
@@ -375,7 +375,7 @@ const nextChoice = (choices: { greyed: string | undefined }[], at: number, by: n
   return at;
 };
 
-/** A combo's choice after a move (every menu's, `list-moves.ts`, #334), over greyed ones. */
+/** A combo's choice after a move (every menu's, `list-moves.ts`), over greyed ones. */
 const choiceMoved = (choices: { greyed: string | undefined }[], at: number, m: ListMove) => {
   if (m.kind === 'by' && Math.abs(m.rows) === 1) return nextChoice(choices, at, m.rows);
   const to = movedRow(m, at, choices.length);
@@ -394,7 +394,7 @@ const lineOfRow = (r: SettingsDialogRules, s: SettingsState, id: string) =>
 export const editKey = (r: SettingsDialogRules, s: SettingsState, e: Editing, key: string): Out => {
   const line = lineOfRow(r, s, e.row);
 
-  // Esc puts the value back: a refusal's words go with what was typed (#298)
+  // Esc puts the value back: a refusal's words go with what was typed
   if (key === '<Esc>')
     return same({
       ...s,
@@ -528,7 +528,7 @@ export const fieldTyped = (
 };
 
 /**
- * A number field's keys (#345): digits alone are typed; l / ↑ add one, ö / ↓ take one off (an
+ * A number field's keys: digits alone are typed; l / ↑ add one, ö / ↓ take one off (an
  * empty field starts from 0), as WebStorm's spinner without its arrows.
  */
 const numberEdited = (text: string, key: string): string => {

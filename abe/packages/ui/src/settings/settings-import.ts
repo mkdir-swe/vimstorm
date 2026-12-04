@@ -1,5 +1,5 @@
 /**
- * Settings › Import config (#120; #345 split of `settings.ts`): a source read with `--dry-run`, its
+ * Settings › Import config (split from `settings.ts`): a source read with `--dry-run`, its
  * rows ticked, then imported.
  */
 import {
@@ -25,7 +25,7 @@ import {
 } from './settings-state';
 import { page } from './settings-view';
 
-/** A row Import can write: a setting, or a key binding for your keys.json (#129). */
+/** A row Import can write: a setting, or a key binding for your keys.json. */
 export const brings = (row: ImportRow) => row.to !== null || row.bind !== null;
 
 const tickedOf = (i: Imports, row: ImportRow) => brings(row) && (i.ticks[row.id] ?? row.ticked);
@@ -109,7 +109,7 @@ export const imported = (s: SettingsState, input: Answer | Refused): Out => {
 };
 
 /** What a row becomes here, as its line says: a setting's value, a key's action, or why none. */
-/** Where an imported row goes, in words (#325): the setting's label and value, the action's title. */
+/** Where an imported row goes, in words: the setting's label and value, the action's title. */
 const importTo = (r: SettingsDialogRules, row: ImportRow): string => {
   const note = row.note === null ? '' : ` · ${row.note}`;
 
@@ -151,11 +151,11 @@ const importRowNode = (
   };
 };
 
-/** The rows that are settings to match (#153): the Feel's synthetic row and key bindings are not. */
+/** The rows that are settings to match: the Feel's synthetic row and key bindings are not. */
 const settingRowsOf = (d: SettingsImportData) =>
   d.rows.filter((r) => r.group === 'settings' || r.group === 'theme');
 
-/** Key bindings read (#129): a key on one of the Keymap's actions is a match. */
+/** Key bindings read: a key on one of the Keymap's actions is a match. */
 const keyRowsOf = (d: SettingsImportData) => d.rows.filter((r) => r.group === 'keys');
 
 /** `2 of 15 keys match a Keymap action`: what Import brings into keys.json. */
@@ -177,7 +177,7 @@ const sourceCount = (i: Imports | undefined): string => {
 
 /**
  * What Import writes, as `--only` names it: each setting once however many rows tick it, and each
- * key binding's key (`key:⌘Y`, #129).
+ * key binding's key (`key:⌘Y`).
  */
 const importKeys = (i: Imports): string[] =>
   i.data === undefined
@@ -194,7 +194,7 @@ const importKeys = (i: Imports): string[] =>
       ];
 
 const fileWord = (f: SettingsImportData['files'][number]) => {
-  // VimStorm's own nvim/ (#213): there, but no other editor's config
+  // VimStorm's own nvim/: there, but no other editor's config
   if (f.skipped !== undefined) return 'left out: VimStorm’s own';
   if (!f.found) return 'not found';
 
@@ -241,7 +241,7 @@ export const importPage = (r: SettingsDialogRules, s: SettingsState, crumbs: str
           kind: 'SettingRow',
           id,
           props: {
-            // short enough to stay whole (#153); where it goes is the line below
+            // short enough to stay whole; where it goes is the line below
             label: `Import ${[
               ...(line.count > 0 || line.keys === 0 ? [plural(line.count, 'setting')] : []),
               ...(line.keys > 0 ? [plural(line.keys, 'key')] : []),

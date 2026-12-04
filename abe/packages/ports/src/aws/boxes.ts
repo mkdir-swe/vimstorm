@@ -114,7 +114,7 @@ type Failed = { ok: false; error: { code: string; message: string; profile?: str
 const failed = (code: string, message: string): Failed => ({ ok: false, error: { code, message } });
 
 /**
- * Not logged in to AWS: the words, and the profile to log in with as the error's own (#135);
+ * Not logged in to AWS: the words, and the profile to log in with as the error's own;
  * `keys`: it signs in with an IAM user's keys.
  */
 export const awsAuth = (said: string, profile: string | null, keys = false): Failed => ({
@@ -140,14 +140,14 @@ export const awsFailure = (message: string, profile: string | null, keys = false
       message,
     )
   )
-    // No profile named and none to sign in with: what is missing is the profile (#344).
+    // No profile named and none to sign in with: what is missing is the profile.
     return profile === null && /Unable to locate credentials/i.test(message)
       ? failed(
           'aws-profile',
           "no AWS profile reaches your boxes: abe settings set box.profile <profile> (the AWS profile of your boxes' account, as ~/.aws/config names it) and abe serve stop, then sign in to it (aws sso login --profile <profile>, or aws configure --profile <profile> for an IAM user's keys)",
         )
       : awsAuth(said, profile, keys);
-  // the CLI's own words name `aws configure`; say which profile lacks one and both fixes (#294)
+  // the CLI's own words name `aws configure`; say which profile lacks one and both fixes
   if (/You must specify a region/i.test(message))
     return failed(
       'aws-region',
@@ -415,7 +415,7 @@ const ghConfigDir = (env: Env): string => {
 };
 
 /**
- * Why the owner could not be had, in one line (#242: never gh's own two; short enough for
+ * Why the owner could not be had, in one line (never gh's own two; short enough for
  * RemoteState's): with no working login (none, or expired), the folder gh read (an
  * `XDG_CONFIG_HOME` pointing elsewhere shows there) and the fix.
  */
@@ -433,7 +433,7 @@ export const boxAwsEnv = (env: Env): Env => {
 
 /**
  * `env` reaching boxes on `aws`, the profile and region the Mac's serve reaches them on
- * (`abe status`'s `boxAws`, #338), in place of the caller's own: VimStorm opened from the Dock
+ * (`abe status`'s `boxAws`), in place of the caller's own: VimStorm opened from the Dock
  * has none, a terminal maybe another. One serve has none of (null) stays the caller's.
  */
 export const boxAwsEnvAs = (env: Env, aws: BoxAws): Env => {
@@ -515,7 +515,7 @@ export const awsConfigHas = (env: Env, home: string, profile: string): boolean =
   awsConfigProfiles(env, home).has(profile);
 
 /**
- * The AWS profile and region boxes are reached on (#158), as `aws` would find them: the profile
+ * The AWS profile and region boxes are reached on, as `aws` would find them: the profile
  * `$ABE_BOX_PROFILE` / `$AWS_PROFILE` names, else the config's `default` when it has one; the
  * region `$AWS_REGION`, else `$AWS_DEFAULT_REGION`, else that profile's in the AWS config
  * (`$AWS_CONFIG_FILE`, else `~/.aws/config`). `null`: none found.

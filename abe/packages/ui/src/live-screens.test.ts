@@ -1,5 +1,5 @@
 /**
- * One run, one stage, one clock on every screen that shows it (#147): the Board's card, Chat's
+ * One run, one stage, one clock on every screen that shows it: the Board's card, Chat's
  * header, the Sessions tab, Linked's run facts and the header feed (toolbar line, strip tab). Each
  * screen through the runtime, as the bridge drives it, with the same reads and `abe watch` events.
  */
@@ -145,7 +145,7 @@ const screens = (run: FactoryRunData, s: SessionData) => {
 const record = (v: unknown): Record<string, unknown> =>
   typeof v === 'object' && v !== null ? Object.fromEntries(Object.entries(v)) : {};
 
-describe('one clock for a run (#147)', () => {
+describe('one clock for a run', () => {
   test('Needs you: every screen counts from when the session began to wait, not the stage (F9)', () => {
     // in Build since 09:00, waiting on you since 20:37; now 20:45
     const run = factoryRun(CARD, TITLE, 'build', 'needs-you', { session: ID, since: minutes(0) });

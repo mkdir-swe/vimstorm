@@ -1,6 +1,6 @@
 /**
- * The Run place's own components (design C, the run on the left): its bar (`Run #2 · demo-shop ·
- * Bug run`, `#2` the card, Linked ▾, expand), the steps (the run in time order, a quiet row per step
+ * The Run place's own components (design C, the run on the left): its bar
+ * (`Run #2 · demo-shop · Bug run`, `#2` the card, Linked ▾, expand), the steps (the run in time order, a quiet row per step
  * run: its mark, its name, at most one muted outcome word), the focus pane (the step the keys are
  * on: its header, its state above, then what it read on the left and what it made on the right,
  * its details folded under) and the spec's reader pane. Rust draws them (`app/src/factory/run.rs`);
@@ -378,7 +378,7 @@ export const runSchemas = (d: { nodeId: z.ZodString; hue: z.ZodType<Hue> }) => {
         did: z.string(),
         /** Its Step summary is not in yet: `did` is a quiet placeholder. */
         pending: z.boolean(),
-        /** One click each: Review changes, Open PR #57, Playbook, Spec, Answer in Chat. */
+        /** One click each: Review changes, Open PR `#57`, Playbook, Spec, Answer in Chat. */
         actions: z.array(z.strictObject({ id: d.nodeId, label: z.string(), primary: z.boolean() })),
         /** What the step read, on the left (narrow: above `made`). */
         read: column,

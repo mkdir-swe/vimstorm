@@ -1,5 +1,5 @@
 /**
- * Welcome (#212, board W-Welcome): its reads from home, the groups and their folding (Needs you
+ * Welcome (board W-Welcome): its reads from home, the groups and their folding (Needs you
  * never), Mine / Team, one cursor from the cards into the projects, `/` over both, ⏎ and ⌘⏎ on a
  * card and a project, the empty states.
  */
@@ -432,7 +432,7 @@ describe('welcome', () => {
     expect(d.state.page).toBe('sessions');
   });
 
-  // Clone… (#3): the header's button asks the URL in Command mode; its answer is the window's;
+  // Clone…: the header's button asks the URL in Command mode; its answer is the window's;
   // `:clone <url>` (3.0) the same in one line
   test.each([
     [
@@ -598,7 +598,7 @@ describe('welcome', () => {
         };
   };
 
-  // the stripe on Welcome (#3): a project window's items; dots, never counts
+  // the stripe on Welcome: a project window's items; dots, never counts
   const STRIPE_ROWS: { name: string; inputs: Input[]; items: string[]; gear: string }[] = [
     {
       name: 'nothing read yet: no dots; a repo’s tool windows a workspace’s',

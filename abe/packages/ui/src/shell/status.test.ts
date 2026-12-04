@@ -101,7 +101,7 @@ describe('the status screen', () => {
     );
   });
 
-  test('the reads in, it sets no status bar widgets: those counts are the ear’s (#240)', () => {
+  test('the reads in, it sets no status bar widgets: those counts are the ear’s', () => {
     const done = run(
       statusAnswer(),
       sessionsAnswer([session('a', 'waiting'), session('b', 'working'), session('c', 'working')]),

@@ -1,5 +1,5 @@
 /**
- * The managed settings' write in the workspace container (#67): as root, into a folder only its
+ * The managed settings' write in the workspace container: as root, into a folder only its
  * writer owns, so a repo's `.abe/session` layer that made `/etc/claude-code` as the session's user
  * cannot let the session replace them. The script runs for real here; a fake `id` stands in for
  * root where the folder is this test's user's.
@@ -155,7 +155,7 @@ const conversations = (volume: string, home: string) => {
   return { exit: ran.exitCode, stderr: ran.stderr.toString() };
 };
 
-test("Claude Code's conversations on the workspace volume (#343): a new container's home finds them", () => {
+test("Claude Code's conversations on the workspace volume: a new container's home finds them", () => {
   const volume = join(root, 'volume', 'claude-conversations');
   const home = join(root, 'home');
   const projects = join(home, '.claude', 'projects');

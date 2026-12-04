@@ -1,5 +1,5 @@
 /**
- * The browser view (ticket #79; DS 2.0 BrowserView, its sheet state): a native WKWebView the
+ * The browser view (DS 2.0 BrowserView, its sheet state): a native WKWebView the
  * shell places in the node's slot, under a bar with its title, address, version and badges. Its
  * type and schema live here; `components.ts` adds it to the closed set.
  *

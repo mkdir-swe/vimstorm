@@ -138,7 +138,7 @@ describe.each([
   });
 });
 
-describe("a check in the workspace container, with the agent's writer worktrees in .claude (#67)", () => {
+describe("a check in the workspace container, with the agent's writer worktrees in .claude", () => {
   const git = (cwd: string, ...args: string[]) => {
     const ran = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], {
       cwd,

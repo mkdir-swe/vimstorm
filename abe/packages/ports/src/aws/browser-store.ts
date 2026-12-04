@@ -1,5 +1,5 @@
 /**
- * Your browser profiles' sign-ins as secrets (#103 S3), IO only: one Secrets Manager secret per
+ * Your browser profiles' sign-ins as secrets, IO only: one Secrets Manager secret per
  * profile beside your logins (`abe/<person>/browser/<name>`), through the `aws` CLI on your SSO
  * (the Mac) or the box's role; or a folder standing in for them (`$ABE_LOGINS_STORE=file://…`).
  * A first write makes the secret as Terraform makes the logins: encrypted with the logins' key,
@@ -123,7 +123,7 @@ type Person = { person: string; logins: string };
 /**
  * Whose logins secret: `$ABE_LOGINS_SECRET` (a box: the one it was given), else the one
  * `abe/<person>/logins` tagged `abe:owner` = `owner()`, found through `aws` on `env` (the Mac's
- * SSO). Browser profiles go beside it; `abe login az` on the Mac goes in it (#237).
+ * SSO). Browser profiles go beside it; `abe login az` on the Mac goes in it.
  */
 export const loginsSecretOf = async (o: {
   env: Env;

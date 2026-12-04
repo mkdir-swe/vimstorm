@@ -1,5 +1,5 @@
 /**
- * `abe port pipe <port>` for real (#16): this checkout's `abe` spawned as the box's relay runs it
+ * `abe port pipe <port>` for real: this checkout's `abe` spawned as the box's relay runs it
  * in a workspace, its stdio piped to a TCP server on this machine's loopback.
  */
 import { describe, expect, test } from 'bun:test';

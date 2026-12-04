@@ -1,5 +1,5 @@
 /**
- * Command mode's rows (#346): what the `:` line lists and which row ⏎ takes, from where it was
+ * Command mode's rows: what the `:` line lists and which row ⏎ takes, from where it was
  * opened (`HereInput`: the Subject, the view's rows, the Editor's Ex commands) and what is typed.
  * Pure: `command.ts` keys and draws them.
  *
@@ -53,7 +53,7 @@ export type Entry = {
     | undefined;
   /** `abe improve`: its wish typed after it (`:improve hide the Done lane`), said to the Abe chat. */
   improve?: true | undefined;
-  /** The status line once it went through, in place of the CLI's answer (#204), given the values. */
+  /** The status line once it went through, in place of the CLI's answer, given the values. */
   done?: string | ((values: readonly string[]) => string) | undefined;
   /** A screen's row or confirm, not typed: its answer is said without the `abe …` it ran. */
   chosen?: true | undefined;
@@ -74,7 +74,7 @@ export const entries = (help: HelpData, words: readonly Word[]): Entry[] => [
     commands: w.commands,
   })),
   ...help.commands
-    // a screen's word in its place (`:triage` opens the overview's table, #77)
+    // a screen's word in its place (`:triage` opens the overview's table)
     .filter((c) => c.only === null && !words.some((w) => w.word === nameOf(c)))
     .map((c): Entry => {
       const name = nameOf(c);
@@ -125,7 +125,7 @@ const isSubsequence = (needle: string, hay: string): boolean => {
 
 /**
  * How well `text` (a row's name, then its summary) matches the filter: the whole name first (so
- * `improve` runs `:improve`, never a word that starts with it, #295), then a prefix of the name,
+ * `improve` runs `:improve`, never a word that starts with it), then a prefix of the name,
  * then the name holding it, then its letters in order (`crd mve` finds `card move`), then the
  * summary; `undefined`: no match.
  */
@@ -185,7 +185,7 @@ export const namedEntry = (all: readonly Entry[], filter: string): Entry | undef
     .sort((a, b) => b.name.length - a.name.length)[0];
 };
 
-/** The Subject group's most rows (#346); the rest are its ⌘⏎ menu's (`All … actions…`). */
+/** The Subject group's most rows; the rest are its ⌘⏎ menu's (`All … actions…`). */
 export const SUBJECT_ROWS = 6;
 
 /** What choosing a row does. */
@@ -195,7 +195,7 @@ export type RowDoes =
   | { kind: 'row'; menu: Menu; row: MenuRow }
   /** `abe chat <words> (about <the Subject>)`: said to the Abe chat. */
   | { kind: 'ask'; words: string }
-  /** The New card dialog on the words as its title (#346): where a board is in force. */
+  /** The New card dialog on the words as its title: where a board is in force. */
   | { kind: 'new'; words: string }
   /** `abe session send <id> <words>`: told to the Subject's live session. */
   | { kind: 'tell'; words: string; session: string; card?: number | undefined }
@@ -217,7 +217,7 @@ export type Row = {
   /** The group's dim heading, drawn above its first row. */
   section?: string | undefined;
   risky?: boolean | undefined;
-  /** It spends or asks first: never where ⏎ rests unasked (#313). */
+  /** It spends or asks first: never where ⏎ rests unasked. */
   costly?: boolean | undefined;
   does: RowDoes;
 };
@@ -245,7 +245,7 @@ const menuRowOf = (menu: Menu, r: MenuRow, prefix: string): Row => ({
   does: { kind: 'row', menu, row: r },
 });
 
-/** A row ⏎ should not reach unasked: it spends, deletes, or asks yes / no first (#313, #278). */
+/** A row ⏎ should not reach unasked: it spends, deletes, or asks yes / no first. */
 const spends = (row: MenuRow): boolean =>
   row.costly === true ||
   row.risky === true ||
@@ -313,17 +313,17 @@ const viewGroup = (here: HereInput, filter: string, extra: readonly Row[]): Grou
   return [{ title: v?.title ?? here.project ?? 'Here', rows }];
 };
 
-/** Why a workspace's stripe item is grey on the Board (#20's menu says the same). */
+/** Why a workspace's stripe item is grey on the Board (its menu says the same). */
 export const ONLY_IN_A_WORKSPACE = 'Only in a workspace';
 
 /** Go to's rows hand their choice to the shell, never to a screen. */
 const GO_MENU: Menu = { kind: 'menu', id: 'go', title: 'Go to', rows: [] };
 
-/** Whether the place is a workspace's (the code, or its Run): Run, Terminal and Git open (#20). */
+/** Whether the place is a workspace's (the code, or its Run): Run, Terminal and Git open. */
 const inWorkspace = (place: string | undefined) => place === 'project' || place === 'run';
 
 /**
- * Go to (#11): the stripe's items, once typed (the stripe is on screen already), the place you
+ * Go to: the stripe's items, once typed (the stripe is on screen already), the place you
  * are in left out, a name already listed not again; a workspace's grey elsewhere, with why.
  */
 const goGroup = (here: HereInput, filter: string, listed: ReadonlySet<string>): Group[] => {
@@ -376,11 +376,11 @@ const goWhere = (i: StripeGo): { dim: string; key: string | undefined } =>
     key: i.key,
   };
 
-/** Why the Factory install's row is grey in a worktree (#11, #22: it runs in the main checkout). */
+/** Why the Factory install's row is grey in a worktree (it runs in the main checkout). */
 export const NOT_MAIN_CHECKOUT = "only in the repo's main checkout";
 
 /**
- * The Factory install's row (#11, #22), on the Board and in the Editor by the shown checkout: a
+ * The Factory install's row, on the Board and in the Editor by the shown checkout: a
  * main one not installed lists `Install the Factory…`; installed, `Install again…` once typed; a
  * worktree, grey once typed. `typed`: listed only once something is typed.
  */

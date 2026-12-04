@@ -1,5 +1,5 @@
 /**
- * serve's PATH (#145): the person's login shell read once (a fake shell here), the node managers
+ * serve's PATH: the person's login shell read once (a fake shell here), the node managers
  * found on disk (a fake home), and the two merged; a shell that hangs or fails leaves the managers'.
  */
 import { afterAll, describe, expect, test } from 'bun:test';

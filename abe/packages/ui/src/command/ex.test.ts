@@ -24,7 +24,7 @@ const KNOWN = [
   'LspRestart',
 ];
 
-describe('isExCommand: what Run in Neovim takes (#346)', () => {
+describe('isExCommand: what Run in Neovim takes', () => {
   test.each([
     ['w', true],
     ['wq', true],

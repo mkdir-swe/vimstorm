@@ -1,5 +1,5 @@
 /**
- * The AWS port's one AssumeRole against a fake `aws` (#54): the exact `sts assume-role` a box's
+ * The AWS port's one AssumeRole against a fake `aws`: the exact `sts assume-role` a box's
  * `serve` runs for `abe reach creds`, its answer read, and AWS's refusals handed on.
  */
 import { afterEach, describe, expect, test } from 'bun:test';

@@ -1,9 +1,9 @@
 /**
- * Welcome (#212, board W-Welcome): the window's content when no project is open. Your cards by
+ * Welcome (board W-Welcome): the window's content when no project is open. Your cards by
  * state and your recent projects; VimStorm stays up when the last project closes and shows this
  * instead.
  *
- * - **The stripe** (#3, #20) is a project window's, drawn by the shell at the window's left edge
+ * - **The stripe** is a project window's, drawn by the shell at the window's left edge
  *   from this screen's `stripe` effect: Project (your recent projects), Board; Sessions
  *   and Boxes (no code to sit under: they take the Board's place). Run, Pipelines, Prototype,
  *   Terminal and Git are a workspace's, greyed in its menu. Dots, never counts; Settings is the
@@ -189,7 +189,7 @@ export type WelcomeState = {
   told?: string | undefined;
   /** The stripe the window was last sent (`stripe` effect), as JSON. */
   striped?: string | undefined;
-  /** Every screen's view tweaks (`views`): the stripe's are the `factory` screen's (#20). */
+  /** Every screen's view tweaks (`views`): the stripe's are the `factory` screen's. */
   views?: readonly ViewTweak[] | undefined;
   /** How many problems Settings lists first (`settings problems`): the gear's dot. */
   problems?: number | undefined;
@@ -1138,7 +1138,7 @@ export const needsYouCount = (s: WelcomeState): number =>
 const PROJECT_ONLY: readonly string[] = ['pipelines'];
 
 /**
- * Welcome's stripe (#3): a project window's items, Board's and Sessions' dots from your cards and
+ * Welcome's stripe: a project window's items, Board's and Sessions' dots from your cards and
  * sessions, Boxes' as in a project, your stripe tweaks (the `factory` screen's); Pipelines and
  * Prototype say `workspaceOnly`, so they leave it with Run, Terminal and Git.
  */
@@ -1216,7 +1216,7 @@ const stripePage = (s: WelcomeState, id: string): Page | undefined => {
   }
 };
 
-/** A choice in the stripe's menu (#20): your `views` with it, written as in a project window. */
+/** A choice in the stripe's menu: your `views` with it, written as in a project window. */
 const stripeChanged = (s: WelcomeState, click: string): Out => {
   const change = stripeChangeOf(click);
 
@@ -1236,7 +1236,7 @@ const stripeChanged = (s: WelcomeState, click: string): Out => {
 };
 
 /**
- * The stripe's right-click menu on Welcome (#3), in Command mode (Welcome has no project to hold
+ * The stripe's right-click menu on Welcome, in Command mode (Welcome has no project to hold
  * a native menu): its rows as a project window's off a workspace, the workspace's grey with why.
  * The shell names the item clicked (`widget:stripe-at:<id>`; none: ⋯ or the empty room).
  */
@@ -1272,7 +1272,7 @@ export const welcomeStripeMenu = (s: WelcomeState, at: string | undefined): Menu
   return { kind: 'menu', id: STRIPE_MENU_ID, title: 'Stripe', rows };
 };
 
-/** Clone…'s row (#3): its URL asked in Command mode, handed back as `clone`. */
+/** Clone…'s row: its URL asked in Command mode, handed back as `clone`. */
 const CLONE_MENU = 'welcome-clone';
 const cloneRow: MenuRow = {
   id: 'clone',
@@ -1618,7 +1618,7 @@ const viewWelcome = (s: WelcomeState): Node => {
   };
 };
 
-/** What `:` and `?` start from on Welcome (#346): the card row as the Subject, its menu. */
+/** What `:` and `?` start from on Welcome: the card row as the Subject, its menu. */
 const hereOf = (s: WelcomeState): Here => {
   const card = selectedCard(s);
 

@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'bun:test';
 import { gitEnv, runProcess, serveEnv } from './process';
 
-test('a child killed at its time answers at once, though a child of its holds its output (#198)', async () => {
+test('a child killed at its time answers at once, though a child of its holds its output', async () => {
   const began = Date.now();
   // A grandchild (as git's git-remote-https or ssh) keeps stdout open for 5 s after the kill.
   const ran = await runProcess(
@@ -24,7 +24,7 @@ test('a child that ends in time answers with what it said', async () => {
   ).toEqual({ exit: 3, stdout: 'out\n', stderr: 'err\n' });
 });
 
-test("gitEnv: fsmonitor off and no submodules, after a parent's own env config (#181)", () => {
+test("gitEnv: fsmonitor off and no submodules, after a parent's own env config", () => {
   const env = gitEnv({
     PATH: '/usr/bin:/bin',
     GIT_CONFIG_COUNT: '1',

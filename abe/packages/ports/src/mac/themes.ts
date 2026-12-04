@@ -1,5 +1,5 @@
 /**
- * Theme files on disk (#108 S4): a Layer's `themes/<slug>.json`, listed and read as text, and
+ * Theme files on disk: a Layer's `themes/<slug>.json`, listed and read as text, and
  * written by a temporary file renamed over. IO only; what a file means is `core/src/theme/theme.ts`'.
  */
 import { mkdirSync, readdirSync, renameSync, writeFileSync } from 'node:fs';

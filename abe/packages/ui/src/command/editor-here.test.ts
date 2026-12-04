@@ -1,5 +1,5 @@
 /**
- * The Editor's `:` (#346): what the app says of it before `:` becomes Command mode's Subject (the
+ * The Editor's `:`: what the app says of it before `:` becomes Command mode's Subject (the
  * file at the caret, its context menu's items as rows run in Lua), `Run in Neovim` from its Ex
  * command names, and its view's row (Board).
  */
@@ -24,7 +24,7 @@ const EDITOR = {
   ],
 };
 
-describe('the Editor’s here (#346)', () => {
+describe('the Editor’s here', () => {
   test('the caret’s file and line: caption, Ask’s label and flags, its items as rows', () => {
     const h = editorHere(EDITOR, { serving: true, project: 'demo-shop' });
 
@@ -49,7 +49,7 @@ describe('the Editor’s here (#346)', () => {
     expect(editorHere(EDITOR, { serving: true, board: true }).here.board).toBe(true);
   });
 
-  test('the view’s row: Board; the stripe’s items are Go to’s, at the Project place (#11)', () => {
+  test('the view’s row: Board; the stripe’s items are Go to’s, at the Project place', () => {
     const h = editorHere(EDITOR, { serving: true });
 
     expect(h.here.view?.menu.rows.map((r) => [r.text, r.key, r.does])).toEqual([
@@ -78,7 +78,7 @@ describe('the Editor’s here (#346)', () => {
   });
 });
 
-describe('`:` in the Editor through Command mode (#346)', () => {
+describe('`:` in the Editor through Command mode', () => {
   const opened = () => {
     const layer = mountLayer(commandMode(WORDS));
 

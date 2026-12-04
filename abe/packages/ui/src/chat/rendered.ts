@@ -1,5 +1,5 @@
 /**
- * The rendered Chat's body and header (#113 S4 + S5, slice t113d; boards R-Turn, R-Working,
+ * The rendered Chat's body and header (boards R-Turn, R-Working,
  * R-Anatomy, H-States B rows): what the `chat` screen (`pinned.ts`) draws for the session it
  * pinned, in place of 2.0's terminal on `abe session attach`.
  *
@@ -8,12 +8,12 @@
  * all again, serve numbering it anew). The tree is `transcript.ts`'s. The header is 2.1's B
  * Signal: `#2` and the title, the box's cloud or `Local sandbox`, `⌘⏎`; the rail, the state word,
  * the time in it, `N subagents`, all from `session list` / `factory status` and their events.
- * The column's `Chat | Terminal` toggle, Terminal mode, ⌘4, ⌃⌘← / ⌃⌘→ and Esc are the shell's (#119).
+ * The column's `Chat | Terminal` toggle, Terminal mode, ⌘4, ⌃⌘← / ⌃⌘→ and Esc are the shell's.
  *
  * Keys (Chat has the keyboard): `l ö` (and the arrows) the parts, `gg G` first / last (G jumps
  * down), ⏎ opens the part (a diff card: its file at the change in the editor, `open-file`; a
  * step: its output; `N steps`, `show N more`, `↓ N new`; the changes bar: Open all; an answered
- * card's line that made something, `◆ Made the pull request · o/shop#71`: opens it, #136), `u` on a
+ * card's line that made something, `◆ Made the pull request · o/shop#71`: opens it), `u` on a
  * diff card reverts that file, on the bar the turn (asked `y` in Command mode, then `abe session
  * revert`), `y` copies the part (a step's output, a diff card's path, the turn's answer), ⌘⏎ the
  * session's actions, `/` finds in it (`find.ts`; ⌘F from the composer too), `n` / `N` go on with
@@ -98,7 +98,7 @@ export type Rendered = {
   log: Log;
   /** Its first read: under way, done, or refused (the file gone, a moved session). */
   read: 'reading' | 'read' | 'unreadable';
-  /** Unreadable because its box runs another abe (#188): the `box-version` refusal's words. */
+  /** Unreadable because its box runs another abe: the `box-version` refusal's words. */
   refusal?: string | undefined;
   folds: Folds;
   /** Scrolled up (the shell's `<transcript>:up`): new entries leave it, counted in `fresh`. */
@@ -107,7 +107,7 @@ export type Rendered = {
   /** The shell's scroll moves: `bottom` counts the jumps down, `reveal` the cursor's part. */
   bottom: number;
   reveal?: string | undefined;
-  /** An entry to show once it is read (the Run page's Open in Chat, 3.0 #21): its turn revealed. */
+  /** An entry to show once it is read (the Run page's Open in Chat): its turn revealed. */
   at?: string | undefined;
   /** A `g` waits for its second. */
   g: boolean;
@@ -128,7 +128,7 @@ export type Facts = {
   whose?: string | undefined;
   /** The shown workspace: its local folder, its box (a cloud one): where ⏎ opens a box's files. */
   shown?: { root?: string | undefined; box?: string | undefined } | undefined;
-  /** `factory status` not read yet (#315): a session with no run may have one; its stage unknown. */
+  /** `factory status` not read yet: a session with no run may have one; its stage unknown. */
   runsUnread?: boolean | undefined;
   /** A prototype session's prototype, once `prototype list` named it: its preview; its card's title. */
   prototype?: Pick<PrototypeData, 'id' | 'url' | 'state'> | undefined;
@@ -233,7 +233,7 @@ const turnOfEntry = (log: Log, at: string): string | undefined => {
 };
 
 /**
- * Chat at an entry (the Run page's Open in Chat, 3.0 #21): its turn scrolled into view, the
+ * Chat at an entry (the Run page's Open in Chat): its turn scrolled into view, the
  * transcript no longer stuck to the bottom; held until the entry is read.
  */
 export const revealEntry = (r: Rendered, at: string): Rendered => {
@@ -269,7 +269,7 @@ const openFile = (path: string, line: number): Command => ({
 });
 
 /**
- * ⏎'s open-file for the files of a turn (#113 B8). A local session's are on this Mac as they are;
+ * ⏎'s open-file for the files of a turn. A local session's are on this Mac as they are;
  * a box's are on its box: its own cloud workspace shown, as the box has them (the workspace's
  * attach reads them); a local checkout shown, at the same place in it; else nowhere here, said so.
  */
@@ -521,7 +521,7 @@ const findTranscriptKey = (r: Rendered, f: Facts, key: string): Out | undefined 
   return { state: atMatch({ ...r, find }, f), commands: [] };
 };
 
-/** The keys the transcript takes; any other is the screen's (a printable one the composer's, #115). */
+/** The keys the transcript takes; any other is the screen's (a printable one the composer's). */
 const TRANSCRIPT_KEYS = new Set(['l', '<Up>', 'ö', '<Down>', 'g', 'G', '<CR>', 'u']);
 
 const onKey = (r0: Rendered, f: Facts, key: string): Out => {
@@ -672,9 +672,9 @@ const stateOf = (f: Facts): { state: AgentState; glyph: Glyph; word: string } =>
   const s = f.session;
 
   if (f.run !== undefined) {
-    // a teammate's grill waits on them (#342): `◆ Needs Ana · Grill round 2`
+    // a teammate's grill waits on them: `◆ Needs Ana · Grill round 2`
     const look = lookOf(f.run, s, f.now, f.whose);
-    // stopped by you: the look's own `○ Stopped` (#205); its box stopped: `◆ Box asleep` (#316)
+    // stopped by you: the look's own `○ Stopped`; its box stopped: `◆ Box asleep`
     const settled =
       look.state === 'on-test' ||
       look.state === 'failed' ||
@@ -686,7 +686,7 @@ const stateOf = (f: Facts): { state: AgentState; glyph: Glyph; word: string } =>
       ? { state: 'ended', glyph: '○', word: 'Ended' }
       : { state: shownState(look), glyph: look.glyph, word: look.word };
   }
-  // the session's own, as the Board's card says it (#310); a cloud launch's step (#142)
+  // the session's own, as the Board's card says it; a cloud launch's step
   const l = sessionLook(s, f.now);
 
   return { state: shownState(l), glyph: l.glyph, word: l.word };
@@ -697,7 +697,7 @@ const stateOf = (f: Facts): { state: AgentState; glyph: Glyph; word: string } =>
  * or `Local sandbox` (a teammate's: whose session), `⌘⏎`; the rail, the stage, the state word, the
  * time in it, `N subagents`. The column's toggle, ⋮ and × are the shell's, so none here.
  */
-/** The header rail's stage word: the workspace's, Grill while its run grills (#342). */
+/** The header rail's stage word: the workspace's, Grill while its run grills. */
 const stageOfHeader = (f: Facts, look: ReturnType<typeof workspaceLook> | undefined): string =>
   f.run !== undefined && look?.stage !== null && look?.stage !== undefined
     ? railWord(f.run)
@@ -726,8 +726,8 @@ const prototypeWhere = (s: SessionData, p: Facts['prototype']): string =>
   ].join(' · ');
 
 /**
- * A prototype session's header (the B Signal's prototype variant): line 1 `Prototype · #4 Show
- * VAT under the cart total` (no card: `Prototype` and its words) with `⌘⏎`; line 2 the preview's
+ * A prototype session's header (the B Signal's prototype variant): line 1
+ * `Prototype · #4 Show VAT under the cart total` (no card: `Prototype` and its words) with `⌘⏎`; line 2 the preview's
  * address (a click opens it), where it runs and its branch, then the state word and the time in it.
  */
 const prototypeHeader = (f: Facts, of: NonNullable<SessionData['prototype']>): ChatHeader => {
@@ -851,17 +851,17 @@ export const headerOf = (f: Facts): ChatHeader => {
   const card = s.card ?? f.run?.card;
   const look = card === undefined ? undefined : workspaceLook({ ...s, card }, f.run, f.now);
   const { state, glyph, word } = stateOf(f);
-  // the Board's clock, to the minute (#147); a cloud launch's by the second (#142)
+  // the Board's clock, to the minute; a cloud launch's by the second
   const elapsed = launchClock(s, f.now) ?? (look === undefined ? '' : minutesIn(look.since, f.now));
   const cloud = cloudIn(f);
   const working = subagentsWorking(s);
   const box = placedBox(s);
-  // a box's name is the header's box; else where it is in words (#246: never got a box)
+  // a box's name is the header's box; else where it is in words (never got a box)
   const where = box === undefined ? whereOf(s) : undefined;
   const whose = f.whose === undefined ? undefined : `${f.whose}'s session`;
   // an Override dies with its session: no row once it ended
   const override = s.state === 'ended' ? undefined : overrideLine(s.overrides, f.whose);
-  // your settings Overrides the run launched under (#168)
+  // your settings Overrides the run launched under
   const personal = f.run?.personal ?? [];
   const pill = overridePill(personal);
 
@@ -883,7 +883,7 @@ export const headerOf = (f: Facts): ChatHeader => {
         // a session of no card (the Abe chat) has no card stages to draw
         segments:
           card === undefined ? [] : (look?.rail ?? ['todo', 'todo', 'todo', 'todo', 'todo']),
-        // its run not read yet (#315): the stage is being read, not none
+        // its run not read yet: the stage is being read, not none
         stage: f.runsUnread === true && f.run === undefined ? 'Reading…' : stageOfHeader(f, look),
         state,
         glyph,
@@ -891,7 +891,7 @@ export const headerOf = (f: Facts): ChatHeader => {
         ...(elapsed === '' ? {} : { elapsed }),
       },
       ...(working > 0 ? { subagents: working } : {}),
-      // an Override live in the session (#114): the ✎ row in the warn hue
+      // an Override live in the session: the ✎ row in the warn hue
       ...(override === undefined ? {} : { override }),
       ...(pill === undefined
         ? {}
@@ -906,14 +906,14 @@ export const headerOf = (f: Facts): ChatHeader => {
 };
 
 /**
- * What other parts of Chat put into the rendered body (#114's cards, #115's composer): nodes in
+ * What other parts of Chat put into the rendered body (the cards, the composer): nodes in
  * the transcript (`placed` by time, `tail` after the last turn) and the column's foot under it
  * (the deferred pill, then the composer), top to bottom.
  */
 export type Slots = Pick<TreeOptions, 'placed' | 'tail'> & { foot?: readonly Node[] | undefined };
 
 /**
- * A cloud launch's steps while it starts (#142), in place of a transcript it has not got yet:
+ * A cloud launch's steps while it starts, in place of a transcript it has not got yet:
  * each step gone through with its time, the one now with its clock, and once it is late what is
  * late and what to run.
  */
@@ -952,7 +952,7 @@ export const launchBody = (l: LaunchProgress, now: string): Node => {
 };
 
 /**
- * A Queued launch (#321), in place of a transcript it has not got yet: what it waits for (the
+ * A Queued launch, in place of a transcript it has not got yet: what it waits for (the
  * boxes that count against `limits.maxBoxesPerPerson`, as `session show` says it) and the ways on:
  * stop one of those boxes, or take it out of the queue.
  */
@@ -983,7 +983,7 @@ const bodyOf = (r: Rendered, f: Facts, slots: Slots): Node => {
   if (f.session.state === 'queued' && r.log.length === 0) return queuedBody(f.session);
   // one dim line each, the header still live above it
   if (r.read === 'unreadable') {
-    // Terminal mode attaches a live session only (#258): no way on to offer once it ended
+    // Terminal mode attaches a live session only: no way on to offer once it ended
     const terminal = f.session.state === 'ended' ? '' : ' · ⌃⌘→ Terminal mode';
 
     return empty(
@@ -994,7 +994,7 @@ const bodyOf = (r: Rendered, f: Facts, slots: Slots): Node => {
     );
   }
   if (r.read === 'reading' && r.log.length === 0) return empty('', 'Reading the transcript');
-  // a reopen waking its box (#343): its launch steps below the conversation it goes on with
+  // a reopen waking its box: its launch steps below the conversation it goes on with
   const waking =
     f.session.state === 'starting' && l !== null && f.now !== undefined
       ? [launchBody(l, f.now)]
@@ -1240,7 +1240,7 @@ export const renderedView = (r: Rendered, f: Facts, slots: Slots = {}): Node => 
 /** The session's menu's id: its rows come back as `choice`s. */
 export const SESSION_MENU = 'chat:session';
 
-/** A jump along the session's story (#106), as its key does (if it has one); grey with no story to go along. */
+/** A jump along the session's story, as its key does (if it has one); grey with no story to go along. */
 const jumpRow = (
   to: JumpTo,
   text: string,
@@ -1258,11 +1258,11 @@ const jumpRow = (
 /**
  * ⌘⏎: the session's actions. Stop… (asked) while it has not ended, Retry on a failed or stopped run
  * (neither on a teammate's; ⏎ too), Resume once it ended with no run of its own (a new session on
- * the story, #243; nothing grey where it does not work, #296), a
- * Factory run's End run… and, on a bug that does not reproduce, End: can't reproduce (#184), Open workspace,
- * Open card and Linked ⌃L (the jumps along its story, #106).
+ * the story; nothing grey where it does not work), a
+ * Factory run's End run… and, on a bug that does not reproduce, End: can't reproduce, Open workspace,
+ * Open card and Linked ⌃L (the jumps along its story).
  */
-/** Open workspace (no key: the Board's ⌘→); one that never got a box has none (#246). */
+/** Open workspace (no key: the Board's ⌘→); one that never got a box has none. */
 const workspaceRow = (s: SessionData, card: number | undefined): MenuRow =>
   s.neverPlaced === true
     ? {
@@ -1385,9 +1385,9 @@ export const sessionMenu = (f: Facts): Menu => {
   const card = s.card ?? f.run?.card ?? undefined;
   // a teammate's session is only looked at: nothing stops, reopens or retries it from here
   const yours = f.whose === undefined;
-  // ⏎ on an ended card session of yours reopens it (#343): failed, stopped and Done runs too
+  // ⏎ on an ended card session of yours reopens it: failed, stopped and Done runs too
   const reopens = yours && card !== undefined && sessionReopens(s);
-  // Retry run (#343): a new session from decide, only on a run not over
+  // Retry run: a new session from decide, only on a run not over
   const retries = s.state === 'ended' && yours && f.run !== undefined && retriesRun(f.run);
   const rows: MenuRow[] = [
     ...(s.state === 'ended' || !yours
@@ -1414,7 +1414,7 @@ export const sessionMenu = (f: Facts): Menu => {
             dim: reopenDim(s.since, f.now),
             // ⏎ on the ended session does it too, as its ended line says
             key: '⏎',
-            // a session goes on and spends: never where the menu rests (#313)
+            // a session goes on and spends: never where the menu rests
             costly: true,
             does: {
               kind: 'run' as const,
@@ -1433,7 +1433,7 @@ export const sessionMenu = (f: Facts): Menu => {
             costly: true,
             does: {
               kind: 'run' as const,
-              // a box that slept while it waited goes on in the cloud (#192, #221), in the shown
+              // a box that slept while it waited goes on in the cloud, in the shown
               // folder's repo as the Board and Sessions do; a cloud run's own `repo` is no folder here
               argv: launchArgv(
                 { card: { id: f.run.card }, root: f.shown?.root ?? f.run.repo },
@@ -1444,7 +1444,7 @@ export const sessionMenu = (f: Facts): Menu => {
           },
         ]
       : []),
-    // a Factory run's way out (#184): End run…, and End: can't reproduce while it waits on that
+    // a Factory run's way out: End run…, and End: can't reproduce while it waits on that
     ...(f.run === undefined || !yours
       ? []
       : [...notReproducedRow(f.run.card, f.run), endRow(f.run.card, f.run)]),

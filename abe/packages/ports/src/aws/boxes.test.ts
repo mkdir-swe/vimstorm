@@ -299,7 +299,7 @@ describe('refusals', () => {
   });
 });
 
-describe('#344: no profile and no credentials: the profile is what is missing', () => {
+describe('no profile and no credentials: the profile is what is missing', () => {
   test('in words, with the setting that fixes it; a named profile is a login to make', () => {
     const said =
       'Unable to locate credentials. You can configure credentials by running "aws configure".';
@@ -318,7 +318,7 @@ describe('#344: no profile and no credentials: the profile is what is missing', 
   });
 });
 
-describe('#294: no AWS region says what is missing and the fix, in Abe’s words', () => {
+describe('no AWS region says what is missing and the fix, in Abe’s words', () => {
   const said =
     'You must specify a region. You can also configure your region by running "aws configure".';
 
@@ -339,7 +339,7 @@ describe('#294: no AWS region says what is missing and the fix, in Abe’s words
   });
 });
 
-describe('#158: the AWS profile and region boxes are reached on, as aws finds them', () => {
+describe('the AWS profile and region boxes are reached on, as aws finds them', () => {
   const config = (text: string) => {
     const dir = mkdtempSync(join(tmpdir(), 'aws-config-'));
 
@@ -393,7 +393,7 @@ describe('#158: the AWS profile and region boxes are reached on, as aws finds th
   });
 });
 
-describe('#242: whose boxes, from gh: one line naming the fix when gh has no login there', () => {
+describe('whose boxes, from gh: one line naming the fix when gh has no login there', () => {
   const GH_NO_LOGIN = {
     stderr:
       'To get started with GitHub CLI, please run:  gh auth login\nAlternatively, populate the GH_TOKEN environment variable with a GitHub API authentication token.',
@@ -471,7 +471,7 @@ describe('#242: whose boxes, from gh: one line naming the fix when gh has no log
   });
 });
 
-describe("#338: the attach reaches boxes on serve's profile and region, never the caller's", () => {
+describe("the attach reaches boxes on serve's profile and region, never the caller's", () => {
   test('an empty environment (VimStorm from the Dock) gets them', () => {
     const env = boxAwsEnvAs({ HOME: '/h' }, { profile: 'abe-play', region: 'eu-north-1' });
 

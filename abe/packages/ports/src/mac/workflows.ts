@@ -1,5 +1,5 @@
 /**
- * Every Layer's workflows and skill folders (#15): the repo's `abe/workflows/<id>.yaml` (ADR
+ * Every Layer's workflows and skill folders: the repo's `abe/workflows/<id>.yaml` (ADR
  * 0033), yours `.abe/workflows/<id>.local.yaml` in its main checkout (never committed), each
  * Layer's skills (yours in your config folder, the repo's `.claude/skills/`), plus core's built-in
  * ones; each one's YAML parsed with its lines, for core's load check (`loadWorkflows`).

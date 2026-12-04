@@ -1,6 +1,6 @@
 /**
  * The key help (board Keys): `?` with no layer up opens this view's keys as Command mode's menu,
- * `??` every key; the jumps and their ⌃⌥ forms are on it (#106 AC 7); typing filters, Esc closes.
+ * `??` every key; the jumps and their ⌃⌥ forms are on it; typing filters, Esc closes.
  */
 import { describe, expect, test } from 'bun:test';
 import { commandMode } from './command';
@@ -74,7 +74,7 @@ describe('? and ??', () => {
       'Jumps',
       'Layers',
     ]);
-    // the window's keys too: ⌘⌥A (#281)
+    // the window's keys too: ⌘⌥A
     expect(keyHelp().rows.map((r) => r.key)).toContain('⌘⌥A');
     expect(d.pick?.rows[0]).toMatchObject({
       text: 'The card’s page, as a popup over the Board',
@@ -82,7 +82,7 @@ describe('? and ??', () => {
     });
   });
 
-  test('the Board’s rows are every key it takes (#250)', () => {
+  test('the Board’s rows are every key it takes', () => {
     const board = keyHelp()
       .rows.filter((r) => r.dim === 'Board')
       .map((r) => r.key);
@@ -107,7 +107,7 @@ describe('? and ??', () => {
     ]);
   });
 
-  test('?? has a section for the dialogs, Linked, Command mode and Settings (#281)', () => {
+  test('?? has a section for the dialogs, Linked, Command mode and Settings', () => {
     const sections = new Set(keyHelp('every').rows.map((r) => r.dim));
 
     for (const s of ['Dialogs', 'Linked', 'Command mode', 'Settings'])
@@ -118,7 +118,7 @@ describe('? and ??', () => {
     expect(section(true, 'Settings')).toContain('⌘Z Undo the last save');
   });
 
-  test('? in the story dialog lists its keys over it; ⏎ or Esc back to the dialog (#281)', () => {
+  test('? in the story dialog lists its keys over it; ⏎ or Esc back to the dialog', () => {
     const d = drive().send(dialogOf(4)).keys('ö', 'ö');
 
     expect(d.scroll).toBe(2);
@@ -159,7 +159,7 @@ describe('? and ??', () => {
     expect(g.scroll).toBe(2);
   });
 
-  test(': in the story dialog opens Command mode over it; Esc back to the dialog (#281)', () => {
+  test(': in the story dialog opens Command mode over it; Esc back to the dialog', () => {
     const d = drive().send(dialogOf(4)).keys(':');
 
     expect(d.pick?.title).toBe('Command mode');

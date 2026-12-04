@@ -20,7 +20,7 @@ const FACTORY_COMMANDS: Command[] = [
 ];
 const FACTORY: Word = { word: 'factory', summary: 'the Factory view', commands: FACTORY_COMMANDS };
 
-/** A word that asks first (`:board-tab mine|team|sessions`, #87). */
+/** A word that asks first (`:board-tab mine|team|sessions`). */
 const TAB: Word = {
   word: 'board-tab',
   summary: "a Board's tab",
@@ -38,7 +38,7 @@ const TAB: Word = {
   commands: ([tab = '']) => [{ kind: 'open', screen: 'factory', params: { tab } }],
 };
 
-/** A word that starts with a command's name (`:improve-retro`, #295). */
+/** A word that starts with a command's name (`:improve-retro`). */
 const RETRO: Word = {
   word: 'improve-retro',
   summary: 'an Improve retro chat',
@@ -149,7 +149,7 @@ describe('Command mode', () => {
     expect(rowIds(d.tree)).not.toContain('command:watch');
   });
 
-  test('the `:` line is a command line: Home / End its caret, the row stays (#334)', () => {
+  test('the `:` line is a command line: Home / End its caret, the row stays', () => {
     const d = opened();
 
     d.send(...typed('card s'), key('<Down>'));
@@ -160,7 +160,7 @@ describe('Command mode', () => {
     expect(props(d.tree)).toMatchObject({ filter: 'xcard sy' });
   });
 
-  test('every letter types on the `:` line, k l ö ä too; ↑ ↓ ⌃N ⌃P Tab ⇧Tab move (#346)', () => {
+  test('every letter types on the `:` line, k l ö ä too; ↑ ↓ ⌃N ⌃P Tab ⇧Tab move', () => {
     const d = opened();
 
     d.send(...typed('look'));
@@ -186,7 +186,7 @@ describe('Command mode', () => {
     expect(rowIds(d.tree)).toEqual(['here:ask']);
   });
 
-  test('the filter is a macOS field: ← → ⌥← ⌘← move its caret, ⌫ ⌥⌫ edit at it (#314)', () => {
+  test('the filter is a macOS field: ← → ⌥← ⌘← move its caret, ⌫ ⌥⌫ edit at it', () => {
     const d = opened();
 
     d.send(...typed('card sow'), key('<Left>'), key('<Left>'), key('h'));
@@ -237,7 +237,7 @@ describe('Command mode', () => {
     expect(ids.at(-1)).toMatch(/^command:n1/);
   });
 
-  test('a pick holding more rows than it shows says where its window is (#261)', () => {
+  test('a pick holding more rows than it shows says where its window is', () => {
     const many = {
       ...HELP,
       commands: Array.from({ length: 30 }, (_, i) => ({
@@ -258,7 +258,7 @@ describe('Command mode', () => {
     expect(props(d.tree)).not.toHaveProperty('scroll');
   });
 
-  test('`??` (every key) scrolls and says so; the rows past the window are reached (#261)', () => {
+  test('`??` (every key) scrolls and says so; the rows past the window are reached', () => {
     const d = drive();
 
     const all = keyHelp('every').rows.length;
@@ -268,7 +268,7 @@ describe('Command mode', () => {
     expect(props(d.tree)).toMatchObject({ scroll: { top: 0, total: all } });
     d.send(...Array.from({ length: Math.ceil(all / 10) }, () => key('<PageDown>')));
     expect(props(d.tree)).toMatchObject({ scroll: { top: all - PICK_ROWS, total: all } });
-    // Home / End the first and the last key (#334)
+    // Home / End the first and the last key
     d.send(key('<Home>'));
     expect(props(d.tree)).toMatchObject({ scroll: { top: 0, total: all } });
     d.send(key('<End>'));
@@ -293,7 +293,7 @@ describe('Command mode', () => {
     expect(d.tree).toBeUndefined();
   });
 
-  test("a prompt's field takes the caret's keys: ← ⌘← ⌥→ ⌫ ⌘⌫ (#314)", () => {
+  test("a prompt's field takes the caret's keys: ← ⌘← ⌥→ ⌫ ⌘⌫", () => {
     const d = opened();
 
     d.send(...typed('card sh'), key('<CR>'), ...typed('124'), key('<Left>'), key('<BS>'));
@@ -427,7 +427,7 @@ describe('Command mode', () => {
     expect(d.tree).toBeUndefined();
   });
 
-  test("a command's exact name wins over a word that starts with it (#295)", () => {
+  test("a command's exact name wins over a word that starts with it", () => {
     const d = drive([FACTORY, RETRO]);
 
     d.send(key(':'), helpAnswer(IMPROVE_HELP), ...typed('improve'));
@@ -636,7 +636,7 @@ describe("a screen's menu: a risky row's letter, a row handed back after asking"
   });
 });
 
-describe('End run… on a queued run (#234): asked how and why, then run; never silent', () => {
+describe('End run… on a queued run: asked how and why, then run; never silent', () => {
   const run = pendingRunData({
     session: '4-ab12',
     card: 4,
@@ -651,7 +651,7 @@ describe('End run… on a queued run (#234): asked how and why, then run; never 
   test('Abandoned and a why run `factory end`; its answer goes on the status line, a refusal in a balloon', () => {
     const d = drive();
 
-    // End run… spends: the menu rests on no row until a move picks it (#313)
+    // End run… spends: the menu rests on no row until a move picks it
     d.send(MENU, key('<Down>'), key('<CR>'));
     expect(props(d.tree)).toMatchObject({ title: 'End the run as' });
     d.send(...typed('Abandoned'), key('<CR>'));
@@ -692,7 +692,7 @@ describe('End run… on a queued run (#234): asked how and why, then run; never 
   });
 });
 
-describe('End run… starts on the neutral way (#320): Done is never preselected', () => {
+describe('End run… starts on the neutral way: Done is never preselected', () => {
   const run = (reason: string) => ({
     ...pendingRunData({
       session: '4-ab12',
@@ -715,7 +715,7 @@ describe('End run… starts on the neutral way (#320): Done is never preselected
       rows: [endRow(4, run(reason))],
     };
 
-    // End run… spends: the menu rests on no row until a move picks it (#313)
+    // End run… spends: the menu rests on no row until a move picks it
     d.send(menu, key('<Down>'), key('<CR>'));
     const picked = props(d.tree);
 
@@ -747,7 +747,7 @@ describe('End run… starts on the neutral way (#320): Done is never preselected
   });
 });
 
-describe('what a run says, in words (#204)', () => {
+describe('what a run says, in words', () => {
   const STOP: Command = {
     kind: 'menu',
     id: 'chat:session',
@@ -858,7 +858,7 @@ describe('what a run says, in words (#204)', () => {
   });
 });
 
-describe('a dialog’s primary takes no ⏎ that came too soon (#285)', () => {
+describe('a dialog’s primary takes no ⏎ that came too soon', () => {
   const DIALOG: Command = {
     kind: 'dialog',
     id: 'dialog:20',
@@ -1054,7 +1054,7 @@ describe('a card dialog scrolls within its page', () => {
   });
 });
 
-describe('a menu never opens on a row that spends or deletes (#313, #278)', () => {
+describe('a menu never opens on a row that spends or deletes', () => {
   const back = { kind: 'back' } as const;
   const menu = (rows: MenuRow[]): Input => ({ kind: 'menu', id: 'card:4', title: '#4', rows });
   const selected = (d: ReturnType<typeof drive>) => {
@@ -1133,7 +1133,7 @@ describe('a menu never opens on a row that spends or deletes (#313, #278)', () =
     expect(selected(d)).toBe('comment');
   });
 
-  test('Home / End the first and the last row a move can land on (#334), typed or not', () => {
+  test('Home / End the first and the last row a move can land on, typed or not', () => {
     const d = drive();
 
     d.send(menu([...ROWS, { id: 'last', text: 'Last', reason: 'not here', does: back }]));
@@ -1164,7 +1164,7 @@ describe('a menu never opens on a row that spends or deletes (#313, #278)', () =
   });
 });
 
-describe('threadLines (#98: the CommentBox’s lines, decided here, not in the shell)', () => {
+describe('threadLines (the CommentBox’s lines, decided here, not in the shell)', () => {
   test('blank lines and leading quote marks dropped, the rest as written', () => {
     expect(threadLines('> *This was generated by AI.*\n\n## Notes\n\n> > nested\n  - a list')).toBe(
       '*This was generated by AI.*\n## Notes\nnested\n- a list',
@@ -1172,7 +1172,7 @@ describe('threadLines (#98: the CommentBox’s lines, decided here, not in the s
   });
 });
 
-describe('the `:` line starts from where it was opened (#346)', () => {
+describe('the `:` line starts from where it was opened', () => {
   const MENU: Command & { kind: 'menu' } = {
     kind: 'menu',
     id: 'card:1234',
@@ -1297,7 +1297,7 @@ describe('the `:` line starts from where it was opened (#346)', () => {
     ]);
   });
 
-  test("Tell #1234's session: the words typed into it, said on the status line", () => {
+  test("Tell card 1234's session: the words typed into it, said on the status line", () => {
     const d = drive();
 
     d.send(HERE, key(':'), helpAnswer(), ...typed('also check vat'), key('<Down>'));

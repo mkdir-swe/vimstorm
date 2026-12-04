@@ -1,5 +1,5 @@
 /**
- * The install's strip (#71): one dim line at the top of the repo's Abe chat, under its header,
+ * The install's strip: one dim line at the top of the repo's Abe chat, under its header,
  * the parts a set-up repo has, each as its last check said it (`abe install status`, then
  * `install.changed`): its mark and its name, then `Files N`, the files the install wrote. A part
  * clicked unfolds its last check's line under the strip with Re-check and Do again, which only

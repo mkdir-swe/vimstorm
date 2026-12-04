@@ -1,5 +1,5 @@
 /**
- * Linked's rows (#109 S1) from the story's parts: the nine rows in order, their words and dim
+ * Linked's rows from the story's parts: the nine rows in order, their words and dim
  * rules, each failed read on its own row, and the live rules (which `abe watch` events change
  * them, the run's facts moved in place).
  */
@@ -29,7 +29,7 @@ import {
 } from '@abe/testing';
 import { type LinkedParts, linkedOf, linkedOnEvent } from './linked-rows';
 
-/** What a listed box says beside its name, state, size and workspace (#104), none known here. */
+/** What a listed box says beside its name, state, size and workspace, none known here. */
 const UNSAID = {
   launchedAt: null,
   release: null,
@@ -86,7 +86,7 @@ const PIPELINE: PipelineRun = {
   finishedAt: minutes(9),
 };
 
-/** #2 as the board 3.2 draws it: a local bug in Build, no spec decided, no pull request yet. */
+/** `#2` as the board 3.2 draws it: a local bug in Build, no spec decided, no pull request yet. */
 const DEMO: LinkedParts = {
   story: STORY,
   card: ok(CARD),
@@ -111,7 +111,7 @@ const words = (parts: LinkedParts) =>
   );
 
 describe('the nine rows', () => {
-  test('#2 reads as board 3.2: every row, in order, Pull request none yet and dim', () => {
+  test('card 2 reads as board 3.2: every row, in order, Pull request none yet and dim', () => {
     const data = linkedOf(DEMO, ENV);
 
     expect(StoryLinkedData.parse(data)).toEqual(data);
@@ -171,7 +171,7 @@ describe('the nine rows', () => {
     for (const key of ['spec', 'pr', 'box', 'sheets']) expect(r[key]?.opens).toBeNull();
   });
 
-  test('its one session ended: ⏎ on the row reopens it (#343)', () => {
+  test('its one session ended: ⏎ on the row reopens it', () => {
     const ended = { ...SESSION, state: 'ended' as const };
 
     expect(rows({ ...DEMO, sessions: ok([ended]) }).sessions?.opens).toEqual({
@@ -179,13 +179,13 @@ describe('the nine rows', () => {
       ids: ['2-a1b2'],
       reopen: '2-a1b2',
     });
-    // one that never got a box has nothing to go back into (#246)
+    // one that never got a box has nothing to go back into
     expect(
       rows({ ...DEMO, sessions: ok([{ ...ended, neverPlaced: true }]) }).sessions?.opens,
     ).toEqual({ kind: 'sessions', ids: ['2-a1b2'] });
   });
 
-  test('two ended sessions: ⏎ reopens the one the card is on (its run’s), not the newest (#343)', () => {
+  test('two ended sessions: ⏎ reopens the one the card is on (its run’s), not the newest', () => {
     const ended = { ...SESSION, state: 'ended' as const };
     const newer = {
       ...ended,
@@ -201,7 +201,7 @@ describe('the nine rows', () => {
     });
   });
 
-  test('a newer session runs: the older ended one stays listed beside it, nothing reopens (#343)', () => {
+  test('a newer session runs: the older ended one stays listed beside it, nothing reopens', () => {
     const older = { ...SESSION, id: '2-0001', state: 'ended' as const, subagents: [] };
     const parts = { ...DEMO, sessions: ok([older, SESSION]) };
 
@@ -209,7 +209,7 @@ describe('the nine rows', () => {
     expect(words(parts).sessions).toBe('2 · Local sandbox · 2 subagents');
   });
 
-  test('the Prototype row (#351): the version built from, a newer one saved since, one in code', () => {
+  test('the Prototype row: the version built from, a newer one saved since, one in code', () => {
     const built = (url: string) => ({
       ...DEMO,
       run: ok({
@@ -406,7 +406,7 @@ describe('the nine rows', () => {
     ).toBe("#10 AB#102 Count each line's quantity in th… · no checks");
   });
 
-  test('a closed pull request says its title as an open one does (#224), a long one cut', () => {
+  test('a closed pull request says its title as an open one does, a long one cut', () => {
     const pr: PrData = {
       repo: 'mkdir-swe/demo-shop',
       number: 16,
@@ -470,7 +470,7 @@ describe('the nine rows', () => {
       dim: false,
       opens: { kind: 'box', name: 'demo-shop', card: 2 },
     });
-    // across a DST change (#260): its own instant's clock, never now's offset (an hour off)
+    // across a DST change: its own instant's clock, never now's offset (an hour off)
     const zoneWas = process.env.TZ;
 
     process.env.TZ = 'Europe/Stockholm';
@@ -667,11 +667,11 @@ describe('live from abe watch', () => {
     expect(moved.reread).toEqual(LINKED_PARTS);
     expect(moved.data.rows.map((r) => r.key)).toEqual([...LINKED_KEYS]);
     expect(moved.data.run).toMatchObject({ stage: 'review', state: 'running' });
-    // No Run row (Run is on the stripe, 3.0 #21): the rows are as they were until read again.
+    // No Run row (Run is on the stripe): the rows are as they were until read again.
     expect(moved.data.rows).toEqual(data.rows);
   });
 
-  test('another session’s run on the story’s number (another repo’s, #256) is read, never put in its place', () => {
+  test('another session’s run on the story’s number (another repo’s) is read, never put in its place', () => {
     const other = linkedOnEvent(
       data,
       event(5, {
@@ -694,7 +694,7 @@ describe('live from abe watch', () => {
     expect(other.data).toEqual(data);
   });
 
-  test('ended as Abandoned: the run keeps the stage it was given up in (#230)', () => {
+  test('ended as Abandoned: the run keeps the stage it was given up in', () => {
     const moved = linkedOnEvent(
       data,
       event(5, {
@@ -718,7 +718,7 @@ describe('live from abe watch', () => {
     expect(moved.data.run?.ended?.from).toBe('build');
   });
 
-  test("its session's state changes the run's facts in place: stopped by you, or failed (#205)", () => {
+  test("its session's state changes the run's facts in place: stopped by you, or failed", () => {
     const ended = (cause: string) =>
       linkedOnEvent(
         data,
@@ -791,7 +791,7 @@ describe('live from abe watch', () => {
     ).toEqual([]);
   });
 
-  test('fresh data (#236): the story changed on Azure DevOps, its pull request on GitHub, a run on its branch', () => {
+  test('fresh data: the story changed on Azure DevOps, its pull request on GitHub, a run on its branch', () => {
     const rereads = (e: Pick<Event, 'type' | 'data'>) => linkedOnEvent(data, event(8, e)).reread;
     const board = { organization: 'https://dev.azure.com/o', project: 'P', team: 'T' };
     const pr = (number: number, branch: string) => ({
@@ -869,7 +869,7 @@ describe('live from abe watch', () => {
     ).toEqual([]);
   });
 
-  test('a box booting, its serve not answering yet (#213 B4): booting, as the Boxes tab says it', () => {
+  test('a box booting, its serve not answering yet: booting, as the Boxes tab says it', () => {
     const boxed: SessionData = { ...SESSION, box: 'demo-shop', subagents: [] };
     const booting: BoxData = {
       ...UNSAID,
@@ -891,7 +891,7 @@ describe('live from abe watch', () => {
     ).toBe('☁ demo-shop #2 · running');
   });
 
-  test('its box’s box.step asks for the box part; another box’s does not (#213 B4)', () => {
+  test('its box’s box.step asks for the box part; another box’s does not', () => {
     const boxed = linkedOf(
       {
         ...DEMO,
@@ -933,7 +933,7 @@ describe('live from abe watch', () => {
   });
 });
 
-describe('a run that never got a box (#246)', () => {
+describe('a run that never got a box', () => {
   const never: SessionData = {
     ...SESSION,
     state: 'ended',

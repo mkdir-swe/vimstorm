@@ -1,5 +1,5 @@
 /**
- * Command mode (`:`, spec #36 story 74, ticket #69): a pick of every command `abe help --json`
+ * Command mode (`:`): a pick of every command `abe help --json`
  * lists as runnable here, beside the words screens add (`:factory`) and your personal commands.
  * Typing filters at once, every letter; ↑ ↓ ⌃N ⌃P move; ⏎ asks a command's required arguments one
  * PromptLayer at a time (an enum's values as a pick), asks before a risky one (ConfirmLayer, No
@@ -101,7 +101,7 @@ type Running = {
   typed: string;
   done?: string | undefined;
   chosen: boolean;
-  /** What ran: a `box-short` refusal asks its question, the answer run again with it (#9). */
+  /** What ran: a `box-short` refusal asks its question, the answer run again with it. */
   argv?: readonly string[] | undefined;
 };
 
@@ -113,7 +113,7 @@ type List = { filter: string; caret?: number | undefined; cursor: number; top: n
  * then an argument asked each, then a confirm.
  */
 type Layer =
-  /** The `:` line (#346): `moved` once a move key took the cursor off where ⏎ rests. */
+  /** The `:` line: `moved` once a move key took the cursor off where ⏎ rests. */
   | ({ kind: 'pick'; moved?: true | undefined } & List)
   | ({ kind: 'menu'; menu: Menu } & List)
   /** `sheet`: the Sheets row the keys are on (Tab), none while the body has them; `g` typed. */
@@ -123,9 +123,9 @@ type Layer =
   | { kind: 'confirm'; focus: 'risky' | 'no' }
   | CommentLayer
   | LaunchLayer
-  /** The New card dialog (#346). */
+  /** The New card dialog. */
   | NewCardLayer
-  /** ⌃L's Linked popup (#109): over the view alone. */
+  /** ⌃L's Linked popup: over the view alone. */
   | LinkedLayer;
 
 /** An argument asked: its field's text and caret (absent: at the end), why ⏎ refused it. */
@@ -145,11 +145,11 @@ type DialogLayer = {
   g?: boolean | undefined;
   /**
    * When it opened, and when its last ⏎ came (ms, the clock's `now`): the primary takes no ⏎
-   * within `PRIMARY_GUARD_MS` of either (#285). Unknown without a clock.
+   * within `PRIMARY_GUARD_MS` of either. Unknown without a clock.
    */
   opened?: number | undefined;
   enter?: number | undefined;
-  /** How far its page scrolls as the app drew it (`extent`, #253); none yet: the estimate. */
+  /** How far its page scrolls as the app drew it (`extent`); none yet: the estimate. */
   extent?: number | undefined;
   /** Scrolled to its end (`G`, or `ö` there): a new extent keeps it at the end. */
   end?: boolean | undefined;
@@ -180,7 +180,7 @@ const buttonStep = <T extends string>(ids: readonly T[], at: T, key: string): T 
 };
 
 /**
- * How long a dialog's primary waits for its ⏎ (#285): from the dialog opening, and from the ⏎
+ * How long a dialog's primary waits for its ⏎: from the dialog opening, and from the ⏎
  * before (a held ⏎'s repeats keep it waiting), so the ⏎ that opened a story, a double ⏎ or one
  * held never also launches. The bridge stamps the clock before a dialog and before each ⏎.
  */
@@ -196,7 +196,7 @@ const msOf = (now: string | undefined): number | undefined => {
 /** How far a dialog's page scrolls: as drawn once the app said, else its source's estimate. */
 const pageLines = (l: DialogLayer): number => l.extent ?? l.dialog.lines;
 
-/** The app measured a dialog's page (#253): its scroll within it, at the end if it was there. */
+/** The app measured a dialog's page: its scroll within it, at the end if it was there. */
 const withExtent = (state: CommandState, id: string, lines: number): CommandState => ({
   ...state,
   layers: state.layers.map((l) =>
@@ -234,11 +234,11 @@ export type CommandState = {
   drafts: Readonly<Record<number, string>>;
   /** A Launch box's note and Grill pick per card, kept when it closes with no launch (Esc). */
   launchDrafts: Readonly<Record<number, LaunchDraft>>;
-  /** The New card dialog's form per board, kept when it closes uncreated (Esc, refused, #346). */
+  /** The New card dialog's form per board, kept when it closes uncreated (Esc, refused). */
   newCards?: Readonly<Record<string, NewCardForm>> | undefined;
   /** The clock (the bridge's `tick`), for a Linked opened between two. */
   now?: string | undefined;
-  /** Where `:` or `?` was last pressed (#346): the bridge says it just before the key. */
+  /** Where `:` or `?` was last pressed: the bridge says it just before the key. */
   here?: HereInput | undefined;
 };
 
@@ -279,7 +279,7 @@ const moved = (list: List, m: ListMove, count: number): List =>
 const STEPS: Readonly<Record<string, number>> = { '<S-Tab>': -1, '<Tab>': 1 };
 
 /**
- * The `:` line's moves (#346): it is a text line, as Vim's `:` is, so every letter types (`k l ö
+ * The `:` line's moves: it is a text line, as Vim's `:` is, so every letter types (`k l ö
  * ä` too: `look`, `card list`); ↑ ↓, ⌃N ⌃P and Tab ⇧Tab move the rows, PageUp / PageDown a page.
  * Home / End stay its caret's. The other layers keep every menu's moves (`menuMove`).
  */
@@ -294,7 +294,7 @@ const LINE_MOVES: Readonly<Record<string, ListMove>> = {
   '<PageDown>': { kind: 'by', rows: PICK_ROWS },
 };
 
-/** A move on a menu or pick: every menu's (#334: Home / End the first and last row), or a step. */
+/** A move on a menu or pick: every menu's (Home / End the first and last row), or a step. */
 const listMoveOf = (key: string): ListMove | undefined => {
   const step = STEPS[key];
 
@@ -311,7 +311,7 @@ const withFilterField = (list: List, f: Field): List =>
 
 /**
  * A key or text on a filtering list: moved, typed, or neither (`undefined`). ↑ ↓ move the cursor;
- * every letter types; ← → and the rest of a macOS field's keys are the filter's (`field.ts`, #314).
+ * every letter types; ← → and the rest of a macOS field's keys are the filter's (`field.ts`).
  */
 const onList = (list: List, input: Input, count: number): List | undefined => {
   const f = fieldOf(list.filter, list.caret);
@@ -327,7 +327,7 @@ const onList = (list: List, input: Input, count: number): List | undefined => {
   return next === undefined ? undefined : withFilterField(list, next);
 };
 
-/** A key or text on the `:` line (#346): every letter types, `LINE_MOVES` move the rows. */
+/** A key or text on the `:` line: every letter types, `LINE_MOVES` move the rows. */
 const onLine = (list: List, input: Input, count: number): List | undefined => {
   const f = fieldOf(list.filter, list.caret);
 
@@ -370,7 +370,7 @@ const READ_HELP: Command = { kind: 'run', id: 'help', argv: ['help'] };
 
 /**
  * `:`: the line over the layers up (none, or a dialog's), the table read afresh; its rows start
- * from where it was opened (`here`, #346).
+ * from where it was opened (`here`).
  */
 const opened = (state: CommandState): Out => ({
   state: { ...state, layers: [...state.layers, { kind: 'pick', filter: '', cursor: 0, top: 0 }] },
@@ -490,7 +490,7 @@ const askLayer = (arg: MenuAsk): Layer => {
 
   // a field starts on its preselected text (a workflow input's default), the caret at its end
   if (values.length === 0) return { kind: 'ask', arg, text: arg.preselect ?? '' };
-  // the cursor on its preselected value (#320), else the first
+  // the cursor on its preselected value, else the first
   const at = arg.preselect === undefined ? -1 : values.indexOf(arg.preselect);
 
   return { kind: 'choose', arg, ...scrolled({ filter: '', cursor: Math.max(0, at), top: 0 }) };
@@ -550,7 +550,7 @@ const choose = (state: CommandState, entry: Entry, filter = ''): Out => {
       };
 };
 
-/** Anywhere's rows (#346): the window's own, from every view. */
+/** Anywhere's rows: the window's own, from every view. */
 const ANYWHERE: Menu = {
   kind: 'menu',
   id: 'anywhere',
@@ -743,7 +743,7 @@ const chooseLineRow = (state: CommandState, row: Row, filter: string): Out => {
   }
 };
 
-/** The key help of where `?` (or Keys) was pressed: the surface with the keys (#346). */
+/** The key help of where `?` (or Keys) was pressed: the surface with the keys. */
 const keyHelpLayer = (state: CommandState): Layer => ({
   kind: 'menu',
   menu: keyHelp(state.here?.here.keys ?? 'view'),
@@ -772,7 +772,7 @@ const onPick = (
 
     return row === undefined ? same(state) : chooseLineRow(state, row, top.filter);
   }
-  // ⌘⏎ while words are typed: New card on them, where a board is in force (#346)
+  // ⌘⏎ while words are typed: New card on them, where a board is in force
   if (input.kind === 'key' && input.key === '<D-CR>') {
     const row = rows.find((r) => r.does.kind === 'new');
 
@@ -885,7 +885,7 @@ const enabledFrom = (rows: readonly Greys[], at: number, by: 1 | -1): number => 
   return Math.max(0, Math.min(at, rows.length - 1));
 };
 
-/** A row ⏎ should not reach by accident: it spends, deletes, or asks yes / no first (#313, #278). */
+/** A row ⏎ should not reach by accident: it spends, deletes, or asks yes / no first. */
 const spends = (row: MenuRow): boolean =>
   row.costly === true ||
   row.risky === true ||
@@ -902,7 +902,7 @@ const harm = (row: MenuRow): 0 | 1 | 2 => {
 };
 
 /**
- * Where a menu's cursor rests unfiltered (#313): its first row that can run and spends nothing,
+ * Where a menu's cursor rests unfiltered: its first row that can run and spends nothing,
  * one that asks nothing before one that asks first (a held ⏎ goes no further than that row's own
  * box or pick); none (-1) when every row spends, so ⏎ chooses nothing until a move picks one.
  * Costly and risky rows keep their place in the order.
@@ -932,7 +932,7 @@ const menuLayer = (menu: Menu): Layer => {
 
 /** A chosen row: handed back, a shell effect, or its command asked and run; a grey one nothing. */
 const chooseRow = (state: CommandState, menu: Menu, row: MenuRow | undefined): Out => {
-  // a New card field's pick (#346): its value back on the dialog under it
+  // a New card field's pick: its value back on the dialog under it
   if (isNewCardPick(menu.id)) return onNewCardPick(state, menu.id, row);
   if (row === undefined || !isEnabled(row)) return same(state);
   const closed = { ...state, layers: [], entry: undefined };
@@ -1034,7 +1034,7 @@ const onMenu = (state: CommandState, top: { kind: 'menu'; menu: Menu } & List, i
     return same(state);
   if (list.filter !== top.filter) {
     const next = menuRows({ ...top, ...list });
-    // typed: the first match, whatever it does; erased: where the menu rested (#313)
+    // typed: the first match, whatever it does; erased: where the menu rested
     const cursor = list.filter === '' ? openingCursor(top.menu, next) : enabledFrom(next, 0, 1);
 
     return same(withTop(state, { ...top, ...list, cursor, top: 0 }));
@@ -1109,7 +1109,7 @@ const onDialog = (state: CommandState, top: DialogLayer, input: Input): Out => {
   });
   const rows = d.dialog.props.sheets?.rows ?? [];
 
-  // a click on a Linked row (#107 S3): handed back as `linked:<key>`, the dialog closed
+  // a click on a Linked row: handed back as `linked:<key>`, the dialog closed
   if (input.kind === 'click' && input.id.startsWith(DIALOG_LINK)) {
     const link = d.dialog.props.linked?.find((l) => l.id === input.id);
 
@@ -1119,7 +1119,7 @@ const onDialog = (state: CommandState, top: DialogLayer, input: Input): Out => {
   }
   // a click on a Sheets row shows it, wherever the keys are
   if (input.kind === 'click' && rows.some((r) => r.id === input.id)) return back(input.id, true);
-  // `?` the dialog's keys over it, `:` every command over it (#281); Esc back to the dialog
+  // `?` the dialog's keys over it, `:` every command over it; Esc back to the dialog
   // (a `g` typed before them waits no more)
   if (opensKeyHelp(input)) {
     const help = keyHelp(d.dialog.props.heading === undefined ? 'dialog' : 'story');
@@ -1183,7 +1183,7 @@ const onDialog = (state: CommandState, top: DialogLayer, input: Input): Out => {
     }
     case 'dialog:primary':
       return primary === undefined ? same(state) : back('primary', true);
-    // the Launch box on Launch agent (#347): the screen says whether its primary takes one
+    // the Launch box on Launch agent: the screen says whether its primary takes one
     case '<S-CR>':
       return primary === undefined ? same(state) : back(PRIMARY_BOX, true);
     case '<D-CR>':
@@ -1193,7 +1193,7 @@ const onDialog = (state: CommandState, top: DialogLayer, input: Input): Out => {
     case 'g':
       return top.g === true ? scrollTo(0) : same(withTop(state, { ...top, g: true }));
     default: {
-      // every list's moves as lines (`list-moves.ts`, #334): `G` / End the end, Home the top
+      // every list's moves as lines (`list-moves.ts`): `G` / End the end, Home the top
       const m = input.kind === 'key' ? listMove(input.key, PAGE_ROWS) : undefined;
 
       if (m === undefined)
@@ -1276,7 +1276,7 @@ const outputMenu = (typed: string, lines: readonly string[]): Menu => ({
 });
 
 /**
- * A run's answer in words (#204): its own done words; a chosen row's the CLI's first line as a
+ * A run's answer in words: its own done words; a chosen row's the CLI's first line as a
  * sentence; a typed one's `abe <typed>: <line>`, its many lines in a list. Times in local time.
  */
 const said = (state: CommandState, r: Running, text: string | undefined): Out => {
@@ -1313,7 +1313,7 @@ const onResult = (state: CommandState, input: Input & { kind: 'result' }): Out =
   const next = { ...state, running };
   const short = input.reply.ok ? undefined : input.reply.error.boxShort;
 
-  // onto a box short of memory or disk (Move to cloud, #9): its question, then it runs again
+  // onto a box short of memory or disk (Move to cloud): its question, then it runs again
   if (short !== undefined && ran.argv !== undefined) {
     const under = next.layers.at(-1)?.kind === 'dialog' ? next.layers : [];
 
@@ -1344,7 +1344,7 @@ const onResult = (state: CommandState, input: Input & { kind: 'result' }): Out =
   return said(next, ran, input.text);
 };
 
-// ---------------------------------------------------------------- the CommentBox (#77)
+// ---------------------------------------------------------------- the CommentBox
 
 const POST = 'comment:post:';
 const THREAD = 'comment:thread:';
@@ -1560,7 +1560,7 @@ const onLaunchLayer = (state: CommandState, top: LaunchLayer, input: Input): Out
   }
 };
 
-// ---------------------------------------------------------------- New card (#346)
+// ---------------------------------------------------------------- New card
 
 /** The board's kept forms after a step: put back, forgotten (`null`), or as they were. */
 const keptCards = (
@@ -1690,7 +1690,7 @@ const stepCommand =
       return onImproveChat(state, input);
     if (input.kind === 'result' && input.id.startsWith(ASK_RUN)) return onAsked(state, input);
     if (input.kind === 'result' && isNewCardRun(input.id)) return onNewCardAnswer(state, input);
-    // where the next `:` or `?` is pressed (#346): kept for the line's rows and the key help
+    // where the next `:` or `?` is pressed: kept for the line's rows and the key help
     if (input.kind === 'here') return same({ ...state, here: input });
     if (input.kind === 'result' && input.id.startsWith(LINKED_RUN)) {
       const up = linkedUp(state);
@@ -1701,7 +1701,7 @@ const stepCommand =
         : linkedOut(state, linkedResult(up, input, state.runs + 1));
     }
     if (input.kind === 'result') return onResult(state, input);
-    // ⌃L (#106): Linked in place of any layer up; ⌃W leaves every layer for the workspace
+    // ⌃L: Linked in place of any layer up; ⌃W leaves every layer for the workspace
     if (input.kind === 'jump') {
       if (input.to === 'linked')
         return linkedOut(closedKeeping(state), openLinked(input.story, state.runs + 1, state.now));
@@ -1738,7 +1738,7 @@ const stepCommand =
         },
       });
     }
-    // A screen's Launch box on a card (#342, #347): in place of any layer up, its draft back.
+    // A screen's Launch box on a card: in place of any layer up, its draft back.
     if (input.kind === 'launch') {
       const opened = openLaunch(input, state.launchDrafts[input.card], msOf(state.now));
 
@@ -1756,7 +1756,7 @@ const stepCommand =
         ? draftsKept(state)
         : state;
 
-    // A screen's New card dialog (#346): in place of any layer up.
+    // A screen's New card dialog: in place of any layer up.
     if (input.kind === 'newcard') return openNewCardLayer(state, input);
     // A screen asks before a risky run of its own (Stop…): the confirm, over any layer up.
     if (input.kind === 'confirm')
@@ -1872,7 +1872,7 @@ const stepCommand =
 const windowOf = <T>(items: readonly T[], list: List): T[] =>
   items.slice(list.top, list.top + PICK_ROWS);
 
-/** Where the window is in `items` when they don't all fit (#261: the popup draws a scrollbar). */
+/** Where the window is in `items` when they don't all fit (the popup draws a scrollbar). */
 const scrollOf = (items: readonly unknown[], list: List): Pick<PickLayer['props'], 'scroll'> =>
   items.length > PICK_ROWS ? { scroll: { top: list.top, total: items.length } } : {};
 
@@ -1893,7 +1893,7 @@ const lineRow = (r: Row): PickRow => {
   };
 };
 
-/** The `:` line's placeholder while nothing is typed (#346). */
+/** The `:` line's placeholder while nothing is typed. */
 export const LINE_PLACEHOLDER = 'Ask anything, or a command';
 
 const typedSoFar = (state: CommandState): string => {
@@ -1928,7 +1928,7 @@ const viewPick = (
       filter: top.filter,
       ...caretOf(top.caret),
       placeholder: LINE_PLACEHOLDER,
-      // the line's one footer (#346): only while words are typed where a board is in force
+      // the line's one footer: only while words are typed where a board is in force
       ...(rows.some((r) => r.does.kind === 'new' && r.reason === undefined)
         ? { hint: '⌘⏎ new card' }
         : {}),
@@ -2006,7 +2006,7 @@ const viewConfirm = (state: CommandState, focus: 'risky' | 'no'): ConfirmLayer =
   };
 };
 
-/** A list menu's look (#24): wide, its caption, its hint, the house mark. */
+/** A list menu's look: wide, its caption, its hint, the house mark. */
 const lookOf = (look: Menu['look']): Partial<PickLayer['props']> =>
   look === undefined
     ? {}
@@ -2075,7 +2075,7 @@ const viewDialog = (top: {
 };
 
 /**
- * A comment as the CommentBox's thread draws it, a line each (#98: the content's call, made here):
+ * A comment as the CommentBox's thread draws it, a line each (the content's call, made here):
  * its blank lines dropped and each line's leading quote marks (`> `) with them.
  */
 export const threadLines = (text: string): string =>
@@ -2152,7 +2152,7 @@ const viewCommand =
     }
   };
 
-/** The story of the layer up (#106): Linked's, the story dialog's; none for the others. */
+/** The story of the layer up: Linked's, the story dialog's; none for the others. */
 const linkedOfCommand = (state: CommandState): number | undefined => {
   const top = state.layers.at(-1);
 

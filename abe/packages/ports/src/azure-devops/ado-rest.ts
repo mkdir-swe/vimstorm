@@ -28,7 +28,7 @@ const ErrorBody = z.object({ message: z.string() });
 const fail = (code: BoardError['code'], message: string) =>
   ({ ok: false, error: { code, message } }) as const;
 
-/** Why a request got no answer, in words, by its error's code (#201). */
+/** Why a request got no answer, in words, by its error's code. */
 const NO_ANSWER: Readonly<Record<string, string>> = {
   ECONNREFUSED: 'connection refused',
   ECONNRESET: 'the connection dropped',
@@ -46,7 +46,7 @@ const codeOf = (err: unknown): string => {
 };
 
 /**
- * Azure DevOps not reached (#201): where, why in words, and what to do; not the raw fetch error.
+ * Azure DevOps not reached: where, why in words, and what to do; not the raw fetch error.
  */
 const unreachable = (url: URL, err: unknown): string => {
   const raw = err instanceof Error ? err.message : String(err);
@@ -123,7 +123,7 @@ export const adoRest = (o: AdoOptions, api: string) => {
           Accept: 'application/json',
           ...(body === undefined ? {} : { 'Content-Type': contentType }),
         },
-        // A file (an attachment, #351) goes as its bytes; anything else as JSON.
+        // A file (an attachment) goes as its bytes; anything else as JSON.
         ...(body === undefined
           ? {}
           : { body: body instanceof Uint8Array ? body : JSON.stringify(body) }),

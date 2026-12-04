@@ -2,16 +2,16 @@
  * Git worktrees for sessions: the card's own on its branch (made beside the checkout, or the one
  * the branch is already checked out in), and Before's at the merge base of the card's branch and
  * the default branch. A new branch starts from origin's default branch as fetched at that moment,
- * never the checkout's `HEAD` (#198); Before's merge base is taken against it, fetched too. With
+ * never the checkout's `HEAD`; Before's merge base is taken against it, fetched too. With
  * origin not reached it is origin's as last fetched, and without an origin the checkout's own
  * default branch, each said in a note. git runs with `serve`'s environment, less a parent git's
  * variables, and never prompts.
  * Evidence stays out of commits: `.scratch/` is in the repository's `info/exclude` (Abe's card
- * block) once Abe made a worktree of it, as on a box, until the last one is removed (`Git.remove`). A worktree of Abe's runs core's session hooks (#196,
+ * block) once Abe made a worktree of it, as on a box, until the last one is removed (`Git.remove`). A worktree of Abe's runs core's session hooks (
  * `session-hooks.ts`): a push to the default branch refused, the repository's own hooks run as
  * before; the main checkout's config gains only `extensions.worktreeConfig` (kept: other worktrees
  * may use it) and its `hooks/` the session hooks' folder. Launches at once in one repository make
- * and guard theirs one after the other, and a lock another git holds is waited out (#301).
+ * and guard theirs one after the other, and a lock another git holds is waited out.
  */
 import { randomBytes } from 'node:crypto';
 import {
@@ -53,14 +53,14 @@ export type Worktrees = {
     branch: string,
     /** A branch not there yet made from the first of these that is a commit (default: `branchBase`'s). */
     from?: readonly string[],
-    /** Only a branch there already (a reopen, #343): one gone is refused `worktree-gone`. */
+    /** Only a branch there already (a reopen): one gone is refused `worktree-gone`. */
     existing?: boolean,
   ) => Promise<
     Answered<{
       path: string;
       ours: boolean;
       setupMark: string | null;
-      /** Where the branch was made from, when it was made now (#198). */
+      /** Where the branch was made from, when it was made now. */
       base?: BranchBase;
     }>
   >;
@@ -73,7 +73,7 @@ export type Worktrees = {
     branch: string,
   ) => Promise<Answered<{ path: string; base: string; against: string; note?: string }>>;
   /**
-   * The card's branch as origin has it (B1, #4), for the person to read or run on this Mac: origin
+   * The card's branch as origin has it, for the person to read or run on this Mac: origin
    * fetched, then `card/<card>` or `card/<card>-*` there (the newest commit), or the branch named
    * (a pull request's), the worktree it is
    * checked out in already, else a new one at `worktreePath` tracking origin's. A local branch of
@@ -122,7 +122,7 @@ export const gitWorktrees = (env: Env): Worktrees => {
     return `origin not reached (${fetched.exit === 137 ? `no answer in ${FETCH_TIMEOUT_MS / 1000} s` : why})`;
   };
 
-  /** `fetchNow`, or the fetch another launch in this repository has under way (#301). */
+  /** `fetchNow`, or the fetch another launch in this repository has under way. */
   const fetchOrigin = (root: string) => sharedFetch(root, () => fetchNow(root));
 
   /** The first of `BRANCH_BASE_REFS` there is, by its full name, with its commit. */
@@ -148,7 +148,7 @@ export const gitWorktrees = (env: Env): Worktrees => {
   };
 
   /**
-   * Where a new branch starts (#198): origin fetched, then its default branch; else the
+   * Where a new branch starts: origin fetched, then its default branch; else the
    * checkout's own default branch, else its `HEAD`, each with a note saying so. `unfetched`:
    * `fetchOrigin`'s answer.
    */
@@ -377,7 +377,7 @@ export const gitWorktrees = (env: Env): Worktrees => {
               return failed('worktree-failed', `git worktree add: ${said(added, 'git')}`);
           }
         }
-        // Each launch, so a worktree made before #196 gets them too.
+        // Each launch, so a worktree an older abe made gets them too.
         const guarded = await guard(root, path);
 
         if (!guarded.ok) return guarded;
@@ -399,7 +399,7 @@ export const gitWorktrees = (env: Env): Worktrees => {
       if (!main.ok) return main;
       const root = main.data;
 
-      // Against origin's default branch as it is now, not as the checkout last saw it (#198).
+      // Against origin's default branch as it is now, not as the checkout last saw it.
       const unfetched = await fetchOrigin(root);
       const found = await baseRef(root);
 
@@ -444,7 +444,7 @@ export const gitWorktrees = (env: Env): Worktrees => {
           if (added.exit !== 0)
             return failed('worktree-failed', `git worktree add: ${said(added, 'git')}`);
         }
-        // A session writes here too (#182): its pushes to the default branch refused as in its own.
+        // A session writes here too: its pushes to the default branch refused as in its own.
         const guarded = await guard(root, path);
 
         return guarded.ok ? { ok: true, data: { path, base, against: short, ...stale } } : guarded;

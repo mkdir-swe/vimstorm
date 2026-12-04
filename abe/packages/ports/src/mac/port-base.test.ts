@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { PORT_RANGE } from '@abe/core';
 import { freePortBase, loopbackFree } from './port-base';
 
-describe("a pack script's port base (#349)", () => {
+describe("a pack script's port base", () => {
   test('the first base whose ten ports are free and no one else holds; the one it had first', () => {
     const first = PORT_RANGE.first;
     const taken = new Set([first + 3]);

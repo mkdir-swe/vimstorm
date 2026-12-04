@@ -116,7 +116,7 @@ const row = (m: Menu, id: string): MenuRow => {
 const main = (o: Parameters<typeof drivePipelines>[1] = {}) =>
   drivePipelines({ root: '/r/app', branch: 'main' }, o).answer();
 
-/** The failed run #103 selected (Needs approval, Running ×2, then Failed). */
+/** The failed run `#103` selected (Needs approval, Running ×2, then Failed). */
 const onFailed = (d: PipelinesDrive) => d.keys('ö', 'ö', 'ö').answer();
 
 /** The live sessions answered: the agents on the runs' branches. */
@@ -126,7 +126,7 @@ const sessions = (list: SessionData[]) => sessionsAnswer(list);
 const factoryRuns = (list: FactoryRunData[]) => runsAnswer(list);
 
 describe('the overview', () => {
-  test('its runs read, it tells the stripe Pipelines’ dot (#20)', () => {
+  test('its runs read, it tells the stripe Pipelines’ dot', () => {
     const dots = main().commands.flatMap((c) =>
       c.kind === 'shell' && c.effect.kind === 'stripe-dot' ? [c.effect] : [],
     );

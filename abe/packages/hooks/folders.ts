@@ -7,6 +7,6 @@ export default {
   },
   unswept: {
     imports: ['.'],
-    prose: ['.'],
+    prose: [],
   },
 } satisfies FolderTable;

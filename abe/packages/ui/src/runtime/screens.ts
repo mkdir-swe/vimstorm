@@ -14,22 +14,22 @@ import { runScreen } from '../run/run';
 import { cardScreen } from '../board/card-page';
 import { prototypeScreen } from '../prototype/prototype';
 
-/** Each drawn with your view tweaks (`views`, #85). */
+/** Each drawn with your view tweaks (`views`). */
 export const SCREENS: Readonly<Record<string, AnyScreen>> = {
   status: anyScreen(withViews(statusScreen)),
   // the overview
   factory: anyScreen(withViews(factoryScreen)),
-  // the Chat slot's: Chat pinned to the shown workspace (#119)
+  // the Chat slot's: Chat pinned to the shown workspace
   chat: anyScreen(withViews(pinnedScreen)),
-  // the bottom pane's tabs (#119): Sessions (#107), Boxes (#104), Pipelines (2.2, ⌘7)
+  // the bottom pane's tabs: Sessions, Boxes, Pipelines (2.2, ⌘7)
   sessions: anyScreen(withViews(sessionsScreen)),
   boxes: anyScreen(withViews(boxesScreen)),
   pipelines: anyScreen(withViews(pipelinesScreen)),
   // the Git Log's PR review (the `review` slot): VimStorm's Git tool window draws its pane
   review: anyScreen(reviewScreen),
-  // the window with no project open (#212): your cards by state and your recent projects
+  // the window with no project open: your cards by state and your recent projects
   welcome: anyScreen(withViews(welcomeScreen)),
-  // a card's run (3.0 #21): the stripe's `run` place in a card's workspace, the `main` slot
+  // a card's run: the stripe's `run` place in a card's workspace, the `main` slot
   run: anyScreen(withViews(runScreen)),
   // the story as a page: a workspace's Card page, or a card with no workspace from the Board
   card: anyScreen(cardScreen),

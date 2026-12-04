@@ -1,5 +1,5 @@
 /**
- * `abe port pipe <port>` (#16), in a box workspace: what the box's relay runs per connection
+ * `abe port pipe <port>`, in a box workspace: what the box's relay runs per connection
  * (`docker exec -i`). It reaches `127.0.0.1:<port>` there (`::1` when that refuses), its stdin to
  * the socket and the socket to its stdout. Its stdin ending half-closes the socket; the server
  * closing it ends the pipe: exit 0. Nothing listening: exit 1, said on stderr.

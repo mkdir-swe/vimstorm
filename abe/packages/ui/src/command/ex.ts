@@ -1,5 +1,5 @@
 /**
- * Whether a `:` line typed in the Editor is a Neovim Ex command (#346: `Run in Neovim`), as
+ * Whether a `:` line typed in the Editor is a Neovim Ex command (`Run in Neovim`), as
  * `nvim_parse_cmd` would take it, from the command names Neovim knows (`getcompletion('',
  * 'command')`, sent with the Editor's `:`). A range alone is one (`:42`, `:%`), a range before a
  * command too (`:%s/a/b/g`, `:'<,'>d`); a built-in command is any leading part of its name
@@ -40,7 +40,7 @@ const signed = (line: string, words: readonly string[]): boolean =>
   words.some((w) => w === '%' || w === '#' || w.startsWith('!'));
 
 /**
- * Whether a line of words reads as an Ex command rather than a sentence (#346): one word, or a
+ * Whether a line of words reads as an Ex command rather than a sentence: one word, or a
  * command and its one argument (`e cart.ts`, `set number`), or anything with Ex's signs in it
  * (`s/a b/c d/`); three words or more are a sentence (`make this faster`, `help me read this`).
  */

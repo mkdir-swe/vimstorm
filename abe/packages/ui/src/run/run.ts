@@ -1358,11 +1358,11 @@ const onCard = (s: RunState, card: number | undefined, root: string | undefined)
   return read({ ...RUN_INIT, card, project, root: top, width: s.width, now: s.now });
 };
 
-/** Run's own rows in `:` (#11): handed back to it as choices of this menu. */
+/** Run's own rows in `:`: handed back to it as choices of this menu. */
 export const RUN_VIEW_MENU = 'run:view';
 
 /**
- * Where Run's keys are, for `:` (#11): its card the Subject (`Ask about #1234`), its own rows
+ * Where Run's keys are, for `:`: its card the Subject (`Ask about #1234`), its own rows
  * (Open the card, Go to Needs you, Spec, Playbook, Review changes, Open PR, Linked, Expand).
  */
 const runHere = (s: RunState): Here => {

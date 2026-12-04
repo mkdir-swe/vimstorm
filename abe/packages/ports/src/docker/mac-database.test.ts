@@ -1,5 +1,5 @@
 /**
- * The Mac database (#349) over a fake Docker (the CLI adapter is `docker.test.ts`'s): the container
+ * The Mac database over a fake Docker (the CLI adapter is `docker.test.ts`'s): the container
  * made once, each database made and dropped idempotently, its URL the same after a restart. A
  * real-Docker run at the end, a Docker suite (`bun run test:docker`).
  */
@@ -151,7 +151,7 @@ const ports = (...free: number[]) => {
   return () => left.shift() ?? 0;
 };
 
-describe('the Mac database (#349)', () => {
+describe('the Mac database', () => {
   test('the container made once on first need, its access rules written, each database made once', async () => {
     const state = tempState();
     const docker = fakeDocker({ readyAfter: 2 });

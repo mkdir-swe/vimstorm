@@ -12,7 +12,7 @@ describe('attach loop: what ssh runs on the box', () => {
     expect(remoteOf({ command: ['git', 'status'] }, false)).toEqual([MARK, "'git'", "'status'"]);
   });
 
-  test('a command with a terminal has no mark: a pty merges its stderr into the screen (#89)', () => {
+  test('a command with a terminal has no mark: a pty merges its stderr into the screen', () => {
     expect(remoteOf({ command: ['bash', '-l'] }, true)).toEqual(["'bash'", "'-l'"]);
   });
 
@@ -56,7 +56,7 @@ describe('attach loop: what ssh runs on the box', () => {
     return { stdout: ran.stdout.toString(), stderr: ran.stderr.toString() };
   };
 
-  test('no words is a login shell in a workspace (#104 Behaviour 5, #244): the first running, as its user in the clone', () => {
+  test('no words is a login shell in a workspace: the first running, as its user in the clone', () => {
     expect(remoteOf({ shell: true }, true).join(' ')).toContain(
       "exec docker exec -it -u 'abe' -w '/workspace/repo' \"$c\" bash -l",
     );

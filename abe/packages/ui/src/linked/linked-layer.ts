@@ -1,5 +1,5 @@
 /**
- * The Linked popup's node (#109, board W-Linked): its type and schema, apart from its rules
+ * The Linked popup's node (board W-Linked): its type and schema, apart from its rules
  * (`linked.ts`) so the component set (`components.ts`) reads only this. Drawn by
  * `app/src/factory/linked.rs` in Search Everywhere's look.
  */

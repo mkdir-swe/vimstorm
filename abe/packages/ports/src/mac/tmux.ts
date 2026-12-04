@@ -223,12 +223,12 @@ export const tmuxRunner = (o: TmuxRunnerOptions): SessionRunner => {
     },
     launch: async (spec) => {
       if (o.tmux === null) return failed('no-tmux', 'tmux is not installed (brew install tmux)');
-      // The first claude on its PATH new enough for its settings, never an older one first (#179).
+      // The first claude on its PATH new enough for its settings, never an older one first.
       const picked = claudeForSession(await claudeVersions(spec.env), spec.env.PATH ?? '');
 
       if (!picked.ok) return failed(picked.code, picked.message);
       const claude = picked.path;
-      // An Improve retro chat (#87) runs in a plain folder of its own: no worktree, nothing to set up.
+      // An Improve retro chat runs in a plain folder of its own: no worktree, nothing to set up.
       if (spec.folder !== undefined) mkdirSync(spec.folder, { recursive: true, mode: 0o700 });
       const tree =
         spec.folder === undefined
@@ -290,7 +290,7 @@ export const tmuxRunner = (o: TmuxRunnerOptions): SessionRunner => {
       // Not trusted (a config that is not Claude Code's JSON): the dialog shows, the person answers.
       const claudeHome = spec.env.HOME ?? home;
       const trusted = tree.data.ours && trustFolder(claudeHome, tree.data.path).ok;
-      // A moved session (#88): its transcript, copied as a log, is Claude Code's session file here.
+      // A moved session: its transcript, copied as a log, is Claude Code's session file here.
       if (spec.resume !== undefined) {
         const log = join(tree.data.path, spec.resume.transcript);
 
@@ -309,7 +309,7 @@ export const tmuxRunner = (o: TmuxRunnerOptions): SessionRunner => {
 
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const settings = join(dir, 'settings.json');
-      // Its own browser's chrome-devtools-mcp (#182), its files under this worktree.
+      // Its own browser's chrome-devtools-mcp, its files under this worktree.
       const mcpConfig = spec.mcpConfig ?? spec.mcp?.(tree.data.path);
       // `session.mcp: yours`: the person's own servers, from the config of the HOME claude runs
       // with; the repo's own (its .mcp.json, by name) rejected in its settings (`withRepoMcpOff`).
@@ -354,7 +354,7 @@ export const tmuxRunner = (o: TmuxRunnerOptions): SessionRunner => {
         writeFileSync(path, file.text);
       }
 
-      // Its worktree held by name where it really is (a person's own one too, #181).
+      // Its worktree held by name where it really is (a person's own one too).
       const allowed =
         sourceMcp.length === 0 || sources === undefined
           ? spec.settings
@@ -427,7 +427,7 @@ export const tmuxRunner = (o: TmuxRunnerOptions): SessionRunner => {
       );
 
       if (started.exit === 0) {
-        // An attached terminal (Chat, #71) shows Claude Code alone: no tmux status line.
+        // An attached terminal (Chat) shows Claude Code alone: no tmux status line.
         await tmux('set-option', '-t', target(spec.id), 'status', 'off');
 
         const base = 'base' in tree.data ? tree.data.base : undefined;

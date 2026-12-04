@@ -68,7 +68,7 @@ export const azTokens = (env: Env, now: () => number = Date.now): Tokens => {
     ]).finally(() => {
       clearTimeout(timer);
     });
-    // #237: Entra's refusal, said with its fix (no `az login` helps there).
+    // Entra's refusal, said with its fix (no `az login` helps there).
     const blocked = exit === 0 ? undefined : entraBlock(stderr);
 
     if (blocked !== undefined)

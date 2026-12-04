@@ -30,7 +30,7 @@ export const originHadBranch = async (dir: string, branch: string): Promise<bool
   undefined;
 
 /**
- * Every checkout of the repo at `dir` (#256): its main checkout and its worktrees, as `git
+ * Every checkout of the repo at `dir`: its main checkout and its worktrees, as `git
  * worktree list` names them; none when `dir` is in no checkout.
  */
 export const repoCheckouts = async (dir: string): Promise<string[]> => {
@@ -69,7 +69,7 @@ export const originConfigUrl = (dir: string): Promise<string | undefined> =>
 
 /**
  * The person's git user (`user.name`) in the checkout at `dir`, read with their own config (it is
- * theirs to name): who a Launch note is from (#347); `undefined` when git names none.
+ * theirs to name): who a Launch note is from; `undefined` when git names none.
  */
 export const gitUserName = async (dir: string): Promise<string | undefined> => {
   const git = Bun.which('git', { PATH: '/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin' });

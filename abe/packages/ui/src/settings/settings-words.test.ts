@@ -46,7 +46,7 @@ const overrides: [PersonalOverride[]][] = [
   [[override('autoMerge', null), override('setup', null), override('factory.done', null)]],
 ];
 
-describe("ui's settings words match core's (#37 keeps ui to core's types)", () => {
+describe("ui's settings words match core's (ui takes only core's types)", () => {
   test.each(problems)('info row of $kind', (p) => {
     expect(isInfoRow(p)).toBe(core.isInfoRow(p));
   });
@@ -73,7 +73,7 @@ const TOKENS = ((): core.ThemeToken[] => {
   return core.themeGroups(dark).flatMap((g) => g.tokens);
 })();
 
-describe('tokenHelp: a Colours token in words (#300)', () => {
+describe('tokenHelp: a Colours token in words', () => {
   test('every token keeps words, none of its source references', () => {
     for (const t of TOKENS) {
       const help = tokenHelp(t.usage);

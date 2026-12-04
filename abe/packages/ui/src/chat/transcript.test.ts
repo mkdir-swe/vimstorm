@@ -256,7 +256,7 @@ describe('entries arriving', () => {
     expect(turn?.prose).toEqual(['Nothing needs you.']);
   });
 
-  test('nor while it waits for its result: no live Asking row over the card (#274)', () => {
+  test('nor while it waits for its result: no live Asking row over the card', () => {
     const log = putEntries([], 0, [
       user('u1', 'go'),
       use('t1', 'Bash', { command: 'npm test' }),
@@ -267,7 +267,7 @@ describe('entries arriving', () => {
     expect(turnsOf(log)[0]?.steps.map((s) => s.step.verb)).toEqual(['Ran']);
   });
 
-  test('a question coming up, its result read, then answered: no part shows and goes again (#274, #275)', () => {
+  test('a question coming up, its result read, then answered: no part shows and goes again', () => {
     const question = 'Which market table should the cart total read?';
     const frames = [
       [user('u1', 'go'), use('t1', 'Read', { file_path: '/w/cart.ts' }), result('t1', true, 'x')],
@@ -560,7 +560,7 @@ describe('stage dividers', () => {
     ]);
   });
 
-  test('an abandoned run ends in Abandoned, not Done (#229)', () => {
+  test('an abandoned run ends in Abandoned, not Done', () => {
     const abandoned = {
       stage: 'done' as const,
       outcome: 'abandoned' as const,
@@ -581,7 +581,7 @@ describe('stage dividers', () => {
       'Build → PR · 12:41',
       'PR → Abandoned · 13:44',
     ]);
-    // ended done: Done; ended as not reproduced: said so, never Done (#320)
+    // ended done: Done; ended as not reproduced: said so, never Done
     expect(dividersOf({ ...abandoned, outcome: 'done' }).at(-1)?.to).toBe('Done');
     expect(dividersOf({ ...abandoned, outcome: 'not-reproduced' }).at(-1)?.to).toBe(
       'Not reproduced',
@@ -632,7 +632,7 @@ describe('stage dividers', () => {
     ]);
   });
 
-  test('one asked mid-turn sits where it was asked: before the call it held and the work after (#307)', () => {
+  test('one asked mid-turn sits where it was asked: before the call it held and the work after', () => {
     const log = putEntries([], 0, [
       user('u1', 'charge the test card'),
       use('t1', 'Read', { file_path: '/w/pay.ts' }, 1),
@@ -666,7 +666,7 @@ describe('stage dividers', () => {
     ]);
   });
 
-  test('one asked during a later Task of a folded run goes before the row, as the run ends last (#307)', () => {
+  test('one asked during a later Task of a folded run goes before the row, as the run ends last', () => {
     const log = putEntries([], 0, [
       user('u1', 'go'),
       use('k1', 'Task', { description: 'look', prompt: 'p' }, 1),
@@ -712,7 +712,7 @@ describe('a call that never got its result', () => {
   });
 });
 
-describe('your answer to a card (#275)', () => {
+describe('your answer to a card', () => {
   const question = 'Should sign-in send a magic link?\nThe story says "sign in with email".';
   const log = putEntries([], 0, [
     user('u1', 'go'),
@@ -793,7 +793,7 @@ describe('your answer to a card (#275)', () => {
     expect(stopsOf(turns, NO_FOLDS).map((s) => s.id)).toEqual([ids.step('t1'), ids.step('t2')]);
   });
 
-  test('it holds the room a folded card leaves until a message of yours (#311)', () => {
+  test('it holds the room a folded card leaves until a message of yours', () => {
     const more = turnsOf(
       putEntries(log, log.length, [{ ...user('u4', 'now the tests'), at: at(7) }]),
     );
@@ -839,7 +839,7 @@ describe('the context chip', () => {
   });
 });
 
-describe('the launch prompt as your first message (#308)', () => {
+describe('the launch prompt as your first message', () => {
   const PROMPT = [
     'Work on card AB#4: As a visitor I can sign in with email',
     '',
@@ -871,7 +871,7 @@ describe('the launch prompt as your first message (#308)', () => {
     });
   });
 
-  test('your Launch note under its first line, the standing notes one quiet line (#347)', () => {
+  test('your Launch note under its first line, the standing notes one quiet line', () => {
     const notes = [
       '',
       '## Notes from Ada Example',
@@ -914,7 +914,7 @@ describe('the launch prompt as your first message (#308)', () => {
     expect(shown('Work on card AB#4: Show VAT\n\n## Notes from Ada Example\nhi')).toEqual({
       text: 'Work on card AB#4: Show VAT\n\nhi',
     });
-    // a prototype's reference after the note is not the note (#351)
+    // a prototype's reference after the note is not the note
     expect(
       shown(
         'Work on card AB#4: Show VAT\n\n## Notes from Ada Example\nhi\n\n## Prototype (a question, not a spec)\nv1 in .scratch/4/prototype',
@@ -978,7 +978,7 @@ describe('cursor stops and folds', () => {
     ]);
   });
 
-  test('an unfolded step shows at most 10 lines of its output, then `show N more` (#343)', () => {
+  test('an unfolded step shows at most 10 lines of its output, then `show N more`', () => {
     const unfolded = { ...NO_FOLDS, unfolded: [ids.step('t2')] };
     const tree = transcriptNode(turns, [], unfolded);
     const row = find(tree, 'StepRow')[0];
@@ -1002,7 +1002,7 @@ describe('cursor stops and folds', () => {
     expect(stopsOf(turns, full).map((s) => s.id)).not.toContain(`${ids.step('t2')}:more`);
   });
 
-  test('a reopened session marks where its conversation went on (#343)', () => {
+  test('a reopened session marks where its conversation went on', () => {
     const later = new Date(Date.parse(turns[1]?.at ?? '') + 1000).toISOString();
     const tree = transcriptNode(turns, reopenedDividers({ reopened: [later] }), NO_FOLDS);
     const divider = find(tree, 'StageDivider')[0];

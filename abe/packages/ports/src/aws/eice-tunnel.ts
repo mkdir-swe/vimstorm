@@ -1,5 +1,5 @@
 /**
- * abe's own EC2 Instance Connect Endpoint tunnel (#91, ADR 0021): what `ssh` runs as its
+ * abe's own EC2 Instance Connect Endpoint tunnel (ADR 0021): what `ssh` runs as its
  * `ProxyCommand` (`abe box tunnel …`). It opens `wss://<endpoint>/openTunnel`, signed with SigV4
  * on the person's SSO credentials, and pipes stdin and stdout through it as binary frames. It
  * waits on input, never on a timer: the stock `aws ec2-instance-connect open-tunnel` looks at

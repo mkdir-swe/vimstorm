@@ -5,13 +5,13 @@
  * hook's stdout) and always exits 0, so a hiccup in Abe never stalls or steers Claude Code. The
  * exceptions print serve's answer:
  *
- * - a PermissionRequest (an unattended Factory session's, #67, or one held under an Override for
- *   its permission card, #114): its stdin read within four seconds, serve's answer waited for up
+ * - a PermissionRequest (an unattended Factory session's, or one held under an Override for
+ *   its permission card): its stdin read within four seconds, serve's answer waited for up
  *   to the hold (`PERMISSION_HOLD_DEADLINE_MS`); its file tool's paths go with it resolved here,
  *   in the container (`withRealPaths`);
- * - AskUserQuestion's PreToolUse (#114): denied by serve so the question is asked in Abe's Chat,
+ * - AskUserQuestion's PreToolUse: denied by serve so the question is asked in Abe's Chat,
  *   within four seconds (late, Claude Code's own picker shows);
- * - a fenced tool's PreToolUse (#181, core's `FENCED_TOOLS`: a file tool's write, WebFetch): denied
+ * - a fenced tool's PreToolUse (core's `FENCED_TOOLS`: a file tool's write, WebFetch): denied
  *   by serve when it reaches past a local session's fence, within four seconds (its stdin read
  *   for as long); late, serve gone, or its payload not read whole, the hook denies it itself in a
  *   local session (`FENCED_SESSION`): never unchecked;
@@ -23,7 +23,7 @@
  *   within the one second (a login its command met expired: wait on its sign-in with `abe login`).
  *
  * A UserPromptSubmit prints nothing either, but waits for serve's answer (`TURN_START_DEADLINE_MS`):
- * the turn's start snapshot is taken before the agent writes (#113).
+ * the turn's start snapshot is taken before the agent writes.
  */
 import { readlinkSync, realpathSync } from 'node:fs';
 import { SIGN_IN_ON_PAGE_ENV, signInToolRefusal } from '@abe/core/source-tools';
@@ -47,7 +47,7 @@ export const PERMISSION_DEADLINE_MS = 4000;
 export const PERMISSION_HOLD_DEADLINE_MS = 615_000;
 
 /**
- * A UserPromptSubmit's wait for serve (#113): serve answers once the turn's start snapshot is
+ * A UserPromptSubmit's wait for serve: serve answers once the turn's start snapshot is
  * taken, so the agent writes nothing before it; under Claude Code's timeout for it (core's
  * `TURN_START_HOOK_TIMEOUT_S`). Serve unreachable: given up at once, as any hook.
  */
@@ -69,7 +69,7 @@ export const ANSWERED_TOOLS: ReadonlySet<string> = new Set([
 
 /**
  * The variable a local session's `claude` runs with (core's `FENCE_ENV`): its fenced tools are
- * refused when serve cannot check them (#181), never let through unchecked.
+ * refused when serve cannot check them, never let through unchecked.
  */
 export const FENCED_SESSION = 'FENCED_BY_ABE';
 
@@ -116,7 +116,7 @@ const preToolDeny = (reason: string) => preToolAnswer('deny', reason);
 
 /**
  * What `abe hook` prints when it throws (main's catch): a fenced session's PreToolUse refused,
- * whatever its tool (its payload may not be read yet), never let through unchecked (#181).
+ * whatever its tool (its payload may not be read yet), never let through unchecked.
  */
 export const crashAnswer = (
   argv: readonly string[],
@@ -158,13 +158,13 @@ const DECIDED = new Set([
   'command',
   'dangerouslyDisableSandbox',
   'file_path',
-  // NotebookEdit's: the fence decides on it (#181).
+  // NotebookEdit's: the fence decides on it.
   'notebook_path',
   'path',
   'pattern',
-  // WebFetch's: a network Override's card matches on it (#114).
+  // WebFetch's: a network Override's card matches on it.
   'url',
-  // Skill's: the fence decides on it (#181).
+  // Skill's: the fence decides on it.
   'skill',
 ]);
 const dropped = (value: unknown) => `[dropped: ${JSON.stringify(value).length} bytes]`;
@@ -267,7 +267,7 @@ export const runHook = async (argv: readonly string[], io: HookIo): Promise<Hook
   const socket = io.env.ABE_SOCKET;
 
   // Still not read whole: a fenced tool (or one not named yet) is refused, never sent on for
-  // serve to find no tool in (#181).
+  // serve to find no tool in.
   if (pre && inFence && !readsWhole(text)) {
     const named = namedTool(text);
 
@@ -295,7 +295,7 @@ export const runHook = async (argv: readonly string[], io: HookIo): Promise<Hook
     return 'sign-in';
   }
   const asking = tool !== undefined && ANSWERED_TOOLS.has(tool);
-  // A local session's fenced tool: serve must say it may go on (#181).
+  // A local session's fenced tool: serve must say it may go on.
   const fenced = asking && tool !== 'AskUserQuestion' && inFence ? tool : undefined;
   const unchecked = (how: Hooked): Hooked => {
     if (fenced !== undefined)
@@ -348,7 +348,7 @@ export const runHook = async (argv: readonly string[], io: HookIo): Promise<Hook
       { argv: ['hook', event, '--payload', fitPayload(text)], cwd: io.cwd },
       left(),
     );
-  // Serve does not see the container's files: a file tool's paths are resolved here (#67).
+  // Serve does not see the container's files: a file tool's paths are resolved here.
   const { HookReply, withRealPaths } = await import('@abe/core/permission');
   const payload = fitPayload(permission ? withRealPaths(text, realpathSync, readlinkSync) : text);
 

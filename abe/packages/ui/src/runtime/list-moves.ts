@@ -1,5 +1,5 @@
 /**
- * A list's move keys, one rule for every list the Factory view draws (#334): the Board's columns,
+ * A list's move keys, one rule for every list the Factory view draws: the Board's columns,
  * Sessions and Boxes (`table-list.ts`), :triage, Settings' tree and page, Prototype mode's changes,
  * menus and picks (`command.ts`), Linked, and a dialog's scroll. VimStorm's own lists (the tree,
  * Pipelines, its popups) keep the same keys natively (`app/src/ui/list.rs`).

@@ -1,4 +1,4 @@
-/** Every list's move keys (#334): one rule, Home / End as `gg` / `G` everywhere. */
+/** Every list's move keys: one rule, Home / End as `gg` / `G` everywhere. */
 import { describe, expect, test } from 'bun:test';
 import { filterMove, isListMove, listMove, menuMove, movedRow } from './list-moves';
 

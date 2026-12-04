@@ -1,4 +1,4 @@
-/** The Tracking adapter's reads and writes the pr stage adds (#48), against the fake `gh`. */
+/** The Tracking adapter's reads and writes the pr stage adds, against the fake `gh`. */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { Repo } from '@abe/core';
 import {
@@ -224,7 +224,7 @@ describe("on a box you are its owner: me() is $ABE_OWNER, never gh's", () => {
   });
 });
 
-describe('fresh looks (#236): the pull requests and runs changed last', () => {
+describe('fresh looks: the pull requests and runs changed last', () => {
   let gh: FakeGh | undefined;
 
   afterEach(() => {

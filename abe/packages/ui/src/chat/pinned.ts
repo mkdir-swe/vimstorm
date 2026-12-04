@@ -1,13 +1,13 @@
 /**
- * The `chat` screen (#119): the Chat slot's screen, Chat pinned to the shown workspace. It reads
+ * The `chat` screen: the Chat slot's screen, Chat pinned to the shown workspace. It reads
  * `abe session list` and `abe factory status` and follows their events, and your Mine (`card list
- * --mine --closed`, your done cards too, #239: a story not in it and assigned is a teammate's, its
+ * --mine --closed`, your done cards too: a story not in it and assigned is a teammate's, its
  * Chat read-only), and pins the session whose worktree is the shown project's folder (a local
- * workspace) or whose box is the shown box (a cloud one). It draws the rendered Chat (#113,
+ * workspace) or whose box is the shown box (a cloud one). It draws the rendered Chat (
  * `rendered.ts`: the header B, the session's transcript as turns, its keys and ⌘⏎ actions; Claude
- * Code's TUI is Terminal mode's (the `mode: terminal` param): in the Factory view (#155) this
+ * Code's TUI is Terminal mode's (the `mode: terminal` param): in the Factory view this
  * screen draws it, the pinned session attached: `abe session attach <id>`, a box's `abe box attach
- * <box> --session <id>`, under the same header; in the Editor (#340) the same attach is its
+ * <box> --session <id>`, under the same header; in the Editor the same attach is its
  * Terminal mode's pinned Claude Code tab, on the session `chat-session` names. No session: the
  * quiet W-NoSession look, `No session on #<card> yet` with `Launch agent ⏎` (`abe factory run
  * <card> --repo <root>`, as the overview's launch) and `⌘⏎ more`, the card from the branch
@@ -152,7 +152,7 @@ export { cardOfBranch };
 type LaunchHeard = { repo: string; session: string | null; note?: string };
 
 export type PinnedState = {
-  /** Retry runs and Reopens asked, their argv until answered (`launch-short.ts`, #9). */
+  /** Retry runs and Reopens asked, their argv until answered (`launch-short.ts`). */
   shortRuns?: ShortRuns | undefined;
   size?: ViewSize | undefined;
   /** The shown project's folder, its box (a cloud workspace) and branch (`project`). */
@@ -160,7 +160,7 @@ export type PinnedState = {
   box?: string | undefined;
   branch?: string | undefined;
   /**
-   * The repo `session list` / `factory status` were read in (#256): a card's session and run are
+   * The repo `session list` / `factory status` were read in: a card's session and run are
    * only that repo's (another repo's board may have the same card number).
    */
   here?: RepoHere | undefined;
@@ -179,10 +179,10 @@ export type PinnedState = {
   launched?: string | undefined;
   /** Launch and assign-then-launch on the pin's card (`card-actions.ts`), as on every screen. */
   actions: CardActions;
-  /** The session a Reopen from here was asked for (#343; a prototype chat's too, #350), until it answers: ⏎ again asks nothing. */
+  /** The session a Reopen from here was asked for (a prototype chat's too), until it answers: ⏎ again asks nothing. */
   reopening?: string | undefined;
   /**
-   * A launch's steps heard (`session.step`) before its session is listed (#229): a warm box's
+   * A launch's steps heard (`session.step`) before its session is listed: a warm box's
    * launch lists them as a cold one's does, not a bare Starting.
    */
   launchSeen?: { id: string; card: number; launch: LaunchProgress } | undefined;
@@ -204,44 +204,44 @@ export type PinnedState = {
         card: number;
         title: string;
         assignee: CardData['assignee'];
-        /** It has a prototype (its tag): its Launch box reads the reference (#347). */
+        /** It has a prototype (its tag): its Launch box reads the reference. */
         prototype?: boolean | undefined;
       }
     | undefined;
   /**
-   * The card's title as the Factory view's Board has it (the `title` param, #309): the header
+   * The card's title as the Factory view's Board has it (the `title` param): the header
    * names the card it moved to in the same frame as the body, before `card show` answers.
    */
   named?: { card: number; title: string } | undefined;
   /**
    * The Factory view's Board selects no card (the `card: none` param, its ring on an empty
-   * column, #309): Chat is on nothing, not on the workspace's session.
+   * column): Chat is on nothing, not on the workspace's session.
    */
   noCard?: boolean | undefined;
   /**
    * Your cards (`card list --mine`): a story not among them and assigned to someone else than
-   * their assignee (you, #259) is a teammate's.
+   * their assignee (you) is a teammate's.
    */
   mine?: Pick<CardData, 'id' | 'assignee'>[] | undefined;
   /**
    * A card assigned since Mine was handed: Mine is taken again only from a read answered after
-   * this many (`cards:mine`'s answers), so one from before the assignment never shows (#231).
+   * this many (`cards:mine`'s answers), so one from before the assignment never shows.
    */
   mineAfter?: number | undefined;
-  /** The board your Mine is of (#236): another board's `board.changed` is not this one's. */
+  /** The board your Mine is of: another board's `board.changed` is not this one's. */
   board?: BoardChangedEvent['board'] | undefined;
   /** The Factory view's selected card's teammate owner (the `whose` param, from its Board). */
   whose?: string | undefined;
   /** The pinned session's rendered Chat (its transcript, cursor, folds, scroll). */
   rendered?: Rendered | undefined;
-  /** An entry of `at`'s session to show (the Run page's Open in Chat, 3.0 #21), until pinned. */
+  /** An entry of `at`'s session to show (the Run page's Open in Chat), until pinned. */
   at?: { session: string; entry: string } | undefined;
   /**
-   * The rendered Chats of the sessions pinned before, by session id (#105 S2): going back to a
+   * The rendered Chats of the sessions pinned before, by session id: going back to a
    * workspace's or a card's session finds its folds, cursor and scroll where they were.
    */
   kept?: Readonly<Record<string, Rendered>> | undefined;
-  /** The pinned session's cards (#114: questions, permissions, Needs you, Override). */
+  /** The pinned session's cards (questions, permissions, Needs you, Override). */
   cards?: ChatCards | undefined;
   /** The tick's time: the header's time in state, a running step's. */
   now?: string | undefined;
@@ -252,29 +252,29 @@ export type PinnedState = {
   /** The Editor's caret (`caret`): M1's implicit context. */
   caret?: Caret | undefined;
   /**
-   * A workspace jump landed on a box not known to run (#105 Behaviour 7, the `waking` param): Chat says
+   * A workspace jump landed on a box not known to run (the `waking` param): Chat says
    * `Waking <box>…` with the box's state until `box.state` says it runs.
    */
   waking?: { box: string; state: string; failed?: string | undefined } | undefined;
-  /** The composer (#115): a draft per session, the caret's chip, the queue, the model line. */
+  /** The composer: a draft per session, the caret's chip, the queue, the model line. */
   composer: ComposerState;
   /** When the composer last took a key or the field's text (the bridge's `at`): typing then. */
   typed?: string | undefined;
-  /** Terminal mode (the `mode: terminal` param, the Factory view's column, #155). */
+  /** Terminal mode (the `mode: terminal` param, the Factory view's column). */
   terminal?: boolean | undefined;
   /**
    * Each session's attach in Terminal mode, by session id: its run (the Terminal's key) and
    * whether it exited. An exited one stays drawn; going into Terminal mode again attaches anew.
    */
   attached?: Readonly<Record<string, { run: number; exited: boolean }>> | undefined;
-  /** `serve.target` in the shown folder, once read: where a card's ⏎ launches (#208). */
+  /** `serve.target` in the shown folder, once read: where a card's ⏎ launches. */
   target?: string | undefined;
   /**
-   * How many times `serve.target` changed (#223): a read's id carries it, so only the newest
+   * How many times `serve.target` changed: a read's id carries it, so only the newest
    * read's answer counts; `target` is stale until it answers and is read again before it is used.
    */
   targetChanges?: number | undefined;
-  /** `target` is from before `serve.target`'s last change (#223). */
+  /** `target` is from before `serve.target`'s last change. */
   targetStale?: boolean | undefined;
   /**
    * `abe chat` asked (`:chat`, the `hub` open param, ⏎ on the main checkout's empty Chat, New
@@ -308,7 +308,7 @@ export type PinnedState = {
       }
     | undefined;
   /**
-   * `:install` (#71, the `install` open param): `abe install` asked (it opens the repo's Abe chat
+   * `:install` (the `install` open param): `abe install` asked (it opens the repo's Abe chat
    * and says `/abe:install` there while not Done), until it answers, or why it could not; then
    * Chat pins on it.
    */
@@ -319,9 +319,9 @@ export type PinnedState = {
   installOpen?: InstallOpen | undefined;
   /** The Abe chat the status was last read for: once each, then on its turn's end. */
   installRead?: string | undefined;
-  /** ⌘⏎ asked on this card before its run was read (#315): its menu opens once it is (`held.ts`). */
+  /** ⌘⏎ asked on this card before its run was read: its menu opens once it is (`held.ts`). */
   heldMenu?: number | undefined;
-  /** What `chat-session` last said (#340); undefined: nothing said yet. */
+  /** What `chat-session` last said; undefined: nothing said yet. */
   toldSession?: string | null | undefined;
   /**
    * The prototypes (`prototype list`), read while a prototype session is pinned: its header's
@@ -335,7 +335,7 @@ export type PinnedState = {
 
 const bare = (path: string) => path.replace(/\/+$/, '');
 
-/** The newest first; one not ended before an ended one (#105). */
+/** The newest first; one not ended before an ended one. */
 const ranked = (sessions: readonly SessionData[]): SessionData[] =>
   [...sessions].sort(
     (a, b) =>
@@ -373,9 +373,9 @@ const inWorkspace = (s: Pick<PinnedState, 'root' | 'box'>, x: SessionData): bool
     : placedBox(x) === s.box;
 
 /**
- * The pinning rule (#105 S1): a chosen session (the `session` param, or the one launched from
- * here) holds (once ended, until a new session on its story comes: `followNewer`, #227); else
- * what the story's card stands for (`standing`, #335: as its Board card and Sessions read it),
+ * The pinning rule: a chosen session (the `session` param, or the one launched from
+ * here) holds (once ended, until a new session on its story comes: `followNewer`); else
+ * what the story's card stands for (`standing`: as its Board card and Sessions read it),
  * else the story's newest session, ended. The story is
  * the `card` param (the Factory view's selected card), else the card of a session in the shown
  * workspace, else the workspace's branch's (`card/<n>-…`); none: the main checkout, no story.
@@ -409,10 +409,10 @@ export const pinOf = (s: PinnedState): Pin => {
 
     return found === undefined ? {} : bySession(found.id);
   }
-  // the story's repo (#256): the one the lists were read in, or the workspace session's
+  // the story's repo: the one the lists were read in, or the workspace session's
   const ofStory = (x: { card: number | null; repo: string }) =>
     x.card === story && (isHere(s.here, x.repo) || x.repo === own?.repo);
-  // what the story's card stands for, as the Board and Sessions read it (#335)
+  // what the story's card stands for, as the Board and Sessions read it
   const stands = standing(runs.filter(ofStory), sessions.filter(ofStory)).get(story);
 
   if (stands !== undefined) return { ...stands, card: story };
@@ -456,12 +456,12 @@ const titleRead = (s: PinnedState): Command[] => {
   const pin = pinOf(s);
 
   if (pin.card === undefined || s.title?.card === pin.card) return [];
-  // the Factory view's Board named it (#309): its title and whose (`whose`) are the Board's, so no
+  // the Factory view's Board named it: its title and whose (`whose`) are the Board's, so no
   // `card show` per card the ring passes; one not in your Mine is read once Mine is, for whether
   // no one has it (Assign to me and launch)
   if (s.named?.card === pin.card && (s.whose !== undefined || !notMine(s, pin.card))) return [];
 
-  // a session or run pinned is yours (#306): its card names no one to wait on
+  // a session or run pinned is yours: its card names no one to wait on
   return pin.session === undefined && pin.run === undefined ? [cardRead(pin.card)] : [];
 };
 
@@ -476,13 +476,13 @@ const cardRead = (card: number): Command => ({
 });
 
 /**
- * A teammate's story (#113 Behaviour 11, #114 Behaviour 12): Chat on it is read-only, the header
- * names whose. A session or run pinned is yours whoever holds the card (#306): `session list` and
+ * A teammate's story: Chat on it is read-only, the header
+ * names whose. A session or run pinned is yours whoever holds the card: `session list` and
  * `factory status` list only your serve's and your boxes' (a launch from the CLI, the Board's menu,
  * a Retry on a card someone else holds). With none, the Factory view's Board says whose its
  * selected card is (`whose`); elsewhere it is the story's: not in your Mine and assigned to
  * someone else, it is theirs; until Mine is read, unassigned, or assigned to the person your Mine
- * cards are (you: a card made or assigned after Mine was read, #259), it is yours.
+ * cards are (you: a card made or assigned after Mine was read), it is yours.
  */
 export const whoseOf = (s: PinnedState): string | undefined => {
   const pin = pinOf(s);
@@ -505,7 +505,7 @@ const factsOf = (s: PinnedState, session: SessionData, run?: FactoryRunData): Fa
     ...(s.now === undefined ? {} : { now: s.now }),
     ...(whoseOf(s) === undefined ? {} : { whose: whoseOf(s) }),
     shown: { root: s.root, box: s.box },
-    // the runs not read yet (#315): the header says its stage is being read, not none
+    // the runs not read yet: the header says its stage is being read, not none
     ...(s.runs === undefined ? { runsUnread: true } : {}),
     // the Abe chat: its repo's conversations, its tabs
     ...(session.kind === 'abe' ? { hubs: hubsOf(s, session) } : {}),
@@ -564,7 +564,7 @@ const settleCards = (s: PinnedState, pin: Pin): Out => {
     pin.run,
     session,
   );
-  // ended → live (resumed), however the pin learnt it: its asks read afresh (#317)
+  // ended → live (resumed), however the pin learnt it: its asks read afresh
   const live = chatCardsLive(run, session);
   const held = live.held;
 
@@ -574,7 +574,7 @@ const settleCards = (s: PinnedState, pin: Pin): Out => {
   };
 };
 
-/** The pinned Chats kept: the one shown before goes in with the rest (#105 S2). */
+/** The pinned Chats kept: the one shown before goes in with the rest. */
 /** The chat shown before kept as it was, its find bar closed (another chat shown now). */
 const keptWith = (s: PinnedState): Readonly<Record<string, Rendered>> => {
   if (s.rendered === undefined) return s.kept ?? {};
@@ -593,7 +593,7 @@ const keptWith = (s: PinnedState): Readonly<Record<string, Rendered>> => {
 export const KEPT_CHATS = 8;
 
 /**
- * A workspace jump's Waking gone once its box is known to run (#339): a session on it works, waits or builds
+ * A workspace jump's Waking gone once its box is known to run: a session on it works, waits or builds
  * its workspace there, however the pin learnt it (a read, a state or step event). A box running
  * already says no `box.state` again.
  */
@@ -649,7 +649,7 @@ const settle = (held: PinnedState): Out => {
       state: s.rendered === undefined ? s : { ...s, rendered: undefined, kept: keptWith(s) },
       commands,
     };
-  // Open in Chat at an entry (3.0 #21): its turn shown once the transcript has it
+  // Open in Chat at an entry: its turn shown once the transcript has it
   const at = (r: Rendered): Rendered =>
     s.at?.session === session.id ? revealEntry(r, s.at.entry) : r;
   const told = s.at?.session === session.id ? { at: undefined } : {};
@@ -682,7 +682,7 @@ const balloon = (input: Answer | Refused): Command[] =>
 
 /** ⏎ Reopen on an ended prototype session: `session reopen` on it. */
 const REOPEN_RUN = 'chat:reopen';
-/** A workspace jump's wake asked of serve (#18): the Editor's attach wakes it on EC2, serve saying nothing. */
+/** A workspace jump's wake asked of serve: the Editor's attach wakes it on EC2, serve saying nothing. */
 const WAKING_RUN = 'waking:';
 
 /** The Abe chat `session`'s repo's conversations, as the sessions read lists them. */
@@ -896,7 +896,7 @@ const onResult = (s: PinnedState, input: Answer | Refused): Out => {
     // an assign's answer, or another workspace shown meanwhile: the run is the other's
     if (card === undefined || from === undefined || from.root !== s.root || from.box !== s.box)
       return { state: next, commands: out.commands };
-    // refused: no launch, so none of its steps shown (#229)
+    // refused: no launch, so none of its steps shown
     if (l === undefined)
       return { state: { ...next, launchSeen: undefined }, commands: out.commands };
     const ran = l.run;
@@ -914,7 +914,7 @@ const onResult = (s: PinnedState, input: Answer | Refused): Out => {
 
     return { state: read.state, commands: [...out.commands, ...read.commands] };
   }
-  // a prototype session reopened like a card's session (#343): the sessions read again (it is
+  // a prototype session reopened like a card's session: the sessions read again (it is
   // the same session); refused, said
   if (
     input.id === 'retry' ||
@@ -931,7 +931,7 @@ const onResult = (s: PinnedState, input: Answer | Refused): Out => {
     case 'card show': {
       const c = input.reply.data;
 
-      // the card left's, answering late (#309): not this pin's title nor whose
+      // the card left's, answering late: not this pin's title nor whose
       if (c.id !== pinOf(s).card) return { state: s, commands: [] };
 
       return {
@@ -953,7 +953,7 @@ const onResult = (s: PinnedState, input: Answer | Refused): Out => {
 };
 
 /**
- * Cards changed on Azure DevOps outside Abe (#236, serve's fresh look), on your Mine's board: the
+ * Cards changed on Azure DevOps outside Abe (serve's fresh look), on your Mine's board: the
  * pinned story's title and assignee as serve read it, and your Mine with each card in or out as
  * the board lists it now. Nothing is read; what is typed, the cursor and the scroll stay.
  */
@@ -1073,7 +1073,7 @@ const onEvent = (s: PinnedState, event: Event): Out => {
       // (the sessions, runs, launches, prototypes and Mine are live's: read again there)
       return { state: s, commands: titleRead(s) };
     case 'settings.changed': {
-      // read again when it moved (now, or on the next card when none is shown, #223); the header
+      // read again when it moved (now, or on the next card when none is shown); the header
       // keeps the old place meanwhile
       // local mode and the board keep launches here whatever serve.target says (serve's reply)
       if (!event.data.keys.some((k) => TARGET_KEYS.includes(k))) return { state: s, commands: [] };
@@ -1085,7 +1085,7 @@ const onEvent = (s: PinnedState, event: Event): Out => {
       const d = event.data;
 
       // the launch from here (or the session chosen) not listed yet: its steps kept for the
-      // starting look (#229); a listed one's steps are live's
+      // starting look; a listed one's steps are live's
       if (s.sessions?.some((x) => x.id === d.id) !== true)
         return {
           state:
@@ -1113,7 +1113,7 @@ const onEvent = (s: PinnedState, event: Event): Out => {
 
       // launched: Launching until its session is listed (live's launches)
       if (d.refused === null && d.session !== null) return { state: s, commands: [] };
-      // refused: no session again, and why under it; none of its steps shown (#229)
+      // refused: no session again, and why under it; none of its steps shown
       const text =
         d.refused === null
           ? 'Launch failed'
@@ -1130,7 +1130,7 @@ const onEvent = (s: PinnedState, event: Event): Out => {
     }
     case 'command.ran': {
       // a card assigned (Assign… on the Board, `abe card assign`): whose the story is moved, so
-      // Mine and the card are read again, yours meanwhile (#231: never its new assignee's while
+      // Mine and the card are read again, yours meanwhile (never its new assignee's while
       // a Mine from before the assignment leaves it out)
       const d = event.data;
 
@@ -1162,7 +1162,7 @@ const onEvent = (s: PinnedState, event: Event): Out => {
       return { state: { ...moved, waking: { ...w, state: event.data.state } }, commands: [] };
     }
     case 'box.step': {
-      // EC2 runs it, its serve not answering yet (#213 B4): booting, as the Boxes tab says it
+      // EC2 runs it, its serve not answering yet: booting, as the Boxes tab says it
       const w = s.waking;
 
       if (w?.box !== event.data.box || event.data.step !== 'booting')
@@ -1186,20 +1186,20 @@ const defaultTarget = (s: PinnedState): Target | undefined =>
 
 /**
  * The `serve.target` read's id: the folder and the changes seen in it, so an answer for one
- * shown before, or one asked before the last change (#223), is dropped.
+ * shown before, or one asked before the last change, is dropped.
  */
 const targetId = (s: PinnedState) => `target:${s.root ?? ''}#${s.targetChanges ?? 0}`;
 
 /** The settings whose change moves where a card launches: `serve.target`'s read answers for them. */
 const TARGET_KEYS: readonly string[] = ['serve.target', 'localMode', 'board'];
 
-/** `serve.target` read once per folder and change, only where ⏎ goes by it (#208). */
+/** `serve.target` read once per folder and change, only where ⏎ goes by it. */
 const targetRead = (s: PinnedState): Command[] =>
   defaultTarget(s) !== undefined || (s.target !== undefined && s.targetStale !== true)
     ? []
     : [{ kind: 'run', id: targetId(s), argv: ['settings', 'get', 'serve.target'] }];
 
-/** The header's place for a new session (#208): none until `serve.target` is read. */
+/** The header's place for a new session: none until `serve.target` is read. */
 /** Where serve.target says the Launch box's run goes, for its Runs pick. */
 const targetOf = (s: PinnedState): { target?: string } => {
   const t = defaultTarget(s) ?? s.target;
@@ -1211,12 +1211,12 @@ const launchEnv = (s: PinnedState): string | undefined => {
   if (defaultTarget(s) === 'local-sandbox') return 'Local sandbox';
   if (s.target === undefined) return undefined;
 
-  // core's `isCloudTarget` (ui reads only core's types, #37): `cloud` alone, anything else local
+  // core's `isCloudTarget` (ui reads only core's types): `cloud` alone, anything else local
   return s.target === 'cloud' ? 'Cloud' : 'Local sandbox';
 };
 
 /**
- * The launch whose steps Chat shows while its session is not listed (#229): heard for the pin's
+ * The launch whose steps Chat shows while its session is not listed: heard for the pin's
  * card, which has no session listed yet; undefined otherwise.
  */
 const launchShown = (s: PinnedState): LaunchProgress | undefined => {
@@ -1255,7 +1255,7 @@ const launch = (
     : launchOn(s, pin, target, s.root, setup);
 
 /**
- * ⇧⏎ with no session (#347): the Launch box on the card, where ⏎ would launch; its ⏎ comes back
+ * ⇧⏎ with no session: the Launch box on the card, where ⏎ would launch; its ⏎ comes back
  * as `LAUNCH_BOX`'s choice. Nothing while the card's run is not read yet, or it is a teammate's.
  */
 const launchBoxHere = (s: PinnedState, draft?: { runs?: LaunchTarget; workflow?: string }): Out => {
@@ -1331,7 +1331,7 @@ const launchOn = (
 };
 
 /**
- * The story's card while its run or the sessions are not read yet (#315, as the Board's): ⏎ and
+ * The story's card while its run or the sessions are not read yet (as the Board's): ⏎ and
  * ⌘⏎ wait for them (a status line says so), so no Resume stands where Retry would, and no launch
  * goes where a run or a session may be.
  */
@@ -1358,7 +1358,7 @@ const enter = (s: PinnedState): Out => {
 };
 
 /**
- * ⏎ on an ended session of yours, as its ended line says (#343): Reopen, the same session id,
+ * ⏎ on an ended session of yours, as its ended line says: Reopen, the same session id,
  * worktree and Claude Code conversation, a run's (any, failed, stopped or Done) and a plain one's
  * alike; `undefined` for a teammate's, a chat's or a prototype's (it goes on from its own place).
  */
@@ -1368,7 +1368,7 @@ const resume = (s: PinnedState): Out | undefined => {
 
   if (session?.state !== 'ended') return undefined;
   // the Abe chat's conversation or a prototype session: the same conversation goes on (`session
-  // reopen`, #343's rule; the Abe chat's other conversations stay as they are)
+  // reopen`'s rule; the Abe chat's other conversations stay as they are)
   if (session.prototype !== null || session.kind === 'abe') {
     if (endedStep(s, pin) !== 'reopen') return undefined;
 
@@ -1379,7 +1379,7 @@ const resume = (s: PinnedState): Out | undefined => {
           commands: [{ kind: 'run', id: REOPEN_RUN, argv: ['session', 'reopen', session.id] }],
         };
   }
-  // a card's session whose claude never started (#355): no conversation to go back into, said
+  // a card's session whose claude never started: no conversation to go back into, said
   if (
     pin.card !== undefined &&
     whoseOf(s) === undefined &&
@@ -1418,7 +1418,7 @@ const LAUNCH = 'chat:launch';
 
 /**
  * ⌘⏎: the session's actions (Stop…, Retry, Open workspace …); with none, the launch's menu. Asked
- * before the card's run is read (#315): held, it opens once it is (`HELD_MENU`).
+ * before the card's run is read: held, it opens once it is (`HELD_MENU`).
  */
 const more = (s: PinnedState): Out => {
   const pin = pinOf(s);
@@ -1438,7 +1438,7 @@ const more = (s: PinnedState): Out => {
         id: MENU,
         title: `#${pin.card}`,
         rows: [
-          // each opens the Launch box, where it runs picked: the menu rests on neither (#313)
+          // each opens the Launch box, where it runs picked: the menu rests on neither
           {
             id: 'launch-local-sandbox',
             text: 'Launch in Local sandbox',
@@ -1461,7 +1461,7 @@ const more = (s: PinnedState): Out => {
             dim: 'no workflow · this machine, on its branch',
             does: { kind: 'back' },
           },
-          // the story's jumps, as with a session (#213, #346)
+          // the story's jumps, as with a session
           { id: 'story', text: 'Open card', separator: true, does: { kind: 'back' } },
           { id: 'linked', text: 'Linked', key: '⌃L', does: { kind: 'back' } },
         ],
@@ -1471,7 +1471,7 @@ const more = (s: PinnedState): Out => {
 };
 
 /**
- * The early ⌘⏎ held (#315, `held.ts`): its menu opens once the runs are read, or nothing once Chat
+ * The early ⌘⏎ held (`held.ts`): its menu opens once the runs are read, or nothing once Chat
  * is on another card.
  */
 const HELD_MENU: Hold<PinnedState, number> = {
@@ -1481,7 +1481,7 @@ const HELD_MENU: Hold<PinnedState, number> = {
   act: (s, card) => (pinOf(s).card === card ? more(s) : { state: s, commands: [] }),
 };
 
-/** Esc the screen did not take (#119): the app's column hands the keyboard back to the code. */
+/** Esc the screen did not take: the app's column hands the keyboard back to the code. */
 const UNHANDLED_ESC: Command = {
   kind: 'shell',
   effect: { kind: 'unhandled', slot: 'chat', key: '<Esc>' },
@@ -1540,7 +1540,7 @@ const moved = (s: PinnedState, root: string, box?: string, branch?: string): Pin
     delete next.target;
     delete next.targetStale;
   }
-  // the repo the lists were read in was the other project's (#256): read again there
+  // the repo the lists were read in was the other project's: read again there
   if (root !== s.root) delete next.here;
   delete next.launched;
   delete next.session;
@@ -1552,7 +1552,7 @@ const moved = (s: PinnedState, root: string, box?: string, branch?: string): Pin
 };
 
 /**
- * The Board's title for `card` (the `title` param, #309); an open on the same card without one
+ * The Board's title for `card` (the `title` param); an open on the same card without one
  * (Board ⏎'s) keeps the one it had.
  */
 const namedOf = (
@@ -1566,7 +1566,7 @@ const namedOf = (
   return had?.card === card ? had : undefined;
 };
 
-/** The `card` param when the Factory view's Board selects no card (#309). */
+/** The `card` param when the Factory view's Board selects no card. */
 const NO_CARD = 'none';
 
 const paramCard = (text: string | undefined): number | undefined => {
@@ -1678,7 +1678,7 @@ const stepPinned = (s: PinnedState, input: Input): Out => {
       };
     }
     case 'root': {
-      // another project's: a ⌘⏎ held here (#315) is not opened on its runs
+      // another project's: a ⌘⏎ held here is not opened on its runs
       const there = moved(s, input.root, input.box, input.branch);
       const next = input.root === s.root ? there : { ...there, heldMenu: undefined };
       // (the sessions and runs are live's: read again there in the folder shown)
@@ -1736,7 +1736,7 @@ const stepPinned = (s: PinnedState, input: Input): Out => {
 
         return { state: { ...s, actions: out.actions }, commands: out.commands };
       }
-      // the Launch box's ⏎ (#347), on the card Chat is still on
+      // the Launch box's ⏎, on the card Chat is still on
       if (input.menu.startsWith(LAUNCH_BOX)) {
         const card = Number(input.menu.slice(LAUNCH_BOX.length));
         const pin = pinOf(s);
@@ -1820,7 +1820,7 @@ const reattached = (attached: PinnedState['attached']): PinnedState['attached'] 
 
 /**
  * Terminal mode's Terminal key for a session's attach (the shell finds the Editor's Claude Code tab's
- * attach by its `attach:<session>:` prefix, #340).
+ * attach by its `attach:<session>:` prefix).
  */
 const attachKey = (s: PinnedState, session: string): string =>
   `attach:${session}:${s.attached?.[session]?.run ?? 0}`;
@@ -1844,7 +1844,7 @@ const attachArgv = (session: SessionData): string[] =>
     : ['abe', 'box', 'attach', session.box, '--session', session.id];
 
 /**
- * Terminal mode (#155): the header B over the session attached (yours: #306); an ended one has
+ * Terminal mode: the header B over the session attached (yours); an ended one has
  * nothing to attach here, so it says so.
  */
 const attachBody = (s: PinnedState, session: SessionData): Node => {
@@ -1915,7 +1915,7 @@ const onFind = (s: PinnedState, input: Input): Out | undefined => {
   return { state: { ...s, rendered: out.state, composer }, commands: [] };
 };
 
-/** The input on the pinned session's cards first: an open card takes the keys (#114). */
+/** The input on the pinned session's cards first: an open card takes the keys. */
 const onCards = (s: PinnedState, input: Input): Out | undefined => {
   const pin = pinOf(s);
 
@@ -1960,14 +1960,14 @@ const composerFacts = (s: PinnedState): ComposerFacts | undefined => {
     ...(session.state === 'ended'
       ? {
           ended: true,
-          // stopped as its header says (#332): a cleared run's session reads ended, as on the card
+          // stopped as its header says: a cleared run's session reads ended, as on the card
           ...(session.stopped && (pin.run !== undefined || standsAlone(session))
             ? { stopped: true }
             : {}),
           ...(step === undefined ? {} : { step }),
           endedAt: session.since,
           ...(s.now === undefined ? {} : { now: s.now }),
-          // its box stopped under it (#316): the reason's head says so
+          // its box stopped under it: the reason's head says so
           ...(endedWithBox(session) && session.reason !== null
             ? { why: session.reason.split(' · ')[0] ?? session.reason }
             : {}),
@@ -1984,8 +1984,8 @@ const PLACEHOLDER_MAX = 44;
 
 /**
  * Who the field's message goes to, in its placeholder: the Abe chat's `Ask Abe · make a card ·
- * /abe:…`, a prototype's `Message the prototype…`, a card's `Message #12 Cart total rounds
- * wrong…`; a session of no card says the composer's own.
+ * /abe:…`, a prototype's `Message the prototype…`, a card's
+ * `Message #12 Cart total rounds wrong…`; a session of no card says the composer's own.
  */
 const placeholderOf = (
   session: SessionData,
@@ -2013,7 +2013,7 @@ const cardTitle = (s: PinnedState, session: SessionData): string => {
   return s.card === undefined ? '' : (titleOf(s, s.card) ?? '');
 };
 
-/** The card's title: `card show`'s once read, else the Board's (the `title` param, #309). */
+/** The card's title: `card show`'s once read, else the Board's (the `title` param). */
 /** The card as `card show` or the Board has it: its title, whose and whether it has a prototype. */
 const titled = (c: CardData): NonNullable<PinnedState['title']> => ({
   card: c.id,
@@ -2063,7 +2063,7 @@ const onComposer = (s: PinnedState, input: Input, first: boolean): Out & { handl
 };
 
 const step = (s0: PinnedState, input: Input): Out => {
-  // find's field takes its keys first; then an open card (#114), the composer's field, the
+  // find's field takes its keys first; then an open card, the composer's field, the
   // transcript, the rest
   const found = onFind(s0, input);
 
@@ -2131,7 +2131,7 @@ const cameShown = (was: PinnedState, s: PinnedState, input: Input): boolean => {
   );
 };
 
-/** A card is open on the pinned session: it takes the keys (#114). */
+/** A card is open on the pinned session: it takes the keys. */
 const cardOpen = (s: PinnedState): boolean => s.cards !== undefined && cardsOpen(s.cards.cards);
 
 /** The card whose own words are being typed, if any. */
@@ -2227,7 +2227,7 @@ const keysAfter = (was: PinnedState, input: Input, out: Out): Out => {
 };
 
 const afterComposer = (s: PinnedState, input: Input): Out & { handled: boolean } => {
-  // `Session ended · ⏎ Resume` / `Session stopped · ⏎ Retry` (#243, #296): ⏎ on no line of the
+  // `Session ended · ⏎ Resume` / `Session stopped · ⏎ Retry`: ⏎ on no line of the
   // transcript does what the ended line says
   if (input.kind === 'key' && input.key === '<CR>' && s.rendered?.folds.cursor === undefined) {
     const resumed = resume(s);
@@ -2261,13 +2261,13 @@ const LAUNCHING = 'Launching…';
  * W-NoSession: the card's Chat before any session, one quiet step offered (a refused launch's
  * why under it); launched, from here or anywhere, `● Launching…` until its session comes
  * (`starting`), as the Board's card says it; a teammate's card (`whose`), read-only: nothing
- * offered. Its header is the 2.1 one a session's has (#291): `#4` and the card's title as
+ * offered. Its header is the 2.1 one a session's has: `#4` and the card's title as
  * written, where ⏎ launches it, the empty rail `New · no session`.
  */
 const noSession = (s: PinnedState, card: number, starting = launchHeard(s, card)): Node => {
   const title = titleOf(s, card) ?? '';
   const whose = whoseOf(s);
-  // a launch whose steps came before its session is listed (#229)
+  // a launch whose steps came before its session is listed
   const seen = s.launchSeen?.card === card ? launchShown(s) : undefined;
   const look =
     seen === undefined || s.now === undefined
@@ -2285,7 +2285,7 @@ const noSession = (s: PinnedState, card: number, starting = launchHeard(s, card)
       });
     if (starting) return empty(LAUNCHING, 'Chat attaches once its Claude Code runs.');
 
-    // Abe's head, the title and the one quiet step, centred (#292)
+    // Abe's head, the title and the one quiet step, centred
     return {
       kind: 'Empty',
       props: {
@@ -2371,7 +2371,7 @@ const noHub = (s: PinnedState): Node =>
 const viewChat = (s: PinnedState): Node => {
   const pin = pinOf(s);
 
-  // `:install` (#71): the Abe chat opens and follows /abe:install
+  // `:install`: the Abe chat opens and follows /abe:install
   if (s.installing !== undefined)
     return island(
       [
@@ -2405,7 +2405,7 @@ const viewChat = (s: PinnedState): Node => {
       'chat',
     );
 
-  // the Board's ring on an empty column (#309): header and body empty with it, nothing to read
+  // the Board's ring on an empty column: header and body empty with it, nothing to read
   if (s.noCard === true)
     return island(
       [
@@ -2438,7 +2438,7 @@ const viewChat = (s: PinnedState): Node => {
   // launched here, its session not listed yet: still starting
   if (pin.session === undefined && s.launched !== undefined && pin.card !== undefined)
     return noSession(s, pin.card, true);
-  // Terminal mode (#155): the session attached, its transcript not needed
+  // Terminal mode: the session attached, its transcript not needed
   if (s.terminal === true && pin.session !== undefined) return attachView(s, pin.session, pin.run);
   // a run whose session is not listed yet
   if (pin.session === undefined || s.rendered === undefined)
@@ -2462,7 +2462,7 @@ const viewChat = (s: PinnedState): Node => {
 
 /**
  * A chosen session (the `session` param, or the one launched from here) that ended gives way to a
- * new session on its story (#227): one not read before this input, not ended, started after it:
+ * new session on its story: one not read before this input, not ended, started after it:
  * a Retry or Resume from the Board, Sessions, Chat or the CLI. Chat is on it at once (the slot's
  * open params name it, so a reconnect keeps it), and its menus act on it. An ended session picked
  * while the newer one was known stays, and so does a live one.
@@ -2514,7 +2514,7 @@ const followNewer = (before: PinnedState, out: Out): Out => {
 };
 
 /**
- * The session the Editor's Terminal mode attaches as its pinned **Claude Code** tab (#340): the one
+ * The session the Editor's Terminal mode attaches as its pinned **Claude Code** tab: the one
  * Chat is pinned to, unless it ended (nothing to attach); null: none. Undefined while the sessions,
  * or the chosen one, are still being read: not known yet.
  */
@@ -2528,7 +2528,7 @@ export const attachable = (s: PinnedState): string | null | undefined => {
 };
 
 /**
- * `chat-session` (#340): the shell told the attachable session on every open (the Editor shown
+ * `chat-session`: the shell told the attachable session on every open (the Editor shown
  * again, another workspace) and as soon as it changed (a Retry's or Resume's new session).
  */
 const telling =
@@ -2547,7 +2547,7 @@ const telling =
   };
 
 /**
- * `:` on Chat's session (#346): its ⌘⏎ rows with its slash commands (`/model`, `/compact`, …)
+ * `:` on Chat's session: its ⌘⏎ rows with its slash commands (`/model`, `/compact`, …)
  * before the jumps along its story, so they stay within the Subject's six.
  */
 const withSlashRows = (menu: Menu, s: PinnedState, x: SessionData): Menu => {
@@ -2567,7 +2567,7 @@ const withSlashRows = (menu: Menu, s: PinnedState, x: SessionData): Menu => {
 };
 
 /**
- * Where Chat's keys are (#346): its session as the Subject (its ⌘⏎ rows, an Ask about it, `Tell
+ * Where Chat's keys are: its session as the Subject (its ⌘⏎ rows, an Ask about it, `Tell
  * #N's session` while it runs); with none, its card.
  */
 const pinnedHere = (s: PinnedState): Here => {
@@ -2603,7 +2603,7 @@ const pinnedHere = (s: PinnedState): Here => {
   };
 };
 
-// ── the install in the Abe chat (#71) ─────────────────────────────────────────────────────
+// ── the install in the Abe chat ─────────────────────────────────────────────────────
 
 /** `:install`'s `abe install`: its answer pins Chat on the Abe chat, which follows /abe:install. */
 const INSTALL_RUN = 'chat:install';
@@ -2745,7 +2745,7 @@ const stripClicked = (s: PinnedState, id: string): Out | undefined => {
   };
 };
 
-/** The install in the Abe chat (#71): `:install` asked and answered, its strip's clicks, its status. */
+/** The install in the Abe chat: `:install` asked and answered, its strip's clicks, its status. */
 const withInstall =
   (stepping: (s: PinnedState, input: Input) => Out) =>
   (s: PinnedState, input: Input): Out => {
@@ -2809,7 +2809,7 @@ export const stripShown = (s: PinnedState): boolean => {
   return done !== null && Date.parse(x.startedAt) <= Date.parse(done);
 };
 
-/** The Abe chat with its install: the strip under its header, over the transcript (#71). */
+/** The Abe chat with its install: the strip under its header, over the transcript. */
 const withStrip = (s: PinnedState, chat: Node): Node => {
   if (chat.kind !== 'Island' || !stripShown(s)) return chat;
   const strip = installParts(s.install, {
@@ -2870,19 +2870,19 @@ export const pinnedScreen: Screen<PinnedState> = {
   view: viewPinned,
   follows: chatFollows,
   events: CHAT_EVENTS,
-  // Chat (either mode): its session's story (#106 Behaviour 4)
+  // Chat (either mode): its session's story
   linked: (s) => pinOf(s).card,
-  // a cloud launch's steps by the second (#142)
+  // a cloud launch's steps by the second
   seconds: (s) =>
     launchTicking([
       ...(s.sessions ?? []),
-      // a launch heard before its session is listed (#229)
+      // a launch heard before its session is listed
       ...((l) => (l === undefined ? [] : [{ state: 'starting' as const, launch: l }]))(
         launchShown(s),
       ),
     ]),
-  // the composer has the keys (#115), or a card's own words or an Override's reason are typed
-  // (#114): `:` and `?` are typed
+  // the composer has the keys, or a card's own words or an Override's reason are typed
+  //: `:` and `?` are typed
   typing: (s) => {
     const f = composerFacts(s);
     const composing =

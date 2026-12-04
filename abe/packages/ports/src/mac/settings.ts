@@ -98,7 +98,7 @@ export const writeYamlFile = (path: string, doc: unknown): void => {
   renameSync(temp, path);
 };
 
-/** Writes your Layer's `keys.json` (#129: a key → its action) as two-space JSON, renamed over. */
+/** Writes your Layer's `keys.json` (a key → its action) as two-space JSON, renamed over. */
 export const writeKeysFile = (path: string, doc: Readonly<Record<string, unknown>>): void => {
   mkdirSync(dirname(path), { recursive: true });
   const temp = `${path}.${process.pid}.tmp`;
@@ -166,7 +166,7 @@ const entryText = (pair: Pair, indent: string): string => {
  * The splices that turn block map `was` (as `text` has it, reading as `before`) into `now` (the
  * same map with `sync` applied, reading as `after`): an untouched entry keeps its lines byte for
  * byte, a changed block map is gone into, any other change prints that entry alone, a new one
- * goes after the last. `undefined` when the map is not one this can splice (#176).
+ * goes after the last. `undefined` when the map is not one this can splice.
  */
 const spliceMap = (
   text: string,
@@ -232,7 +232,7 @@ const spliceMap = (
 /**
  * `doc` as YAML text: `text` (a file as it is, `undefined` for none) edited where it differs, so
  * its comments and layout stay, or written anew. Lines a write does not change come back byte for
- * byte, flow maps and lists as written (#176); a top-level map the splicer can't take is printed
+ * byte, flow maps and lists as written; a top-level map the splicer can't take is printed
  * whole by the library, after the same edits.
  */
 export const yamlText = (text: string | undefined, doc: unknown): string => {

@@ -1,5 +1,5 @@
 /**
- * Settings' themes and Colours (#108 S4, T-Appearance, T-Colours; #345 split of `settings.ts`): the
+ * Settings' themes and Colours (T-Appearance, T-Colours; split from `settings.ts`): the
  * theme list, the token editor under Editor › Color scheme.
  */
 import {
@@ -57,7 +57,7 @@ export const themesAnswered = (s: SettingsState, input: Answer | Refused): Out =
 };
 
 /**
- * Colours read once both the rows and the themes are in (#345: which theme they edit is the
+ * Colours read once both the rows and the themes are in (which theme they edit is the
  * scheme's while one is named), and again when that changes under them with nothing changed.
  */
 export const coloursDue = (s: SettingsState): Out => {
@@ -72,7 +72,7 @@ export const coloursDue = (s: SettingsState): Out => {
 };
 
 /**
- * The theme Colours edits (#345): the editor scheme's while one is named (only its editor, git,
+ * The theme Colours edits: the editor scheme's while one is named (only its editor, git,
  * diff and terminal colours), else the theme in force.
  */
 const coloursTheme = (s: SettingsState): { slug: string; key: ColoursKey } | undefined => {
@@ -90,7 +90,7 @@ export const coloursKey = (s: SettingsState): ColoursKey => s.colours?.key ?? TH
 
 /** A theme picked and not read back yet (the theme, or the editor scheme): Colours wait for it. */
 const pickedTheme = (s: SettingsState): string | undefined => {
-  // only the pick of the theme Colours edit stands in their way (#345)
+  // only the pick of the theme Colours edit stands in their way
   const st = Object.values(s.changes).find((x) => x.key === coloursKey(s));
 
   if (st === undefined) return undefined;
@@ -107,7 +107,7 @@ const tokensSaved = (s: SettingsState, before: SettingsState, label: string): Ou
 const sameTokens = (a: SettingsState, b: SettingsState) =>
   JSON.stringify(a.colours?.changed ?? {}) === JSON.stringify(b.colours?.changed ?? {});
 
-// ---------------------------------------------------------------- Colours (#108 S4, T-Colours)
+// ---------------------------------------------------------------- Colours (T-Colours)
 
 const readColours = (s: SettingsState, slug: string, key: ColoursKey): Out => {
   const runs = s.runs + 1;
@@ -134,7 +134,7 @@ export const coloursAnswered = (
   if (!input.reply.ok) return same({ ...s, colours: { ...c, down: downOf(input.reply.error) } });
   if (input.command !== 'theme show') return same(s);
   const d = input.reply.data;
-  // a named scheme gives the editor its colours alone: the chrome's stay the theme's (#345)
+  // a named scheme gives the editor its colours alone: the chrome's stay the theme's
   const data =
     c.key === SCHEME_KEY
       ? { ...d, groups: d.groups.filter((g) => r.schemeGroups.includes(g.group)) }
@@ -169,7 +169,7 @@ export const colourLines = (
   row: string,
   hits: ReadonlySet<string> = new Set(),
 ): Line[] => {
-  // the page picked while searching (#345): the groups with hits open, Colours' own filter aside
+  // the page picked while searching: the groups with hits open, Colours' own filter aside
   const found = (s.colours?.data?.groups ?? []).some((g) => g.tokens.some((t) => hits.has(t.name)));
   const q = found ? '' : colourQuery(s);
 
@@ -209,7 +209,7 @@ export const foldTokens = (
   return at < 0 ? next : { ...next, row: at };
 };
 
-/** Folding keys on Colours (#300): ä opens a group, k on its head or a token folds it. */
+/** Folding keys on Colours: ä opens a group, k on its head or a token folds it. */
 export const colourFoldKey = (
   r: SettingsDialogRules,
   s: SettingsState,
@@ -296,7 +296,7 @@ export const baseName = (s: SettingsState): string => {
   return themeRows(s).find((t) => t.slug === theme.base)?.name ?? theme.name;
 };
 
-/** Reset colours (#325): each changed token back to its base theme's colour, saved at once. */
+/** Reset colours: each changed token back to its base theme's colour, saved at once. */
 export const resetColours = (s: SettingsState): Out => {
   const picked = pickedTheme(s);
 
@@ -430,7 +430,7 @@ export const colourSaved = (s: SettingsState, input: Answer | Refused): Out => {
   const key = coloursKey(s);
   // the theme in force already (yours): nothing more to write. The changes stay over the read
   // theme (and live) until the dialog closes, so the window never shows the old colours in
-  // between. A named scheme is the scheme in force by being edited (#345).
+  // between. A named scheme is the scheme in force by being edited.
   if ((key === SCHEME_KEY || theme?.current === true) && theme?.slug === saved.slug) {
     const done = written(s, input.id, undefined);
 
@@ -475,7 +475,7 @@ const fromWords = (source: ThemeRow['source']): string => {
   }
 };
 
-/** A cell's line: `yours`, `current`; a built-in one says only whether it is current (#345). */
+/** A cell's line: `yours`, `current`; a built-in one says only whether it is current. */
 const sourceWords = (t: ThemeRow): string =>
   [fromWords(t.source), ...(t.current ? ['current'] : [])].filter((w) => w !== '').join(' · ');
 
@@ -589,7 +589,7 @@ export const colourNode = (
   };
 };
 
-/** Color scheme with its Colours (T-Colours, #345): the scheme, then the filter and each token group. */
+/** Color scheme with its Colours (T-Colours): the scheme, then the filter and each token group. */
 export const coloursPage = (
   r: SettingsDialogRules,
   s: SettingsState,
@@ -612,7 +612,7 @@ export const coloursPage = (
     held = undefined;
   };
 
-  // Colours in its place: the filter, then each group's head and, while open, its tokens (#300)
+  // Colours in its place: the filter, then each group's head and, while open, its tokens
   const theme = s.colours?.data?.theme.name ?? '';
   const tokenGroup = (g: TokenGroup, head: number): SettingsGroup => {
     const rows = ls.flatMap(({ line, at }) => {
@@ -623,7 +623,7 @@ export const coloursPage = (
 
       return n === undefined ? [] : [n];
     });
-    // what differs from the base theme: a reset back to it counts no more (#325)
+    // what differs from the base theme: a reset back to it counts no more
     const changed = g.tokens.filter((t) => tokenWas(s, t) !== undefined).length;
     const open = rows.length > 0;
     const focused = s.focus === 'page' && s.row === head;

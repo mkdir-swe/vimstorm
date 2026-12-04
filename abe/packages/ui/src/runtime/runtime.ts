@@ -138,7 +138,7 @@ export type Input =
   | CommentOn
   /** The Launch box on a card, handed to Command mode, which keys it and hands its ⏎ back. */
   | LaunchOn
-  /** The New card dialog (#346), handed to Command mode, which keys it, drafts and creates. */
+  /** The New card dialog, handed to Command mode, which keys it, drafts and creates. */
   | NewCardOn
   /** A row of a screen's menu (or a dialog's button) that Command mode hands back to it. */
   | Choice
@@ -148,32 +148,32 @@ export type Input =
    */
   | { kind: 'root'; root: string; box?: string | undefined; branch?: string | undefined }
   /**
-   * The screen's slot got the keyboard (true) or lost it (the app's `focus`, #119). `layer`: lost
+   * The screen's slot got the keyboard (true) or lost it (the app's `focus`). `layer`: lost
    * to a layer (a menu, a confirm, a pick, Command mode) opened over it; they come back to it as
-   * the layer closes, else a plain `focused: false` follows (#264).
+   * the layer closes, else a plain `focused: false` follows.
    */
   | { kind: 'focus'; focused: boolean; layer?: boolean | undefined }
-  /** The Editor's caret (the app's `caret`, #119): the `chat` slot's screen gets it. */
+  /** The Editor's caret (the app's `caret`): the `chat` slot's screen gets it. */
   | ({ kind: 'caret' } & Caret)
-  /** No file open in the Editor (the app's `no-caret`, #119): the caret is gone. */
+  /** No file open in the Editor (the app's `no-caret`): the caret is gone. */
   | { kind: 'no-caret' }
   /**
    * How far the card dialog with this node id really scrolls, in `l` / `ö` steps (the app's
-   * `extent`, #253): its page as drawn, which its markdown's source lines only estimate.
+   * `extent`): its page as drawn, which its markdown's source lines only estimate.
    */
   | { kind: 'extent'; id: string; lines: number }
   /**
    * Your view tweaks for this screen (`views.ts`): its keys walk its parts as drawn. `all`: every
-   * screen's, for a screen that writes the setting again (the stripe's menu, #20).
+   * screen's, for a screen that writes the setting again (the stripe's menu).
    */
   | { kind: 'views'; tweaks: readonly ViewTweak[]; all?: readonly ViewTweak[] | undefined }
-  /** A jump along a story (#106), handed on by the bridge: `jumps.ts`. */
+  /** A jump along a story, handed on by the bridge: `jumps.ts`. */
   | Jump
-  /** Where `:` or `?` was pressed (#346): the bridge tells Command mode just before the key. */
+  /** Where `:` or `?` was pressed: the bridge tells Command mode just before the key. */
   | HereInput;
 
 /**
- * The Subject (#346): the one thing the keys are on (a card, a Sessions or Boxes row, Chat's
+ * The Subject: the one thing the keys are on (a card, a Sessions or Boxes row, Chat's
  * session, the file at the caret). `:` lists its actions first and asks about it.
  */
 export type Subject = {
@@ -189,10 +189,10 @@ export type Subject = {
   tell?: { session: string; whose: string; dim: string; card?: number | undefined } | undefined;
 };
 
-/** A view's own rows in `:` (#346): the Board's New card…, Triage, Prototype…, Mine ⇄ Team. */
+/** A view's own rows in `:`: the Board's New card…, Triage, Prototype…, Mine ⇄ Team. */
 export type ViewRows = { title: string; menu: Menu };
 
-/** What a screen tells `:` and `?` of where its keys are (`Screen.here`, #346). */
+/** What a screen tells `:` and `?` of where its keys are (`Screen.here`). */
 export type Here = {
   subject?: Subject | undefined;
   view?: ViewRows | undefined;
@@ -203,7 +203,7 @@ export type Here = {
 };
 
 /**
- * The bridge's word to Command mode before `:` or `?` (#346): what the screen with the keys says
+ * The bridge's word to Command mode before `:` or `?`: what the screen with the keys says
  * (`Here`), whether serve answers (an Ask needs it), the shown project's folder name (`Ask about
  * demo-shop` with no Subject), and in the Editor the Ex commands Neovim knows (`Run in Neovim`).
  */
@@ -214,17 +214,17 @@ export type HereInput = {
   project?: string | undefined;
   ex?: readonly string[] | undefined;
   /**
-   * The shown folder's checkout (#11): the repo's main one or a worktree, and whether it is
+   * The shown folder's checkout: the repo's main one or a worktree, and whether it is
    * installed (`abe.yaml`). `Install the Factory…` is offered by it; none: no repo here.
    */
   checkout?: { main: boolean; installed: boolean } | undefined;
-  /** The place in the main area (#20: `project`, `board`, `run`): Go to leaves it out. */
+  /** The place in the main area (`project`, `board`, `run`): Go to leaves it out. */
   place?: string | undefined;
-  /** The stripe's items as the role shows them (#20): `:`'s Go to, once typed. */
+  /** The stripe's items as the role shows them: `:`'s Go to, once typed. */
   stripe?: readonly StripeGo[] | undefined;
 };
 
-/** A stripe item as `:`'s Go to lists it (#11): its id, name, key, group, a workspace's only. */
+/** A stripe item as `:`'s Go to lists it: its id, name, key, group, a workspace's only. */
 export type StripeGo = {
   id: string;
   label: string;
@@ -256,7 +256,7 @@ export type Question = {
 export type Confirm = Question & {
   kind: 'confirm';
   argv: string[];
-  /** The status line once it went through, not the CLI's answer (#204). */
+  /** The status line once it went through, not the CLI's answer. */
   done?: string | undefined;
 };
 
@@ -272,7 +272,7 @@ export type Ask = {
 };
 
 /**
- * The CommentBox on a card (#77, DS CommentBox): Command mode reads its thread (`abe card show`),
+ * The CommentBox on a card (DS CommentBox): Command mode reads its thread (`abe card show`),
  * keys the draft and posts it with `abe card comment <card> --text`, then runs `then` (a
  * product owner's answer takes the `needs-info` tag off); a failed post keeps the draft.
  */
@@ -287,7 +287,7 @@ export type CommentOn = {
 };
 
 /**
- * The Launch box on a card (#342, #347), in Command mode: the Launch note typed, the workflow,
+ * The Launch box on a card, in Command mode: the Launch note typed, the workflow,
  * where it runs, prod for that session. Its ⏎ hands `row` of `id` back to the screen that opened
  * it as a choice, the values `[note, workflow, runs, prod]` (`workflow` an id, '' the one the
  * card's `on:` takes; `runs` `local-sandbox` or `cloud`, '' where `serve.target` says; `prod`
@@ -303,7 +303,7 @@ export type LaunchOn = {
   title: string;
   /** Where it runs, as Launch agent's detail says it. */
   where: string;
-  /** The card has a prototype (its tag): the box reads what goes along as reference (#347). */
+  /** The card has a prototype (its tag): the box reads what goes along as reference. */
   prototype?: boolean | undefined;
   /** The note and picks to open with (a launch the screen refused, back to the person). */
   draft?: { note: string; workflow?: string | undefined; runs?: string | undefined } | undefined;
@@ -328,7 +328,7 @@ export type MenuAsk = ArgInfo & {
   words?: Readonly<Record<string, string>> | undefined;
   /** The field's or pick's title in place of the command typed so far (`Port on the box`). */
   title?: string | undefined;
-  /** A pick's value the cursor starts on (End run…'s neutral way, #320); else the first. */
+  /** A pick's value the cursor starts on (End run…'s neutral way); else the first. */
   preselect?: string | undefined;
   /** Dim words under a pick's values (a workflow input's description); a field shows `summary`. */
   hint?: string | undefined;
@@ -341,7 +341,7 @@ export type MenuDoes =
       argv: string[];
       ask?: readonly MenuAsk[] | undefined;
       risky?: boolean | undefined;
-      /** A risky row's own question, in place of `Run abe …?` (#204). */
+      /** A risky row's own question, in place of `Run abe …?`. */
       confirm?: Question | undefined;
       /**
        * The status line once it went through (`Stopped #30's session`), not the CLI's answer; given
@@ -371,20 +371,20 @@ export type MenuRow = {
   key?: string | undefined;
   /** Grey, never selectable: why it cannot run. */
   reason?: string | undefined;
-  /** A separator line above it (the card menu's 2.0 rows, #107); drawn only while unfiltered. */
+  /** A separator line above it (the card menu's 2.0 rows); drawn only while unfiltered. */
   separator?: boolean | undefined;
-  /** Drawn red (`--abe-bad`): it deletes something (Terminate…, #104). */
+  /** Drawn red (`--abe-bad`): it deletes something (Terminate…). */
   risky?: boolean | undefined;
   /**
    * It starts, stops or ends paid work (an agent, a box): the menu never opens on it, so a fast
-   * ⌘⏎ ⏎ spends nothing (#313). Still where it is in the order, one key away.
+   * ⌘⏎ ⏎ spends nothing. Still where it is in the order, one key away.
    */
   costly?: boolean | undefined;
   /** Its letter: as the menu's first key (nothing filtered yet) it chooses the row; after, it filters. */
   letter?: string | undefined;
-  /** Dim, monospace, before its text (Held writes' time, #24). */
+  /** Dim, monospace, before its text (Held writes' time). */
   lead?: string | undefined;
-  /** Dim at the right in its key's place (`would go to GitHub Projects`, #24). */
+  /** Dim at the right in its key's place (`would go to GitHub Projects`). */
   note?: string | undefined;
   does: MenuDoes;
 };
@@ -407,7 +407,7 @@ export type Menu = {
    * there, ⏎ chooses nothing, a move goes on from it; never a row further down.
    */
   greyPreselect?: boolean | undefined;
-  /** A list rather than actions (Held writes, #24): wide, its caption after the title, its hint under it. */
+  /** A list rather than actions (Held writes): wide, its caption after the title, its hint under it. */
   look?:
     | { caption?: string | undefined; hint?: string | undefined; local?: boolean | undefined }
     | undefined;
@@ -481,14 +481,14 @@ export type Command =
   | CommentOn
   /** The Launch box on a card, in Command mode. */
   | LaunchOn
-  /** The New card dialog, in Command mode (#346). */
+  /** The New card dialog, in Command mode. */
   | NewCardOn
   /** Hand a chosen row back to the open screen (Command mode's, for a screen's menu). */
   | Choice
   /** A jump along the story (a Linked row, a menu row): the bridge hands it on as the keys' are. */
   | Jump
   /**
-   * The window's look with a change not written yet over it (#108: Appearance is live while
+   * The window's look with a change not written yet over it (Appearance is live while
    * staged): the bridge sends the `look` effect of `abe theme look --stage`, and keeps the stage
    * over every settings change until a `look` with `stage: null` (Cancel, or OK once written)
    * puts the look in force back.
@@ -512,23 +512,23 @@ export type Screen<S> = {
   readonly view: (state: S) => Node;
   /** Its words in Command mode. */
   readonly words?: readonly Word[];
-  /** The story what has its focus belongs to (#106 Behaviour 4): what ⌃L jumps along. */
+  /** The story what has its focus belongs to: what ⌃L jumps along. */
   readonly linked?: (state: S) => number | undefined;
   /** A field of its own takes every key (`/`'s filter): `?` is typed, not the key help. */
   readonly typing?: (state: S) => boolean;
   /**
-   * What it keeps when another screen takes its slot (#156): opened there again, it starts from
+   * What it keeps when another screen takes its slot: opened there again, it starts from
    * this state, its last rows drawn at once while it reads them again. Absent: it starts at `init`.
    */
   readonly keep?: (state: S) => S;
-  /** It shows a clock by the second now (a cloud launch's, #142): ticks come every `SECOND_TICK_MS`. */
+  /** It shows a clock by the second now (a cloud launch's): ticks come every `SECOND_TICK_MS`. */
   readonly seconds?: (state: S) => boolean;
   /**
    * Opened in another slot with no `card` param, it opens on the main screen's story (its
-   * `linked`: the Board's selected card, #107): the bridge names it as `card` (#137).
+   * `linked`: the Board's selected card): the bridge names it as `card`.
    */
   readonly opensOnMainCard?: boolean;
-  /** What `:` and `?` start from while it has the keys (#346): its Subject, its view's rows. */
+  /** What `:` and `?` start from while it has the keys: its Subject, its view's rows. */
   readonly here?: (state: S) => Here;
   /** The live facts it shows now: live reads these while it is open and hands them as `live`. */
   readonly follows?: (state: S) => readonly LiveRead[];

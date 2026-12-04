@@ -1,5 +1,5 @@
 /**
- * The Mac database (#349): Abe's own Postgres container on this Mac through the Docker port, made
+ * The Mac database: Abe's own Postgres container on this Mac through the Docker port, made
  * on first need, and a role and database per name in it. Each database's password is derived from
  * a secret kept in `serve`'s state directory (mode 0600), so the same name gives the same URL
  * after a restart. IO only: the names, the SQL and who may connect are core's (`mac-database.ts`).

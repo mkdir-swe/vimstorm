@@ -1,5 +1,5 @@
 /**
- * Local mode's merge (#24): a local pull request squashed into the local base with git's own
+ * Local mode's merge: a local pull request squashed into the local base with git's own
  * plumbing (`merge-tree --write-tree`, `commit-tree`), so no checkout is switched. Where the base
  * is checked out (the main checkout, usually) its tree moves along by a fast-forward, refused
  * while it holds changes; elsewhere the branch ref moves. Nothing is pushed or fetched.

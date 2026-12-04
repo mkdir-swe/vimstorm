@@ -1,5 +1,5 @@
 /**
- * The stripe (#20): which items it shows and where, each dot per state (news, never a
+ * The stripe: which items it shows and where, each dot per state (news, never a
  * count), what each place draws, the right-click menu, and your tweaks it writes.
  */
 import { describe, expect, test } from 'bun:test';

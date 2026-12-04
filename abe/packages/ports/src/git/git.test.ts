@@ -176,7 +176,7 @@ describe('a worktree through git', () => {
     });
   });
 
-  test("work: a nested repo's own config runs nothing in serve's git (#181: written past the sandbox)", async () => {
+  test("work: a nested repo's own config runs nothing in serve's git (written past the sandbox)", async () => {
     const wt = worktree('6-nested');
     const sub = join(wt, 'vendor');
     const mark = join(root, 'fsmonitor-ran');
@@ -211,7 +211,7 @@ describe('a worktree through git', () => {
     expect(existsSync(join(dirty, 'README.md'))).toBe(true);
   });
 
-  test("tidyWriters: a writer's worktree record and branch go once the card branch holds its work (#183)", async () => {
+  test("tidyWriters: a writer's worktree record and branch go once the card branch holds its work", async () => {
     const card = worktree('tidy');
     const writer = (id: string) => {
       const path = join(card, '.claude', 'worktrees', `agent-${id}`);
@@ -310,7 +310,7 @@ describe('a worktree through git', () => {
     expect(git(repo, 'worktree', 'list', '--porcelain')).not.toContain('agent-p1');
   });
 
-  test("tidyWriters: a writer in the main checkout's .claude/worktrees, where Claude Code puts it (#218)", async () => {
+  test("tidyWriters: a writer in the main checkout's .claude/worktrees, where Claude Code puts it", async () => {
     const card = worktree('main-writers');
     // Claude Code makes a writer's worktree in the main checkout, branched from the card branch.
     const writer = (id: string, commit: boolean) => {
@@ -401,7 +401,7 @@ describe('a worktree through git', () => {
     expect([existsSync(r1), existsSync(r2), existsSync(r3)]).toEqual([false, true, true]);
   });
 
-  test("tidyWriters once the card's worktree is gone: from the checkout, on the card branch (#183)", async () => {
+  test("tidyWriters once the card's worktree is gone: from the checkout, on the card branch", async () => {
     const card = worktree('cleared');
     const path = join(card, '.claude', 'worktrees', 'agent-c1');
 

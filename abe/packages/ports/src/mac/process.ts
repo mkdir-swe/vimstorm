@@ -178,7 +178,7 @@ export const selfArgv = (args: readonly string[]): string[] => {
 };
 
 /**
- * Config every git of ours runs with, above every file (#181): a session's shell writes a nested
+ * Config every git of ours runs with, above every file: a session's shell writes a nested
  * repository's config in its worktree (a submodule's), whose `core.fsmonitor` command git runs
  * from a `status` in the worktree, outside the sandbox; nor does a `status` or a fetch go into
  * submodules at all.

@@ -1,5 +1,5 @@
 /**
- * An early ⌘⏎, one rule on every screen (#315): asked while the reads the menu stands on are still
+ * An early ⌘⏎, one rule on every screen: asked while the reads the menu stands on are still
  * pending, the press is held (the status line says it waits) and the menu opens once they land; a
  * key, a click, a choice, typed text or the keyboard gone elsewhere drops it, its status line
  * cleared. The Board's card menu and Chat's both hold theirs this way.
@@ -26,7 +26,7 @@ export const statusLine = (text: string): Command => ({
   effect: { kind: 'status', text },
 });
 
-/** What the status line says while a card's ⌘⏎ (or next step) waits for its run (#315). */
+/** What the status line says while a card's ⌘⏎ (or next step) waits for its run. */
 export const readingWords = (card: number): string => `Reading #${card}'s run and session…`;
 
 /** The person went on: a held press gives way to it. */

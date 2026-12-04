@@ -1,15 +1,15 @@
 /**
- * Linked (#109 S2–S3, board W-Linked): ⌃L's popup of everything on a story, Command mode's layer
+ * Linked (board W-Linked): ⌃L's popup of everything on a story, Command mode's layer
  * (`command.ts` holds it, the bridge sends it as its `layer` frame). Search Everywhere's size and
  * look: the title `Linked · #2 The cart total ignores quantity` with `⌃L` dim at its right, the
  * ten rows of `abe story linked` (`linked-rows.ts`) always in their order, a label then its state
  * (the Run row with its StageRail, a state mark in its hue), a row with nothing dim and in place;
  * the footer `⏎ open · Esc close`. Typing filters the rows at once,
  * every letter types; ↑ ↓ and ⌃N ⌃P move, ⏎ opens the row ([`opensOf`]), Esc closes. It opens at once
- * (#341): the ten rows `Reading…`, each part of the read (`--part`) its own run, its rows drawn as
+ *: the ten rows `Reading…`, each part of the read (`--part`) its own run, its rows drawn as
  * it lands, so none waits for the slowest. While it is up the rows follow `abe watch`
  * (`linkedOnEvent`): the Run row moves in place, the parts it can change are read again, one run
- * of a part out at a time (an event meanwhile reads it once more after: #124), the cursor staying
+ * of a part out at a time (an event meanwhile reads it once more after), the cursor staying
  * on its row.
  */
 import {
@@ -53,7 +53,7 @@ type Out = { run: string; asked: number; again: boolean };
 export type LinkedLayer = {
   kind: 'linked';
   story: number;
-  /** The parts' runs out: one at most each (#124: an answer is never left for a newer one). */
+  /** The parts' runs out: one at most each (an answer is never left for a newer one). */
   out: Partial<Record<LinkedPart, Out>>;
   /** The rows as the parts' answers so far drew them (`Reading…` until a part's is in). */
   data: StoryLinkedData;
@@ -61,7 +61,7 @@ export type LinkedLayer = {
   events: number;
   /**
    * As of how many events each row is said: an event moving it in place, or the answer of a run
-   * asked after them (#341: an answer asked before is never drawn over it).
+   * asked after them (an answer asked before is never drawn over it).
    */
   drawn: Partial<Record<LinkedKey, number>>;
   /** Why a part's read failed whole (serve not answering): its rows say so once all are in. */
@@ -201,7 +201,7 @@ const pickOf = (
 });
 
 /**
- * What ⏎ on a row does (#109 Behaviour 5): the story's Card page, the browser, the spec's file,
+ * What ⏎ on a row does: the story's Card page, the browser, the spec's file,
  * the Factory view on the card, the session in the Chat column (several: a pick), the bottom
  * pane's Pipelines or Boxes tab on that row, the workspace, the Sheet (several: a pick).
  */
@@ -224,7 +224,7 @@ export const opensOf = (story: number, opens: LinkedOpens): Command[] => {
       const [one, ...more] = opens.ids;
 
       if (one === undefined) return [];
-      // all ended: the one the card is on goes on (#343), reopened, Chat on it; an older one is
+      // all ended: the one the card is on goes on, reopened, Chat on it; an older one is
       // picked from the list (Chat on it, whose ⏎ reopens it)
       if (opens.reopen !== undefined)
         return [reopenCommand(story, opens.reopen), ...chatOn(opens.reopen)];
@@ -314,7 +314,7 @@ export const onLinked = (l: LinkedLayer, input: Input, n: number): LinkedStep =>
       return kept(l);
   }
   const key = input.key;
-  // every menu's moves (`list-moves.ts`, #334)
+  // every menu's moves (`list-moves.ts`)
   const m = menuMove(key, PAGE_ROWS);
 
   if (m !== undefined) return kept(moved(l, m));

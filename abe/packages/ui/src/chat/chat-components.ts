@@ -1,5 +1,5 @@
 /**
- * The rendered Chat's components (2.1, #113 slice t113c; canvas boards R-Anatomy, R-Turn,
+ * The rendered Chat's components (2.1; canvas boards R-Anatomy, R-Turn,
  * R-Working): the transcript a session's Chat draws natively in its column (420 px, any width
  * 320–640), changes first. A turn is your message (ChatMessage, its context chip folded in), then
  * the agent's turn (Turn): the ChangesBar and one DiffCard per file when it changed code, its
@@ -50,7 +50,7 @@ export type ChangesBar = {
     kept?: boolean | undefined;
     /** The transcript's cursor is on it (t113d). */
     selected?: boolean | undefined;
-    /** In place of `N files changed` (#350: a prototype chat's `2 changes`). */
+    /** In place of `N files changed` (a prototype chat's `2 changes`). */
     label?: string | undefined;
   };
 };
@@ -84,7 +84,7 @@ export type DiffCard = {
     /** The code's language for its colours; else the path's extension says. */
     lang?: string | undefined;
     /**
-     * In place of the path in the header (#350: a prototype change's `2 · JS · the VAT line · on
+     * In place of the path in the header (a prototype change's `2 · JS · the VAT line · on
      * #total`); the path still names its icon and colours.
      */
     title?: string | undefined;
@@ -116,7 +116,7 @@ export type StepRow = {
     /** The output an unfolded row shows (mono, on the editor background). */
     output?: string[] | undefined;
     /**
-     * Output lines not drawn (#343, as a diff card's): a dim `show N more` row under it, a click
+     * Output lines not drawn (as a diff card's): a dim `show N more` row under it, a click
      * on `id`; `selected`: the cursor's.
      */
     more?: { count: number; id?: string | undefined; selected?: boolean | undefined } | undefined;
@@ -180,7 +180,7 @@ export type Transcript = {
     /** Whose transcript it is: the shell keeps its scroll by it, not carried to another session. */
     session?: string | undefined;
     /**
-     * A question was answered and the agent goes on with it (#311): at the bottom, what goes (the
+     * A question was answered and the agent goes on with it: at the bottom, what goes (the
      * card folding to its line) leaves its room there for what comes, nothing above moves down.
      */
     hold?: boolean | undefined;
@@ -438,7 +438,7 @@ export const changesBar = (nodeId: string, files: readonly FileChange[]): Change
 
 /**
  * A step row; unfolded, the first `STEP_OUTPUT_LINES` lines of its output and a `show N more` row
- * for the rest (`<id>:more`, #343), or every line once `full`.
+ * for the rest (`<id>:more`), or every line once `full`.
  */
 export const stepRow = (
   nodeId: string,
@@ -477,6 +477,6 @@ export const stepRow = (
   };
 };
 
-/** Whether an unfolded step's output is cut at `STEP_OUTPUT_LINES` (#343: `show N more`). */
+/** Whether an unfolded step's output is cut at `STEP_OUTPUT_LINES` (`show N more`). */
 export const stepCut = (output: readonly string[], full: boolean): boolean =>
   !full && output.length > STEP_OUTPUT_LINES;

@@ -1,5 +1,5 @@
 /**
- * Chat's components (ticket #71; DS 2.0 ChatView): the Terminal, a running program the shell
+ * Chat's components (DS 2.0 ChatView): the Terminal, a running program the shell
  * keeps in a PTY and draws with VimStorm's terminal element, and ChatHeader, the header over it
  * with Chat's quiet row (lane, AgentStatus, environment, subagents, `+ my skills`); 2.1's header
  * (B Signal) when it names a `story`, over the rendered Chat and Terminal mode alike. Their types
@@ -76,13 +76,13 @@ export type ChatHeader = {
     hide?: string | undefined;
     /**
      * One dim line under the quiet row: a suggestion that opens nothing. With `story` and no
-     * `rail`, the header's line 2 (an Improve chat's `your layer · ~/.config/abe`, #136).
+     * `rail`, the header's line 2 (an Improve chat's `your layer · ~/.config/abe`).
      */
     note?: string | undefined;
-    // 2.1 (header B Signal, #113 t113c): with `story` the header draws the 2.1 look, three
+    // 2.1 (header B Signal): with `story` the header draws the 2.1 look, three
     // rows: the `Chat | Terminal` toggle with ⋮ and ×, `#2 <title>` with where it runs and
     // `⌘⏎`, then the rail line (or, with none, `note`); an override's warn row under them
-    // (2.0's look and its `scope`, `lane`, `status`, `skills` and `actions` went with #350).
+    // (2.0's look and its `scope`, `lane`, `status`, `skills` and `actions` went).
     /** `#2` and the story's title. */
     story?: { id: string; title: string } | undefined;
     /**
@@ -105,7 +105,7 @@ export type ChatHeader = {
     /** Dim at the right of the story line: `⌘⏎`. */
     hint?: string | undefined;
     /**
-     * Line 2's first words as a link (#350: a prototype chat's `127.0.0.1:61234`, a click names
+     * Line 2's first words as a link (a prototype chat's `127.0.0.1:61234`, a click names
      * its id), before the rail's stage.
      */
     address?: { id: string; text: string } | undefined;
@@ -113,7 +113,7 @@ export type ChatHeader = {
     /** An override live in this session: `Test DB write · overridden by you: <reason>`. */
     override?: string | undefined;
     /**
-     * Your settings Overrides the run launched under (#168): `Override · autoMerge on`, a pill on
+     * Your settings Overrides the run launched under: `Override · autoMerge on`, a pill on
      * the story line before the hint; its tooltip says why and since when.
      */
     pill?: { text: string; tooltip?: string | undefined } | undefined;

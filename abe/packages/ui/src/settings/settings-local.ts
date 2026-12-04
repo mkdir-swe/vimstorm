@@ -1,5 +1,5 @@
 /**
- * Settings › Abe › Local mode (#24, spec #19; board LM-Setting): this checkout's checkbox, read
+ * Settings › Abe › Local mode (board LM-Setting): this checkout's checkbox, read
  * with `abe local status` when the page shows and flipped at once with `abe local on|off` (your
  * Layer alone, at once: as the CLI does it), then what local mode means as fixed lines, then
  * `localMode`'s home row, every checkout your Layer lists.

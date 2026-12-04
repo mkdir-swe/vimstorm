@@ -1,5 +1,5 @@
 /**
- * Chat's cards (#114 t114b): the keys on a question, a grill round, a permission, a run's Needs you
+ * Chat's cards: the keys on a question, a grill round, a permission, a run's Needs you
  * and the Override card, the stack, the pill, a teammate's read-only cards, and what each answer
  * runs. Cards come from core's own `askCards` / `permissionCard`, as serve keeps them.
  */
@@ -125,7 +125,7 @@ const keys = (c: Cards, typed: string, f: CardFacts = FACTS) => {
 const argvs = (commands: readonly Command[]) =>
   commands.flatMap((c) => (c.kind === 'run' ? [c.argv] : []));
 
-/** A grill question's pick kept by serve as it is made (#342). */
+/** A grill question's pick kept by serve as it is made. */
 const pickArgv = (card: string, value: string) => [
   'session',
   'answer',
@@ -339,7 +339,7 @@ describe('a question card', () => {
     expect(keys(typed, '<CR>').commands.length).toBe(1);
   });
 
-  test('your own words take the caret: ← ⌥← ⌘→ move it, typing, ⌫ and a paste at it (#314)', () => {
+  test('your own words take the caret: ← ⌥← ⌘→ move it, typing, ⌫ and a paste at it', () => {
     const typing = keys(open, 'o u s e <Space> i t <M-Left> <Left>');
 
     expect(node(typing.cards)).toMatchObject({ props: { typing: 'use it', caret: 3 } });
@@ -349,7 +349,7 @@ describe('a question card', () => {
     expect(node(more.cards)?.props).not.toHaveProperty('caret');
   });
 
-  test('the Override reason takes the caret too (#314)', () => {
+  test('the Override reason takes the caret too', () => {
     const typed = keys(openOverride(NO_CARDS, 'db write test', FACTS), 'S d <Left> e e');
 
     expect(typed.cards.override).toMatchObject({ reason: 'Seed', caret: 3 });
@@ -581,7 +581,7 @@ describe('a grill round: one card per question, one send', () => {
     expect(node(next)).toMatchObject({ props: { dots: ['done', 'now', 'todo'] } });
   });
 
-  test('a question with no recommendation: no y on it (#286)', () => {
+  test('a question with no recommendation: no y on it', () => {
     const open = {
       questions: [
         ROUND.questions[0],
@@ -606,7 +606,7 @@ describe('a grill round: one card per question, one send', () => {
     });
   });
 
-  test('every question answered: ⏎ send all leads the key line (#286)', () => {
+  test('every question answered: ⏎ send all leads the key line', () => {
     expect(node(keys(round, '1 2').cards)).toMatchObject({
       props: { foot: 'y recommended · 1–9 pick · o own words · ⏎ send all · Tab next' },
     });
@@ -698,7 +698,7 @@ describe('a grill round: one card per question, one send', () => {
     ]);
   });
 
-  test('picks serve kept show again (#342: a restart, another client); one made here wins', () => {
+  test('picks serve kept show again (a restart, another client); one made here wins', () => {
     const kept = [{ option: 2 }, { text: 'per view' }] as const;
     const cards = asked(ROUND, 'q-7').map((c, i) => {
       const picked = kept[i];
@@ -855,7 +855,7 @@ describe("a Factory run's Needs you", () => {
     );
   });
 
-  test('a prototype: e stops its session, as before #184 (it is never ended as a run)', () => {
+  test('a prototype: e stops its session (it is never ended as a run)', () => {
     const proto = needsYouCard({ ...RUN, prototype: true }, live);
 
     expect(proto?.options.at(-1)).toEqual({
@@ -889,7 +889,7 @@ describe("a Factory run's Needs you", () => {
     });
 
     expect(needsYouCard(pr, live)).toBeUndefined();
-    // merged, its deploy failed (#361): it waits on you, no continue; End the run… leads
+    // merged, its deploy failed: it waits on you, no continue; End the run… leads
     const failed = {
       ...pr,
       reason: 'the deploy to test failed: no link',
@@ -930,7 +930,7 @@ describe("a Factory run's Needs you", () => {
     expect(on.folded[0]?.pending).toBe(false);
   });
 
-  test("w jumps to the run's workspace (#106); the card stays; 2 is no answer of the agent's", () => {
+  test("w jumps to the run's workspace; the card stays; 2 is no answer of the agent's", () => {
     const needs: CardFacts = { ...FACTS, card: 1 };
 
     expect(keys(open, 'w', needs).commands).toEqual([{ kind: 'jump', to: 'workspace', story: 1 }]);
@@ -939,7 +939,7 @@ describe("a Factory run's Needs you", () => {
     expect(keys(open, '2', needs).commands).toEqual([]);
   });
 
-  test('e asks how and why, then ends the run (#184): stopping only its session left it waiting', () => {
+  test('e asks how and why, then ends the run: stopping only its session left it waiting', () => {
     expect(keys(open, '3').commands).toEqual([]);
     expect(keys(open, 'e').commands).toEqual([
       { kind: 'ask', argv: ['factory', 'end', '1'], summary: "End #1's run", ask: endAsks(RUN) },
@@ -949,7 +949,7 @@ describe("a Factory run's Needs you", () => {
     expect(node(keys(open, 'e').cards)).not.toBeNull();
   });
 
-  test('e on a bug that does not reproduce starts the pick on Not reproduced, else on Abandoned, never Done (#320)', () => {
+  test('e on a bug that does not reproduce starts the pick on Not reproduced, else on Abandoned, never Done', () => {
     const asked = (run: FactoryRunData) => {
       const [c] = keys(cardsRun(NO_CARDS, run, live), 'e').commands;
 
@@ -969,7 +969,7 @@ describe("a Factory run's Needs you", () => {
   });
 });
 
-describe("a Factory run's Needs you that asks a question (#303)", () => {
+describe("a Factory run's Needs you that asks a question", () => {
   const live = { state: 'waiting' as const };
   const asks = {
     ...RUN,
@@ -1036,7 +1036,7 @@ describe("a Factory run's Needs you that asks a question (#303)", () => {
   });
 });
 
-describe("a Factory run's Needs you with the agent's options (#213 B3)", () => {
+describe("a Factory run's Needs you with the agent's options", () => {
   const live = { state: 'waiting' as const };
   const offers = {
     ...RUN,
@@ -1100,7 +1100,7 @@ describe("a Factory run's Needs you with the agent's options (#213 B3)", () => {
   });
 });
 
-describe("a Factory run's Needs you on an ended session (a no-start, #114 Behaviour 5)", () => {
+describe("a Factory run's Needs you on an ended session (a no-start)", () => {
   const ended = { state: 'ended' as const };
   const noStart = { ...RUN, reason: 'its claude did not start: no SessionStart hook within 30 s' };
   const open = cardsRun(NO_CARDS, noStart, ended);
@@ -1132,7 +1132,7 @@ describe("a Factory run's Needs you on an ended session (a no-start, #114 Behavi
 
     expect(o.cards.typing).toBeUndefined();
     expect(argvs(keys(open, 'ö ö <CR>', { ...FACTS, card: 1 }).commands)).toEqual([]);
-    // e ends it (#184): the session stopped, the run still waits on you
+    // e ends it: the session stopped, the run still waits on you
     expect(keys(open, 'e').commands).toMatchObject([
       { kind: 'ask', argv: ['factory', 'end', '1'] },
     ]);

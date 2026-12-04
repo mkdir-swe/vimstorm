@@ -1,5 +1,5 @@
 /**
- * The composer in the `chat` screen (#115 t115b): docked under the transcript, the keys' order
+ * The composer in the `chat` screen: docked under the transcript, the keys' order
  * (the transcript's `l ö gg G ⏎ u` until the field has the keys, then the field's), the caret's
  * chip and `no-caret`, Esc (the menu's own, else the column's), focus lost, the queue and model
  * events, `/override` opening the Override card.
@@ -124,7 +124,7 @@ describe('the composer in Chat', () => {
     expect(pinnedScreen.typing?.(d.state)).toBe(false);
   });
 
-  test('the session ending while the field has the keys: they go; a key typed after is the Reopen field’s (#343)', () => {
+  test('the session ending while the field has the keys: they go; a key typed after is the Reopen field’s', () => {
     const d = drive().keys('a');
 
     d.send({
@@ -253,7 +253,7 @@ describe('the composer in Chat', () => {
     expect(composer(d.tree)?.props.text).toBe('');
   });
 
-  test('an ended session has its line; yours on a teammate’s card its field (#306)', () => {
+  test('an ended session has its line; yours on a teammate’s card its field', () => {
     expect(composer(drive({ ...SESSION, state: 'ended' }).tree)?.props).toMatchObject({
       placeholder: 'Type a message…',
       model: { note: '· ⏎ Reopen · ⌘⏎ more' },

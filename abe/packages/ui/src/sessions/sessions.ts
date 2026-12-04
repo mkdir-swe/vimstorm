@@ -1,7 +1,7 @@
 /**
- * The Sessions tab (#107 S4, board F-Sessions): the bottom pane's `sessions` screen, a Table of your
+ * The Sessions tab (board F-Sessions): the bottom pane's `sessions` screen, a Table of your
  * sessions on the sprint's stories, one 30 px row each (live ones, ended ones whose run is not
- * cleared, and a plain one you stopped while it stands for its card, #332). It reads `session
+ * cleared, and a plain one you stopped while it stands for its card). It reads `session
  * list`, `factory status` and `card list` once on open; after that `session.state`,
  * `session.subagent`, `session.moved`, `factory.stage` and `box.state` change rows in place (an
  * unknown session is read by its id, an unknown run by its card), and the clock's `tick` moves the
@@ -74,7 +74,7 @@ import {
 export type PaneView = 'factory' | 'editor';
 
 export type SessionsState = ListPlace & {
-  /** Retry runs and Reopens asked, their argv until answered (`launch-short.ts`, #9). */
+  /** Retry runs and Reopens asked, their argv until answered (`launch-short.ts`). */
   shortRuns?: ShortRuns | undefined;
   /** The live facts last handed: the sessions, runs and boxes' moves are theirs. */
   facts?: Facts | undefined;
@@ -90,7 +90,7 @@ export type SessionsState = ListPlace & {
   boxesUnread?: string;
   runs?: FactoryRunData[];
   /**
-   * The repo `session list` / `factory status` were read in (#256): the rows are that repo's
+   * The repo `session list` / `factory status` were read in: the rows are that repo's
    * sessions, the sprint's cards being its board's (another repo's may have the same number).
    */
   here?: RepoHere | undefined;
@@ -128,7 +128,7 @@ const FOOT = [
 ];
 
 /**
- * The rows wait for the runs too (#315): a row's stage, state and place come from its run, so rows
+ * The rows wait for the runs too: a row's stage, state and place come from its run, so rows
  * drawn before would show `—`, miss ended ones and move under the keys once the runs are in. A
  * runs read that failed shows them as the sessions say.
  */
@@ -146,7 +146,7 @@ const roomOf = (s: SessionsState): number => Math.max(1, fits(s.size) - boxNotes
 
 /** The rows as the list sees them (`table-list.ts`): a row is its session. */
 const listOf = (s: SessionsState): ListOf<SessionRow> => ({
-  // none until the runs are in too (#315)
+  // none until the runs are in too
   all: runsUnread(s) ? [] : sessionRows(s),
   keyOf: (r) => r.session.id,
   matches: (r, f) => matches({ card: r.card, title: r.title }, f),
@@ -256,10 +256,10 @@ const chatOn = (s: SessionsState, row: SessionRow, pin = true): Command[] => {
 const live = (x: SessionData) => x.state !== 'ended';
 
 /**
- * ⌘⏎: the session's actions, as Chat's menu (#113, #219): first Chat on a live one, or Reopen an
- * ended one (#343: the same session and conversation, ⏎ too), then Retry run on a run not over (a
+ * ⌘⏎: the session's actions, as Chat's menu: first Chat on a live one, or Reopen an
+ * ended one (the same session and conversation, ⏎ too), then Retry run on a run not over (a
  * new session from decide); Stop… while it runs; a Factory run's End: can't reproduce and End
- * run… (#184); the jumps.
+ * run…; the jumps.
  */
 export const sessionMenu = (s: SessionsState, row: SessionRow): Command => {
   const x = row.session;
@@ -273,7 +273,7 @@ export const sessionMenu = (s: SessionsState, row: SessionRow): Command => {
           text: 'Reopen',
           dim: reopenDim(x.since, s.now),
           key: '⏎',
-          // a session goes on and spends: never where the menu rests (#313)
+          // a session goes on and spends: never where the menu rests
           costly: true,
           ...(sessionReopens(x)
             ? {}
@@ -290,8 +290,8 @@ export const sessionMenu = (s: SessionsState, row: SessionRow): Command => {
                 text: RETRY_RUN,
                 dim: 'a new session from decide, same worktree',
                 costly: true,
-                // a box that slept while it waited goes on in the cloud (#192), the run's Launch
-                // note and workflow again (#347): the card actions' Retry run
+                // a box that slept while it waited goes on in the cloud, the run's Launch
+                // note and workflow again: the card actions' Retry run
                 does: { kind: 'back' as const },
               },
             ]),
@@ -301,7 +301,7 @@ export const sessionMenu = (s: SessionsState, row: SessionRow): Command => {
     kind: 'menu',
     id: `session:${x.id}`,
     title: `#${row.card} ${row.title}`,
-    // the safe next step first, where the menu opens and ⏎ goes (#278); Stop… never there
+    // the safe next step first, where the menu opens and ⏎ goes; Stop… never there
     rows: [
       ...first,
       {
@@ -317,7 +317,7 @@ export const sessionMenu = (s: SessionsState, row: SessionRow): Command => {
       {
         id: 'workspace',
         text: 'Open workspace',
-        // one that never got a box has none (#246)
+        // one that never got a box has none
         ...(x.neverPlaced === true ? { reason: NEVER_PLACED } : {}),
         does: { kind: 'back' },
       },
@@ -364,7 +364,7 @@ const chatMenu = (row: SessionRow): Command => {
 };
 
 /**
- * ⏎ on a row (#343): Chat on a live session; an ended one of a card is reopened, this row's own
+ * ⏎ on a row: Chat on a live session; an ended one of a card is reopened, this row's own
  * (an older one too: picked here), Chat on it.
  */
 const reopenOf = (s: SessionsState, row: SessionRow): Command[] =>
@@ -384,9 +384,9 @@ const onKey = (s0: SessionsState, raw: string): Out => {
   const row = selectedRow(s);
 
   if (key === undefined) return selecting(s0, s);
-  // Esc with no filter is the pane's: the keys go back (#116)
+  // Esc with no filter is the pane's: the keys go back
   if (row === undefined || key === '<Esc>') return { state: s, commands: [] };
-  // an ended one reopens (#343): its box slept while it waited, ⏎ wakes it there too
+  // an ended one reopens: its box slept while it waited, ⏎ wakes it there too
   if (key === '<CR>') return { state: s, commands: reopenOf(s, row) };
 
   return key === '<D-CR>'
@@ -422,7 +422,7 @@ const onChoice = (s: SessionsState, menu: string, choice: string): Out => {
 const onResult = (s: SessionsState, input: Answer | Refused): Out => {
   const id = input.id;
 
-  // A Reopen or Retry run (#343): refused, its one line, never a read that failed
+  // A Reopen or Retry run: refused, its one line, never a read that failed
   if (id.startsWith('reopen:') || id.startsWith('retry:'))
     return { state: s, commands: relaunchAnswer(input) };
 
@@ -516,7 +516,7 @@ const onOpen = (s: SessionsState, input: Extract<Input, { kind: 'open' }>): Out 
     ...s,
     opened: true,
     size: input.size,
-    // the host's; an open that names none (the Board's `ifOpen`) keeps the one it had (#137)
+    // the host's; an open that names none (the Board's `ifOpen`) keeps the one it had
     view: viewOf(p.view, s.view),
     ...(p.root === undefined ? {} : { root: p.root }),
   };
@@ -564,7 +564,7 @@ const stepSessions = (s: SessionsState, input: Input): Out => {
     case 'resize':
       return { state: settle({ ...s, size: input.size }), commands: [] };
     case 'root': {
-      // another project: its sessions, runs and board (#256), read again there
+      // another project: its sessions, runs and board, read again there
       if (input.root === s.root) return { state: s, commands: [] };
       const next: SessionsState = { ...s, root: input.root };
 
@@ -577,7 +577,7 @@ const stepSessions = (s: SessionsState, input: Input): Out => {
         };
 
       delete next.here;
-      // the other project's rows go (#315): none until this one's sessions and runs are in
+      // the other project's rows go: none until this one's sessions and runs are in
       delete next.sessions;
       delete next.runs;
       next.foreign = ['sessions', 'runs'];
@@ -590,7 +590,7 @@ const stepSessions = (s: SessionsState, input: Input): Out => {
       return onKey(s, input.key);
     case 'click':
       return onClick(s, input.id);
-    // the wheel over the Table moves its rows, not the selection (#323)
+    // the wheel over the Table moves its rows, not the selection
     case 'scroll':
       return {
         state: input.id === 'sessions-table' ? listScroll(s, input.y, listOf(s)) : s,
@@ -601,7 +601,7 @@ const stepSessions = (s: SessionsState, input: Input): Out => {
 
       return typed === undefined ? { state: s, commands: [] } : selecting(s, typed);
     }
-    // the list lost the keyboard: its rows sorted afresh; not to a layer opened over it (#264)
+    // the list lost the keyboard: its rows sorted afresh; not to a layer opened over it
     case 'focus':
       return {
         state: input.focused || input.layer === true ? s : settle(released(s)),
@@ -661,17 +661,17 @@ export const sessionsTable = (s: SessionsState): Table => {
       ],
       ...(selected === undefined ? {} : { selected: `${SESSION_ROW}${selected.session.id}` }),
       ...(note === undefined ? {} : { note }),
-      // Esc clears it before it gives the keys back (#263)
+      // Esc clears it before it gives the keys back
       ...(s.filter === undefined ? {} : { filter: s.filter.text }),
       ...(rows.length === 0 && unread.length === 0 ? { empty: emptyOf(s) } : {}),
-      // each key acts on a session's row: none, no footer (#294)
+      // each key acts on a session's row: none, no footer
       ...(rows.length === 0 ? {} : { foot: FOOT }),
     },
   };
 };
 
 /**
- * Another tab took the pane (#156): opened again it draws the rows it last read at once, and reads
+ * Another tab took the pane: opened again it draws the rows it last read at once, and reads
  * them anew (`opened` false), the selection and scroll kept; the filter, the failures, the boxes'
  * looks and what it heard go.
  */
@@ -685,7 +685,7 @@ const keepSessions = (s: SessionsState): SessionsState => {
   return kept;
 };
 
-/** How `Tell …'s session` says where it stands (#346). */
+/** How `Tell …'s session` says where it stands. */
 const tellDim = (x: SessionData): string => {
   if (x.state === 'working') return 'it is working';
 
@@ -693,7 +693,7 @@ const tellDim = (x: SessionData): string => {
 };
 
 /**
- * Where the Sessions list's keys are (#346): the selected row as the Subject (its ⌘⏎ rows, an
+ * Where the Sessions list's keys are: the selected row as the Subject (its ⌘⏎ rows, an
  * Ask about its card and session, `Tell #N's session` while it runs), the list's keys for `?`.
  */
 const sessionsHere = (s: SessionsState): Here => {
@@ -745,12 +745,12 @@ export const sessionsScreen: Screen<SessionsState> = {
   follows: () => ['sessions', 'runs', 'cards:team'],
   keep: keepSessions,
   view: (s): Node => island([sessionsTable(s)], 'sessions'),
-  // ⌃L (#106), Open card and Open workspace jump along the selected row's story; `/` types into the filter
+  // ⌃L, Open card and Open workspace jump along the selected row's story; `/` types into the filter
   linked: (s) => selectedRow(s)?.card,
   typing: (s) => s.filter?.typing === true,
-  // a cloud launch's clock by the second (#142)
+  // a cloud launch's clock by the second
   seconds: (s) => launchTicking(s.sessions),
-  // the pane's Sessions picked: on the Board's selected card unless the app named one (#107)
+  // the pane's Sessions picked: on the Board's selected card unless the app named one
   opensOnMainCard: true,
 };
 

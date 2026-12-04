@@ -699,7 +699,7 @@ describe('Pipelines on Azure Pipelines', () => {
   });
 });
 
-describe('Azure Pipelines runs waiting at an approval (#236)', () => {
+describe('Azure Pipelines runs waiting at an approval', () => {
   const build = (id: number, status: string, result?: string) => ({
     id,
     buildNumber: `20261001.${id}`,

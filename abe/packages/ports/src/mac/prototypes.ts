@@ -1,6 +1,6 @@
 /**
  * Your prototypes on disk, in `serve`'s state directory: `<dir>/<id>/meta.json`, `refused.jsonl`
- * (every request the proxy refused), its screenshots in `screenshots/` (#82) and its app's output
+ * (every request the proxy refused), its screenshots in `screenshots/` and its app's output
  * (`start.out`, `start.err`: the start script's, and what the app it left running still writes). IO only; the
  * record's rules are core's (`prototype.ts`). Read with no port interface, as the Sheets are:
  * tests use a real temporary folder.

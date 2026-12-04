@@ -23,7 +23,7 @@ afterAll(() => {
 });
 
 describe('Azure DevOps tokens', () => {
-  test("Entra's refusal is named with what to do (#237)", async () => {
+  test("Entra's refusal is named with what to do", async () => {
     const got = await azTokens({ PATH: `${bin}:/usr/bin:/bin` }).get();
 
     expect(got.ok).toBe(false);

@@ -1,5 +1,5 @@
 /**
- * `abe box attach` (#91): this terminal on a box over EC2 Instance Connect SSH, in a reconnect
+ * `abe box attach`: this terminal on a box over EC2 Instance Connect SSH, in a reconnect
  * loop. The loop runs ssh again at once when its connection drops (ssh's exit 255: keepalives
  * gave up, the network went, the endpoint's 1 h cap), then every 0.5 s while it fails, so after
  * a dropped network or a sleep the terminal is back without the person doing anything; tmux on
@@ -9,7 +9,7 @@
  * A `--` command without a terminal (VimStorm's ⌃W exec, Download locally) is one connection:
  * tried again only while it has not started, so it never runs twice: the box first writes a mark
  * line on stderr (taken out again here), and once it came, or stdin went to that ssh, a 255 (ssh's
- * exit for a drop and for a remote killed by a signal alike) is the end. With `--shared` (#93,
+ * exit for a drop and for a remote killed by a signal alike) is the end. With `--shared` (
  * VimStorm's tree listings and git) it is a channel on the box's shared connection
  * (`EiceLink.shared`): a round trip; a master that went is made again by the try after.
  */

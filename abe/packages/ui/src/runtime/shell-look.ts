@@ -1,6 +1,6 @@
 /**
- * The bridge's `look` effect (#108 S4): core's `Look` (`abe theme look`), redeclared here because
- * ui reads only core's types (#37). The check below fails the typecheck if the two drift.
+ * The bridge's `look` effect: core's `Look` (`abe theme look`), redeclared here because
+ * ui reads only core's types. The check below fails the typecheck if the two drift.
  */
 import type { Look as CoreLook } from '@abe/core';
 import { z } from 'zod';

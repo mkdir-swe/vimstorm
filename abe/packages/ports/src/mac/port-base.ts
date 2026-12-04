@@ -1,5 +1,5 @@
 /**
- * A pack script's port base (#349): the first of `PORT_SPAN` loopback ports no one listens on and
+ * A pack script's port base: the first of `PORT_SPAN` loopback ports no one listens on and
  * no other prototype or session of this `serve` holds, handed to it as `ABE_PORT_BASE`. IO only.
  */
 import { PORT_RANGE, PORT_SPAN } from '@abe/core';

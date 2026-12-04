@@ -1,5 +1,5 @@
 /**
- * A port on this Mac's 127.0.0.1 for a forward (#16): the first of the candidates nothing holds.
+ * A port on this Mac's 127.0.0.1 for a forward: the first of the candidates nothing holds.
  * Held means something answers there (on 127.0.0.1 or ::1, where a browser's `localhost` may go)
  * or it cannot be bound; a port bound only to the wildcard still answers on loopback, so it is
  * found taken too.

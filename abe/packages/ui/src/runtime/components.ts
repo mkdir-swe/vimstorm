@@ -192,7 +192,7 @@ export type AgentStatus = {
   };
 };
 /**
- * An Empty's way on (W-NoSession, #292): the primary one a button with its key after its label
+ * An Empty's way on (W-NoSession): the primary one a button with its key after its label
  * (`Launch agent ⏎`), the rest dim key hints (`⌘⏎ more`); a click names its id.
  */
 export type EmptyAction = {
@@ -260,7 +260,7 @@ export type TableRow = {
 /**
  * A list of rows under a header of columns (DS 2.1 Sessions, Boxes): 30 px rows, the selected one
  * tinted (blue where the keys are, grey elsewhere), an Empty in the rows' place while there are
- * none, a dim key line under them with a dim note at its right (#156: never over the column
+ * none, a dim key line under them with a dim note at its right (never over the column
  * labels). The screen windows the rows to what fits; the shell draws what it is given.
  */
 export type Table = {
@@ -272,7 +272,7 @@ export type Table = {
     /** The selected row's id. */
     selected?: string | undefined;
     note?: string | undefined;
-    /** The `/` filter's text while one is on (#263): Esc is the list's then, it clears it. */
+    /** The `/` filter's text while one is on: Esc is the list's then, it clears it. */
     filter?: string | undefined;
     /** Drawn under the header while `rows` is empty. */
     empty?: { title: string; line: string } | undefined;

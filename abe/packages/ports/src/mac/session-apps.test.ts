@@ -1,5 +1,5 @@
 /**
- * A local session's apps (#182) with real processes: a pack script run in its own group, what it
+ * A local session's apps with real processes: a pack script run in its own group, what it
  * leaves running stopped at the session's end (the stop script first, then the group), and what
  * the session's agent started with its socket in the environment found by `ps -E` and stopped.
  */

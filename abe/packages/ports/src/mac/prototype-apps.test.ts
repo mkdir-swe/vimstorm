@@ -24,7 +24,7 @@ const git = (cwd: string, ...args: string[]) =>
     .stdout.toString()
     .trim();
 
-test('a repo with no start script: what to add, never a temp path or jargon (#288)', async () => {
+test('a repo with no start script: what to add, never a temp path or jargon', async () => {
   const repo = join(root, 'repo');
 
   Bun.spawnSync(['git', 'init', '-q', '-b', 'main', repo], { env: ENV });

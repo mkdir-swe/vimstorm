@@ -1,5 +1,5 @@
 /**
- * Settings › Browser profiles (#103 S4; #345 split of `settings.ts`): the profiles' table, add /
+ * Settings › Browser profiles (split from `settings.ts`): the profiles' table, add /
  * rename / remove / default, a profile proposed for the repo, and Open: the profile's Chrome on
  * its own folder in front (the one open brought to the front), stored on its own when it closes.
  * Copy from Chrome…: one of your real Chrome profiles (`browser chrome-profiles`) picked, named,

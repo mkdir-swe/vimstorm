@@ -102,7 +102,7 @@ describe('release.sh', () => {
     expect(files).toContain('images/box/imds-block.sh');
     expect(files).toContain('images/base/Dockerfile');
     expect(files).toContain('packages/serve/package.json');
-    // VimStorm's nvim config beside it: /opt/abe/nvim, the workspace image's editor (#89).
+    // VimStorm's nvim config beside it: /opt/abe/nvim, the workspace image's editor.
     expect(files).toContain('nvim/init.lua');
     expect(files).toContain('nvim/lazy-lock.json');
     expect(files.filter((f) => f.split('/').some((p) => p.startsWith('._')))).toEqual([]);
@@ -259,7 +259,7 @@ describe('release.sh', () => {
     const version = `9.8.7-alpha.1-${repo.sha}`;
 
     expect(out.stdout).toContain(`abe ${version} in s3://${BUCKET}/abe/${version}/`);
-    // The binary carries the release's version (`abe status` says it, #188).
+    // The binary carries the release's version (`abe status` says it).
     expect(readFileSync(objects(fake)[`abe/${version}/abe-linux-arm64`] ?? '', 'utf8')).toBe(
       `built ${version}\n`,
     );

@@ -11,6 +11,6 @@ export default {
   },
   unswept: {
     imports: ['.', 'in-process', 'screens', 'servers', 'tools'],
-    prose: ['screens'],
+    prose: [],
   },
 } satisfies FolderTable;

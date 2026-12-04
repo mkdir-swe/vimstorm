@@ -1,5 +1,5 @@
 /**
- * The New card dialog (#346) through Command mode: opened by a screen, typed into, its picks, the
+ * The New card dialog through Command mode: opened by a screen, typed into, its picks, the
  * agent's draft, Create, a refusal kept, the form kept per board after Esc and gone once made.
  */
 import { describe, expect, test } from 'bun:test';
@@ -95,7 +95,7 @@ const refusedWith = (id: string, message: string): Answer => ({
   reply: { ok: false, error: { code: 'rejected', message } },
 });
 
-describe('the New card dialog (#346)', () => {
+describe('the New card dialog', () => {
   test('opens on the title typed: the board’s first type, New, Me, the current sprint', () => {
     const d = drive();
 
@@ -312,7 +312,7 @@ describe('the New card dialog (#346)', () => {
     expect(dialog(d).title).toBe('Save a wishlist ▏');
   });
 
-  test('a ⏎ held from the `:` line creates nothing while the dialog is new (#285)', () => {
+  test('a ⏎ held from the `:` line creates nothing while the dialog is new', () => {
     const d = drive();
 
     d.send({ kind: 'tick', at: '2026-10-25T10:00:00.000Z' }, { ...ON, title: 'x' });

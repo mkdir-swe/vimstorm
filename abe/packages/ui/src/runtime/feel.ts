@@ -1,6 +1,6 @@
 /**
- * The bridge's `feel` effect (#121): core's `FeelSwitches` (`abe settings feel`), redeclared here
- * because ui reads only core's types (#37). The checks below fail the typecheck if the two drift.
+ * The bridge's `feel` effect: core's `FeelSwitches` (`abe settings feel`), redeclared here
+ * because ui reads only core's types. The checks below fail the typecheck if the two drift.
  */
 import type { FeelSwitches as CoreFeel } from '@abe/core';
 import { z } from 'zod';

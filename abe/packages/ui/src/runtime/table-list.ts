@@ -1,24 +1,24 @@
 /**
- * A bottom pane tab's Table as a list (#137: Sessions and Boxes, board F-Sessions / X-Boxes): the
+ * A bottom pane tab's Table as a list (Sessions and Boxes, board F-Sessions / X-Boxes): the
  * rows that fit, the selection, the moves and the `/` filter typed into. Pure; each screen keeps
  * a `ListPlace` in its state, says what its rows are (`ListOf`) and hands its keys here first.
  *
  * - The selection is a row's key, never an index: a row that moves keeps it, and keeps its screen
- *   row while rows come or go around it (#264). A selected row that goes (terminated, filtered
- *   out) gives way to the row after it, else the one before (#267).
+ *   row while rows come or go around it. A selected row that goes (terminated, filtered
+ *   out) gives way to the row after it, else the one before.
  * - The order holds from your first key or click on the list until the list loses the keyboard,
  *   is opened again or read again (`r`): a box waking or a session needing you changes its row in
- *   place, it does not move under the cursor (#264). A layer opened over it (⌘⏎'s menu, a confirm,
+ *   place, it does not move under the cursor. A layer opened over it (⌘⏎'s menu, a confirm,
  *   a pick) is not losing it. New rows go in where the sort puts them.
- * - The moves are every list's (`list-moves.ts`: the tree's, Pipelines', the Board's; #271, #245,
- *   #334): `l ö` `↑ ↓` (a count before them, `3ö`), `L Ö` 5 rows, PgUp / PgDn and ⌃B / ⌃F a page,
+ * - The moves are every list's (`list-moves.ts`: the tree's, Pipelines', the Board's):
+ *   `l ö` `↑ ↓` (a count before them, `3ö`), `L Ö` 5 rows, PgUp / PgDn and ⌃B / ⌃F a page,
  *   ⌃U / ⌃D half a page, Home / End and `gg` / `G` (`5G` the fifth row).
- * - `/` filters as you type (#268), as the Board's filter (#245) and the tree's speed search:
+ * - `/` filters as you type, as the Board's filter and the tree's speed search:
  *   `k l ö ä` type, the arrows, pages and Home / End move; the selection stays on its row while it matches,
  *   else the first match; ⏎ is the row's ⏎ at once (attach, open), the filter kept; Esc while
  *   typing puts the selection and scroll back as before `/`; Esc on a kept filter turns it off,
- *   the row kept, and the keys stay in the list; Esc with no filter is the pane's (#263).
- * - The wheel moves the view, not the selection (#323, as a WebStorm list): the window stays where
+ *   the row kept, and the keys stay in the list; Esc with no filter is the pane's.
+ * - The wheel moves the view, not the selection (as a WebStorm list): the window stays where
  *   it left it, the selection out of it if so, until a move or a click puts it back on the row.
  */
 import { type Field, caretProp, fieldInsert, fieldKey, fieldOf, withCaret } from './field';
@@ -46,7 +46,7 @@ export const keepInView = (top: number, at: number, fit: number): number => {
  * before `/` (Esc while typing puts them back). */
 export type ListFilter = {
   text: string;
-  /** Its caret while typed (`field.ts`, #314); absent: at its end. */
+  /** Its caret while typed (`field.ts`); absent: at its end. */
   caret?: number | undefined;
   typing: boolean;
   before: { selected?: string | undefined; top: number; wheeled?: boolean | undefined };
@@ -69,7 +69,7 @@ export type ListPlace = {
   hold?: boolean | undefined;
   /** The selected row's key and the screen row it was settled on. */
   at?: { key: string; row: number } | undefined;
-  /** The wheel moved the window (#323): it stays at `top`, the selection perhaps out of it. */
+  /** The wheel moved the window: it stays at `top`, the selection perhaps out of it. */
   wheeled?: boolean | undefined;
 };
 
@@ -153,8 +153,8 @@ const neighbour = (
 };
 
 /**
- * The place settled on the rows now: the selection on its row, else its neighbour (#267), else
- * the first; the window keeping the selected row on its screen row unless you moved it (#264),
+ * The place settled on the rows now: the selection on its row, else its neighbour, else
+ * the first; the window keeping the selected row on its screen row unless you moved it,
  * never past the last screenful, the selection always in it; the order recorded.
  */
 export const settle = <S extends ListPlace, R>(s: S, l: ListOf<R>): S => {
@@ -287,7 +287,7 @@ const cancelled = <S extends ListPlace, R>(s: S, l: ListOf<R>): S => {
 };
 
 /**
- * The filter's text changed (the Board's, #248): the selection stays on its row while that
+ * The filter's text changed (the Board's): the selection stays on its row while that
  * matches, else goes to the first row shown (WebStorm's speed search); an empty field puts the
  * selection and the window back as before `/`.
  */
@@ -399,7 +399,7 @@ export const selectOn = <S extends ListPlace>(s: S, key: string): S => {
 };
 
 /**
- * The wheel over the list (#323): the window `by` rows down (+) or up (−), never past the last
+ * The wheel over the list: the window `by` rows down (+) or up (−), never past the last
  * screenful; the selection stays on its row, in view or not.
  */
 export const listScroll = <S extends ListPlace, R>(s: S, by: number, l: ListOf<R>): S => {

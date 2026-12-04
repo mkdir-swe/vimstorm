@@ -228,7 +228,7 @@ export const readGh = <T extends z.ZodType>(schema: T, stdout: string): Tracked<
 };
 
 /**
- * `gh` inside a box's workspace container (#67), on the login its sessions have there (restored
+ * `gh` inside a box's workspace container, on the login its sessions have there (restored
  * from the person's Secrets Manager token at each launch): a box's pr stage and deploy poll.
  */
 export const workspaceGh =

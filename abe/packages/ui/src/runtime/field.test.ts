@@ -1,4 +1,4 @@
-/** The bridge's text field (#314): the caret and the keys of a macOS field, as `ui/field.rs`. */
+/** The bridge's text field: the caret and the keys of a macOS field, as `ui/field.rs`. */
 import { describe, expect, test } from 'bun:test';
 import {
   type Field,
@@ -129,7 +129,7 @@ describe('a bridge field', () => {
     });
   });
 
-  test('the frame’s caret: absent at the end (frames before #314 read the same)', () => {
+  test('the frame’s caret: absent at the end (older frames read the same)', () => {
     expect(caretProp(at('abc|'))).toBeUndefined();
     expect(caretProp(at('a|bc'))).toBe(1);
   });

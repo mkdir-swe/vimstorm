@@ -1,5 +1,5 @@
 /**
- * `:` on Chat's session (#346): its ⌘⏎ rows then its slash commands, run as if typed in the field;
+ * `:` on Chat's session: its ⌘⏎ rows then its slash commands, run as if typed in the field;
  * the Abe chat's ⌘⏎ has New conversation (`abe chat --new`), its answer pinned.
  */
 import { describe, expect, test } from 'bun:test';
@@ -47,7 +47,7 @@ const HUB: SessionData = {
   abe: { repo: '/p/shop' },
 };
 
-describe('Chat’s Subject in `:` (#346)', () => {
+describe('Chat’s Subject in `:`', () => {
   test('a card’s live session: its ⌘⏎ rows with /model, /compact, /override before the jumps', () => {
     const d = drive({ root: '/p/shop', card: '4', session: 's4' }, [session('s4', 'waiting', 4)]);
     const rows = subjectMenu(d.state)?.rows.map((r) => r.id) ?? [];

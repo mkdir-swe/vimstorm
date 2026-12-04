@@ -1,5 +1,5 @@
 /**
- * abe's EC2 Instance Connect tunnel (#91) in this process against the fake endpoint: how a
+ * abe's EC2 Instance Connect tunnel in this process against the fake endpoint: how a
  * refused handshake reads (its status only: Bun's error text carries the signed URL and its
  * session token), when it is final, and that a tunnel whose far side went silent still ends
  * once ssh closed its side.

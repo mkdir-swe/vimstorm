@@ -1,6 +1,6 @@
 /**
  * A session's worktree through `git`: the pr stage's push, a fetch for a conflicting pull request
- * (#199) and Done's clearing (#48). Git asks `gh` for the person's login when it pushes or fetches
+ * and Done's clearing. Git asks `gh` for the person's login when it pushes or fetches
  * over https (`gh auth git-credential`), so no token is ever in an environment, a URL or a file of
  * ours. The last of Abe's worktrees removed takes its card block out of `info/exclude`. No rules here: what counts as work kept is core's (`workKept`).
  */
@@ -18,7 +18,7 @@ const CREDENTIALS = ['-c', 'credential.helper=', '-c', 'credential.helper=!gh au
 
 /**
  * How long a fetch of origin may take before what asked goes on without it: a card's launch
- * (#198) within #157's launch budget, a pull request's poll (#199).
+ * within a launch's budget, a pull request's poll.
  */
 export const FETCH_TIMEOUT_MS = 8_000;
 
@@ -57,7 +57,7 @@ export const cardGit = (o: { env: Env }): Git => {
 };
 
 /**
- * A box's run worktree, the workspace's clone (#67): git inside the workspace container, as its
+ * A box's run worktree, the workspace's clone: git inside the workspace container, as its
  * user, so the push goes out with the login the session's `gh` has there.
  */
 export const workspaceGit = (exec: ContainerExec): Git =>
@@ -86,7 +86,7 @@ export const workspaceGit = (exec: ContainerExec): Git =>
 const WRITER_BRANCH = 'worktree-agent-';
 
 /**
- * Where Claude Code puts a subagent's worktree: under the main checkout (#218), where every
+ * Where Claude Code puts a subagent's worktree: under the main checkout, where every
  * session of the repo puts its writers, or under the session's own worktree.
  */
 const WRITERS_DIR = '/.claude/worktrees/';
@@ -159,7 +159,7 @@ const gitIn = ({ git, exists }: GitIn): Git => {
         if (named(parent, worktree))
           return (w.branch?.startsWith(WRITER_BRANCH) ?? false) || folder.startsWith('agent-');
 
-        // In the main checkout, beside other sessions' writers: this session's own alone (#218).
+        // In the main checkout, beside other sessions' writers: this session's own alone.
         return (
           named(parent, repo) &&
           agents.some((id) => folder === `agent-${id}` || w.branch === `${WRITER_BRANCH}${id}`)
@@ -187,7 +187,7 @@ const gitIn = ({ git, exists }: GitIn): Git => {
           continue;
         }
         // The agent's own `git worktree remove` in the sandbox deletes what it may and is refused
-        // the rest (#218): with only deletions of what its head holds left, nothing is lost.
+        // the rest: with only deletions of what its head holds left, nothing is lost.
         const left = await own(w.path, ['status', '--porcelain', '--untracked-files=all']);
         const deletionsOnly =
           left.exit === 0 &&
@@ -246,7 +246,7 @@ const gitIn = ({ git, exists }: GitIn): Git => {
         : { ok: true, data: { url: url.stdout.trim(), defaultBranch: branch } };
     },
     push: async (worktree, branch, timeoutMs = PUSH_TIMEOUT_MS) => {
-      // `--set-upstream` writes the shared config: a lock another git holds is waited out (#301)
+      // `--set-upstream` writes the shared config: a lock another git holds is waited out
       const pushed = await retryLocked(() =>
         git(
           worktree,

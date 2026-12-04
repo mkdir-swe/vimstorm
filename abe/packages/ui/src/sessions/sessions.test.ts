@@ -1,5 +1,5 @@
 /**
- * The Sessions tab (#107 S4, board F-Sessions) as the bridge drives it in the pane slot: its reads,
+ * The Sessions tab (board F-Sessions) as the bridge drives it in the pane slot: its reads,
  * the Table's columns and order, the keys and what they ask of the other slots, the live events
  * with no whole reads, the empty and unread states.
  */
@@ -100,7 +100,7 @@ const argvs = (commands: readonly Command[]) =>
 const event = (e: EventBody & { at?: string }): Input => eventInput(e, minutes(91));
 
 describe('the sessions screen', () => {
-  test('it declares that it opens on the main screen’s card, so the bridge names none (#137)', () => {
+  test('it declares that it opens on the main screen’s card, so the bridge names none', () => {
     expect(screenOf('sessions')?.opensOnMainCard).toBe(true);
     expect(screenOf('boxes')?.opensOnMainCard).toBe(false);
     expect(screenOf('factory')?.opensOnMainCard).toBe(false);
@@ -118,7 +118,7 @@ describe('the sessions screen', () => {
     expect(argvs(d.send({ kind: 'open', params: { card: '2' }, size: SIZE }).commands)).toEqual([]);
   });
 
-  test('the rows wait for the runs (#315): no `—` stages that move under the keys once they come', () => {
+  test('the rows wait for the runs: no `—` stages that move under the keys once they come', () => {
     const d = drive().send(sessionsAnswer(F_SESSIONS.sessions), cards());
 
     expect(d.table.props.rows).toEqual([]);
@@ -133,7 +133,7 @@ describe('the sessions screen', () => {
     expect(d.rows().length).toBeGreaterThan(1);
   });
 
-  test('another project shown: the old rows go until its sessions and runs are in (#315)', () => {
+  test('another project shown: the old rows go until its sessions and runs are in', () => {
     const d = drive().read();
 
     d.send({ kind: 'root', root: '/p/demo-api' });
@@ -171,7 +171,7 @@ describe('the sessions screen', () => {
       { fixed: 100 },
       { fixed: 100 },
     ]);
-    // Time left-aligned like its cells (#294)
+    // Time left-aligned like its cells
     expect(d.table.props.columns[4]?.align).toBeUndefined();
     expect(d.rows()).toEqual([
       [
@@ -240,7 +240,7 @@ describe('the sessions screen', () => {
     ]);
   });
 
-  test('an abandoned run: the stage it was given up in and ○ Abandoned, dim, never ✓ or Done (#229)', () => {
+  test('an abandoned run: the stage it was given up in and ○ Abandoned, dim, never ✓ or Done', () => {
     const runs = F_SESSIONS.runs.map((r) =>
       r.card === 3
         ? {
@@ -279,7 +279,7 @@ describe('the sessions screen', () => {
     ];
     const d = drive().read(sessions);
 
-    // the plain one has run longer than #2's Build
+    // the plain one has run longer than `#2`'s Build
     expect(d.ids()).toEqual(['session:s1', 'session:plain', 'session:s2', 'session:s3']);
     expect(d.rows()[1]).toEqual([
       '#2 The cart total ignores quantity',
@@ -312,7 +312,7 @@ describe('the sessions screen', () => {
     expect(d.ids()).toContain('session:s9');
   });
 
-  test('a Queued run: no stage yet, its Where says the boxes that count, the words on hover (#321)', () => {
+  test('a Queued run: no stage yet, its Where says the boxes that count, the words on hover', () => {
     const queued: SessionData = {
       ...session('q1', 'queued', 1),
       box: 'demo-shop-1',
@@ -335,7 +335,7 @@ describe('the sessions screen', () => {
     );
   });
 
-  test('a session whose box went to sleep while it waited on you (#192): on top as Box slept, ⏎ reopens it on its box (#343), gone once a newer one runs', () => {
+  test('a session whose box went to sleep while it waited on you: on top as Box slept, ⏎ reopens it on its box, gone once a newer one runs', () => {
     const slept: SessionData = {
       ...session('slept', 'ended', 2),
       box: 'demo-shop-2',
@@ -355,7 +355,7 @@ describe('the sessions screen', () => {
     ).not.toContain('session:slept');
   });
 
-  test('a plain session you stopped (#332): its row stays as ○ Stopped, ⌘⏎ Reopen goes back into it (#343); a newer one on its card takes its place', () => {
+  test('a plain session you stopped: its row stays as ○ Stopped, ⌘⏎ Reopen goes back into it; a newer one on its card takes its place', () => {
     const board = cards([...F_SESSIONS.cards, listCard(4, 'Saved carts survive sign-out', 'New')]);
     const read = (more: SessionData[], params: Record<string, string> = {}) =>
       drive(params).read([...F_SESSIONS.sessions, ...more], F_SESSIONS.runs, board);
@@ -422,7 +422,7 @@ describe('the sessions screen', () => {
     expect(read([stopped, live]).ids()).not.toContain('session:stop');
   });
 
-  test('a done run and a newer plain session on its card (#335): the rows as the card reads it', () => {
+  test('a done run and a newer plain session on its card: the rows as the card reads it', () => {
     const board = cards([...F_SESSIONS.cards, listCard(4, 'Saved carts survive sign-out', 'New')]);
     const over = factoryRun(4, 'Saved carts survive sign-out', 'done', 'done', {
       session: 'ran',
@@ -449,7 +449,7 @@ describe('the sessions screen', () => {
     expect(read(later('ended'))).not.toContain('session:later');
   });
 
-  test("ui's slept words match core's (#37 keeps ui to core's types)", () => {
+  test("ui's slept words match core's (ui takes only core's types)", () => {
     expect(BOX_SLEPT_WAITING).toBe(core.BOX_SLEPT_WAITING);
     expect(boxStoppedHead('demo-shop-4')).toBe(core.boxStoppedHead('demo-shop-4'));
   });
@@ -495,7 +495,7 @@ describe('the sessions screen', () => {
     expect(drive({ view: 'editor' }).read().keys('ö').commands).toMatchObject([
       { kind: 'shell', effect: { kind: 'workspace-page', session: 's2', browse: true } },
     ]);
-    // the Board's own open (`ifOpen`, its card only) keeps the host's view (#137)
+    // the Board's own open (`ifOpen`, its card only) keeps the host's view
     const d = drive({ view: 'editor' }).read();
 
     expect(d.send({ kind: 'open', params: { card: '3' }, size: SIZE }).commands).toEqual([]);
@@ -567,7 +567,7 @@ describe('the sessions screen', () => {
     const [s2] = F_SESSIONS.sessions;
 
     if (s2 === undefined) throw new Error('no session');
-    // a second session on #2
+    // a second session on `#2`
     const d = drive().read([...F_SESSIONS.sessions, { ...s2, id: 's2b', since: minutes(85) }]);
     const rows = d.ids().filter((id) => id === 'session:s2' || id === 'session:s2b');
 
@@ -626,7 +626,7 @@ describe('the sessions screen', () => {
     }
   });
 
-  test("⌘⏎ is the session's actions: Open Chat first (#278), Stop…, End run…, the jumps", () => {
+  test("⌘⏎ is the session's actions: Open Chat first, Stop…, End run…, the jumps", () => {
     const d = drive({ root: '/p/demo-shop' }).read().keys('<D-CR>');
     const menu = d.commands[0];
 
@@ -644,7 +644,7 @@ describe('the sessions screen', () => {
       ['Open card', '', ''],
       ['Linked', '⌃L', ''],
     ]);
-    // the card actions' Stop…, in words (#204): what stops, what stays, what it says once stopped
+    // the card actions' Stop…, in words: what stops, what stays, what it says once stopped
     expect(d.send({ kind: 'choice', menu: 'session:s1', row: 'stop' }).commands).toEqual([
       {
         kind: 'confirm',
@@ -665,13 +665,13 @@ describe('the sessions screen', () => {
       effect: { kind: 'focus', slot: 'chat' },
     });
 
-    // an ended session: no Stop, Reopen first (#343), its run over so no Retry run
+    // an ended session: no Stop, Reopen first, its run over so no Retry run
     const ended = d.keys('G', '<D-CR>').commands.find((c) => c.kind === 'menu');
 
     if (ended?.kind !== 'menu') throw new Error('no menu');
     expect(ended.rows[0]).toMatchObject({ id: 'reopen', text: 'Reopen', key: '⏎' });
     expect(ended.rows[1]?.reason).toBe('no session running');
-    // Command mode rests on neither Stop… (#278) nor Reopen, which spends (#313)
+    // Command mode rests on neither Stop… nor Reopen, which spends
     const layer = mountLayer(commandMode([]));
 
     layer.send(ended);
@@ -682,7 +682,7 @@ describe('the sessions screen', () => {
     expect(['stop', 'reopen', 'retry']).not.toContain(rested);
   });
 
-  test('⌘⏎ on a run you stopped or that failed: Reopen, then Retry run, as Chat’s menu (#219, #343)', () => {
+  test('⌘⏎ on a run you stopped or that failed: Reopen, then Retry run, as Chat’s menu', () => {
     const opened = (x: SessionData, run: FactoryRunData) =>
       drive({ root: '/p/demo-shop' }).read([x], [run]).keys('<D-CR>');
     const menuOf = (x: SessionData, run: FactoryRunData) => {
@@ -718,7 +718,7 @@ describe('the sessions screen', () => {
       expect(rows[3]?.does).toMatchObject({ kind: 'run', argv: ['factory', 'end', '2'] });
     }
 
-    // its box slept while it waited on you (#192): Retry goes on in the cloud, as ⏎ does
+    // its box slept while it waited on you: Retry goes on in the cloud, as ⏎ does
     const slept = retried(
       { ...session('s2', 'ended', 2), box: 'demo-shop-2', reason: `${BOX_SLEPT_WAITING} · x` },
       run,
@@ -748,8 +748,8 @@ describe('the sessions screen', () => {
   test('events change rows in place with no whole read; an unknown session or run is read by itself', () => {
     const d = drive().read();
 
-    // #2 starts needing you, nothing read: after #1, whose wait began earlier (#2's clock is its
-    // stage's, which began after its session's wait: #147's one clock)
+    // `#2` starts needing you, nothing read: after `#1`, whose wait began earlier (`#2`'s clock is its
+    // stage's, which began after its session's wait: one clock)
     d.send(
       event({
         type: 'session.state',
@@ -779,7 +779,7 @@ describe('the sessions screen', () => {
     // the selection stays on its session as rows move
     expect(d.table.props.selected).toBe('session:s1');
 
-    // #1 moves on to Build: its rail and time in place
+    // `#1` moves on to Build: its rail and time in place
     d.send(
       event({
         type: 'factory.stage',
@@ -823,7 +823,7 @@ describe('the sessions screen', () => {
       '2 min',
       '—',
     ]);
-    // Queued for room (#137): the outline and `queued`, as the Board's box mark, never starting
+    // Queued for room: the outline and `queued`, as the Board's box mark, never starting
     d.send(
       event({ type: 'box.state', data: { box: 'demo-shop-1', state: 'queued', cause: 'limit' } }),
     );
@@ -875,7 +875,7 @@ describe('the sessions screen', () => {
     expect(d.ids()).toContain('session:s4');
     expect(d.rows().find((r) => r[2] === '● Starting')?.[3]).toBe('☁starting');
 
-    // #3's run cleared: its ended session goes
+    // `#3`'s run cleared: its ended session goes
     d.send(
       event({
         type: 'factory.stage',
@@ -896,7 +896,7 @@ describe('the sessions screen', () => {
     expect(d.commands).toEqual([]);
   });
 
-  // #228: the run opens its pull request (autoMerge off: a person merges); serve calls it
+  // The run opens its pull request (autoMerge off: a person merges); serve calls it
   // needs-you (`merge waits for a person`), every screen says Ready for review (5-states.md)
   const opened = (pr?: core.FactoryPrData) =>
     event({
@@ -926,14 +926,14 @@ describe('the sessions screen', () => {
     branch: null,
   };
 
-  test('a run opening its pull request reads Ready for review from the event, as the Board and Chat (#228)', () => {
+  test('a run opening its pull request reads Ready for review from the event, as the Board and Chat', () => {
     const d = drive().read().send(opened(PR));
 
     expect(d.commands).toEqual([]);
     expect(d.rows().find((r) => r[0]?.startsWith('#2 '))?.[2]).toBe('● Ready for review');
   });
 
-  test('a read asked before the event and answered after keeps the event’s pull request (#228)', () => {
+  test('a read asked before the event and answered after keeps the event’s pull request', () => {
     // the runs read again (a gap) while the run opens its pull request; the read is older
     const d = drive()
       .read()
@@ -944,7 +944,7 @@ describe('the sessions screen', () => {
     expect(d.rows().find((r) => r[0]?.startsWith('#2 '))?.[2]).toBe('● Ready for review');
   });
 
-  test('an older box’s event with no pull request: its run read by its card, never Needs you after (#228)', () => {
+  test('an older box’s event with no pull request: its run read by its card, never Needs you after', () => {
     const d = drive().read().send(opened());
 
     expect(argvs(d.commands)).toEqual(['factory status 2']);
@@ -964,7 +964,7 @@ describe('the sessions screen', () => {
     expect(d.rows().find((r) => r[0]?.startsWith('#2 '))?.[2]).toBe('● Ready for review');
   });
 
-  // #230: End run… › Abandoned on the run at PR; serve moves it to done with `ended`
+  // End run… › Abandoned on the run at PR; serve moves it to done with `ended`
   const abandoned = (o: { ended?: boolean } = {}) =>
     event({
       type: 'factory.stage',
@@ -992,7 +992,7 @@ describe('the sessions screen', () => {
       },
     });
 
-  test('a run abandoned in place: the stage it was given up in and ○ Abandoned, never Done or ✓, a read after too (#230)', () => {
+  test('a run abandoned in place: the stage it was given up in and ○ Abandoned, never Done or ✓, a read after too', () => {
     const d = drive().read().send(opened(PR), abandoned());
 
     expect(d.commands).toEqual([]);
@@ -1014,7 +1014,7 @@ describe('the sessions screen', () => {
     ).toEqual(['done,done,done,wait,todo PR', '○ Abandoned']);
   });
 
-  test('an older box’s end with no `ended`: its run read by its card (#230)', () => {
+  test('an older box’s end with no `ended`: its run read by its card', () => {
     const d = drive()
       .read()
       .send(opened(PR), abandoned({ ended: false }));
@@ -1030,7 +1030,7 @@ describe('the sessions screen', () => {
     expect(d.rows().map((r) => r[4])).toEqual(['1 h 18 min', '31 min', '41 min']);
   });
 
-  test('opened again once another tab had the pane (#156): its last rows at once, read anew', () => {
+  test('opened again once another tab had the pane: its last rows at once, read anew', () => {
     const tableOf = (node: Node): Table => {
       const t = node.kind === 'Island' ? node.children[0] : undefined;
 
@@ -1064,7 +1064,7 @@ describe('the sessions screen', () => {
     );
   });
 
-  test('a cloud launch says its step and its clock by the second; none once it runs (#142)', () => {
+  test('a cloud launch says its step and its clock by the second; none once it runs', () => {
     const t0 = minutes(89);
     const sec = (n: number) => new Date(Date.parse(t0) + n * 1000).toISOString();
     const launch: LaunchProgress = {
@@ -1121,7 +1121,7 @@ describe('the sessions screen', () => {
     expect(sessionsScreen.seconds?.(d.state)).toBe(false);
   });
 
-  test('a launch near its give-up: a red ● among the starting, never ✗ Failed; a stale step read never wins (#142)', () => {
+  test('a launch near its give-up: a red ● among the starting, never ✗ Failed; a stale step read never wins', () => {
     const t0 = minutes(70);
     const sec = (n: number) => new Date(Date.parse(t0) + n * 1000).toISOString();
     const launch: LaunchProgress = {
@@ -1165,7 +1165,7 @@ describe('the sessions screen', () => {
       title: 'No sessions in Sprint 1',
       line: '⌘⏎ on a card: Launch agent',
     });
-    // no row for ⏎ or ⌘⏎ to act on: no footer (#294)
+    // no row for ⏎ or ⌘⏎ to act on: no footer
     expect(drive().read([]).table.props.foot).toBeUndefined();
   });
 
@@ -1261,12 +1261,12 @@ describe('the sessions screen', () => {
     expect(d.ids()).toHaveLength(11);
   });
 
-  test('a run moving while you work the list changes its row in place, not under you (#264)', () => {
+  test('a run moving while you work the list changes its row in place, not under you', () => {
     const d = drive().read().keys('ö');
     const order = ['session:s1', 'session:s2', 'session:s3'];
 
     expect([d.ids(), d.table.props.selected]).toEqual([order, 'session:s2']);
-    // #3's run moved (its session ended: Failed): it would sort first; held, it stays put
+    // `#3`'s run moved (its session ended: Failed): it would sort first; held, it stays put
     d.send(
       event({
         type: 'factory.stage',
@@ -1295,7 +1295,7 @@ describe('the sessions screen', () => {
   });
 });
 
-describe('⌘⏎ on a run that never got a box (#246)', () => {
+describe('⌘⏎ on a run that never got a box', () => {
   test('Open workspace grey: never got a box', () => {
     const x: SessionData = {
       ...session('s2', 'ended', 2),
@@ -1316,7 +1316,7 @@ describe('⌘⏎ on a run that never got a box (#246)', () => {
   });
 });
 
-describe('the shown repo’s sessions only (#256)', () => {
+describe('the shown repo’s sessions only', () => {
   test('another repo’s session on a card number of this sprint is not a row, nor the Board’s card', () => {
     const [first] = F_SESSIONS.sessions;
 
@@ -1339,7 +1339,7 @@ describe('the shown repo’s sessions only (#256)', () => {
   });
 });
 
-describe('the wheel over the Sessions table (#323)', () => {
+describe('the wheel over the Sessions table', () => {
   test('scrolls the rows, the selection and the Board stay', () => {
     const many = Array.from({ length: 12 }, (_, i) => ({
       ...session(`m${i}`, 'working', i + 1),

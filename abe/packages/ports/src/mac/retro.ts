@@ -3,7 +3,7 @@
  * acts on, rewritten as findings are made), `<state>/retro/<id>/sources/<session>/<file>` (the
  * retro's own sources: pull request comments, the Overrides, so their moments stay resolvable),
  * `last.json` (the newest retro's id), `scopes.json` (each scope's last retro time), `ran.json`
- * and `reminded.json` (the chat's stamps, #87) and
+ * and `reminded.json` (the chat's stamps) and
  * `unreadable-<time>-<random>.txt` (an answer that was no findings, as it came). Also the Layers'
  * files as they are now, read from the checkout.
  */

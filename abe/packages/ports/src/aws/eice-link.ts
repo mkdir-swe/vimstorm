@@ -1,11 +1,11 @@
 /**
- * The Mac reaches a box over SSH through the org's EC2 Instance Connect Endpoint (#91, ADR
+ * The Mac reaches a box over SSH through the org's EC2 Instance Connect Endpoint (ADR
  * 0021): no public address, a fresh ed25519 key per connection (made in a private temporary
  * folder, removed once it may no longer be reused), pushed by abe's own tunnel client while the
  * tunnel opens. `run` / `follow` are `abe <argv>` there (`BoxLink`), `forward` a local port to a
  * port there, `attachLoop` the person's terminal there (`abe box attach`), each with the t50b
  * spike's ssh options; `shared` a short command as a channel on the box's one shared connection
- * (ssh ControlMaster, #93). IO only: which box and when is serve's and core's.
+ * (ssh ControlMaster). IO only: which box and when is serve's and core's.
  */
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:net';
@@ -85,12 +85,12 @@ export const UP_MS = 10_000;
 
 /**
  * Where an address read stays good: a box keeps its private address across stops. Only a running
- * box's is kept: EC2's state is read anew until it runs (#143: one read asleep was said again
+ * box's is kept: EC2's state is read anew until it runs (one read asleep was said again
  * after the box had woken).
  */
 const ADDRESS_MS = 10 * 60_000;
 
-/** The shared connections' policy (#93), in one table. */
+/** The shared connections' policy, in one table. */
 export const MUX = {
   /** A master with no call on it for this long ends (ssh's ControlPersist). */
   persistSeconds: 600,
@@ -289,7 +289,7 @@ export type EiceLinkOptions = {
   knownHosts?: string;
   /** The endpoint's tunnel cut in seconds (`$ABE_BOX_TUNNEL_MAX_SECONDS`, checks only). */
   maxSeconds?: number;
-  /** The folder (0700) of the boxes' shared connections' control sockets (#93); none: no sharing. */
+  /** The folder (0700) of the boxes' shared connections' control sockets; none: no sharing. */
   mux?: string;
   /** A line for the person (stderr): a shared connection that could not be made. */
   say: (line: string) => void;
@@ -319,7 +319,7 @@ export type EiceLink = BoxLink & {
     },
   ) => Promise<Answered<SshCall>>;
   /**
-   * The ssh argv for `remote` (no terminal) as a channel on `box`'s shared connection (#93): a
+   * The ssh argv for `remote` (no terminal) as a channel on `box`'s shared connection: a
    * round trip on a live master, which needs no address, credentials or key; else a master made
    * first (one at a time per box), through the endpoint as any connection, its key fresh and
    * checked only at its login. A master that cannot be made leaves the call its own connection.
@@ -368,7 +368,7 @@ export const eiceLink = (o: EiceLinkOptions): EiceLink => {
   const dir = o.dir ?? mkdtempSync(join(tmpdir(), 'abe-box-'));
   const addresses = new Map<string, { at: number; address: BoxAddress }>();
   let creds: { keys: AwsKeys; expires: number | null } | undefined;
-  /** Each box's key: a push lets a key in only on the instance it was pushed to (#67). */
+  /** Each box's key: a push lets a key in only on the instance it was pushed to. */
   const boxKeys = new Map<string, Key>();
   let made = 0;
 
@@ -818,7 +818,7 @@ export const eiceLink = (o: EiceLinkOptions): EiceLink => {
     },
     attach: (box, argv) => [...o.self, 'box', 'attach', box, '--', 'abe', ...argv, '--no-start'],
     forward: async (box, port, wanted) => {
-      // The first wanted port nothing holds here (#16); none wanted: any the OS gives.
+      // The first wanted port nothing holds here; none wanted: any the OS gives.
       const chosen = wanted === undefined ? await freePort() : await freeLocalPort(wanted);
 
       if (chosen === undefined)

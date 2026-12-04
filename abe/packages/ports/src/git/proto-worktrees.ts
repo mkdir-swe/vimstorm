@@ -1,5 +1,5 @@
 /**
- * A developer's prototype's worktree (#83): `proto/<card>-<slug>` made off the default branch's
+ * A developer's prototype's worktree: `proto/<card>-<slug>` made off the default branch's
  * commit with no upstream, beside the checkout (core's `worktreePath`), and a `pre-push` hook that
  * refuses every push. The hook is the worktree's own: `core.hooksPath` in its `config.worktree`
  * (git's `extensions.worktreeConfig`) points at a folder under the repository's `hooks/`, which a
@@ -8,7 +8,7 @@
  * main checkout keeps its own hooks and push; its config gains only `extensions.worktreeConfig`
  * (kept: other worktrees may use it) and its `hooks/` the prototype's folder. IO only: the
  * branch's name and the hook's words are core's. One repository's are made one at a time, and a
- * lock another git holds is waited out (#301, `repo-lock.ts`).
+ * lock another git holds is waited out (`repo-lock.ts`).
  */
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';

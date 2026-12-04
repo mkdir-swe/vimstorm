@@ -1,5 +1,5 @@
 /**
- * Chat's cards in the `chat` screen (#114 t114b): the pinned session's open cards read and
+ * Chat's cards in the `chat` screen: the pinned session's open cards read and
  * followed, drawn after the last turn; the keys to the card first (Esc too); the pill above the
  * composer and ⏎ on it; the answered line among the turns; a run's Needs you; `:override`; the
  * header's ✎ row; a teammate's read-only.
@@ -178,7 +178,7 @@ describe('the pinned session’s cards', () => {
     const foot = column !== undefined && 'children' in column ? column.children.slice(2) : [];
 
     expect(JSON.stringify(foot)).toContain('"kind":"DeferredPill"');
-    // its row gives it the column's room, no more: a long question is cut inside it (#276)
+    // its row gives it the column's room, no more: a long question is cut inside it
     expect(JSON.stringify(foot)).toContain('"sizes":[{"flex":1}]');
     d.keys('<CR>');
     expect(kinds(d)).toContain('QuestionCard');
@@ -233,7 +233,7 @@ describe('the pinned session’s cards', () => {
     expect(argvs(d.commands)).toEqual([`factory run 4 --repo ${run.repo}`]);
   });
 
-  test('Stop… with a question open (#317): the card read-only at once, ⏎ the ended line’s Reopen, never an answer', () => {
+  test('Stop… with a question open: the card read-only at once, ⏎ the ended line’s Reopen, never an answer', () => {
     const stopped = event({
       seq: 5,
       at: at(5),
@@ -246,14 +246,14 @@ describe('the pinned session’s cards', () => {
     expect(card?.props).toMatchObject({ expired: 'Its session ended: no answer reaches it' });
     expect(card?.props).not.toHaveProperty('selected');
     expect(card?.props).not.toHaveProperty('foot');
-    // no answer goes: the key is the Reopen field's text (#343), its first prompt if sent
+    // no answer goes: the key is the Reopen field's text, its first prompt if sent
     d.keys('1');
     expect(argvs(d.commands)).toEqual([]);
     d.keys('<BS>', '<CR>');
     expect(argvs(d.commands)).toEqual(['session reopen s4']);
   });
 
-  test('Stop… then serve clears the asks (#317, as i258 decided): the card stays read-only', () => {
+  test('Stop… then serve clears the asks (as i258 decided): the card stays read-only', () => {
     const stopped = event({
       seq: 5,
       at: at(5),
@@ -288,7 +288,7 @@ describe('the pinned session’s cards', () => {
     expect(argvs(d.commands)).toEqual([]);
   });
 
-  test('a stopped session resumed: its asks read again, the read-only card gone (#317)', () => {
+  test('a stopped session resumed: its asks read again, the read-only card gone', () => {
     const state = (seq: number, s: 'ended' | 'working') =>
       event({
         seq,
@@ -309,7 +309,7 @@ describe('the pinned session’s cards', () => {
     expect(kinds(d)).not.toContain('QuestionCard');
   });
 
-  test('resumed while serve was away (#317): the sessions read says live, the asks read again; the old card takes no key meanwhile', () => {
+  test('resumed while serve was away: the sessions read says live, the asks read again; the old card takes no key meanwhile', () => {
     const stopped = event({
       seq: 5,
       at: at(5),
@@ -326,7 +326,7 @@ describe('the pinned session’s cards', () => {
     expect(kinds(d)).not.toContain('QuestionCard');
   });
 
-  test('Stop… on a run’s own Needs you (#317): its card turns to the Retry form at once', () => {
+  test('Stop… on a run’s own Needs you: its card turns to the Retry form at once', () => {
     const run = { ...RUN, reason: 'No stock source: the product API has no stock field' };
     const d = drive().send(runsAnswer([run]));
 
@@ -408,7 +408,7 @@ describe('the pinned session’s cards', () => {
     expect(argvs(d.commands)).toContain('session show s4');
   });
 
-  test("your session on a teammate's card (#306): its cards answerable, its Override yours", () => {
+  test("your session on a teammate's card: its cards answerable, its Override yours", () => {
     const d = drive().send(...theirsAnswers(4, 'Ada Example'), asks(CARDS));
 
     expect(d.text()).not.toContain('waiting on');

@@ -1,5 +1,5 @@
 /**
- * Chat's composer (2.1 #115, slice t115b; boards R-Composer, C-Context, R-Anatomy, R-Working):
+ * Chat's composer (slice t115b; boards R-Composer, C-Context, R-Anatomy, R-Working):
  * the one field you talk to the agent with, at the bottom of the Chat column.
  *
  * - **Composer**: the field (13 px, at least 2 rows, growing to 8, then the last rows shown), the
@@ -7,8 +7,8 @@
  *   model line `opus · medium` (a click picks another). Its children: the ContextChip row first,
  *   the SlashMenu over it while one is open.
  * - **ContextChip**: what goes with the message without asking (implicit context): the Editor's
- *   selection `@api/src/cart.ts#L12-18 · selected`, else its caret line `@api/src/cart.ts:16 ·
- *   caret line`, on the Factory view the selected card `#2 … · selected card`; `⌫ drop` at its
+ *   selection `@api/src/cart.ts#L12-18 · selected`, else its caret line
+ *   `@api/src/cart.ts:16 · caret line`, on the Factory view the selected card `#2 … · selected card`; `⌫ drop` at its
  *   right. Dropped for one message: `context dropped · ⌫ again brings it back`.
  * - **SlashMenu**: `/` as the first character: VimStorm's commands over the field (`/override`,
  *   `/compact`, `/clear`, `/model`), then the skills the session's Claude Code loads (`session
@@ -17,7 +17,7 @@
  *   look. A `/` after a space or a line mid-message (`please run /abe:sp`) opens the skills
  *   alone, filtered by its word up to the caret; a pick puts the skill in that word's place.
  * - Held messages above the chip row are t113c's QueuedMessage rows, `×` taking one back: only
- *   while the session cannot take one (starting, a dialog, a question card; #197), since a message
+ *   while the session cannot take one (starting, a dialog, a question card), since a message
  *   sent mid-turn goes into Claude Code's own queue at once.
  *
  * Types and schemas live here; `components.ts` adds them to the closed set; Rust draws them
@@ -65,7 +65,7 @@ export type Composer = {
   props: {
     /** What is typed (lines by `\n`). */
     text: string;
-    /** Its caret in characters (`field.ts`, #314); absent: at its end. */
+    /** Its caret in characters (`field.ts`); absent: at its end. */
     caret?: number | undefined;
     /** Drawn dim while the text is empty. */
     placeholder?: string | undefined;
@@ -273,7 +273,7 @@ export const composerSchemas = (d: { nodeId: z.ZodString; node: () => z.ZodType<
 /** One session's field: its text, the chip dropped for this message, the menu shut with Esc. */
 export type Draft = {
   text: string;
-  /** The caret in `text` (`field.ts`, #314); absent: at its end. */
+  /** The caret in `text` (`field.ts`); absent: at its end. */
   caret?: number | undefined;
   dropped: boolean;
   /** Esc closed the `/` menu: it stays shut while the text still starts with `/`. */
@@ -340,19 +340,19 @@ export type ComposerFacts = {
   whose?: string | undefined;
   /** Ended: `Session ended` in its place (`Session stopped` once you stopped it). */
   ended?: boolean | undefined;
-  /** You stopped it (#205): its word is Stopped, as its card's (#258). */
+  /** You stopped it: its word is Stopped, as its card's. */
   stopped?: boolean | undefined;
   /**
-   * What ⏎ does on it, the ended line naming it (#343): Reopen the same session and conversation;
+   * What ⏎ does on it, the ended line naming it: Reopen the same session and conversation;
    * the field stays live, and ⏎ on what you typed reopens it with that as its first prompt. None:
    * nothing works from here, nothing offered.
    */
   step?: 'reopen' | undefined;
-  /** When it ended (its state's `since`): the foot's `Session ended 14:02` (#343). */
+  /** When it ended (its state's `since`): the foot's `Session ended 14:02`. */
   endedAt?: string | undefined;
   /** The screen's clock: `endedAt` dated when it is another day. */
   now?: string | undefined;
-  /** Why it ended, when that is no failure of its own (#316: its box stopped under it). */
+  /** Why it ended, when that is no failure of its own (its box stopped under it). */
   why?: string | undefined;
   /** The Factory view's selected card: the context there, in place of the caret. */
   card?: { id: number; title: string } | undefined;
@@ -673,7 +673,7 @@ const runSlash = (c: ComposerState, f: ComposerFacts, text: string): ComposerOut
   }
 };
 
-/** A `:` row of Chat's slash commands (#346): handed back as `slash:/model` and run as typed. */
+/** A `:` row of Chat's slash commands: handed back as `slash:/model` and run as typed. */
 export const SLASH_ROW = 'slash:';
 
 /** The slash commands `:` lists on Chat's session (`/override` only on a card's). */
@@ -718,11 +718,11 @@ const slashChosen = (c: ComposerState, f: ComposerFacts, cmd: string): ComposerO
 const parseEffort = (word: string | undefined): Effort | null =>
   EFFORTS.find((e) => e === word) ?? null;
 
-/** An ended session ⏎ reopens (#343): its field stays live. */
+/** An ended session ⏎ reopens: its field stays live. */
 const reopens = (f: ComposerFacts): boolean => f.ended === true && f.step === 'reopen';
 
 /**
- * ⏎ in an ended session's field (#343): what you typed is its first prompt as it reopens (`abe
+ * ⏎ in an ended session's field: what you typed is its first prompt as it reopens (`abe
  * session reopen --message`), kept as a send is, so a refusal puts it back; empty, the screen's ⏎
  * (Reopen with none).
  */
@@ -885,7 +885,7 @@ const withField = (d: Draft, f: Field): Draft =>
       : { ...withText(d, f.text), caret: caretProp(f) },
   );
 
-/** ← → in the `/` menu are its text's caret (#314); every letter types. */
+/** ← → in the `/` menu are its text's caret; every letter types. */
 const menuKey = (c: ComposerState, f: ComposerFacts, key: string): ComposerOut | undefined => {
   const d = draftOf(c, f.session);
   const rows = slashRows(c, f, d);
@@ -1056,7 +1056,7 @@ export const composerClick = (
   f: ComposerFacts,
 ): ComposerOut | undefined => {
   if (!id.startsWith(PREFIX) || f.whose !== undefined) return undefined;
-  // an ended session's field (#343): a click gives it the keys; nothing else of it is live
+  // an ended session's field: a click gives it the keys; nothing else of it is live
   if (f.ended === true)
     return reopens(f) && id === `${PREFIX}composer` ? out({ ...c, active: true }) : undefined;
   const d = draftOf(c, f.session);
@@ -1075,7 +1075,7 @@ export const composerClick = (
   const pick = /^composer:pick:(\d+)$/.exec(id);
 
   if (pick !== null && c.pick !== undefined) {
-    // the clicked row, not the one the keys had selected (#219)
+    // the clicked row, not the one the keys had selected
     const at = { ...c.pick, row: Number(pick[1]) };
 
     return pickKey({ ...c, pick: at }, at, '<CR>', f);
@@ -1307,15 +1307,15 @@ export const queuedNodes = (c: ComposerState, f: ComposerFacts): QueuedMessage[]
     },
   }));
 
-/** What the ended line offers for each step ⏎ takes (#343). */
+/** What the ended line offers for each step ⏎ takes. */
 const STEP_WORDS = { reopen: ' · ⏎ Reopen · ⌘⏎ more' } as const;
 
-/** The field's words on an ended session ⏎ reopens (#343). */
+/** The field's words on an ended session ⏎ reopens. */
 export const REOPEN_PLACEHOLDER = 'Type a message…';
 
 /**
- * An ended session's line (#258): its word as its card says it and when, why when its box ended
- * it (#316); what ⏎ does here, only when it does something.
+ * An ended session's line: its word as its card says it and when, why when its box ended
+ * it; what ⏎ does here, only when it does something.
  */
 const endedHead = (f: ComposerFacts): string =>
   `Session ${f.stopped === true ? 'stopped' : 'ended'}${f.endedAt === undefined ? '' : ` ${endedWhen(f.endedAt, f.now)}`}${f.why === undefined ? '' : `: ${f.why}`}`;
@@ -1337,7 +1337,7 @@ const fileChips = (d: Draft): AttachChip[] =>
 /** The composer: none on a teammate's session, the ended line on an ended one. */
 export const composerNode = (c: ComposerState, f: ComposerFacts): Composer | null => {
   if (f.whose !== undefined) return null;
-  // ⏎ reopens it (#343): the field is live, the foot says how it ended and what ⏎ does
+  // ⏎ reopens it: the field is live, the foot says how it ended and what ⏎ does
   if (reopens(f)) {
     const d = draftOf(c, f.session);
     const files = fileChips(d);

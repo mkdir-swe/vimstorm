@@ -1,5 +1,5 @@
 /**
- * View tweaks (ticket #85, spec #36 I2): your `views` setting hides, reorders or relabels parts of
+ * View tweaks: your `views` setting hides, reorders or relabels parts of
  * a screen by node id, with nothing but the components already there. Every screen the bridge
  * opens is wrapped (`withViews`): it reads `abe settings get views`, again on each
  * `settings.changed`, and its tree is drawn with the tweaks applied. Which ids a tweak may name
@@ -163,14 +163,14 @@ export const withViews = <S>(screen: Screen<S>): Screen<Viewed<S>> => ({
   init: { inner: screen.init, views: [], reads: 0 },
   ...(screen.words === undefined ? {} : { words: screen.words }),
   ...(screen.opensOnMainCard === undefined ? {} : { opensOnMainCard: screen.opensOnMainCard }),
-  // the jumps' story (#106) and a field of its own, as the screen says them
+  // the jumps' story and a field of its own, as the screen says them
   ...(screen.linked === undefined
     ? {}
     : { linked: (state: Viewed<S>) => screen.linked?.(state.inner) }),
   ...(screen.typing === undefined
     ? {}
     : { typing: (state: Viewed<S>) => screen.typing?.(state.inner) === true }),
-  // what it keeps for a reopen (#156), the tweaks with it
+  // what it keeps for a reopen, the tweaks with it
   ...(screen.keep === undefined
     ? {}
     : {
@@ -179,11 +179,11 @@ export const withViews = <S>(screen: Screen<S>): Screen<Viewed<S>> => ({
           inner: screen.keep?.(state.inner) ?? state.inner,
         }),
       }),
-  // a cloud launch's clock by the second (#142), as the screen says it
+  // a cloud launch's clock by the second, as the screen says it
   ...(screen.seconds === undefined
     ? {}
     : { seconds: (state: Viewed<S>) => screen.seconds?.(state.inner) === true }),
-  // what `:` and `?` start from (#346), as the screen says it
+  // what `:` and `?` start from, as the screen says it
   ...(screen.here === undefined
     ? {}
     : { here: (state: Viewed<S>) => screen.here?.(state.inner) ?? {} }),

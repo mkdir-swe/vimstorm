@@ -1,5 +1,5 @@
 /**
- * The `chat` screen (#119) as the bridge drives it in the Chat slot: pinned by the shown folder,
+ * The `chat` screen as the bridge drives it in the Chat slot: pinned by the shown folder,
  * by the shown box, by its params; the rendered Chat read for the pinned session; the W-NoSession
  * look and its launch; the session's events; `focus` and `caret`.
  */
@@ -132,7 +132,7 @@ describe('the chat screen', () => {
     expect(d.text()).toContain('Asking abe serve');
   });
 
-  test("whose comes from the story while no session of yours is on it: its assignee's (#113 AC10, #306)", () => {
+  test("whose comes from the story while no session of yours is on it: its assignee's", () => {
     // your session on a card someone else holds (a CLI launch, a Retry): yours, nothing read for it
     const d = drive({ root: '/p/shop-wt/4-cart-total' }).read();
 
@@ -158,7 +158,7 @@ describe('the chat screen', () => {
       .send(mineAnswer([]), chatCard(listCard(4, 'Cart total includes shipping', 'New', null)));
 
     expect(whoseOf(nobody.state)).toBeUndefined();
-    // your closed card, Mine read with its done cards (#239): yours, never read-only
+    // your closed card, Mine read with its done cards: yours, never read-only
     const done = listCard(4, 'Cart total includes shipping', 'Closed', 'Ada Example');
     const closed = drive({ card: '4' })
       .read([], [])
@@ -167,7 +167,7 @@ describe('the chat screen', () => {
     expect(whoseOf(closed.state)).toBeUndefined();
   });
 
-  test('the header says its stage is being read until the runs are in (#315)', () => {
+  test('the header says its stage is being read until the runs are in', () => {
     const header = (d: ReturnType<typeof drive>) => /"rail":\{[^}]*\}/.exec(d.text())?.[0] ?? '';
     const d = drive({ root: '/p/shop-wt/4-cart-total' }).send(sessionsAnswer(SESSIONS));
 
@@ -185,7 +185,7 @@ describe('the chat screen', () => {
     expect(header(failed)).not.toContain('Reading…');
   });
 
-  test('⏎ and ⌘⏎ wait for the run (#315): no Resume where a Retry is, no launch where a run is', () => {
+  test('⏎ and ⌘⏎ wait for the run: no Resume where a Retry is, no launch where a run is', () => {
     const ended = [{ ...session('s4', 'ended', 4), worktree: '/p/shop-wt/4-cart-total' }];
     const d = drive({ root: '/p/shop-wt/4-cart-total' }).send(sessionsAnswer(ended));
     const status = (c: Command[]) =>
@@ -200,7 +200,7 @@ describe('the chat screen', () => {
     expect(argvs(card.commands)).toEqual([]);
   });
 
-  describe('an early ⌘⏎ is held until the run is read (#315, as the Board’s)', () => {
+  describe('an early ⌘⏎ is held until the run is read (as the Board’s)', () => {
     const ended = [{ ...session('s4', 'ended', 4), worktree: '/p/shop-wt/4-cart-total' }];
     const status = (c: Command[]) =>
       c.flatMap((x) => (x.kind === 'shell' && x.effect.kind === 'status' ? [x.effect.text] : []));
@@ -298,7 +298,7 @@ describe('the chat screen', () => {
     });
   });
 
-  test('your session is yours on a card the Board says is a teammate’s (#306)', () => {
+  test('your session is yours on a card the Board says is a teammate’s', () => {
     const d = drive({ card: '4', whose: 'Sam Sample' }).read();
 
     expect(whoseOf(d.state)).toBeUndefined();
@@ -309,7 +309,7 @@ describe('the chat screen', () => {
     );
   });
 
-  test('a card made after Mine was read, assigned to you: yours, a teammate’s by name (#259)', () => {
+  test('a card made after Mine was read, assigned to you: yours, a teammate’s by name', () => {
     const yours = listCard(1, 'Show stock on a product card', 'New', 'Ada Example');
     const chat = (who: string) =>
       drive({ card: '6' })
@@ -323,7 +323,7 @@ describe('the chat screen', () => {
     expect(chat('Kim Developer').text()).toContain("Kim Developer's story");
   });
 
-  test('a card assigned to you meanwhile is yours: Mine and the card read again (#231)', () => {
+  test('a card assigned to you meanwhile is yours: Mine and the card read again', () => {
     const assign = (exit: 0 | 1 = 0, seq = 9) =>
       eventInput({ type: 'command.ran', seq, data: { noun: 'card', verb: 'assign', exit } });
     const card = (assignee: string | null) =>
@@ -334,7 +334,7 @@ describe('the chat screen', () => {
 
       return { ...cardsAnswer(cards, true), id: read?.kind === 'run' ? read.id : 'none' };
     };
-    // the Factory view's card, no session of yours on it yet (#306), no one's when Chat read Mine
+    // the Factory view's card, no session of yours on it yet, no one's when Chat read Mine
     const d = drive({ card: '4' }).read([], []);
     const before = mineAnswer([]);
 
@@ -371,7 +371,7 @@ describe('the chat screen', () => {
     expect(argvs(main.commands)).toEqual(['card list --mine --closed']);
   });
 
-  test('follows board.changed (#236): the story’s title and whose from the card as serve read it', () => {
+  test('follows board.changed: the story’s title and whose from the card as serve read it', () => {
     const changed = (
       cards: { card: CardData; mine: boolean }[],
       gone: number[] = [],
@@ -397,7 +397,7 @@ describe('the chat screen', () => {
     d.send(changed([{ card: { ...four, title: 'Cart total with tax' }, mine: true }]));
     expect(argvs(d.commands)).toEqual([]);
     expect(d.text()).toContain('Cart total with tax');
-    // another board's #4: not this one
+    // another board's `#4`: not this one
     d.send(changed([{ card: { ...four, title: 'Another board' }, mine: false }], [], 'Other'));
     expect(d.text()).not.toContain('Another board');
     expect(whoseOf(d.state)).toBeUndefined();
@@ -414,7 +414,7 @@ describe('the chat screen', () => {
     expect(whoseOf(d.state)).toBeUndefined();
   });
 
-  test('in the Factory view the Board names the card (title param): board.changed renames it, a later name holds (#236)', () => {
+  test('in the Factory view the Board names the card (title param): board.changed renames it, a later name holds', () => {
     const four = listCard(4, 'Cart total includes shipping', 'Active', 'Ada Example');
     const d = drive({ card: '4', title: 'Cart total includes shipping' })
       .read([], [])
@@ -444,7 +444,7 @@ describe('the chat screen', () => {
     const d = drive({ root: '/p/shop-wt/4-cart-total/' }).send(sessionsAnswer(SESSIONS));
 
     expect(pinned(d)).toBe('s4');
-    // its open cards (#114) and its transcript
+    // its open cards and its transcript
     expect(argvs(d.commands)).toEqual(['session asks s4', 'session transcript s4']);
     d.send(runsAnswer(RUNS));
     expect(d.text()).toContain('"story":{"id":"#4","title":"Cart total includes shipping"}');
@@ -504,7 +504,7 @@ describe('the chat screen', () => {
     expect(pinned(d)).toBe('s1');
   });
 
-  test('no session: ⇧⏎ opens the Launch box on the card; its ⏎ launches with the note (#347)', () => {
+  test('no session: ⇧⏎ opens the Launch box on the card; its ⏎ launches with the note', () => {
     const d = drive({ root: '/p/shop-wt/1-show-stock', branch: 'card/1-show-stock-on-a-card' });
 
     d.read();
@@ -613,7 +613,7 @@ describe('the chat screen', () => {
     return undefined;
   };
 
-  test("no session: the 2.1 header, the card's title as written and its rail New · no session (#291)", () => {
+  test("no session: the 2.1 header, the card's title as written and its rail New · no session", () => {
     const d = drive({ root: '/p/shop', card: '4' }).read([], []);
 
     d.send(chatCard(listCard(4, 'As a visitor I can sign in with email', 'New', null)));
@@ -645,7 +645,7 @@ describe('the chat screen', () => {
     });
   });
 
-  test("no session: Abe's head, the title, Launch agent ⏎ as the primary button and ⌘⏎ more under it (#292)", () => {
+  test("no session: Abe's head, the title, Launch agent ⏎ as the primary button and ⌘⏎ more under it", () => {
     const d = drive({ root: '/p/shop', card: '4' }).read([], []);
     const body = nodeOf(d.tree, 'Empty');
 
@@ -701,7 +701,7 @@ describe('the chat screen', () => {
     expect(argvs(d.commands)).toEqual(['factory run 1 --repo /p/x --target local-sandbox']);
   });
 
-  test('⌘⏎ with no session has the story’s jumps too: Open card, Linked ⌃L (#346)', () => {
+  test('⌘⏎ with no session has the story’s jumps too: Open card, Linked ⌃L', () => {
     const d = drive({ root: '/p/x', branch: 'card/1' }).read();
 
     d.send({ kind: 'key', key: '<D-CR>' });
@@ -720,7 +720,7 @@ describe('the chat screen', () => {
     expect(argvs(d.commands)).toEqual([]);
   });
 
-  test('launched on a warm box, its session not listed yet: its steps with their times, as a cold launch lists them (#229)', () => {
+  test('launched on a warm box, its session not listed yet: its steps with their times, as a cold launch lists them', () => {
     const T0 = '2026-10-01T09:00:00.000Z';
     const at = (sec: number) => new Date(Date.parse(T0) + sec * 1000).toISOString();
     const d = drive({ root: '/p/x', branch: 'card/1' }).read();
@@ -848,7 +848,7 @@ describe('the chat screen', () => {
     },
   });
 
-  test("the header names where ⏎ launches a card's new session: serve.target, read (#208)", () => {
+  test("the header names where ⏎ launches a card's new session: serve.target, read", () => {
     // the Factory view's card with no session: its launch goes where serve.target says
     const d = drive({ root: '/p/shop', card: '7' });
     const first = targetAsked(d.commands);
@@ -891,7 +891,7 @@ describe('the chat screen', () => {
     expect(env(editor.read())).toBe('Local sandbox');
   });
 
-  test('serve.target set twice quickly: the newest read names the place, a late older answer never (#223)', () => {
+  test('serve.target set twice quickly: the newest read names the place, a late older answer never', () => {
     const d = drive({ root: '/p/shop', card: '7' });
     const asked = targetAsked(d.commands);
 
@@ -909,7 +909,7 @@ describe('the chat screen', () => {
     expect(env(d)).toBe('Cloud');
   });
 
-  test('serve.target changed while Chat named no card is read again on the next card (#223)', () => {
+  test('serve.target changed while Chat named no card is read again on the next card', () => {
     // a card shown, serve.target local
     const d = drive({ root: '/p/shop', card: '101' });
     const asked = targetAsked(d.commands);
@@ -956,9 +956,9 @@ describe('the chat screen', () => {
       },
       done: "Stopped #4's session",
     });
-    // its Factory run ended with why (#184)
+    // its Factory run ended with why
     expect(rows[1]?.does).toMatchObject({ kind: 'run', argv: ['factory', 'end', '4'] });
-    // the jumps along its story (#106): the workspace's and the card's have no key (⌃W ⌃I gone)
+    // the jumps along its story: the workspace's and the card's have no key (⌃W ⌃I gone)
     expect(rows.slice(2).map((r) => r.key)).toEqual([undefined, undefined, '⌃L']);
     expect(rows.slice(2).map((r) => r.does)).toEqual(
       (['workspace', 'story', 'linked'] as const).map((to) => ({
@@ -981,7 +981,7 @@ describe('the chat screen', () => {
     expect(box.commands).toEqual([]);
   });
 
-  test('an ended session with no run of its own: ⏎ reopens that same session, on its box too (#343)', () => {
+  test('an ended session with no run of its own: ⏎ reopens that same session, on its box too', () => {
     const ended = {
       ...session('103-f444', 'ended', 103),
       box: 'demo-shop-103',
@@ -991,7 +991,7 @@ describe('the chat screen', () => {
     };
     const d = drive({ root: '/p/shop', card: '103' }).read([ended], []);
 
-    // why it ended, before the way on (#316); the field stays live (#343)
+    // why it ended, before the way on; the field stays live
     expect(d.text()).toContain('"label":"Session ended 09:01: its box demo-shop-103 stopped"');
     expect(d.text()).toContain('"note":"· ⏎ Reopen · ⌘⏎ more"');
     expect(d.text()).toContain('"placeholder":"Type a message…"');
@@ -1025,7 +1025,7 @@ describe('the chat screen', () => {
     // ⏎ again while that is asked: nothing more (never a bare reopen after it)
     here.send({ kind: 'key', key: '<CR>' });
     expect(argvs(here.commands)).toEqual([]);
-    // a prototype's session on the card (#83) reopens nothing from here
+    // a prototype's session on the card reopens nothing from here
     const proto = { ...ended, kind: 'prototype' as const };
     const p = drive({ root: '/p/shop', card: '103' }).read([proto], []);
 
@@ -1048,7 +1048,7 @@ describe('the chat screen', () => {
     expect(pinned(chosen)).toBe('s5');
   });
 
-  test('a chosen session that ended gives way to the new session a Retry starts on its story (#227)', () => {
+  test('a chosen session that ended gives way to the new session a Retry starts on its story', () => {
     const old = { ...session('o1', 'ended', 7), stopped: true };
     const run = (id: string) => factoryRun(7, 'Show stock', 'build', 'running', { session: id });
     const d = drive({ root: '/p/shop', card: '7', session: 'o1' }).read([old], [run('o1')]);
@@ -1075,7 +1075,7 @@ describe('the chat screen', () => {
     expect(JSON.stringify(d.commands)).not.toContain('o1');
   });
 
-  test('an ended session picked while a newer one is known stays, and a live chosen one never gives way (#227)', () => {
+  test('an ended session picked while a newer one is known stays, and a live chosen one never gives way', () => {
     const old = { ...session('o1', 'ended', 7), stopped: true };
     const newer = { ...session('n1', 'waiting', 7), startedAt: '2026-10-01T09:20:00.000Z' };
     const picked = drive({ root: '/p/shop', card: '7', session: 'o1' }).read([old, newer], []);
@@ -1100,7 +1100,7 @@ describe('the chat screen', () => {
     expect(pinned(unread)).toBe('o1');
   });
 
-  test('its session ending keeps the transcript; the header says Ended, or Stopped (#205)', () => {
+  test('its session ending keeps the transcript; the header says Ended, or Stopped', () => {
     const ended = (cause: string): Event => ({
       seq: 9,
       at: '2026-10-01T09:30:00.000Z',
@@ -1111,7 +1111,7 @@ describe('the chat screen', () => {
 
     d.send({ kind: 'event', event: ended('gone') });
     expect(pinned(d)).toBe('s4');
-    // nothing read again; only the Editor's Claude Code tab told it has nothing to attach (#340)
+    // nothing read again; only the Editor's Claude Code tab told it has nothing to attach
     expect(d.commands).toEqual([
       { kind: 'shell', effect: { kind: 'chat-session', session: null } },
     ]);
@@ -1122,7 +1122,7 @@ describe('the chat screen', () => {
     expect(stopped.text()).toContain('"glyph":"○","word":"Stopped"');
   });
 
-  test('its box stopped under a working run: Box asleep, the ended line says why, ⏎ Reopen goes on there (#316, #343)', () => {
+  test('its box stopped under a working run: Box asleep, the ended line says why, ⏎ Reopen goes on there', () => {
     const box = 'demo-6';
     const working = { ...session('s6', 'working', 6), box };
     const run = factoryRun(6, 'Saved carts survive sign-out', 'pr', 'running', { session: 's6' });
@@ -1167,12 +1167,12 @@ describe('the chat screen', () => {
     expect(d.text()).toContain('"glyph":"◆","word":"Box asleep"');
     expect(d.text()).not.toContain('Failed');
     expect(d.text()).toContain(`"label":"Session ended 09:30: its box ${box} stopped"`);
-    // ⏎ reopens it there, its box woken (#343)
+    // ⏎ reopens it there, its box woken
     d.send({ kind: 'key', key: '<CR>' });
     expect(argvs(d.commands)).toEqual(['session reopen s6']);
   });
 
-  test('Stop… on a Queued run: Stopped at once as on its card; never placed, so no Reopen, Retry run in ⌘⏎ (#258, #343)', () => {
+  test('Stop… on a Queued run: Stopped at once as on its card; never placed, so no Reopen, Retry run in ⌘⏎', () => {
     const queued = { ...session('s5', 'queued', 5), box: 'demo-5' };
     const run = factoryRun(5, 'Saved carts survive sign-out', 'spec', 'queued', {
       session: 's5',
@@ -1198,7 +1198,7 @@ describe('the chat screen', () => {
     // its run's own move has not come yet
     expect(d.text()).toContain('"glyph":"○","word":"Stopped"');
     expect(d.text()).toContain('"line":"Session stopped 09:30"');
-    // it never got a box (#246): no workspace to go back into, ⏎ reopens nothing
+    // it never got a box: no workspace to go back into, ⏎ reopens nothing
     d.send({ kind: 'key', key: '<CR>' });
     expect(argvs(d.commands)).toEqual([]);
     d.send({ kind: 'key', key: '<D-CR>' });
@@ -1212,7 +1212,7 @@ describe('the chat screen', () => {
     });
   });
 
-  test('a plain session you stopped (#332): Stopped in the header, ⏎ Reopen goes back into it (#343)', () => {
+  test('a plain session you stopped: Stopped in the header, ⏎ Reopen goes back into it', () => {
     const stopped = { ...session('5-a1b2', 'ended', 5), stopped: true };
     const d = drive({ root: '/p/shop', card: '5' }).read([stopped], []);
 
@@ -1220,7 +1220,7 @@ describe('the chat screen', () => {
     expect(d.text()).toContain('"label":"Session stopped 09:01"');
     d.send({ kind: 'key', key: '<CR>' });
     expect(argvs(d.commands)).toEqual(['session reopen 5-a1b2']);
-    // its claude never started (no transcript, #355): no Reopen offered, ⏎ says why and the way on
+    // its claude never started (no transcript): no Reopen offered, ⏎ says why and the way on
     const never = drive({ root: '/p/shop', card: '5' }).read(
       [{ ...stopped, transcriptPath: null }],
       [],
@@ -1239,7 +1239,7 @@ describe('the chat screen', () => {
     ]);
   });
 
-  test("a cleared Factory run's session (stopped to clear it) reads Ended, as the card's No session (#332)", () => {
+  test("a cleared Factory run's session (stopped to clear it) reads Ended, as the card's No session", () => {
     const cleared = { ...session('5-a1b2', 'ended', 5), stopped: true, factory: true as const };
     const d = drive({ root: '/p/shop', card: '5' }).read([cleared], []);
 
@@ -1249,7 +1249,7 @@ describe('the chat screen', () => {
     expect(d.text()).toContain('⏎ Reopen');
   });
 
-  test('a done run and a newer plain session on its card: Chat pins what the card shows (#335)', () => {
+  test('a done run and a newer plain session on its card: Chat pins what the card shows', () => {
     const run = factoryRun(5, 'Saved carts survive sign-out', 'done', 'done', {
       session: 's5',
       outcome: 'not-reproduced',
@@ -1271,7 +1271,7 @@ describe('the chat screen', () => {
     expect(ended.text()).toContain('"word":"Not reproduced"');
   });
 
-  test('a Done run’s session: ⏎ reopens it as a plain conversation, no Retry run (#296, #343)', () => {
+  test('a Done run’s session: ⏎ reopens it as a plain conversation, no Retry run', () => {
     const ended = { ...session('s5', 'ended', 5), stopped: true };
     const run = factoryRun(5, 'Saved carts survive sign-out', 'done', 'done', { session: 's5' });
     const d = drive({ card: '5' }).read([ended], [run]);
@@ -1316,8 +1316,8 @@ describe('the chat screen', () => {
 
     d.send({ kind: 'root', root: '/box/x', box: 'shop-5' });
     expect(pinned(d)).toBe('s5');
-    // a box's workspace launches where serve.target says (#208)
-    // its sessions and runs read again there: the lists name that folder's repo (#256)
+    // a box's workspace launches where serve.target says
+    // its sessions and runs read again there: the lists name that folder's repo
     expect(argvs(d.commands)).toEqual([
       'session list',
       'factory status',
@@ -1346,7 +1346,7 @@ describe('the chat screen', () => {
     expect(cloud()).toBe('asleep');
   });
 
-  test('back on a workspace, its session’s Chat is as it was left, read again (#105 S2)', () => {
+  test('back on a workspace, its session’s Chat is as it was left, read again', () => {
     const d = drive({ root: '/p/shop-wt/4-cart-total' }).read();
 
     // a `g` waiting for its second is the s4 Chat's own state
@@ -1401,7 +1401,7 @@ describe('the chat screen', () => {
     const d = drive({ card: '4' }).read();
 
     d.send({ kind: 'open', params: { card: '4', session: 's9' }, size: SIZE });
-    // serve.target asked once still (#208): not read yet
+    // serve.target asked once still: not read yet
     expect(argvs(d.commands)).toEqual([
       'settings get serve.target',
       'session list',
@@ -1442,7 +1442,7 @@ describe('the chat screen', () => {
     ]);
   });
 
-  test('a Board move: the header names the card it moved to in the same frame as the body (#309)', () => {
+  test('a Board move: the header names the card it moved to in the same frame as the body', () => {
     const header = (d: { tree: Node }) => JSON.stringify(find(d.tree, 'chat-header')?.props);
     const d = drive({ card: '4', title: 'Cart total includes shipping' }).read([], []);
 
@@ -1472,7 +1472,7 @@ describe('the chat screen', () => {
     );
   });
 
-  test('the Board’s ring on an empty column: header and body go empty together, nothing acted on (#309)', () => {
+  test('the Board’s ring on an empty column: header and body go empty together, nothing acted on', () => {
     const header = (d: { tree: Node }) => JSON.stringify(find(d.tree, 'chat-header')?.props);
     const d = drive({ card: '4', title: 'Cart total includes shipping' }).read([], []);
 
@@ -1495,7 +1495,7 @@ describe('the chat screen', () => {
   });
 });
 
-describe('the chat screen in Terminal mode (the Factory view’s column, #155)', () => {
+describe('the chat screen in Terminal mode (the Factory view’s column)', () => {
   /** The Terminal nodes in the tree. */
   const terminals = (tree: Node): Terminal['props'][] => {
     const out: Terminal['props'][] = [];
@@ -1552,7 +1552,7 @@ describe('the chat screen in Terminal mode (the Factory view’s column, #155)',
 
     expect(terminals(theirs.tree)).toEqual([]);
     expect(theirs.text()).toContain("Lee Park's story");
-    // your session on their card: yours, attached (#306)
+    // your session on their card: yours, attached
     const yours = drive({ card: '4', whose: 'Lee Park', mode: 'terminal' }).read();
 
     expect(terminals(yours.tree)).toHaveLength(1);
@@ -1595,7 +1595,7 @@ describe('a prototype session opened as its own chat (the `session` param)', () 
   };
   const listed = (p: PrototypeData): Input => ({ ...prototypeListAnswer([p]), id: 'prototypes' });
 
-  test('its header: Prototype · #4 <title>, then the preview’s address once live, where it runs, the state', () => {
+  test('its header: Prototype · the card and its title, then the preview’s address once live, where it runs, the state', () => {
     const d = drive({
       card: '4',
       session: 'prototype-a1b2',
@@ -1650,7 +1650,7 @@ describe('a prototype session opened as its own chat (the `session` param)', () 
     ]);
   });
 
-  test('ended: ⏎ Reopen, the same conversation reopened (session reopen, #343)', () => {
+  test('ended: ⏎ Reopen, the same conversation reopened (session reopen)', () => {
     const d = drive({ card: '4', session: 'prototype-a1b2' }).read([
       ...SESSIONS,
       prototypeSession('ended', 4),
@@ -1673,7 +1673,7 @@ describe('a prototype session opened as its own chat (the `session` param)', () 
     });
     expect(argvs(d.commands)).toContain('session list');
     expect(pinOf(d.state).session?.id).toBe('prototype-a1b2');
-    // its claude never started (no transcript, #355): ⏎ Reopen all the same (serve starts a new
+    // its claude never started (no transcript): ⏎ Reopen all the same (serve starts a new
     // claude there); a reopen refused says why in a balloon
     const never = drive({ card: '4', session: 'prototype-a1b2' })
       .read([...SESSIONS, { ...prototypeSession('ended', 4), transcriptPath: null }])
@@ -1707,7 +1707,7 @@ describe('a prototype session opened as its own chat (the `session` param)', () 
   });
 });
 
-describe('Chat’s session for the Editor’s Terminal mode (#340)', () => {
+describe('Chat’s session for the Editor’s Terminal mode', () => {
   /** The sessions each `chat-session` effect named, in order. */
   const told = (commands: readonly Command[]) =>
     commands.flatMap((c) =>
@@ -1759,7 +1759,7 @@ test.each<[string | undefined, number | undefined]>([
   expect(cardOfBranch(branch)).toBe(card);
 });
 
-/** The pinning rule (#105 S1): the session it pins for a workspace, a card, a chosen session. */
+/** The pinning rule: the session it pins for a workspace, a card, a chosen session. */
 describe('pinOf', () => {
   const at = (id: string, card: number, state: SessionData['state'], day: number, o = {}) => ({
     ...session(id, state, card),
@@ -1792,7 +1792,7 @@ describe('pinOf', () => {
   });
 });
 
-describe('a run ended as Abandoned in place (#230)', () => {
+describe('a run ended as Abandoned in place', () => {
   const abandoned = (withEnd: boolean): Input =>
     eventInput(
       {
@@ -1837,7 +1837,7 @@ describe('a run ended as Abandoned in place (#230)', () => {
   });
 });
 
-describe('a card’s session is its repo’s (#256)', () => {
+describe('a card’s session is its repo’s', () => {
   const OTHER = 'mkdir-swe/qa2-e-85a7';
   const theirs: SessionData = {
     ...session('q101', 'waiting', 101),
@@ -1876,7 +1876,7 @@ describe('a card’s session is its repo’s (#256)', () => {
   });
 });
 
-describe('another project shown: the repo is read again (#256)', () => {
+describe('another project shown: the repo is read again', () => {
   test('the old repo is dropped and the lists read in the new folder', () => {
     const d = drive({ root: '/p/demo-shop', card: '101' }).send(
       sessionsAnswer(SESSIONS, DEMO_HERE),
@@ -1891,7 +1891,7 @@ describe('another project shown: the repo is read again (#256)', () => {
   });
 });
 
-describe('the workspace jump on a box: Waking until the box is known to run (#339)', () => {
+describe('the workspace jump on a box: Waking until the box is known to run', () => {
   const BOX3 = 'demo-shop-3';
   const T0 = '2026-10-25T13:50:00.000Z';
   const building = {
@@ -1949,7 +1949,7 @@ describe('the workspace jump on a box: Waking until the box is known to run (#33
     expect(d.state.waking).toBeUndefined();
   });
 
-  // the Editor's attach woke it straight on EC2 (#18): serve said nothing, so Chat asks serve itself
+  // the Editor's attach woke it straight on EC2: serve said nothing, so Chat asks serve itself
   test.each([
     ['answered running, no box.state', true, undefined],
     ['refused', false, 'Waking demo-shop-3 failed'],
@@ -1990,7 +1990,7 @@ describe('the workspace jump on a box: Waking until the box is known to run (#33
     }
   });
 
-  test('a box.step booting while Waking (#213 B4): the box is booting, as the Boxes tab says it', () => {
+  test('a box.step booting while Waking: the box is booting, as the Boxes tab says it', () => {
     const d = landed().read([on3('ended')], []);
 
     expect(d.text()).toContain('the box is asleep; Chat attaches once it runs');
@@ -2341,7 +2341,7 @@ describe('the Abe chat, and the install in it', () => {
     });
     d.send({ kind: 'open', params: { card: '4' }, size: SIZE });
     expect(pinOf(d.state).session?.id).toBe(card.id);
-    // on a card, none selected: Chat on nothing (#309)
+    // on a card, none selected: Chat on nothing
     d.send({ kind: 'open', params: { card: 'none' }, size: SIZE });
     expect(pinOf(d.state)).toEqual({});
   });

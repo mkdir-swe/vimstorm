@@ -3,7 +3,7 @@
  * Azure DevOps' answers are read with zod here; what they mean is core's (`adoErrorCode`,
  * `parseTags`, `tagsWrite`, `cardDescription`, `teamAreas`, `isMarkdownFormat`, `cardsQuery`).
  * `ABE_ADO_BASE_URL` sends every request to a fake Azure DevOps in place of https://dev.azure.com.
- * A card's images (#238) are read only from the board's own organization (`boardAttachment`) into
+ * A card's images are read only from the board's own organization (`boardAttachment`) into
  * the `images` folder, each kept once read.
  */
 import { createHash } from 'node:crypto';
@@ -227,7 +227,7 @@ export const adoBoard = (o: AdoOptions & { images?: string | undefined }): Board
     at: c.createdDate,
   });
 
-  /** A card that is not there said as such (#187), never Azure DevOps' raw answer. */
+  /** A card that is not there said as such, never Azure DevOps' raw answer. */
   const there = <T>(b: BoardRef, id: number, got: Boarded<T>): Boarded<T> =>
     !got.ok && got.error.code === 'not-found' && got.error.message.includes(NO_ITEM)
       ? fail('not-found', `AB#${id} does not exist in ${b.project}, or you cannot see it`)
@@ -252,7 +252,7 @@ export const adoBoard = (o: AdoOptions & { images?: string | undefined }): Board
   };
 
   /**
-   * A move Azure DevOps refused for its state, said with the states the card's type has (#187);
+   * A move Azure DevOps refused for its state, said with the states the card's type has;
    * its own answer when those cannot be read.
    */
   const badState = async (
@@ -381,7 +381,7 @@ export const adoBoard = (o: AdoOptions & { images?: string | undefined }): Board
     const found = await send(WiqlResult, {
       method: 'POST',
       url: `${witUrl(b)}/wiql`,
-      // to the second and below (#236): without it Azure DevOps compares dates by the day
+      // to the second and below: without it Azure DevOps compares dates by the day
       query: { $top: String(top), timePrecision: 'true' },
       body: { query },
     });
@@ -718,7 +718,7 @@ export const adoBoard = (o: AdoOptions & { images?: string | undefined }): Board
         !BAD_STATE.test(created.error.message)
       )
         return created;
-      // said with the states the type has (#187), as a move is
+      // said with the states the type has, as a move is
       const states = await send(TypeStates, {
         method: 'GET',
         url: `${witUrl(b)}/workitemtypes/${segment(type)}/states`,

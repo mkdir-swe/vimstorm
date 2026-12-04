@@ -1,5 +1,5 @@
 /**
- * Settings' writes (#345 split of `settings.ts`): each change written to yours the moment it is made
+ * Settings' writes (split from `settings.ts`): each change written to yours the moment it is made
  * with `abe settings set` (ADR 0030: an editor preference on this Mac, a factory setting for this
  * repo), `unset` for a reset; their answers, and ⌘Z's write of what a save changed.
  */
@@ -109,7 +109,7 @@ export const saveColours = (s: SettingsState, undo: Undo | undefined): Out => {
 
   return {
     state: { ...s, runs, writing: { ...s.writing, [id]: w } },
-    // it writes what the dialog shows: over another theme of yours too (#177)
+    // it writes what the dialog shows: over another theme of yours too
     commands: [
       {
         kind: 'run',

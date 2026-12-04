@@ -1,5 +1,5 @@
 /**
- * Settings › Logins & tools (S6, S-Logins; #345 split of `settings.ts`): its two reads, its rows
+ * Settings › Logins & tools (S6, S-Logins; split from `settings.ts`): its two reads, its rows
  * drawn at once as `checking…`, the fix strip.
  */
 import {
@@ -118,7 +118,7 @@ export const checksDue = (r: SettingsDialogRules, out: Out): Out => {
   const s = out.state;
 
   if (!s.open) return out;
-  // a search reads the themes (#345): Scheme's words, and the Colours tokens it finds once the
+  // a search reads the themes: Scheme's words, and the Colours tokens it finds once the
   // themes name the one Colours edit
   const themed = s.themes === undefined && results(s) !== undefined;
   const shown = results(s) === undefined ? pageReads(r, s) : undefined;
@@ -208,8 +208,8 @@ export const checked = (s: SettingsState, input: Answer | Refused): Out => {
 };
 
 /**
- * Logins & tools' rows (#345): drawn at once, a read under way's rows saying `checking…` until
- * its answer fills them in place (never Tools then Logins inserted above them, #297); the last
+ * Logins & tools' rows: drawn at once, a read under way's rows saying `checking…` until
+ * its answer fills them in place (never Tools then Logins inserted above them); the last
  * open's answers while it reads them again. None while serve is down and nothing was read.
  */
 export const checksShown = (
@@ -353,7 +353,7 @@ const fixItemOf = (l: Line | undefined): string | undefined => {
 };
 
 /**
- * The strip goes where its ⏎ would not run it (#300): a queued fix once the cursor leaves its
+ * The strip goes where its ⏎ would not run it: a queued fix once the cursor leaves its
  * row, an ended one once its page is left. A running one stays: Esc stops it.
  */
 export const fixLeft = (r: SettingsDialogRules, before: SettingsState, out: Out): Out => {

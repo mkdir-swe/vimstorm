@@ -1,5 +1,5 @@
 /**
- * Logins stored once (#55), IO only: the login files under `HOME`, the person's secret in
+ * Logins stored once, IO only: the login files under `HOME`, the person's secret in
  * Secrets Manager (or a folder standing in for it, `$ABE_LOGINS_STORE=file://<dir>`), the tools'
  * own checks, and each tool's own login on this terminal. Which file, when and why are core's
  * (`core/src/logins/logins.ts`). A value never goes on a command line or into an error message.
@@ -85,7 +85,7 @@ const writePrivate = (path: string, bytes: Uint8Array | string) => {
 
 /**
  * The login files under `home`; az's (`.azure/…`) in `azureConfigDir` when one is named (your
- * Layer's or `$AZURE_CONFIG_DIR`, #344), so they are read and put back where az keeps them. A
+ * Layer's or `$AZURE_CONFIG_DIR`), so they are read and put back where az keeps them. A
  * file's name in the secret stays `.azure/…` either way.
  */
 export const loginHome = (home: string, azureConfigDir?: string, awsHome?: string) => {
@@ -373,7 +373,7 @@ const CHECKS: Readonly<Record<LoginTool, readonly string[]>> = {
   aws: ['aws', 'sts', 'get-caller-identity', '--query', 'Arn', '--output', 'text'],
 };
 
-/** Who `az` is signed in as (#345): the account's user name, nothing else of it. */
+/** Who `az` is signed in as: the account's user name, nothing else of it. */
 const AZ_WHO = ['az', 'account', 'show', '--query', 'user.name', '--output', 'tsv'];
 
 /** What the Azure DevOps row says when `az account show` answers something other than a name. */
@@ -421,7 +421,7 @@ export const cliLoginTools = (o: { env: Env; home: string; awsHome?: string }): 
       const argv = CHECKS[tool];
       const [bin = '', ...args] = argv;
 
-      // #160: a tool serve cannot find says nothing of its login.
+      // A tool serve cannot find says nothing of its login.
       if (Bun.which(bin, { PATH: o.env.PATH ?? '' }) === null)
         return { cannot: `${bin} not found on serve's PATH` };
       if (tool === 'aws') {
@@ -443,7 +443,7 @@ export const cliLoginTools = (o: { env: Env; home: string; awsHome?: string }): 
         const name = who.exit === 0 ? azAccount(who.stdout) : undefined;
         const said = out.exit === 0 || blocked !== undefined ? undefined : checkSaid(out.stderr);
 
-        // #237: Entra's refusal named, so the fix said is the one that helps; else what az said.
+        // Entra's refusal named, so the fix said is the one that helps; else what az said.
         return {
           ...withWho(out.exit === 0, name),
           ...(blocked === undefined ? {} : { blocked }),
@@ -461,14 +461,14 @@ export const cliLoginTools = (o: { env: Env; home: string; awsHome?: string }): 
 
         return withWho(out.exit === 0, ghAccount(text));
       }
-      // The claude sessions run (the first new enough, #179), not an older one ahead of it (#190).
+      // The claude sessions run (the first new enough), not an older one ahead of it.
       const picked = claudeForSession(await claudeVersions(o.env), o.env.PATH ?? '');
 
       if (!picked.ok) return { cannot: picked.message };
       const out = await run([picked.path, ...args], e, '', 20_000);
       const status = parsed(ClaudeStatus, out.stdout);
 
-      // Its JSON says; without it (an old claude, the selected model refused, #190) it could not.
+      // Its JSON says; without it (an old claude, the selected model refused) it could not.
       if (status !== undefined) return withWho(status.loggedIn, status.email);
 
       return {
@@ -505,7 +505,7 @@ export const cliLoginTools = (o: { env: Env; home: string; awsHome?: string }): 
 /**
  * `argv` on this terminal: its stdin, its stdout to stderr (so `--json` prints one line). An
  * `az`'s stderr is passed on as it comes and the end of it kept, where Entra's refusal is read
- * (#237); another's goes to the terminal as it is.
+ *; another's goes to the terminal as it is.
  */
 const onTerminal = async (
   argv: readonly string[],
@@ -720,7 +720,7 @@ const putMacLogin = async (
 };
 
 /**
- * `abe login az` on the Mac (#237): the person's secret found and read first (no sign-in for a
+ * `abe login az` on the Mac: the person's secret found and read first (no sign-in for a
  * secret out of reach), then `az`'s browser login into a private folder of its own (never the
  * person's `~/.azure`), its files stored in the secret (only `az`'s entry replaced) for their
  * boxes to restore, and the folder removed. The value goes to the secret on stdin only. With

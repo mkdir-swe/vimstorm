@@ -1,5 +1,5 @@
 /**
- * Chat's composer (#115 t115b): the field's keys (⏎ send, ⇧⏎ a line, ⌘V, typed text), a draft
+ * Chat's composer: the field's keys (⏎ send, ⇧⏎ a line, ⌘V, typed text), a draft
  * per session, the implicit context chip and ⌫'s drop, the queued rows and ×, the `/` menu
  * (filter, ↑ ↓ ⌃P ⌃N, ⏎, Esc twice, the routing) and the model pick. Commands are what `serve` runs;
  * answers and events come back in the CLI contract's shapes.
@@ -219,7 +219,7 @@ describe('the field', () => {
     expect(keys(start, '<Space> <Space> <CR>').commands).toEqual([]);
   });
 
-  test('the caret moves and edits as a macOS field: ← ⌥← ⌘← on its line, ⌫ ⌥⌫ and text at it (#314)', () => {
+  test('the caret moves and edits as a macOS field: ← ⌥← ⌘← on its line, ⌫ ⌥⌫ and text at it', () => {
     const c = typeWords(start, 'fix cart').composer;
     const moved = keys(c, '<M-Left> <Left>').composer;
 
@@ -681,7 +681,7 @@ describe('the model line and pick', () => {
     expect(field(moved)?.props.model?.label).toBe('sonnet · low');
   });
 
-  test("a prototype chat's full id says its family: haiku · low, the pick's haiku low now (#350)", () => {
+  test("a prototype chat's full id says its family: haiku · low, the pick's haiku low now", () => {
     const c = composerEvent(start, modelEvent('claude-haiku-5-5', 'low', false));
 
     expect(field(c)?.props.model?.label).toBe('haiku · low');
@@ -716,7 +716,7 @@ describe('the model line and pick', () => {
     expect(menu(keys(filtered, '<Esc>').composer)).toBeUndefined();
   });
 
-  test('a click on a row of the pick picks that row, not the one selected (#219)', () => {
+  test('a click on a row of the pick picks that row, not the one selected', () => {
     const o = composerClick(allowed(start), 'composer:model', FACTS);
     const clicked = composerClick(o?.composer ?? start, 'composer:pick:4', FACTS);
 
@@ -771,14 +771,14 @@ describe('sessions without a field', () => {
     expect(queuedNodes(c, f).map((n) => n.props)).toEqual([{ text: 'theirs' }]);
   });
 
-  test('an ended session: its word in its place, and only a way on that works (#258)', () => {
+  test('an ended session: its word in its place, and only a way on that works', () => {
     const f = { ...FACTS, ended: true };
     const line = (more: Partial<ComposerFacts>) => composerNode(start, { ...f, ...more })?.props;
 
     // ⏎ does nothing on it: nothing offered
     expect(composerNode(start, f)?.props).toEqual({ text: '', line: 'Session ended' });
     expect(line({ stopped: true })).toEqual({ text: '', line: 'Session stopped' });
-    // its box stopped under it (#316): why, in its place
+    // its box stopped under it: why, in its place
     expect(line({ why: 'its box demo-6 stopped' })).toEqual({
       text: '',
       line: 'Session ended: its box demo-6 stopped',
@@ -787,7 +787,7 @@ describe('sessions without a field', () => {
     expect(composerClick(start, 'composer:composer', f)).toBeUndefined();
   });
 
-  test('an ended session ⏎ reopens (#343): the field stays live, the foot says when and what ⏎ does', () => {
+  test('an ended session ⏎ reopens: the field stays live, the foot says when and what ⏎ does', () => {
     const at = new Date(2026, 9, 25, 14, 2).toISOString();
     const f: ComposerFacts = { ...FACTS, ended: true, step: 'reopen', endedAt: at };
 

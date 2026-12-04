@@ -1,5 +1,5 @@
 /**
- * Download locally and Move to cloud's copy (#88): a session's worktree read and written where it
+ * Download locally and Move to cloud's copy: a session's worktree read and written where it
  * is, through `exec` (nothing locally; `abe box attach <box> --` for a Workspace on its box, which
  * runs the rest on the box, waking it first, and `docker exec` into its workspace container, stdio
  * passed through: `inWorkspace`).
@@ -104,7 +104,7 @@ if [ -n "$3" ] && [ -f "$t/in/transcript.jsonl" ]; then
 fi`;
 
 /**
- * A folder into the worktree at root (a cloud run's prototype reference, #351): args root, the
+ * A folder into the worktree at root (a cloud run's prototype reference): args root, the
  * folder's path in it (relative, never out of it), the folder's tar on stdin; what was there first
  * is replaced, so a launch tried again lands the same.
  */
@@ -193,7 +193,7 @@ export const shellMover = (envOf: Env): Mover => {
   const gitBin = Bun.which('git', { PATH: env.PATH ?? '/usr/bin:/bin' }) ?? 'git';
   const git = (cwd: string, ...args: string[]) => runProcess([gitBin, '-C', cwd, ...args], env);
   const tarBin = Bun.which('tar', { PATH: env.PATH ?? '/usr/bin:/bin' }) ?? 'tar';
-  // One line (#189): the first the other side said (a usage dump or git's error has more), else
+  // One line: the first the other side said (a usage dump or git's error has more), else
   // what its exit means; an exit no script gives with its number.
   const refusal = (r: { exit: number; stdout: string; stderr: string }, what: string) => {
     const why = WHY[r.exit];

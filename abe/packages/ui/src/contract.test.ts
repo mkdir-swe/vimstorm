@@ -236,7 +236,7 @@ const RUNS: FactoryRunData[] = [
   factoryRun(1258, 'Order history paginates', 'done', 'done', {
     since: minutes(-40),
     pr: { ...pr61, number: 58, state: 'merged', deploy: 'success' },
-    // a hard one (#87): its Chat's header suggests a retro
+    // a hard one: its Chat's header suggests a retro
     hard: ['3 review rounds'],
   }),
   factoryRun(1266, 'Greeted loudly with shout()', 'spec', 'queued', { since: minutes(9) }),
@@ -401,7 +401,7 @@ const cardPageTree = (card: number, comments: boolean, ...inputs: Input[]): Node
   return held.tree;
 };
 
-/** ⌃L's Linked on #2 in Command mode: read (or still reading), then `inputs`. */
+/** ⌃L's Linked on `#2` in Command mode: read (or still reading), then `inputs`. */
 const linkedTree = (read: boolean, ...inputs: Input[]): Node => {
   const layer = mountLayer(commandMode(WORDS));
 
@@ -470,7 +470,7 @@ const ADVANCED_RULES: typeof SETTINGS_RULES = {
 
 const click = (id: string): Input => ({ kind: 'click', id });
 
-/** `:show cart` on #1234 answered (#79): its Sheet as a tab in the Board's place. */
+/** `:show cart` on `#1234` answered: its Sheet as a tab in the Board's place. */
 const SHEET_SHOWN: Input[] = [
   click('card:1234'),
   { kind: 'choice', menu: 'show', row: 'cart' },
@@ -488,11 +488,11 @@ const CARD_SHEETS = [
 ];
 const card1234 = MINE.find((c) => c.id === 1234) ?? listCard(1234, '', '');
 
-/** #238: the story's image, and where `card images` kept it (the app's test writes a PNG there). */
+/** The story's image, and where `card images` kept it (the app's test writes a PNG there). */
 const STORY_IMAGE =
   'https://dev.azure.com/demo-org/demo-shop/_apis/wit/attachments/5e0c7a3b?fileName=cart.png';
 const STORY_IMAGE_FILE = '/abe-contract/images/cart.png';
-/** #1234's comments: one with an image. */
+/** `#1234`'s comments: one with an image. */
 const STORY_COMMENTS = [
   {
     id: 7,
@@ -542,7 +542,7 @@ const hubTree = (sessions: SessionData[]): Node =>
   });
 
 /**
- * The Settings dialog (#108) after it opened on the demo shop's Layers (`clean`: no problems) and
+ * The Settings dialog after it opened on the demo shop's Layers (`clean`: no problems) and
  * `inputs`; `down`: serve not answering.
  */
 const settingsTree = (
@@ -582,7 +582,7 @@ const settingsTree = (
 };
 
 /** One tree per screen state the tests cover, by file name. */
-/** The pane's `boxes` screen (#104 S2) on board X-Boxes' clock, then `inputs`. */
+/** The pane's `boxes` screen on board X-Boxes' clock, then `inputs`. */
 const boxesTree = (...inputs: Input[]): Node => {
   let held = step(LIVE_BOXES, LIVE_BOXES.init, {
     kind: 'open',
@@ -597,7 +597,7 @@ const boxesTree = (...inputs: Input[]): Node => {
 };
 
 /**
- * The box menu (#104 S3, board X-BoxMenu) in Command mode: ⌘⏎ on `box` of the Boxes tab, then
+ * The box menu (board X-BoxMenu) in Command mode: ⌘⏎ on `box` of the Boxes tab, then
  * `keys` there; what Command mode hands back goes to the screen, the screen's menus to it.
  */
 const boxMenuTree = (boxes: BoxData[], box: string, ...keys: string[]): Node =>
@@ -630,14 +630,14 @@ const menuTreeAfter = (answers: Input[], box: string, ...keys: string[]): Node =
   return layer.tree;
 };
 
-/** #16: a repo's box with two workspaces, each with dev servers listening. */
+/** A repo's box with two workspaces, each with dev servers listening. */
 const PORTS_BOX: BoxData = {
   ...X_BOXES.running,
   name: 'demo-shop',
   workspaces: [X_BOXES.ws(101, 'mkdir-swe/demo-shop'), X_BOXES.ws(102, 'mkdir-swe/demo-shop')],
 };
 
-/** `port list` (#16): #101's 3000 open on 3001, #102's 3000 asleep, #101's 5173 and #102's 8080 offered. */
+/** `port list`: `#101`'s 3000 open on 3001, `#102`'s 3000 asleep, `#101`'s 5173 and `#102`'s 8080 offered. */
 const PORTS_ANSWER: Input = {
   kind: 'result',
   id: 'boxes:ports',
@@ -675,7 +675,7 @@ const PORTS_ANSWER: Input = {
   },
 };
 
-/** Command mode's `:` line from where it was opened (#346): `here`, `:`, the table, `keys`. */
+/** Command mode's `:` line from where it was opened: `here`, `:`, the table, `keys`. */
 const lineTree = (here: Extract<Input, { kind: 'here' }>, ...keys: string[]): Node => {
   const layer = mountLayer(commandMode(WORDS));
 
@@ -688,7 +688,7 @@ const lineTree = (here: Extract<Input, { kind: 'here' }>, ...keys: string[]): No
   return layer.tree;
 };
 
-/** What a screen tells `:` (#346) as the bridge words it: serve answering, the project shown. */
+/** What a screen tells `:` as the bridge words it: serve answering, the project shown. */
 const hereOf = (here: Here): Extract<Input, { kind: 'here' }> => ({
   kind: 'here',
   here,
@@ -696,7 +696,7 @@ const hereOf = (here: Here): Extract<Input, { kind: 'here' }> => ({
   project: 'demo-shop',
 });
 
-/** The Board on the overview's demo after `inputs`: what it tells `:` (#346). */
+/** The Board on the overview's demo after `inputs`: what it tells `:`. */
 const boardHere = (...inputs: Input[]): Here => {
   let held = step(LIVE_FACTORY, LIVE_FACTORY.init, {
     ...FACTORY_OPEN,
@@ -708,7 +708,7 @@ const boardHere = (...inputs: Input[]): Here => {
   return LIVE_FACTORY.here?.(held.state) ?? {};
 };
 
-/** The Boxes tab on board X-Boxes with `box` selected: what it tells `:` (#346). */
+/** The Boxes tab on board X-Boxes with `box` selected: what it tells `:`. */
 const boxHere = (boxes: BoxData[], box: string): Here => {
   let held = step(boxesScreen, boxesScreen.init, {
     kind: 'open',
@@ -725,7 +725,7 @@ const boxHere = (boxes: BoxData[], box: string): Here => {
 /** The words typed one key each, a space as `<Space>`. */
 const keysOf = (text: string): string[] => Array.from(text, (c) => (c === ' ' ? '<Space>' : c));
 
-/** A prototype chat's turn (#350): two changes written and added, then its words. */
+/** A prototype chat's turn: two changes written and added, then its words. */
 const PROTO_ENTRIES: TranscriptEntry[] = (() => {
   const t = (s: number) => `2026-10-24T10:00:${String(s).padStart(2, '0')}.000Z`;
   const dir = '/cache/abe/prototype-chats/proto-1a2b3c';
@@ -779,7 +779,7 @@ const PROTO_ENTRIES: TranscriptEntry[] = (() => {
 })();
 
 /**
- * The New card dialog (#346) as the Board opens it on the overview's demo (`:new <title>`), keyed
+ * The New card dialog as the Board opens it on the overview's demo (`:new <title>`), keyed
  * in Command mode; each run it starts answered in turn by `answers`.
  */
 const newCardTree = (
@@ -828,7 +828,7 @@ const DRAFTED = (id: string): Input => ({
   },
 });
 
-/** The Chat slot's `chat` screen (#119) opened on `params`, then the sessions and runs read. */
+/** The Chat slot's `chat` screen opened on `params`, then the sessions and runs read. */
 const chatTree = (params: Record<string, string>, ...inputs: Input[]): Node => {
   let held = step(LIVE_CHAT, LIVE_CHAT.init, {
     kind: 'open',
@@ -883,7 +883,7 @@ const INSTALL_VIEW: InstallView = {
 };
 
 /**
- * `:install` (#71): Chat on the Abe chat, the install's strip under its header: its marks alone
+ * `:install`: Chat on the Abe chat, the install's strip under its header: its marks alone
  * (420) or named, then what a click unfolds under it.
  */
 const installTree = (width: number, ...clicks: string[]): Node =>
@@ -932,7 +932,7 @@ const CHAT_RUNS = [
   }),
 ];
 
-/** #113 t113d: a real session's transcript (slice t113b's run, redacted) as its events came. */
+/** A real session's transcript (slice t113b's run, redacted) as its events came. */
 const REPLAY_ROOT = '/home/me/projects/demo-shop-wt/2-the-cart-total-ignores-quantity';
 const REPLAY_SESSION: SessionData = {
   ...session('2-1e65', 'working', 2),
@@ -1006,7 +1006,7 @@ const renderedTree = (
     { root: REPLAY_ROOT },
     sessionsAnswer([s]),
     runsAnswer([o.run ?? REPLAY_RUN]),
-    // a teammate's story: not in your Mine, assigned to them (the session pinned is yours, #306)
+    // a teammate's story: not in your Mine, assigned to them (the session pinned is yours)
     ...(o.whose === undefined ? [] : theirsAnswers(REPLAY_RUN.card, o.whose, REPLAY_RUN.title)),
     { kind: 'tick', at: '2026-10-24T02:03:31.000Z' },
     read,
@@ -1015,7 +1015,7 @@ const renderedTree = (
   );
 };
 
-/** Welcome (#212, board W-Welcome): two recent projects, then `inputs`. */
+/** Welcome (board W-Welcome): two recent projects, then `inputs`. */
 const WELCOME_PROJECTS = [
   {
     name: 'demo-shop',
@@ -1071,7 +1071,7 @@ const WELCOME_READ: Input[] = [
   sessionsAnswer(WELCOME_SESSIONS),
   { kind: 'tick', at: minutes(20) },
 ];
-/** Welcome's stripe as the screen sends it once read (#3). */
+/** Welcome's stripe as the screen sends it once read. */
 const WELCOME_STRIPE = {
   kind: 'stripe' as const,
   items: welcomeStripe(welcomeHeld(...WELCOME_READ).state),
@@ -1089,7 +1089,7 @@ const welcomeMenu = (then: Input = key('<D-CR>')): Node => {
   return layer.tree;
 };
 
-/** The pane's `sessions` screen (#107) on board F-Sessions' sprint, then `inputs`. */
+/** The pane's `sessions` screen on board F-Sessions' sprint, then `inputs`. */
 const sessionsTree = (params: Record<string, string>, ...inputs: Input[]): Node => {
   let held = step(LIVE_SESSIONS, LIVE_SESSIONS.init, {
     kind: 'open',
@@ -1108,7 +1108,7 @@ const SPRINT: Input[] = [
   { kind: 'tick', at: F_SESSIONS.now },
 ];
 
-/** Every prop of the Table (#107, shared with #104's Boxes): X-Boxes' rows and the cloud's looks. */
+/** Every prop of the Table (shared with the Boxes tab): X-Boxes' rows and the cloud's looks. */
 const TABLE_BOXES: Node = {
   kind: 'Island',
   id: 'boxes',
@@ -1278,7 +1278,7 @@ const PROTO_LIVE = prototype('live', {
 });
 
 const trees = (): Record<string, Node> => ({
-  // #119: the Chat slot's screen pinned to the shown workspace; no session yet; the main checkout
+  // The Chat slot's screen pinned to the shown workspace; no session yet; the main checkout
   'chat-pinned': chatTree(
     { root: '/home/me/projects/demo-shop-wt/1240-cart-total' },
     sessionsAnswer(CHAT_SESSIONS),
@@ -1301,8 +1301,8 @@ const trees = (): Record<string, Node> => ({
       },
     },
   ),
-  // #113 t113d: the rendered Chat on a real session; the cursor on a diff card and a step
-  // unfolded; ended; unreadable; your session on a teammate's card: yours (#306)
+  // The rendered Chat on a real session; the cursor on a diff card and a step
+  // unfolded; ended; unreadable; your session on a teammate's card: yours
   'chat-rendered': renderedTree(),
   'chat-rendered-keys': renderedTree({ keys: ['g', 'g', 'ö', 'ö', '<CR>', 'G', '<CR>'] }),
   // find in the transcript: `vat.ts` typed, on the newest match (in the last part)
@@ -1310,7 +1310,7 @@ const trees = (): Record<string, Node> => ({
   'chat-ended': renderedTree({ session: { ...REPLAY_SESSION, state: 'ended' } }),
   'chat-unreadable': renderedTree({ read: 'unreadable' }),
   'chat-their-card': renderedTree({ whose: 'Alex Example' }),
-  // #168: the run launched under your Override: the pill on the story line
+  // The run launched under your Override: the pill on the story line
   'chat-override': renderedTree({
     run: {
       ...REPLAY_RUN,
@@ -1330,7 +1330,7 @@ const trees = (): Record<string, Node> => ({
     sessionsAnswer(CHAT_SESSIONS),
     runsAnswer(CHAT_RUNS),
   ),
-  // Welcome (#212): Mine by state, Team, no cards of yours, no board yet, ⌘⏎ on a card
+  // Welcome: Mine by state, Team, no cards of yours, no board yet, ⌘⏎ on a card
   welcome: welcomeTree(...WELCOME_READ),
   'welcome-team': welcomeTree(...WELCOME_READ, key('<Tab>')),
   'welcome-empty': welcomeTree(cardsAnswer([], true), runsAnswer([]), sessionsAnswer([])),
@@ -1341,16 +1341,16 @@ const trees = (): Record<string, Node> => ({
     reply: { ok: false, error: { code: 'no-board', message: 'no team yet' } },
   }),
   'welcome-menu': welcomeMenu(),
-  // #3: the stripe's right-click on Welcome, in Command mode (no project's native menu there)
+  // The stripe's right-click on Welcome, in Command mode (no project's native menu there)
   'welcome-stripe-menu': welcomeMenu({ kind: 'click', id: 'widget:stripe-at:board' }),
-  // #350: Prototype mode's Chat column pinned on the prototype chat (`pin`), and ⌘4 on it
+  // Prototype mode's Chat column pinned on the prototype chat (`pin`), and ⌘4 on it
   'chat-prototype': chatTree(
     { card: '1234', session: 'prototype-a1b2', title: 'Cart total includes shipping' },
     sessionsAnswer([...CHAT_SESSIONS, prototypeSession()]),
     runsAnswer(CHAT_RUNS),
     { ...prototypeListAnswer([PROTOTYPE_LIVE]), id: 'prototypes' },
   ),
-  // #350: its change cards: change 1 still in, change 2 undone since; the cursor on the first
+  // Its change cards: change 1 still in, change 2 undone since; the cursor on the first
   'chat-prototype-changes': chatTree(
     { card: '1234', session: 'prototype-a1b2', title: 'Cart total includes shipping' },
     sessionsAnswer([...CHAT_SESSIONS, prototypeSession()]),
@@ -1374,8 +1374,8 @@ const trees = (): Record<string, Node> => ({
     sessionsAnswer([...CHAT_SESSIONS, prototypeSession()]),
     runsAnswer(CHAT_RUNS),
   ),
-  // the bottom pane's Sessions tab (#107 S4): F-Sessions with #2 selected; filtered; none;
-  // boxes unread; the Table's every prop, Boxes' look (#104), and its empty state
+  // the bottom pane's Sessions tab: F-Sessions with `#2` selected; filtered; none;
+  // boxes unread; the Table's every prop, Boxes' look, and its empty state
   sessions: sessionsTree({ card: '2' }, ...SPRINT),
   'sessions-filter': sessionsTree({}, ...SPRINT, ...['/', 'p', 'i', 'n'].map(key)),
   'sessions-empty': sessionsTree(
@@ -1409,7 +1409,7 @@ const trees = (): Record<string, Node> => ({
       empty: { title: 'No boxes', line: 'a story launched on a box makes one' },
     },
   },
-  // the bottom pane's Boxes tab (#104 S2): X-Boxes; problems first with a Queued row; none;
+  // the bottom pane's Boxes tab: X-Boxes; problems first with a Queued row; none;
   // the AWS login expired; not read again (the rows kept)
   boxes: boxesTree(boxesAnswer([X_BOXES.asleep, X_BOXES.running])),
   'boxes-problems': boxesTree(
@@ -1444,7 +1444,7 @@ const trees = (): Record<string, Node> => ({
       false,
     ),
   ),
-  // #16: a workspace's ports under its row: open (on another local port, said on hover), asleep
+  // A workspace's ports under its row: open (on another local port, said on hover), asleep
   // with its box, offered (fixed: its auth callback's)
   'boxes-ports': boxesTree(boxesAnswer([PORTS_BOX]), PORTS_ANSWER),
   'boxes-login': boxesTree({
@@ -1470,7 +1470,7 @@ const trees = (): Record<string, Node> => ({
       data: { code: 'aws-failed', message: 'EC2 not answering' },
     },
   }),
-  // #104 S3: the box menu on a running box (Keep awake first, Terminate… red with t), kept
+  // The box menu on a running box (Keep awake first, Terminate… red with t), kept
   // awake, asleep (Wake first), Terminate…'s ask, Forward port…'s field
   'box-menu': boxMenuTree([X_BOXES.running, X_BOXES.asleep], 'demo-shop-1'),
   'box-menu-kept': boxMenuTree(
@@ -1480,7 +1480,7 @@ const trees = (): Record<string, Node> => ({
   'box-menu-asleep': boxMenuTree([X_BOXES.running, X_BOXES.asleep], 'demo-shop-3'),
   'box-menu-terminate': boxMenuTree([X_BOXES.running, X_BOXES.asleep], 'demo-shop-3', 't'),
   'box-menu-forward': boxMenuTree([X_BOXES.running], 'demo-shop-1', 'f', '<CR>', '3', '0'),
-  // #16: a forwarded port's menu: Open in browser, Stop forwarding
+  // A forwarded port's menu: Open in browser, Stop forwarding
   'box-menu-port': menuTreeAfter(
     [boxesAnswer([PORTS_BOX]), PORTS_ANSWER],
     'demo-shop:ws:101:port:3000',
@@ -1489,14 +1489,14 @@ const trees = (): Record<string, Node> => ({
   ...pipelineTrees(),
   ...runTrees(),
   'factory-overview': factoryTree(),
-  // #346: Mine with nothing Resolved: that column's `＋ New card`
+  // Mine with nothing Resolved: that column's `＋ New card`
   'factory-empty-column': factoryTree(
     cardsAnswer(
       MINE.filter((c) => c.state !== 'Resolved'),
       true,
     ),
   ),
-  // #239: the sprint's done cards in Closed, dim: #1258's merged run ✓, #1245 closed by hand ✓ Done
+  // The sprint's done cards in Closed, dim: `#1258`'s merged run ✓, `#1245` closed by hand ✓ Done
   'factory-closed': factoryTree(
     cardsAnswer(
       [
@@ -1506,17 +1506,17 @@ const trees = (): Record<string, Node> => ({
       true,
     ),
   ),
-  // #104 S4: #1262 has no run, its box (tagged abe:card 1262) asleep: `No session` and `☁ asleep`
+  // `#1262` has no run, its box (tagged abe:card 1262) asleep: `No session` and `☁ asleep`
   'factory-boxes': factoryTree(
     boxesAnswer([X_BOXES.box('demo-shop-9', { state: 'stopped', card: 1262, serve: null })]),
   ),
-  // under 200 px a column (#107): scrolled sideways to keep Resolved in view
+  // under 200 px a column: scrolled sideways to keep Resolved in view
   'factory-narrow': factoryTree({ kind: 'resize', size: { width: 600, height: 846 } }, key('ä')),
-  // the narrowest a column gets (#270: the columns in view fill the Board, 200 at the least):
+  // the narrowest a column gets (the columns in view fill the Board, 200 at the least):
   // 430 px leaves 406 for two of 200, Resolved in view
   'factory-tightest': factoryTree({ kind: 'resize', size: { width: 430, height: 846 } }, key('ä')),
   // the narrowest Board, one column in view, a filter typed: the note and the columns out of
-  // view share the header (#270)
+  // view share the header
   'factory-tightest-filter': factoryTree(
     { kind: 'resize', size: { width: 400, height: 846 } },
     key('/'),
@@ -1530,11 +1530,11 @@ const trees = (): Record<string, Node> => ({
   'factory-team': factoryTree(key('<Tab>')),
   'factory-filter': factoryTree(key('/'), key('c'), key('a'), key('r'), key('t')),
   'factory-asking': step(LIVE_FACTORY, LIVE_FACTORY.init, FACTORY_OPEN).tree,
-  // Chat (#71) as the window's column draws it on the Factory view's card (2.1 #105): a local
+  // Chat as the window's column draws it on the Factory view's card: a local
   // session's terminal with the keys; a cloud one starting; a card with none
   'factory-chat': columnTree(1240),
   'factory-chat-starting': columnTree(1251),
-  // a hard session's Chat (#87)
+  // a hard session's Chat
   'factory-chat-hard': columnTree(1258),
   // the main checkout's Chat: the repo's Abe chat (its header's line 2 its checkout), or ⏎ to
   // start it
@@ -1551,13 +1551,13 @@ const trees = (): Record<string, Node> => ({
     },
   ]),
   'chat-hub-none': hubTree([]),
-  // `:install` (#71): the Abe chat and the install's strip, marks alone in the column, named wide,
+  // `:install`: the Abe chat and the install's strip, marks alone in the column, named wide,
   // a part's last check or the files unfolded under it
   'chat-install': installTree(420),
   'chat-install-part': installTree(900, 'install:part:env-files'),
   'chat-install-files': installTree(900, 'install:files'),
   'factory-chat-none': columnTree(1262),
-  // #72, #105 Behaviour 4: Launch agent ⏎ in the column on a card with no run, then the Launch
+  // Launch agent ⏎ in the column on a card with no run, then the Launch
   // box's ⏎: ● Launching…
   'factory-launching': columnTree(1262, key('<CR>'), {
     kind: 'choice',
@@ -1577,7 +1577,7 @@ const trees = (): Record<string, Node> => ({
     key('o'),
     key('v'),
   ),
-  // #342 / #347: the Launch box from Launch agent, a standing note read, a note typed
+  // The Launch box from Launch agent, a standing note read, a note typed
   'command-launch': cardLayer(
     click('card:1262'),
     key('<D-CR>'),
@@ -1627,7 +1627,7 @@ const trees = (): Record<string, Node> => ({
     key('<C-p>'),
   ),
   'command-menu-team': cardLayer(key('<Tab>'), click('card:1253'), key('<D-CR>')),
-  // #107 S2: a card that needs you on its box: Open workspace first, Launch agent dim in its place
+  // A card that needs you on its box: Open workspace first, Launch agent dim in its place
   'command-menu-running': cardLayer(click('menu:card:1234')),
   // the story dialog (board F-Story; Welcome's Open story): a card that needs you on its box (Open
   // workspace ⏎), yours with no session (Launch agent ⏎), a teammate's (only ⌘⏎ more)
@@ -1695,11 +1695,11 @@ const trees = (): Record<string, Node> => ({
   ),
   // a card no one runs, the keys on Move…
   'card-page-actions': cardPageTree(1262, false, key('<Tab>'), key('<Tab>'), key('<Tab>')),
-  // #109: ⌃L's Linked on #2 (board W-Linked): reading, its ten rows, `pu` typed
+  // ⌃L's Linked on `#2` (board W-Linked): reading, its ten rows, `pu` typed
   'linked-loading': linkedTree(false),
   linked: linkedTree(true),
   'linked-filtered': linkedTree(true, key('p'), key('u')),
-  // Local mode (#24): the band, #1240 dashed (LM-Board); its local pull request (LM-PR); Held
+  // Local mode: the band, `#1240` dashed (LM-Board); its local pull request (LM-PR); Held
   // writes (LM-Held)
   'factory-local': factoryTree(localStatusAnswer(LM_VIEW)),
   'factory-local-pr': factoryTree(localStatusAnswer(LM_VIEW), {
@@ -1708,7 +1708,7 @@ const trees = (): Record<string, Node> => ({
     row: 'held:5',
   }),
   'command-local-held': cardLayer(localStatusAnswer(LM_VIEW), click('local:held')),
-  // the board read-only alone: its band, #1240 edited and commented on here (dashed); Discard
+  // the board read-only alone: its band, `#1240` edited and commented on here (dashed); Discard
   // local changes asked
   'factory-read-only': factoryTree(localStatusAnswer(READ_ONLY_VIEW)),
   'command-discard-local': cardLayer(localStatusAnswer(READ_ONLY_VIEW), click('local:discard')),
@@ -1758,7 +1758,7 @@ const trees = (): Record<string, Node> => ({
     ...Array.from('Say so').map((ch) => key(ch === ' ' ? '<Space>' : ch)),
   ),
   'command-dialog-scrolled': storyLayer(1234, {}, key('ö'), key('ö')),
-  // #79: a Sheet as a tab, its page with the keys; the card dialog's Sheets, a row with the keys
+  // A Sheet as a tab, its page with the keys; the card dialog's Sheets, a row with the keys
   'factory-sheet': factoryTree(...SHEET_SHOWN),
   'factory-sheet-focused': factoryTree(...SHEET_SHOWN, key('<CR>')),
   'command-dialog-sheets': storyLayer(
@@ -1795,7 +1795,7 @@ const trees = (): Record<string, Node> => ({
   ),
   'command-loading': commandTree('!loading'),
   'command-pick': commandTree('c a r d <Down>'),
-  // #346: the `:` line on the Board's card (its next step first), on a box, a sentence asked,
+  // The `:` line on the Board's card (its next step first), on a box, a sentence asked,
   // an Ex command typed in the Editor
   'command-subject-card': lineTree(hereOf(boardHere(click('card:1234')))),
   'command-subject-box': lineTree(
@@ -1820,7 +1820,7 @@ const trees = (): Record<string, Node> => ({
     ),
     'w',
   ),
-  // #346: New card, drafted by the agent; then refused by Azure (its state for a Bug)
+  // New card, drafted by the agent; then refused by Azure (its state for a Bug)
   'dialog-new-card': newCardTree('Customers can save a wishlist', ['<D-CR>'], [DRAFTED]),
   'dialog-new-card-refused': newCardTree(
     'Cart total ignores quantity',
@@ -1855,27 +1855,27 @@ const trees = (): Record<string, Node> => ({
   ),
   'command-prompt': commandTree('c a r d <Space> s h <CR> 1 2'),
   'command-prompt-error': commandTree('c a r d <Space> s h <CR> <CR>'),
-  // #314: the caret moved back into the text, in the prompt and in the filter
+  // The caret moved back into the text, in the prompt and in the filter
   'command-prompt-caret': commandTree('c a r d <Space> s h <CR> 1 2 3 <Left>'),
   'command-pick-caret': commandTree('c a r d <Space> s o w <Left> <Left> h'),
   'command-value': commandTree('c a r d <Space> m o <CR> 7 <CR>'),
   'command-confirm': commandTree('s e s s <CR> 4 <CR>'),
-  // The rendered Chat (2.1, #113 t113c): board R-Turn's column end to end, and every prop of its
+  // The rendered Chat (2.1): board R-Turn's column end to end, and every prop of its
   // parts. No screen draws them yet (t113d builds the transcript from the session).
   'chat-turn': CHAT_TURN,
   'chat-turn-gallery': CHAT_TURN_GALLERY,
   // The Git Log's PR review (the `review` slot): read, being read, none under review
   ...reviewTrees(),
-  // Chat's cards (2.1, #114 t114b): each card state of board 6.8, and every prop of the cards.
+  // Chat's cards (2.1): each card state of board 6.8, and every prop of the cards.
   ...CARD_TREES,
   'cards-gallery': CARDS_GALLERY,
-  // Local mode (#24): every prop of its band, a dashed card, a local pull request, Held writes.
+  // Local mode: every prop of its band, a dashed card, a local pull request, Held writes.
   'local-gallery': LOCAL_GALLERY,
-  // Chat's composer (2.1, #115 t115b): each composer state of R-Anatomy, R-Composer, C-Context and
+  // Chat's composer (2.1): each composer state of R-Anatomy, R-Composer, C-Context and
   // R-Working, and every prop of its parts.
   ...COMPOSER_TREES,
   'composer-gallery': COMPOSER_GALLERY,
-  // The Settings dialog (2.1 #108 S2): T-Appearance's page with Chat's row focused; Problems
+  // The Settings dialog: T-Appearance's page with Chat's row focused; Problems
   // first (S-Problems); `/box` (S-Search); Agents & models with Reader's list open (T-Agents);
   // a change staged and Cancel's question; an Override's reason asked; ⌘⏎'s propose popup; serve
   // down; an empty page.
@@ -1883,10 +1883,10 @@ const trees = (): Record<string, Node> => ({
     { clean: true },
     click('settings:tree:appearance'),
     key('ä'),
-    // past the Feel row (#121) to Chat column open by default
+    // past the Feel row to Chat column open by default
     ...['ö', 'ö', 'ö', 'ö', 'ö', 'ö', 'ö'].map(key),
   ),
-  // #108 S4 (T-Appearance): the theme list, its cursor on Islands Light while ⏎ has it open
+  // (T-Appearance): the theme list, its cursor on Islands Light while ⏎ has it open
   'settings-themes': settingsTree(
     { clean: true },
     {
@@ -1901,7 +1901,7 @@ const trees = (): Record<string, Node> => ({
     click('settings:tree:appearance'),
     ...['ä', 'ö', '<CR>', 'ä'].map(key),
   ),
-  // #108 S4 (T-Colours): Colours filtered to `needs`, abe-needs-you's hex open as a colour field
+  // (T-Colours): Colours filtered to `needs`, abe-needs-you's hex open as a colour field
   'settings-colours': settingsTree(
     { clean: true },
     {
@@ -1928,16 +1928,16 @@ const trees = (): Record<string, Node> => ({
         },
       };
     })(),
-    // #345: Colours under Editor › Color scheme, after Scheme and Reset colours (#297: last)
+    // Colours under Editor › Color scheme, after Scheme and Reset colours (last)
     click('settings:tree:color-scheme'),
     click('settings:line:2'),
     key('<CR>'),
     { kind: 'text', text: 'needs' },
-    // past its group's head (#300: groups fold) to the token
+    // past its group's head (groups fold) to the token
     ...['<CR>', 'ö', 'ö', '<CR>'].map(key),
   ),
   'settings-problems': settingsTree({}, key('ä')),
-  // #168: your Override as an info row, no problems
+  // Your Override as an info row, no problems
   'settings-override-info': settingsTree(
     { clean: true, layers: OVERRIDE_LAYERS },
     click('settings:tree:problems'),
@@ -1946,7 +1946,7 @@ const trees = (): Record<string, Node> => ({
     { clean: true },
     ...['/', 'b', 'o', 'x', '<CR>', 'ö', 'ö', 'ö', 'ö', 'ö'].map(key),
   ),
-  // #152: a page picked in the tree while searching, its hits marked; ⌘A in the search field
+  // A page picked in the tree while searching, its hits marked; ⌘A in the search field
   'settings-search-page': settingsTree(
     { clean: true },
     ...['/', 'i', 'd', 'l', 'e'].map(key),
@@ -2107,7 +2107,7 @@ const trees = (): Record<string, Node> => ({
     },
     ...['ö', 'ö', 'ö', 'ö'].map(key),
   ),
-  // Browser profiles (#103 S4, S-Profiles): the team's work, your po-review (a copy of your real
+  // Browser profiles (S-Profiles): the team's work, your po-review (a copy of your real
   // Chrome's Profile 3), the built-in default; Copy from Chrome… under them.
   'settings-profiles': settingsTree(
     { params: { page: 'browser-profiles' } },
@@ -2189,7 +2189,7 @@ const trees = (): Record<string, Node> => ({
     },
     key('ä'),
   ),
-  // Local mode (#24, LM-Setting): this checkout on, what it means, every checkout yours lists.
+  // Local mode (LM-Setting): this checkout on, what it means, every checkout yours lists.
   'settings-local-mode': settingsTree(
     { params: { page: 'local-mode' } },
     {
@@ -2202,7 +2202,7 @@ const trees = (): Record<string, Node> => ({
       },
     },
   ),
-  // Import config (#120): VS Code read with --dry-run, its rows ticked or no match here.
+  // Import config: VS Code read with --dry-run, its rows ticked or no match here.
   'settings-import': settingsTree({ params: { page: 'import-config' } }, key('<CR>'), {
     kind: 'result',
     id: 'settings:import:5',
@@ -2247,7 +2247,7 @@ const trees = (): Record<string, Node> => ({
       },
     },
   }),
-  // #345: Logins & tools drawn at once, every row checking…; then the logins landed in place.
+  // Logins & tools drawn at once, every row checking…; then the logins landed in place.
   'settings-logins-checking': settingsTree({ params: { page: 'logins-tools' } }),
   'settings-logins-half': settingsTree(
     { params: { page: 'logins-tools' } },
@@ -2412,7 +2412,7 @@ const trees = (): Record<string, Node> => ({
 });
 
 /** A tree with a kind outside the set: Node refuses it; the shell draws `needs component: Chooser`. */
-/** The stripe as the bridge sends it for a developer (#20): one asks, two run, boxes, a Settings problem. */
+/** The stripe as the bridge sends it for a developer: one asks, two run, boxes, a Settings problem. */
 const STRIPE_EFFECT = {
   kind: 'stripe' as const,
   items: stripeItems({
@@ -2441,7 +2441,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     root: '/home/me/projects/demo-shop',
   },
   'app-project': { v: UI_CONTRACT, type: 'project', root: '/home/me/projects/demo-api' },
-  // #119: a cloud workspace shown (its box, root the last local folder), and its branch
+  // A cloud workspace shown (its box, root the last local folder), and its branch
   'app-project-box': {
     v: UI_CONTRACT,
     type: 'project',
@@ -2457,7 +2457,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     slot: 'chat',
   },
   'app-open-pane': { v: UI_CONTRACT, type: 'open', screen: 'sessions', params: {}, slot: 'pane' },
-  // the Git Log's PR review: PR #7 in its worktree, the `PR ⌄` pick, a `,ic`, Create Draft PR's read
+  // the Git Log's PR review: `PR #7` in its worktree, the `PR ⌄` pick, a `,ic`, Create Draft PR's read
   'app-open-review': {
     v: UI_CONTRACT,
     type: 'open',
@@ -2580,12 +2580,12 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
   },
   'app-focus-chat': { v: UI_CONTRACT, type: 'focus', slot: 'chat' },
   'app-focus-none': { v: UI_CONTRACT, type: 'focus', slot: null },
-  // #236: the Factory view shown in the window in front (the bridge keeps its data fresh)
+  // The Factory view shown in the window in front (the bridge keeps its data fresh)
   'app-window-factory': { v: UI_CONTRACT, type: 'window', view: 'factory', active: true },
   'app-window-editor-back': { v: UI_CONTRACT, type: 'window', view: 'editor', active: false },
   'app-caret': { v: UI_CONTRACT, type: 'caret', file: 'src/cart.ts', line: 15 },
   'app-no-caret': { v: UI_CONTRACT, type: 'no-caret' },
-  // #253: the story dialog's page as drawn scrolls 12 rows
+  // The story dialog's page as drawn scrolls 12 rows
   'app-extent': { v: UI_CONTRACT, type: 'extent', id: 'dialog:1240', lines: 12 },
   'app-caret-selection': {
     v: UI_CONTRACT,
@@ -2644,7 +2644,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     type: 'shell',
     effect: { kind: 'welcome', needsYou: 2, crumb: 'Sandbox · Sprint 14', page: 'board' },
   },
-  // #3: Welcome on its Sessions page, its stripe (a card and sessions need you), Clone…
+  // Welcome on its Sessions page, its stripe (a card and sessions need you), Clone…
   'bridge-shell-welcome-sessions': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -2687,14 +2687,14 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     effect: { kind: 'repo-moved', from: '/home/ann/shop', to: '/home/ann/shop-moved' },
   },
   'bridge-shell-cmdline': { v: UI_CONTRACT, type: 'shell', effect: { kind: 'cmdline' } },
-  // #346: Run in Neovim; Anywhere's Search Everywhere
+  // Run in Neovim; Anywhere's Search Everywhere
   'bridge-shell-ex': { v: UI_CONTRACT, type: 'shell', effect: { kind: 'ex', text: '%s/a/b/g' } },
   'bridge-shell-app': {
     v: UI_CONTRACT,
     type: 'shell',
     effect: { kind: 'app', action: 'search-everywhere' },
   },
-  // #106: ⌃L in the Editor; ⌃⌥W from a Terminal-mode tab of the Chat column
+  // ⌃L in the Editor; ⌃⌥W from a Terminal-mode tab of the Chat column
   'app-jump': {
     v: UI_CONTRACT,
     type: 'jump',
@@ -2707,7 +2707,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     to: 'workspace',
     from: { place: 'chat', view: 'editor' },
   },
-  // ⌃W's landing (#105 S4): the workspace with Chat beside it; Linked's targets
+  // ⌃W's landing: the workspace with Chat beside it; Linked's targets
   'bridge-shell-open-project-chat': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -2794,7 +2794,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     type: 'shell',
     effect: { kind: 'balloon', tone: 'warning', text: 'abe serve restarted' },
   },
-  // #20: the stripe, a developer's (one asks, two run, boxes, a Settings problem), then a
+  // The stripe, a developer's (one asks, two run, boxes, a Settings problem), then a
   // one with your tweaks (Pipelines hidden, Git moved to the top), then Pipelines' dot
   'bridge-shell-stripe': { v: UI_CONTRACT, type: 'shell', effect: STRIPE_EFFECT },
   'bridge-shell-stripe-tweaked': {
@@ -2847,7 +2847,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
       ],
     },
   },
-  // #104 S4: the status bar's `☁ N boxes` red, demo-shop-2 stuck starting (board X-Boxes)
+  // The status bar's `☁ N boxes` red, demo-shop-2 stuck starting (board X-Boxes)
   'bridge-shell-widgets-boxes': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -2861,7 +2861,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
       ],
     },
   },
-  // #108 S4: the look Islands Light at WebStorm's default density (AC 8), Islands Dark as it is
+  // The look Islands Light at WebStorm's default density (AC 8), Islands Dark as it is
   // built in (the shell's palette is exactly its own), and Islands Dark with abe-needs-you changed
   // while staged (AC 9)
   'bridge-shell-look': {
@@ -2880,7 +2880,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
     type: 'shell',
     effect: { kind: 'look', look: lookOf(DEFAULT_LOOK_SETTINGS, themeCatalogue([])) },
   },
-  // #129: Dark Modern's look, VS Code's capture mapping
+  // Dark Modern's look, VS Code's capture mapping
   'bridge-shell-look-dark-modern': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -2889,7 +2889,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
       look: lookOf({ ...DEFAULT_LOOK_SETTINGS, 'ui.theme': 'dark-modern' }, themeCatalogue([])),
     },
   },
-  // #345: Islands Light's chrome with Islands Dark as the editor scheme (Darcula on a light UI)
+  // Islands Light's chrome with Islands Dark as the editor scheme (Darcula on a light UI)
   'bridge-shell-look-light-scheme-dark': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -2912,7 +2912,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
       }),
     },
   },
-  // #121: the Feel VS Code's switches, as the bridge sends them; #129: your keys.json's keys
+  // The Feel VS Code's switches, as the bridge sends them; your keys.json's keys
   'bridge-shell-feel': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -2926,7 +2926,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
       ),
     },
   },
-  // #116: the header's feed on the demo (H-EditorB, H-States), and with serve not answering
+  // The header's feed on the demo (H-EditorB, H-States), and with serve not answering
   'bridge-shell-workspaces': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -3014,20 +3014,20 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
       url: 'https://dev.azure.com/demo-org/Sandbox/_workitems/edit/1234',
     },
   },
-  // #105 S3, #309: the Factory view's selected card and its title, the Chat column follows it
+  // The Factory view's selected card and its title, the Chat column follows it
   'bridge-shell-selected': {
     v: UI_CONTRACT,
     type: 'shell',
     effect: { kind: 'selected', card: 4, owner: null, title: 'Cart total includes shipping' },
   },
-  // #107: ⏎ on a Sessions row gives Chat the keys
+  // ⏎ on a Sessions row gives Chat the keys
   'bridge-shell-focus': { v: UI_CONTRACT, type: 'shell', effect: { kind: 'focus', slot: 'chat' } },
   'bridge-shell-unhandled': {
     v: UI_CONTRACT,
     type: 'shell',
     effect: { kind: 'unhandled', slot: 'chat', key: '<Esc>' },
   },
-  // #104: ⏎ on a box attaches in a Terminal mode tab
+  // ⏎ on a box attaches in a Terminal mode tab
   'bridge-shell-terminal-tab': {
     v: UI_CONTRACT,
     type: 'shell',
@@ -3061,7 +3061,7 @@ const frames = (tree: Node, layer: Node): Record<string, unknown> => ({
 const json = (doc: unknown) => `${JSON.stringify(doc, null, 2)}\n`;
 
 /**
- * What the shell draws of `bridge-shell-stripe` (#20), per place and bottom tool window shown,
+ * What the shell draws of `bridge-shell-stripe`, per place and bottom tool window shown,
  * and its right-click menu in a workspace (on Prototype) and on the Board (on Board): the app's
  * stripe tests (`app/tests/stripe.rs`) draw the same.
  */
@@ -3080,7 +3080,7 @@ const stripeFiles = (): Record<string, unknown> => {
     'board-pane-sessions': stripeAt(items, { place: 'board', pane: 'sessions' }),
     'menu-workspace': stripeMenu(items, true, 'pipelines'),
     'menu-board': stripeMenu(items, false, 'board'),
-    // #3: Welcome's (no project open), per page
+    // Welcome's (no project open), per page
     'welcome-board': welcomeStripeAt(WELCOME_STRIPE.items, 'board'),
     'welcome-projects': welcomeStripeAt(WELCOME_STRIPE.items, 'projects'),
     'welcome-sessions': welcomeStripeAt(WELCOME_STRIPE.items, 'sessions'),

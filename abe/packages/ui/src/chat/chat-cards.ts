@@ -1,5 +1,5 @@
 /**
- * Chat's cards on the pinned session (#114 t114b): what the `chat` screen (`pinned.ts`) holds of
+ * Chat's cards on the pinned session: what the `chat` screen (`pinned.ts`) holds of
  * them and feeds the rendered body (`rendered.ts` slots). On a session it reads `abe session asks`
  * once, then follows `session.ask` / `session.answered` (`serve.started` and `watch.gap` read it
  * again); its run's Needs you comes from `factory status` (`chatCardsRun`). While a card is up it
@@ -76,7 +76,7 @@ export const chatCardsFor = (session: string): { held: ChatCards; commands: Comm
 
 /**
  * What the cards take from the pin: the session's card, whose it is, whether the transcript has a
- * cursor, and whether you are typing a message (#115's composer: its keys stay its own).
+ * cursor, and whether you are typing a message (the composer: its keys stay its own).
  */
 export type ChatCardsFacts = CardFacts & { cursor: boolean; composing?: boolean | undefined };
 
@@ -109,7 +109,7 @@ export const stepChatCards = (
         const done: ChatCards = { ...h, reading: false, resuming: false };
 
         if (input.command !== 'session asks' || !input.reply.ok) return kept(done, c);
-        // an ended session's asks are none to serve; the cards it had open stay, read-only (#317)
+        // an ended session's asks are none to serve; the cards it had open stay, read-only
         if (facts.ended === true) return kept(done, c);
 
         return input.reply.data.id === h.session
@@ -129,7 +129,7 @@ export const stepChatCards = (
         return h.reading
           ? { held: { ...h, stale: true }, commands: [] }
           : { held: { ...h, reading: true }, commands: [readAsks(h.session)] };
-      // its end clears its asks in serve (answered outside Chat): here they stay, read-only (#317)
+      // its end clears its asks in serve (answered outside Chat): here they stay, read-only
       if (
         e.type === 'session.answered' &&
         e.data.id === h.session &&
@@ -209,7 +209,7 @@ export const chatCardsWaits = (h: ChatCards, waits: boolean): ChatCards => {
   return id === h.waits ? h : { ...h, waits: id };
 };
 
-/** `/override <what>` from the composer (#115): the Override card, on your own session only. */
+/** `/override <what>` from the composer: the Override card, on your own session only. */
 export const chatCardsOverride = (h: ChatCards, what: string, f: CardFacts): ChatCards =>
   f.whose === undefined ? { ...h, cards: openOverride(h.cards, what, f) } : h;
 
@@ -258,7 +258,7 @@ export const chatCardsSlots = (h: ChatCards, f: ChatCardsFacts): Slots => {
     placed: foldedNodes(h.cards),
     tail: card === null ? [] : [card],
     // inset as the column's parts are, just above the composer; as wide as the column at most,
-    // so a long question gives way with `…` inside it (#276)
+    // so a long question gives way with `…` inside it
     foot:
       pill === null ? [] : [stack('row', [pill], { pad: [4, 12, 4, 12], sizes: [{ flex: 1 }] })],
   };

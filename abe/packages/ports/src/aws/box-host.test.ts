@@ -1,5 +1,5 @@
 /**
- * The box's own machine (#92) against a fake `sudo` and a fake `who`: the exact shutdown its
+ * The box's own machine against a fake `sudo` and a fake `who`: the exact shutdown its
  * `serve` runs once idle, and a login with a terminal (`abe box attach`'s SSH) seen as attached.
  */
 import { afterEach, describe, expect, test } from 'bun:test';

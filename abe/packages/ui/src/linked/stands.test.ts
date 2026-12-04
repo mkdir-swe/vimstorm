@@ -1,5 +1,5 @@
 /**
- * What a card stands for (#335) as every surface reads it: the Board card and its menu (`standing`),
+ * What a card stands for as every surface reads it: the Board card and its menu (`standing`),
  * Chat's pin (`pinOf`), the workspace jump (`workspaceSession`) and Linked's Worktree and Box rows (`linkedOf`)
  * name the same session, in the cases where they used to pick their own.
  */
@@ -81,7 +81,7 @@ const CASES: Case[] = [
   ],
 ];
 
-describe('every surface reads what the card stands for (#335)', () => {
+describe('every surface reads what the card stands for', () => {
   test.each(CASES)('%s', (_, runs, sessions, id, box) => {
     const stands = standing(runs, sessions).get(CARD);
     const linked = linkedOf(
@@ -113,7 +113,7 @@ describe('every surface reads what the card stands for (#335)', () => {
   });
 });
 
-describe('Linked on the session the card is on (#335)', () => {
+describe('Linked on the session the card is on', () => {
   const parts = (runs: FactoryRunData[], sessions: SessionData[], cleared?: true) =>
     linkedOf(
       {

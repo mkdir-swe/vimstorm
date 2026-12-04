@@ -1,5 +1,5 @@
 /**
- * Attaching to a box session (#63's real-box run): `docker exec -it` leaves its process in the
+ * Attaching to a box session (a real-box run): `docker exec -it` leaves its process in the
  * container running when its client dies, so a dropped SSH left a tmux client attached for good,
  * which kept the box up (`idle.keptBy: attached`) forever. The attach's script runs for real here;
  * a fake `docker exec -it` that dies on a hangup and leaves its child running stands in, and a

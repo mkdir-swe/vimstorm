@@ -68,7 +68,7 @@ test('access denied is refused, naming the secret', async () => {
   );
 });
 
-test("#160: a login tool not on serve's PATH can't be checked; a claude failing on its model neither", async () => {
+test("a login tool not on serve's PATH can't be checked; a claude failing on its model neither", async () => {
   const dir = mkdtempSync(join(tmpdir(), 'login-check-'));
 
   try {
@@ -96,7 +96,7 @@ test("#160: a login tool not on serve's PATH can't be checked; a claude failing 
   }
 });
 
-test('#190: the claude login checked is the one sessions run, not an older one first on PATH', async () => {
+test('the claude login checked is the one sessions run, not an older one first on PATH', async () => {
   const old = mkdtempSync(join(tmpdir(), 'claude-old-'));
   const current = mkdtempSync(join(tmpdir(), 'claude-new-'));
   const script = (version: string, status: string) =>
@@ -124,7 +124,7 @@ test('#190: the claude login checked is the one sessions run, not an older one f
   }
 });
 
-test('#345: each check says who its login works as, never more of it', async () => {
+test('each check says who its login works as, never more of it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'login-who-'));
   const put = (name: string, body: string) => {
     writeFileSync(join(dir, name), ['#!/bin/sh', body, ''].join('\n'));

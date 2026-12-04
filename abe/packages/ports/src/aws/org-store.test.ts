@@ -1,5 +1,5 @@
 /**
- * The org store `$ABE_ORG_STORE` names (#82): the S3 bucket through a fake `aws`, the folder, and
+ * The org store `$ABE_ORG_STORE` names: the S3 bucket through a fake `aws`, the folder, and
  * with `ABE_TEST_S3_ORG_STORE=s3://<bucket>/<prefix>` (and that AWS in the environment) the real
  * bucket, each through the same round trip a Make card upload and a Show prototype read make.
  */

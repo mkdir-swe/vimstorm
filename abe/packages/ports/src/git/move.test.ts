@@ -1,6 +1,6 @@
 /**
- * The shell Mover (#88) on real repositories, nothing between (`exec: []`): what the pack holds
- * and what the unpack lets onto a worktree. The review of #88's first cut found the holes these
+ * The shell Mover on real repositories, nothing between (`exec: []`): what the pack holds
+ * and what the unpack lets onto a worktree. A review of its first cut found the holes these
  * close: macOS's `._*` AppleDouble entries, the person's diff config in the patches, a pack
  * extracted unchecked, `checkout -B` over a branch with its own commits.
  */
@@ -118,7 +118,7 @@ describe('the pack', () => {
   });
 });
 
-describe('a refusal is one line (#189)', () => {
+describe('a refusal is one line', () => {
   test('a side that answers with a usage dump: its first line and the exit, not the dump', async () => {
     const dump = [
       'sh',

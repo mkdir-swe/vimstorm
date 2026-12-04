@@ -1,7 +1,7 @@
 /**
  * The org store `$ABE_ORG_STORE` names: a folder (`file://<dir>`: each key a file under it, written
  * whole through a temporary file renamed over; tests and a lone Mac) or the org's bucket in the
- * tooling account (`s3://<bucket>[/<prefix>]`, `s3-store.ts`, #82: abe-org's
+ * tooling account (`s3://<bucket>[/<prefix>]`, `s3-store.ts`, abe-org's
  * `terraform/org-store`).
  */
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';

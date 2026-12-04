@@ -1,5 +1,5 @@
 /**
- * The rendered Chat in the `chat` screen (#113 S4 + S5): its first read and the events after it,
+ * The rendered Chat in the `chat` screen: its first read and the events after it,
  * the header B, the keys over the parts (`l ö gg G ⏎ u`), the changes bar's buttons, the sticky
  * scroll and `↓ N new`, and the states (ended, unreadable, a teammate's).
  */
@@ -158,7 +158,7 @@ const find = (n: Node, kind: string): Node[] => [
   ...(('children' in n ? n.children : undefined) ?? []).flatMap((c) => find(c, kind)),
 ];
 
-describe('a cloud launch while it starts (#142)', () => {
+describe('a cloud launch while it starts', () => {
   const launch: LaunchProgress = {
     step: 'base-image',
     since: at(10),
@@ -202,7 +202,7 @@ describe('a cloud launch while it starts (#142)', () => {
     expect(pinnedScreen.seconds?.(d.state)).toBe(true);
   });
 
-  test('a reopen waking its box (#343): its steps below the conversation it goes on with', () => {
+  test('a reopen waking its box: its steps below the conversation it goes on with', () => {
     const waking: SessionData = { ...starting, reopened: [at(0)] };
     const d = drive({ root: W }, waking).send(transcript(0, ENTRIES));
     const kinds = find(d.tree, 'ListRow').map((n) => (n.kind === 'ListRow' ? n.props.text : ''));
@@ -293,7 +293,7 @@ describe('reading the transcript', () => {
 });
 
 describe('the header B', () => {
-  test('#4 and the title, Local sandbox, ⌘⏎; the rail, Running, time in state', () => {
+  test('card 4 and the title, Local sandbox, ⌘⏎; the rail, Running, time in state', () => {
     const header = find(read().tree, 'ChatHeader')[0];
 
     expect(header?.props).toMatchObject({
@@ -368,7 +368,7 @@ describe('keys over the parts', () => {
     ]);
   });
 
-  test("a box's session: ⏎ opens the file in the shown local checkout, or on its box (#113 B8)", () => {
+  test("a box's session: ⏎ opens the file in the shown local checkout, or on its box", () => {
     // the box's worktree stands at W; the shown workspace is the local checkout of the story
     const onBox: SessionData = { ...SESSION, box: 'shop-4' };
     const effects = (d: { commands: readonly Command[] }) =>
@@ -484,7 +484,7 @@ describe('keys over the parts', () => {
     expect(read().keys('y').commands).toEqual([]);
   });
 
-  test('a printable key it has no use for does nothing (the composer takes it, #115)', () => {
+  test('a printable key it has no use for does nothing (the composer takes it)', () => {
     const d = read().keys('x');
 
     expect(d.commands).toEqual([]);
@@ -680,7 +680,7 @@ describe('scrolling', () => {
     expect(find(d.tree, 'Transcript')[0]?.props).toMatchObject({ reveal: ids.bar('u2') });
   });
 
-  // the Run page's Open in Chat (3.0 #21): an entry's turn, before or after it is read
+  // the Run page's Open in Chat: an entry's turn, before or after it is read
   test.each([
     ['an entry read after the open', 't1', 'u2', false],
     ['your own message', 'u1', 'u1', false],
@@ -815,7 +815,7 @@ describe('states', () => {
     expect(d.text()).toContain('Fixed.');
   });
 
-  test('an ended session: no ⌘4 Terminal mode, which attaches only a live one (#258)', () => {
+  test('an ended session: no ⌘4 Terminal mode, which attaches only a live one', () => {
     const d = drive(undefined, { ...SESSION, state: 'ended' }).send({
       kind: 'result',
       id: 'transcript',
@@ -833,7 +833,7 @@ describe('states', () => {
     expect(d.text()).not.toContain('⌘4');
   });
 
-  test("a cloud session on a box with another abe (#154, #188): the box's words, not 'here'", () => {
+  test("a cloud session on a box with another abe: the box's words, not 'here'", () => {
     const why =
       "demo-shop-1 runs abe 2.0.0-alpha.0, this machine 2.2.0-1a2b3c4d: `session transcript` needs this machine's abe on the box · update the box release (docs/cloud.md › A new abe on your box)";
     const d = drive().send({
@@ -847,7 +847,7 @@ describe('states', () => {
     expect(d.text()).not.toContain('not readable here');
   });
 
-  test("your session on a teammate's card: ⌘⏎ stops it (#306); a teammate's stops nothing", () => {
+  test("your session on a teammate's card: ⌘⏎ stops it; a teammate's stops nothing", () => {
     const d = drive().send(...theirsAnswers(4, 'Ada Example'), transcript(0, ENTRIES));
 
     d.keys('<D-CR>');
@@ -864,7 +864,7 @@ describe('states', () => {
     expect(own?.kind === 'menu' ? own.rows.map((r) => r.id) : []).toContain('stop');
   });
 
-  test('⌘⏎ on an ended session: Retry is offered, but the menu never rests on it (#313)', () => {
+  test('⌘⏎ on an ended session: Retry is offered, but the menu never rests on it', () => {
     const failed = factoryRun(4, 'x', 'build', 'needs-you', { session: SESSION.id });
     const menu = sessionMenu({ session: { ...SESSION, state: 'ended' }, run: failed, now: at(30) });
     const layer = mountLayer(commandMode([]));
@@ -876,7 +876,7 @@ describe('states', () => {
     expect(p !== undefined && 'selected' in p ? p.selected : undefined).not.toBe('retry');
   });
 
-  test('a Factory run: End run… and, on a bug that does not reproduce, End: can’t reproduce (#184)', () => {
+  test('a Factory run: End run… and, on a bug that does not reproduce, End: can’t reproduce', () => {
     const rowsOf = (run: typeof RUN, whose?: string) => {
       const m = sessionMenu({ session: SESSION, run, now: at(30), whose });
 
@@ -897,7 +897,7 @@ describe('states', () => {
     expect(rowsOf(stuck, 'Ada Example')).not.toContain('end');
   });
 
-  test("your session on a teammate's card: no one else's name, Keep and Revert yours (#306)", () => {
+  test("your session on a teammate's card: no one else's name, Keep and Revert yours", () => {
     const d = drive().send(...theirsAnswers(4, 'Ada Example'), transcript(0, ENTRIES));
 
     expect(find(d.tree, 'ChatHeader')[0]?.props).toMatchObject({ env: 'Local sandbox' });
@@ -927,7 +927,7 @@ describe('states', () => {
   });
 });
 
-describe('a Queued run in Chat (#321): what it waits for and the ways on, no stage yet', () => {
+describe('a Queued run in Chat: what it waits for and the ways on, no stage yet', () => {
   test('the body says the boxes that count and the limit, how to make room or leave the queue', () => {
     const d = read();
     const r = d.state.rendered;
@@ -956,7 +956,7 @@ describe('a Queued run in Chat (#321): what it waits for and the ways on, no sta
   });
 });
 
-describe("the slots other parts of Chat fill (#114's cards, #115's composer)", () => {
+describe('the slots other parts of Chat fill (the cards, the composer)', () => {
   test('the foot sits under the transcript, in order; the tail closes the transcript', () => {
     const d = read();
     const r = d.state.rendered;
@@ -1023,7 +1023,7 @@ describe('folds and counts as the transcript moves on', () => {
   });
 });
 
-test('Esc in the transcript hands the keys back: unhandled, as the column asks (#119)', () => {
+test('Esc in the transcript hands the keys back: unhandled, as the column asks', () => {
   const d = read().keys('ö', '<Esc>');
 
   expect(d.commands).toEqual([
@@ -1059,7 +1059,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     },
   );
 
-  test('abandoned in pr: `PR ○ Abandoned`, dim, the rail stopped at PR, never Done (#229)', () => {
+  test('abandoned in pr: `PR ○ Abandoned`, dim, the rail stopped at PR, never Done', () => {
     const run = factoryRun(4, 'x', 'done', 'done', {
       outcome: 'abandoned',
       ended: { as: 'abandoned', reason: 'not needed', at: RUN.since, from: 'pr' },
@@ -1075,7 +1075,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     expect(rail?.state).not.toBe('on-test');
   });
 
-  test('your Override in force at launch (#168): a pill, why and since when in its tooltip', () => {
+  test('your Override in force at launch: a pill, why and since when in its tooltip', () => {
     const run = factoryRun(4, 'x', 'build', 'running', {
       personal: [
         {
@@ -1128,7 +1128,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     ).toMatchObject({ glyph: '●', word: 'Writing spec' });
   });
 
-  test('a run whose session you stopped: ○ Stopped, dim; on its own ✗ Failed (#205)', () => {
+  test('a run whose session you stopped: ○ Stopped, dim; on its own ✗ Failed', () => {
     const waits = factoryRun(4, 'x', 'build', 'needs-you');
     const rail = (s: SessionData) => headerOf({ session: s, run: waits }).props.rail;
 
@@ -1140,7 +1140,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     expect(rail({ ...SESSION, state: 'ended' })).toMatchObject({ state: 'failed', word: 'Failed' });
   });
 
-  test('one word per run (#258): a stopped session reads Stopped with its run or without', () => {
+  test('one word per run: a stopped session reads Stopped with its run or without', () => {
     const word = (s: SessionData, run?: FactoryRunData) =>
       headerOf({ session: s, ...(run === undefined ? {} : { run }) }).props.rail?.word;
     const stopped = { ...SESSION, state: 'ended' as const, stopped: true };
@@ -1150,7 +1150,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     expect(word({ ...SESSION, state: 'ended' })).toBe('Ended');
   });
 
-  test('⌘⏎ on a run you stopped offers Retry, as on a failed one; a running one Stop… (#205)', () => {
+  test('⌘⏎ on a run you stopped offers Retry, as on a failed one; a running one Stop…', () => {
     const waits = factoryRun(4, 'x', 'build', 'needs-you');
     const ids = (s: SessionData) => sessionMenu({ session: s, run: waits }).rows.map((r) => r.id);
 
@@ -1160,7 +1160,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     expect(ids(SESSION)).not.toContain('retry');
   });
 
-  test('Chat’s Retry goes to the cloud for a box that slept while it waited, as ⏎ does (#221)', () => {
+  test('Chat’s Retry goes to the cloud for a box that slept while it waited, as ⏎ does', () => {
     const waits = factoryRun(4, 'x', 'build', 'needs-you');
     const argv = (s: SessionData): string[] => {
       const does = sessionMenu({ session: s, run: waits }).rows.find((r) => r.id === 'retry')?.does;
@@ -1181,7 +1181,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     expect(sessionMenu({ session: s, run: inPr }).rows.map((r) => r.id)).not.toContain('retry');
   });
 
-  test('⌘⏎ on an ended session: Reopen first (⏎ too), Retry run on a run not over (#343)', () => {
+  test('⌘⏎ on an ended session: Reopen first (⏎ too), Retry run on a run not over', () => {
     const ended = { ...SESSION, state: 'ended' as const };
     const failed = factoryRun(4, 'x', 'build', 'needs-you');
     const rows = sessionMenu({ session: ended, run: failed }).rows;
@@ -1202,7 +1202,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
     expect(theirs.map((r) => r.id)).not.toContain('reopen');
   });
 
-  test('a reopened session: `Reopened <when>` where its conversation went on (#343)', () => {
+  test('a reopened session: `Reopened <when>` where its conversation went on', () => {
     const reopened = { ...SESSION, reopened: [at(30)] };
     const d = drive({ root: W }, reopened).send(transcript(0, ENTRIES));
 
@@ -1212,7 +1212,7 @@ describe("the header's state glyph (ADR 0013: TS says what it is)", () => {
   });
 });
 
-describe('Chat on a run that never got a box (#246)', () => {
+describe('Chat on a run that never got a box', () => {
   const never: SessionData = {
     ...SESSION,
     state: 'ended',

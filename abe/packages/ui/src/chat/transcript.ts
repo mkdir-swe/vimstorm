@@ -1,5 +1,5 @@
 /**
- * The rendered Chat's transcript model (#113 S3, slice t113d; boards R-Turn, R-Working,
+ * The rendered Chat's transcript model (slice t113d; boards R-Turn, R-Working,
  * R-Anatomy): a session's transcript entries (`abe session transcript`, `session.transcript`
  * events) grouped into turns and drawn as t113c's parts, changes first.
  *
@@ -97,7 +97,7 @@ export type Turn = {
   id: string;
   message?: { text: string; context: string | null } | undefined;
   /**
-   * Your answer to a card (#275), as its folded line says it: drawn as that line, not as a
+   * Your answer to a card, as its folded line says it: drawn as that line, not as a
    * message of yours, and the turn that asked stays open as the newest does (its steps shown),
    * since the agent goes on with it. The transcript keeps it, so the line outlives the app.
    */
@@ -234,7 +234,7 @@ const foldedSteps = (steps: readonly TurnStep[]): TurnStep[] => {
     if (head !== undefined) {
       const [step] = foldTasks(run.map((s) => s.step));
 
-      // done when the run's last is: a line asked during a later Task goes before the row (#307)
+      // done when the run's last is: a line asked during a later Task goes before the row
       const dones = run.map((x) => x.done);
       const done = dones.every((d) => d !== undefined)
         ? dones.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a))
@@ -402,9 +402,9 @@ const feed = (b: Built, entries: readonly (TranscriptEntry | undefined)[]): void
         b.open.round = isAnswerMessage(e.text) && answerWords(e.text).questions !== undefined;
         break;
       case 'tool-use': {
-        // an AskUserQuestion is asked in Chat (#114): its card, then its answered line, stand in.
+        // an AskUserQuestion is asked in Chat: its card, then its answered line, stand in.
         // Never a row, not even while it waits for its result: one would show over the card and
-        // go when the result comes, moving the card (#274)
+        // go when the result comes, moving the card
         if (e.tool === ASK_TOOL) break;
         const one = current(e.at);
 
@@ -526,7 +526,7 @@ export const dividersOf = (
     const next = run.stages[i + 1]?.stage ?? run.stage;
     // a plain step stays on the stage before it (playbook on verify's Review): no divider
     const from = railStageIn(s.stage, run.stages.slice(0, i));
-    // given up: it ended in Abandoned (#229) or Not reproduced (#320), not Done
+    // given up: it ended in Abandoned or Not reproduced, not Done
     const over =
       next === 'done' && run.outcome !== null && run.outcome !== undefined
         ? ENDED_IN[run.outcome]
@@ -538,18 +538,18 @@ export const dividersOf = (
 };
 
 /**
- * Where a reopened session's conversation went on (#343): `── Reopened 09:14 ──`, one per reopen
+ * Where a reopened session's conversation went on: `── Reopened 09:14 ──`, one per reopen
  * (a divider with no `to` is a mark of its own).
  */
 export const reopenedDividers = (session: { reopened?: readonly string[] }): Divider[] =>
   (session.reopened ?? []).map((at, i) => ({ id: `reopened:${i}`, from: 'Reopened', to: '', at }));
 
-/** `12:41`: an RFC 3339 time on this Mac's clock, from its own instant (#260, core's `screenClock`). */
+/** `12:41`: an RFC 3339 time on this Mac's clock, from its own instant (core's `screenClock`). */
 export const clockOf = (at: string, now?: string): string => screenClock(at, now);
 
 /**
  * `@api/src/cart.ts#L12-18`, `@api/src/cart.ts:16`, `#2 The cart total ignores quantity · story`:
- * the chip of your message's implicit context (#115's forms), else its words as they are.
+ * the chip of your message's implicit context (the context forms), else its words as they are.
  */
 export const chipOf = (context: string): string => {
   const lines = /^(.+) lines (\d+)[–-](\d+)/.exec(context);
@@ -570,7 +570,7 @@ export const chipOf = (context: string): string => {
 const LAUNCH_LINE = /^Work on card (?:AB#|L-|#)(\d+): (.+)$/;
 
 /**
- * Your message as Chat shows it (#308). A launch prompt (core's `launchPrompt`, a Factory run's
+ * Your message as Chat shows it. A launch prompt (core's `launchPrompt`, a Factory run's
  * with its `/<plugin>:<skill>` before it) is its first line, the card's description it carried
  * the `#4 <title> · story` chip; the story dialog has it in full. Anything else as you typed it.
  */
@@ -601,7 +601,7 @@ const ASK_LINES: ReadonlySet<string> = new Set([
   'The person asked to just build: decide with --no-grill; the spec is still your choice.',
 ]);
 
-/** A line that ends a Launch note: the prototype reference's heading (#351), an old Grill ask. */
+/** A line that ends a Launch note: the prototype reference's heading, an old Grill ask. */
 const afterNote = (l: string): boolean => l.startsWith('## Prototype') || ASK_LINES.has(l);
 
 /** The last index in `lines` where `test` holds, or -1. */
@@ -612,7 +612,7 @@ const lastWhere = (lines: readonly string[], test: (l: string, i: number) => boo
 };
 
 /**
- * A launch prompt's parts after its first line (#347, core's `launchPrompt` + `notesPrompt`): the
+ * A launch prompt's parts after its first line (core's `launchPrompt` + `notesPrompt`): the
  * card's own text, and what Chat shows under the first line, your Launch note and a quiet
  * `+ 2 standing notes`. Read from the end, so a card description with a `## Notes from …`
  * heading of its own is the card's.
@@ -700,7 +700,7 @@ export const ids = {
   diff: (t: string, path: string) => `diff:${t}:${path}`,
   more: (t: string, path: string) => `diff:${t}:${path}:more`,
   step: (s: string) => `step:${s}`,
-  /** An answer prompt's line (#275). */
+  /** An answer prompt's line. */
   answer: (t: string) => `answer:${t}`,
   steps: (t: string) => `steps:${t}`,
   prose: (t: string) => `prose:${t}`,
@@ -718,7 +718,7 @@ export type Stop =
 
 /**
  * Where the open turns start: the newest, and the turns it continues while it and those after it
- * are answers to cards (#275): answering a question does not fold the work that asked it.
+ * are answers to cards: answering a question does not fold the work that asked it.
  */
 export const openFrom = (turns: readonly Pick<Turn, 'answer'>[]): number => {
   let i = turns.length - 1;
@@ -741,7 +741,7 @@ const stepsShown = (folds: Folds, turn: Turn, newest: boolean): boolean =>
   newest || folds.opened.includes(turn.id);
 
 /**
- * Where things asked inside a turn go among its step rows (#307): before the first step still
+ * Where things asked inside a turn go among its step rows: before the first step still
  * running when it was asked, or started after (a permission's line before the call it held and
  * the work it allowed), by the index of that step. One with no such step (a question that ended
  * the turn) is not placed: it goes after the turn. Only while the turn shows its rows.
@@ -801,7 +801,7 @@ export const stopsOf = (
     });
     const rows: Stop[] = turn.steps.flatMap((step): Stop[] => {
       const id = ids.step(step.id);
-      // an unfolded step's output past its first lines: `show N more` (#343)
+      // an unfolded step's output past its first lines: `show N more`
       const cut = folds.unfolded.includes(id) && stepCut(step.output, folds.full.includes(id));
 
       return [
@@ -875,15 +875,15 @@ export type TreeOptions = {
   reveal?: string | undefined;
   bottom?: number | undefined;
   /**
-   * Nodes placed among the turns by time, as the stage dividers are (#114's answered cards'
+   * Nodes placed among the turns by time, as the stage dividers are (the answered cards'
    * lines, each at its asking time): before the first turn that started after `at`.
    */
   /**
-   * `question`: a card's line whose answer goes as the session's next prompt (#275), by its
+   * `question`: a card's line whose answer goes as the session's next prompt, by its
    * (first) question: once that prompt is in the transcript, its line there stands instead.
    */
   placed?: readonly { at: string; node: Node; question?: string | undefined }[] | undefined;
-  /** Nodes after the last turn, above `↓ N new` (#114's open card). */
+  /** Nodes after the last turn, above `↓ N new` (the open card). */
   tail?: readonly Node[] | undefined;
   /** The session it is: the shell keeps the scroll by it. */
   session?: string | undefined;
@@ -1027,7 +1027,7 @@ export const transcriptNode = (
       node: {
         kind: 'StageDivider',
         id: d.id,
-        // a reopen is often another day (#343): dated then
+        // a reopen is often another day: dated then
         props: {
           from: d.from,
           to: d.to,
@@ -1035,8 +1035,8 @@ export const transcriptNode = (
         },
       } satisfies Node,
     })),
-    // a placed card line the cursor is on is drawn selected (#136); a question's answered line
-    // gives way to its answer's in the transcript once that came (#275)
+    // a placed card line the cursor is on is drawn selected; a question's answered line
+    // gives way to its answer's in the transcript once that came
     ...(o.placed ?? [])
       .filter((x) => !answeredIn(answers, x))
       .map((x) =>

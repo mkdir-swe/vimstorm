@@ -1,5 +1,5 @@
 /**
- * A Factory run's worktree (`RunTree`, #67): on this machine's disk (a local run), or inside the
+ * A Factory run's worktree (`RunTree`): on this machine's disk (a local run), or inside the
  * box's workspace container through `exec` (a run on a box: the clone lives on the workspace's
  * volume, which the box's own disk does not show). IO only: what a report, a check or a diff
  * means is core's.
@@ -283,7 +283,7 @@ const DIFF_FAILED: Readonly<Record<number, string>> = {
 
 /**
  * A Verification pack script `$2` in worktree `$1` with the arguments after `$5`, its time in
- * seconds `$3` (`abe run`, #67): as `timeout` bounds a check, its files group-writable for the
+ * seconds `$3` (`abe run`): as `timeout` bounds a check, its files group-writable for the
  * session. `$5` 1: its environment's values first, exported from stdin (`exportLines`), never an
  * argv. Exit 127: no such script.
  */
@@ -298,7 +298,7 @@ if command -v timeout >/dev/null 2>&1; then exec timeout -k 5 "$t" "$s" "$@"; fi
 exec "$s" "$@"`;
 
 /**
- * Before a check in worktree `$1` (#67), as the session's user: the agent's writer worktrees in
+ * Before a check in worktree `$1`, as the session's user: the agent's writer worktrees in
  * Claude Code's `.claude/worktrees` whose commits the card's branch already holds are removed
  * (git refuses one with changes, which then stays); one still at work stays, its Claude Code
  * write folders (0700) made readable, so a check walking the tree as the script user (`eslint .`)
@@ -331,7 +331,7 @@ const COMMITS_FAILED: Readonly<Record<number, string>> = {
 const unbase = (line: string | undefined) => Buffer.from(line ?? '', 'base64').toString('utf8');
 
 /**
- * The run's worktree inside the box's workspace container (#67). serve's own reads and writes run
+ * The run's worktree inside the box's workspace container. serve's own reads and writes run
  * as the container's own user; a check (code the agent wrote, run outside the sandbox) runs as
  * the script user (`CONTAINER.runUser`), which cannot read the session's login, with the
  * workspace's environment (its `DATABASE_URL`, its tools on `PATH`).
@@ -423,7 +423,7 @@ export const exportLines = (env: Readonly<Record<string, string>>): string =>
     .join('');
 
 /**
- * `abe run`'s script in the workspace container as the script user (#67): the app it starts runs
+ * `abe run`'s script in the workspace container as the script user: the app it starts runs
  * in the container (its browser reaches it, it outlives the call), and nothing it runs reads the
  * session's login. Exit null: killed at its time.
  */

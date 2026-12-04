@@ -1,5 +1,5 @@
 /**
- * The session runner inside the box's workspace container (#63): `claude` in a `tmux` session on
+ * The session runner inside the box's workspace container: `claude` in a `tmux` session on
  * the container's own tmux server, started through `env -i` from a variables file the pane removes
  * once read (as the local runner does), in the workspace's clone. Everything runs through `exec`
  * (`docker exec` into the container): the managed settings as root, the session's files, `gh`'s
@@ -70,7 +70,7 @@ export type WorkspaceRunnerOptions = {
     claude?: string;
     abe?: string;
     user?: string;
-    /** Claude Code's conversations on the workspace volume (`CONTAINER.conversations`, #343). */
+    /** Claude Code's conversations on the workspace volume (`CONTAINER.conversations`). */
     conversations?: string;
   };
 };
@@ -105,7 +105,7 @@ const COLUMNS = '200';
 const ROWS = '50';
 
 /**
- * Claude Code's conversations (`$2/.claude/projects`) kept on the workspace volume at `$1` (#343),
+ * Claude Code's conversations (`$2/.claude/projects`) kept on the workspace volume at `$1`,
  * so a new container (a release's image) finds them: the folder there made the session user's
  * alone (0700: the script user shares the volume's group), what an older container kept in its
  * home moved in once, then the home's `projects` a link to it.
@@ -244,10 +244,10 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
     return ran.exit === 0 ? undefined : failed('workspace-failed', `${path}: ${said(ran, 'sh')}`);
   };
 
-  /** Claude Code's folder trust for the clone, so its hooks run from the first prompt (#44). */
+  /** Claude Code's folder trust for the clone, so its hooks run from the first prompt. */
   /**
    * Claude Code's folder trust for the clone (as given and its real path), so its hooks run from
-   * the first prompt (#44): what accepting the dialog writes. A config that is not Claude Code's
+   * the first prompt: what accepting the dialog writes. A config that is not Claude Code's
    * JSON is left alone (the dialog then shows, and the person answers it on attach).
    */
   const trust = async (): Step => {
@@ -342,7 +342,7 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
   };
 
   /**
-   * A moved session (#88): its transcript, copied into the clone as a log, written as Claude
+   * A moved session: its transcript, copied into the clone as a log, written as Claude
    * Code's own session file for the clone, so `claude --resume` continues it.
    */
   const resumed = async (
@@ -364,7 +364,7 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
   };
 
   /**
-   * The repo pack's setup (`npm ci`) in the clone, before `claude` (#67): in the container as the
+   * The repo pack's setup (`npm ci`) in the clone, before `claude`: in the container as the
    * script user with the workspace's own environment (never the session's, which holds its Claude
    * login), once per clone and command: a mark beside the clone on the volume says it passed.
    */
@@ -502,7 +502,7 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
                 // A box's session: Abe's own servers and the repo's sources alone, whatever the setting says.
                 mcpMode: 'abe-only',
                 claudeSession: spec.claudeSession,
-                // a moved session's copied conversation, or a reopened one's own (#343)
+                // a moved session's copied conversation, or a reopened one's own
                 resume: spec.resume !== undefined || spec.reopen === true,
                 instructions: withSourcesTold(spec.instructions, spec.sources, missing, 'box'),
                 prompt: spec.prompt,
@@ -534,7 +534,7 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
         '/bin/sh',
         '-c',
         // What claude and its commands write in the clone stays writable for the script user,
-        // who shares its group (#67).
+        // who shares its group.
         `umask 002; ${ENTER}`,
         'sh',
         vars,
@@ -542,7 +542,7 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
       );
 
       if (started.exit === 0) {
-        // An attached terminal (Chat, #71) shows Claude Code alone: no tmux status line.
+        // An attached terminal (Chat) shows Claude Code alone: no tmux status line.
         await tmux('set-option', '-t', target(spec.id), 'status', 'off');
 
         return {
@@ -559,7 +559,7 @@ export const workspaceRunner = (o: WorkspaceRunnerOptions): SessionRunner => {
 
       return failed('tmux-failed', `tmux new-session: ${said(started, 'tmux')}`);
     },
-    // Before's worktree (#47, #67): beside the clone on the workspace's volume.
+    // Before's worktree: beside the clone on the workspace's volume.
     baseWorktree: async (_repo, branch) => {
       const path = `${workdir}-base`;
       const made = await o.exec([

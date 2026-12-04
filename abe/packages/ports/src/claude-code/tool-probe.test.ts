@@ -1,4 +1,4 @@
-/** `pathToolProbe` (#108): a tool on serve's PATH runs with serve's environment; one off it is not found. */
+/** `pathToolProbe`: a tool on serve's PATH runs with serve's environment; one off it is not found. */
 import { afterAll, expect, test } from 'bun:test';
 import { mkdirSync, realpathSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,7 +36,7 @@ test('a tool not on PATH is not found, never run', async () => {
   });
 });
 
-test('the node managers under its home (#145), looked for on each check', async () => {
+test('the node managers under its home, looked for on each check', async () => {
   const probe = pathToolProbe({ env: { PATH: tmux.path }, home: tmux.dir });
 
   expect(await probe.managers()).toEqual([]);
@@ -44,7 +44,7 @@ test('the node managers under its home (#145), looked for on each check', async 
   expect(await probe.managers()).toEqual([{ manager: 'Volta', home: join(tmux.dir, '.volta') }]);
 });
 
-test('every copy of a tool on PATH, in order, a link to one file once (#179)', async () => {
+test('every copy of a tool on PATH, in order, a link to one file once', async () => {
   const a = fakeTool('claude', { stdout: '2.1.39 (Claude Code)', exit: 0 });
   const b = fakeTool('claude', { stdout: '2.1.310 (Claude Code)', exit: 0 });
 

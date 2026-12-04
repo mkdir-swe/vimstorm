@@ -1,5 +1,5 @@
 /**
- * The New card dialog (#346): a card written from nothing, in the card dialog's look (Make card's).
+ * The New card dialog: a card written from nothing, in the card dialog's look (Make card's).
  * Command mode keeps it as one of its layers: the title, the four picks (Type, Column, Assignee,
  * Sprint: ⏎ on one opens its pick, a word typed there goes to Description; a board on this
  * machine has no Sprint) and the two markdown fields (⇧⏎ a new line), Tab ⇧Tab between them; ⌘⏎ Draft with the agent (`abe card draft`, a one-shot: Why, What and criteria from the
@@ -93,8 +93,8 @@ export type NewCardLayer = {
   /** Why the last draft or create did not go through, red on its line. */
   error?: string | undefined;
   /**
-   * When it opened and when its last ⏎ came (ms): Create takes no ⏎ within the guard of either
-   * (#285's), so the ⏎ that chose `New card …` held down never also creates.
+   * When it opened and when its last ⏎ came (ms): Create takes no ⏎ within the guard of either,
+   * so the ⏎ that chose `New card …` held down never also creates.
    */
   opened?: number | undefined;
   enter?: number | undefined;

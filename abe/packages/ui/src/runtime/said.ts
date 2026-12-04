@@ -1,5 +1,5 @@
 /**
- * What a run says on the status line and in lists, in words (#204): an ISO time in local time, a
+ * What a run says on the status line and in lists, in words: an ISO time in local time, a
  * CLI's answer as a sentence.
  */
 import type { SessionData } from '@abe/core';
@@ -10,7 +10,7 @@ const ISO = /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z\b/g;
 
 /**
  * `13:33` today (as of `now`), else `24 Oct 13:33`, in this Mac's time zone from its own instant
- * (core's `screenWhen`, #260: a DST change between it and `now` names its zone).
+ * (core's `screenWhen`: a DST change between it and `now` names its zone).
  */
 export const localTime = (iso: string, now?: string): string => screenWhen(iso, now);
 
@@ -21,7 +21,7 @@ export const localTimes = (text: string, now?: string): string =>
 /** A first word that is a plain word (`commented`, `done:`), not a name (`demo-shop-3`, `src/a.ts`). */
 const PLAIN_WORD = /^[a-z]+[.:,;!?]?(?:\s|$)/;
 
-/** A CLI's answer line as a sentence: its first letter capital, unless it starts with a name (#217). */
+/** A CLI's answer line as a sentence: its first letter capital, unless it starts with a name. */
 export const sentence = (line: string): string =>
   PLAIN_WORD.test(line) ? `${line.charAt(0).toUpperCase()}${line.slice(1)}` : line;
 
@@ -30,8 +30,8 @@ const whoseSession = (card: number | undefined) =>
   card === undefined ? 'this session' : `#${card}'s session`;
 
 /**
- * Stop…'s question (#204): what stops, what stays. A Queued session has no Claude Code, worktree
- * or branch yet (#246): it only leaves the queue.
+ * Stop…'s question: what stops, what stays. A Queued session has no Claude Code, worktree
+ * or branch yet: it only leaves the queue.
  */
 export const stopSessionConfirm = (
   card: number | undefined,
@@ -46,7 +46,7 @@ export const stopSessionConfirm = (
   yes: 'Stop',
 });
 
-/** Stop…'s detail in a session's menu: what stays, or that a Queued one leaves the queue (#246). */
+/** Stop…'s detail in a session's menu: what stays, or that a Queued one leaves the queue. */
 export const stopDim = (s: Pick<SessionData, 'state'>): string =>
   s.state === 'queued' ? 'takes it out of the queue' : 'its worktree and branch stay';
 

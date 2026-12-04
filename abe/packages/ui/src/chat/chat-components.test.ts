@@ -88,7 +88,7 @@ describe('a step row', () => {
     expect(row.props.output).toBeUndefined();
   });
 
-  test('unfolded shows at most 10 lines of its output, then `show N more` (#343)', () => {
+  test('unfolded shows at most 10 lines of its output, then `show N more`', () => {
     const out = Array.from({ length: 40 }, (_, i) => `out ${i}`);
     const row = stepRow('step:3', ran, { output: out, unfolded: true });
 

@@ -1,5 +1,5 @@
 /**
- * The Settings dialog's state (#345 split of `settings.ts`): its pages' names, `SettingsState` with
+ * The Settings dialog's state (split from `settings.ts`): its pages' names, `SettingsState` with
  * its one `Mode` (edit, propose, remove, add), the reads it keeps, and the helpers every part
  * shares. A change saves when it is made: `changes` holds each one until the rows read after its
  * write show it, `undo` the saves ⌘Z takes back.
@@ -32,10 +32,10 @@ export const SETTINGS_SCREEN = 'settings' satisfies SettingsDialogName;
 
 /** Logins & tools: its rows are the checks', not settings. */
 export const LOGINS_PAGE = 'logins-tools';
-/** The pages whose theme list reads `abe theme list` (#108 S4). */
+/** The pages whose theme list reads `abe theme list`. */
 export const THEME_PAGES = new Set(['appearance', 'color-scheme']);
 export const THEME_KEY = 'ui.theme';
-/** Editor › Color scheme's pick (#345): `theme` (the theme's own) or a theme for the editor. */
+/** Editor › Color scheme's pick: `theme` (the theme's own) or a theme for the editor. */
 export const SCHEME_KEY = 'editor.scheme';
 export const SAME_AS_THEME = 'theme';
 export const FEEL_KEY = 'ui.feel';
@@ -43,10 +43,10 @@ export const FEEL_KEY = 'ui.feel';
 export const COLOURS_ROW = 'colours';
 export const COLOURS_PAGE = 'color-scheme';
 
-/** Browser profiles: its table row is the profiles' own lines (#103 S4). */
+/** Browser profiles: its table row is the profiles' own lines. */
 export const PROFILES_PAGE = 'browser-profiles';
 export const PROFILES_KEY = 'browser.profiles';
-/** Local mode (#24): its checkbox is this checkout's, `abe local status`'s `on`. */
+/** Local mode: its checkbox is this checkout's, `abe local status`'s `on`. */
 export const LOCAL_PAGE = 'local-mode';
 export const LOCAL_ROW = 'local.here';
 /** Import config: its lines are the sources and `abe settings import`'s rows. */
@@ -148,7 +148,7 @@ export type Proposing = {
   label: string;
   /** The value in force, as the row shows it. */
   from: string;
-  /** The row's choices in words (#325): a pick shows them, the proposal writes the choice. */
+  /** The row's choices in words: a pick shows them, the proposal writes the choice. */
   words: Readonly<Record<string, string>> | null;
   /** `pick`: one of `choices` (`at`); `toggle`: `on`; `field`: `text` as typed. */
   value:
@@ -184,7 +184,7 @@ export type Copying =
   | { step: 'name'; from: RealProfile; text: string; error?: string | undefined };
 
 /**
- * What has the dialog's keys in place of its moves (#345, one at a time): a row being edited,
+ * What has the dialog's keys in place of its moves (one at a time): a row being edited,
  * ⌘⏎'s popup, `Remove po-review? y / n` (a copy's folder deleted with it), Add profile… typed in
  * place, Copy from Chrome… picked and named.
  */
@@ -217,7 +217,7 @@ export const unedit = (s: SettingsState): Mode | undefined =>
 
 /**
  * Logins & tools' reads (S6): run when the page shows, once per open. The last answers are kept
- * while they are read again (a reopen, a fix's end), so the page never blanks (#297).
+ * while they are read again (a reopen, a fix's end), so the page never blanks.
  */
 /** Logins & tools' reads. */
 export type CheckRead = 'login status' | 'tools check' | 'source status';
@@ -233,17 +233,17 @@ export type Checks = {
   reading?: readonly CheckRead[] | undefined;
   /** Read at an earlier open: shown until this open's answers land. */
   stale?: boolean | undefined;
-  /** A read refused, why: its rows stay, saying they can't be checked (#345). */
+  /** A read refused, why: its rows stay, saying they can't be checked. */
   refused?: Readonly<Partial<Record<CheckRead, string>>> | undefined;
   /** Where the tools were last checked (`this Mac`, `this box`), kept while they are read again. */
   where?: ToolsCheckData['where'] | undefined;
 };
 
-/** The setting Colours' theme is (#345): the theme's, or a named editor scheme's. */
+/** The setting Colours' theme is: the theme's, or a named editor scheme's. */
 export type ColoursKey = typeof THEME_KEY | typeof SCHEME_KEY;
 
 /**
- * Browser profiles' list (#103 S4): read when its page shows, once per open, and after a write;
+ * Browser profiles' list: read when its page shows, once per open, and after a write;
  * your real Chrome profiles (`browser chrome-profiles`) with it, for Copy from Chrome….
  */
 type Profiles = {
@@ -255,7 +255,7 @@ type Profiles = {
 /** A profile of the list as a line of Browser profiles' table. */
 export type ProfileLine = BrowserListData['profiles'][number];
 
-/** Import config (#120): a source read with `--dry-run`, its rows ticked, then imported. */
+/** Import config: a source read with `--dry-run`, its rows ticked, then imported. */
 export type Imports = {
   source: ImportSource;
   data?: SettingsImportData | undefined;
@@ -309,14 +309,14 @@ export type SettingsState = {
   moved: boolean;
   /**
    * A first open with no page asked: no page shows until Problems answers, so the dialog never
-   * jumps from the page it would show to Problems under you (#297).
+   * jumps from the page it would show to Problems under you.
    */
   holding: boolean;
   /** `/`'s text while searching (`null`: not); where it was before. */
   search: string | null;
   before?: { node: string; row: number; focus: SettingsFocus } | undefined;
   /**
-   * A page picked in the tree while searching (#152: a click, ↑ ↓, ⏎): the page shows in place of
+   * A page picked in the tree while searching (a click, ↑ ↓, ⏎): the page shows in place of
    * the results, its hits marked, until the search's text changes.
    */
   picked: boolean;
@@ -334,20 +334,20 @@ export type SettingsState = {
   undo: readonly Undo[];
   /** A refused write's words, by home row. */
   errors: Readonly<Record<string, string>>;
-  /** What has the keys in place of the page's moves (#345: one at a time). */
+  /** What has the keys in place of the page's moves (one at a time). */
   mode?: Mode | undefined;
   checks?: Checks | undefined;
   fix?: Fix | undefined;
   profiles?: Profiles | undefined;
-  /** `abe theme list` (#108 S4): read when Appearance or Color scheme shows, once per open. */
+  /** `abe theme list`: read when Appearance or Color scheme shows, once per open. */
   themes?: { data?: ThemeListData | undefined; down?: string | undefined } | undefined;
   /**
-   * Colours (#108 S4, T-Colours): `abe theme show` of the theme in force, the filter, and the
+   * Colours (T-Colours): `abe theme show` of the theme in force, the filter, and the
    * tokens changed over it (each change saved at once with `abe theme save`: yours, only those).
    */
   colours?:
     | {
-        /** What a save sets: `ui.theme`, or `editor.scheme` while a named scheme is edited (#345). */
+        /** What a save sets: `ui.theme`, or `editor.scheme` while a named scheme is edited. */
         key: ColoursKey;
         /** The theme read (`theme show <slug>`) and that read's run id: an older answer is dropped. */
         slug?: string | undefined;
@@ -358,13 +358,13 @@ export type SettingsState = {
         changed: Readonly<Record<string, string>>;
       }
     | undefined;
-  /** Colours' token groups unfolded (#300: folded by default), kept while the app runs. */
+  /** Colours' token groups unfolded (folded by default), kept while the app runs. */
   tokensOpen: readonly string[];
   /** The stage the last `look` command sent, as JSON (`null`: none): a new one only when it moves. */
   lookSent: string;
   imports?: Imports | undefined;
   /**
-   * Local mode's checkbox (#24): this checkout's, read when its page shows (`abe local status`);
+   * Local mode's checkbox: this checkout's, read when its page shows (`abe local status`);
    * `running`: `abe local on|off` under way.
    */
   local?:

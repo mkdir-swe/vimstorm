@@ -1,5 +1,5 @@
 /**
- * Improve's files (#84). In `serve`'s state directory, `<state>/improve/`: `proposals/<id>.json`
+ * Improve's files. In `serve`'s state directory, `<state>/improve/`: `proposals/<id>.json`
  * (each proposal, rewritten whole), `undo.json` (the applied states, oldest first),
  * `suggested.json` (when Improve last suggested) and `unreadable-<time>-<random>.txt` (an answer
  * that was no proposal, as it came). In your personal Layer's folder: its files read, written

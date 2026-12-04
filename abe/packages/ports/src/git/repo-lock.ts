@@ -1,5 +1,5 @@
 /**
- * Launches in one repository at once (#301): git takes a lock file for every write to the shared
+ * Launches in one repository at once: git takes a lock file for every write to the shared
  * `.git/config` (and its refs, `worktrees/`), and a second writer fails at once with `could not
  * lock config file .git/config: File exists` rather than wait. Within this process the steps that
  * make and guard a worktree run one repository at a time (`oneAtATime`); against a git outside it

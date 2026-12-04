@@ -403,7 +403,7 @@ describe('runHook', () => {
   });
 
   test.each(['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'WebFetch'])(
-    "a fenced %s's PreToolUse asks for serve's answer and prints it, with four seconds (#181)",
+    "a fenced %s's PreToolUse asks for serve's answer and prints it, with four seconds",
     async (tool) => {
       const deny = {
         hookSpecificOutput: {
@@ -456,13 +456,13 @@ describe('runHook', () => {
     },
   };
 
-  test("a fenced session's Write with serve gone: refused, never let through unchecked (#181)", async () => {
+  test("a fenced session's Write with serve gone: refused, never let through unchecked", async () => {
     expect(await fencedWrite({ ABE_SOCKET: '/nowhere', [FENCED_SESSION]: '1' })).toEqual([
       unchecked,
     ]);
   });
 
-  test("a fenced session's Write read past its deadline: refused (#181)", async () => {
+  test("a fenced session's Write read past its deadline: refused", async () => {
     expect(
       await fencedWrite(
         { ABE_SOCKET: '/nowhere', [FENCED_SESSION]: '1' },
@@ -513,7 +513,7 @@ describe('runHook', () => {
   });
 
   test.each(['Write', 'WebFetch'])(
-    "a fenced session's %s read only in part: refused, never sent on unchecked (#181)",
+    "a fenced session's %s read only in part: refused, never sent on unchecked",
     async (tool) => {
       expect(
         await readInPart(
@@ -689,12 +689,12 @@ describe('runHook', () => {
 
     expect(hooks.PermissionRequest?.[0]?.hooks[0]?.timeout).toBe(PERMISSION_HOOK_TIMEOUT_S);
     // A fenced tool's own deadline is four seconds; Claude Code's timeout (a tool let through)
-    // leaves a slow start of the hook room (#181).
+    // leaves a slow start of the hook room.
     expect(hooks.PreToolUse?.[0]?.hooks[0]?.timeout).toBe(PRE_TOOL_HOOK_TIMEOUT_S);
     expect(PRE_TOOL_HOOK_TIMEOUT_S * 1000).toBeGreaterThanOrEqual(PERMISSION_DEADLINE_MS + 10_000);
   });
 
-  test("a hook that throws in a fenced session's PreToolUse: refused, never let through (#181)", () => {
+  test("a hook that throws in a fenced session's PreToolUse: refused, never let through", () => {
     const deny = crashAnswer(['hook', 'PreToolUse'], { [FENCED_SESSION]: '1' });
 
     expect(JSON.parse(deny ?? 'null')).toEqual({

@@ -1,6 +1,6 @@
 /**
  * AWS Signature Version 4, for the two requests abe's own EC2 Instance Connect client makes
- * itself (#91): the `openTunnel` WebSocket URL, signed in its query string, and
+ * itself: the `openTunnel` WebSocket URL, signed in its query string, and
  * `SendSSHPublicKey`, signed in its headers. Pure but for hashing; the keys are the person's SSO
  * credentials, handed in, never kept.
  */

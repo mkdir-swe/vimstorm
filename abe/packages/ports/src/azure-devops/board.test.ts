@@ -1,6 +1,6 @@
 /**
- * The Board port on Azure DevOps: what it says when Azure DevOps cannot be reached (#201), and
- * what changed since the last look (#236) on the fake Azure DevOps.
+ * The Board port on Azure DevOps: what it says when Azure DevOps cannot be reached, and
+ * what changed since the last look on the fake Azure DevOps.
  */
 import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,7 +36,7 @@ test('unreachable: which address, why in words, and what to do; never the raw fe
   });
 });
 
-describe('changes (#236): what changed on Azure DevOps since the last look, read by the ids', () => {
+describe('changes: what changed on Azure DevOps since the last look, read by the ids', () => {
   let ado: FakeAdo | undefined;
 
   afterEach(async () => {
@@ -76,7 +76,7 @@ describe('changes (#236): what changed on Azure DevOps since the last look, read
     expect(asked[0]).toMatch(
       /^POST \/demo-org\/Sandbox\/_apis\/wit\/wiql\?.*timePrecision=true.* → 200$/,
     );
-    // a teammate moves #5, takes #8 for you, and closes #7 (in a sprint not the current one)
+    // a teammate moves `#5`, takes `#8` for you, and closes `#7` (in a sprint not the current one)
     await outside(ado.url, 5, [{ op: 'add', path: '/fields/System.State', value: 'Active' }]);
     await outside(ado.url, 8, [
       { op: 'add', path: '/fields/System.AssignedTo', value: 'alex@example.test' },
@@ -165,7 +165,7 @@ describe('changes (#236): what changed on Azure DevOps since the last look, read
   });
 });
 
-describe('members and assign (B2, #213): the team’s people, and whom AssignedTo is written as', () => {
+describe('members and assign: the team’s people, and whom AssignedTo is written as', () => {
   /** A stand-in Azure DevOps answering the members, who the token is and a write, keeping the requests. */
   const stub = () => {
     const seen: { method: string; path: string; body: string }[] = [];

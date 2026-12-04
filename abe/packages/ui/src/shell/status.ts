@@ -151,7 +151,7 @@ const stepStatus = (
     case 'result': {
       const next = answered(state, input);
 
-      // (who needs you and what runs are the ear's, #240: this screen sets no widgets)
+      // (who needs you and what runs are the ear's: this screen sets no widgets)
       if (next.reading > 0 || !next.again) return { state: next, commands: [] };
 
       return reread({ ...next, again: false });
@@ -198,7 +198,7 @@ const serveIsland = (status: StatusData, last: string | undefined): Node =>
 const sessionRow = (s: SessionData): Node => ({
   kind: 'ListRow',
   id: `session:${s.id}`,
-  // an Improve retro chat (#87) has no card: its title says what it is
+  // an Improve retro chat has no card: its title says what it is
   props: { text: s.card === null ? s.title : `#${s.card} ${s.title}`, dim: s.repo, note: s.branch },
   children: [sessionStatus(s)],
 });

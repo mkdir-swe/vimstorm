@@ -1,5 +1,5 @@
 /**
- * The Settings dialog's components (2.1 #108, canvas page 8: T-Appearance's frame and tree,
+ * The Settings dialog's components (canvas page 8: T-Appearance's frame and tree,
  * T-Agents' rows, S-Search, S-Problems). The dialog is a layer (`settings.ts`), drawn by the shell
  * centred over everything at 1040 × 700 (`app/src/factory/settings.rs`); everything it shows is
  * one of these, its own popups (the combo's list, ⌘⏎'s propose popup) inside its tree.
@@ -25,7 +25,7 @@ export type SettingsFocus = (typeof SETTINGS_FOCUS)[number];
 /** A button the dialog draws (Retry, Undo): a click names its id. */
 export type SettingsButton = { id: string; label: string };
 
-/** A field's width by what it holds (#345). */
+/** A field's width by what it holds. */
 export const FIELD_SIZES = ['number', 'short', 'free', 'path'] as const;
 export type FieldSize = (typeof FIELD_SIZES)[number];
 
@@ -52,7 +52,7 @@ export type SettingControl =
   /** A segmented pick; `editing`: it has the keys (k / ä move `on`). */
   | { kind: 'segmented'; choices: string[]; on: string; editing?: boolean | undefined }
   /**
-   * A text or number field; `editing`: it has the caret at the end of `text`. `size` (#345): its
+   * A text or number field; `editing`: it has the caret at the end of `text`. `size`: its
    * width by what it holds, WebStorm's (`number` 72, `short` 120, `free` 240, `path` 360); `unit`
    * dim after a number's field (`px`, `min`).
    */
@@ -106,7 +106,7 @@ export type SettingControl =
   /** A value as text (a fixed line, a table's summary until its page draws it). */
   | { kind: 'value'; text: string }
   /**
-   * Appearance's theme list (#108 S4, T-Appearance): a preview cell per theme drawn from its own
+   * Appearance's theme list (T-Appearance): a preview cell per theme drawn from its own
    * colours, `on` the theme shown (picked or being saved); `cursor`: ⏎ opened it, k / ä move it.
    */
   | { kind: 'themes'; themes: ThemeCell[]; on: string; cursor?: number | undefined }
@@ -238,7 +238,7 @@ export type SettingRow = {
     /** Dim at the right while focused: `⏎ change for me · ⌘⏎ propose for the repo`. */
     hint?: string | undefined;
     focused?: boolean | undefined;
-    /** `/` finds it on a page picked while searching (#152): its label marked as a search match. */
+    /** `/` finds it on a page picked while searching: its label marked as a search match. */
     hit?: boolean | undefined;
     /** Changed, its save not read back yet: the modified bar and label. */
     changed?: boolean | undefined;
@@ -259,7 +259,7 @@ export type ProblemRow = {
     text: string;
     where: string;
     way: { label: string; tone?: SettingsTone | undefined };
-    /** An info row, not a problem (#168: your Override): the info icon, not the warning. */
+    /** An info row, not a problem (your Override): the info icon, not the warning. */
     info?: boolean | undefined;
     focused?: boolean | undefined;
   };

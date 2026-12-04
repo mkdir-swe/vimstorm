@@ -70,7 +70,7 @@ const LOCAL_READY: RunRecordData = ((): RunRecordData => {
 })();
 
 describe('what it reads and draws', () => {
-  test('opened on #2: one `factory record 2`, Reading… until it answers', () => {
+  test('opened on card 2: one `factory record 2`, Reading… until it answers', () => {
     const d = driveRun();
 
     expect(reads(d.commands)).toEqual(['factory record 2']);
@@ -404,7 +404,7 @@ describe('its keys and clicks', () => {
     expect(list(live().keys(...keys).tree)?.selected).toBe(selected);
   });
 
-  test('#2 opens the full card: ⏎ with the keys on it, or a click', () => {
+  test('the card number opens the full card: ⏎ with the keys on it, or a click', () => {
     const d = live().keys('g', 'g', 'l');
 
     expect(bar(d.tree)?.on).toBe(true);
@@ -482,7 +482,7 @@ describe('its keys and clicks', () => {
     expect(parts(t, 'made', 'kit')).toHaveLength(1);
   });
 
-  test('`:` on Run (#11): Ask about its card; its rows, each chosen as its key or click', () => {
+  test('`:` on Run: Ask about its card; its rows, each chosen as its key or click', () => {
     const d = done();
     const choose = (row: string) => d.send({ kind: 'choice', menu: RUN_VIEW_MENU, row });
 

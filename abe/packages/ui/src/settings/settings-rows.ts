@@ -1,5 +1,5 @@
 /**
- * The Settings dialog's lines (#345 split of `settings.ts`): a page's or `/`'s results' rows, the
+ * The Settings dialog's lines (split from `settings.ts`): a page's or `/`'s results' rows, the
  * values they show, the reads a page asks for, the live look of the changes being saved.
  */
 import {
@@ -59,14 +59,14 @@ export type Line =
   | { kind: 'import-row'; row: ImportRow }
   | { kind: 'import-go'; count: number; keys: number }
   | { kind: 'colours-filter'; row: string }
-  /** Reset colours (#108 §10, #325): every token back to the base theme's colour. */
+  /** Reset colours: every token back to the base theme's colour. */
   | { kind: 'colours-reset'; row: string }
-  /** A token group's head (Chrome · 125): folded until ⏎ or ä, open while filtering (#300). */
+  /** A token group's head (Chrome · 125): folded until ⏎ or ä, open while filtering. */
   | { kind: 'token-group'; row: string; group: TokenGroup }
   | { kind: 'token'; row: string; token: ThemeToken }
-  /** A page `/` found by its name (#152): ⏎ opens it. */
+  /** A page `/` found by its name: ⏎ opens it. */
   | { kind: 'page-hit'; page: PageId }
-  /** Local mode's checkbox (#24): this checkout's, on and off with `abe local on|off`. */
+  /** Local mode's checkbox: this checkout's, on and off with `abe local on|off`. */
   | { kind: 'local'; row: CatalogueRow };
 
 /** A row's listed value. */
@@ -87,7 +87,7 @@ const uiThemeShown = (s: SettingsState): ThemeRow | undefined => {
 };
 
 /**
- * Editor › Color scheme's pick with the themes read (#345): `Same as theme (Islands Dark)`, then
+ * Editor › Color scheme's pick with the themes read: `Same as theme (Islands Dark)`, then
  * each theme by its name; any other row as it is.
  */
 export const withSchemes = (s: SettingsState, row: CatalogueRow): CatalogueRow => {
@@ -191,7 +191,7 @@ export const searching = (s: SettingsState): string | undefined => {
   return q === '' ? undefined : q;
 };
 
-/** The Colours tokens `/` finds (#345): the theme Colours edits, once read. */
+/** The Colours tokens `/` finds: the theme Colours edits, once read. */
 const searchedTokens = (s: SettingsState): ThemeToken[] =>
   (s.colours?.data?.groups ?? []).flatMap((g) => g.tokens);
 
@@ -329,7 +329,7 @@ export const changeOf = (s: SettingsState, row: CatalogueRow): Change | undefine
 };
 
 /**
- * What a Feel picked gives a row no Layer writes (#300: Feel vscode shows Dark Modern at once), as
+ * What a Feel picked gives a row no Layer writes (Feel vscode shows Dark Modern at once), as
  * `abe settings list` will once it is read again; `undefined` when it changes nothing there.
  */
 export const feelGives = (
@@ -383,7 +383,7 @@ export const choicesOf = (row: CatalogueRow, listed: ListedRow | undefined): rea
 
 type Worded = Pick<CatalogueRow, 'words'>;
 
-/** A choice in words, as a sentence says it (#325): `after a pause`; else the choice itself. */
+/** A choice in words, as a sentence says it: `after a pause`; else the choice itself. */
 export const wordOf = (row: Worded, choice: string): string => row.words?.[choice] ?? choice;
 
 /** A choice in words as a control shows it: `After a pause`, `VS Code`. */
@@ -571,7 +571,7 @@ export const closed = (s: SettingsState): SettingsState => ({
   undo: [],
   errors: {},
   mode: undefined,
-  // the last answers kept for the next open to show while it reads them again (#297)
+  // the last answers kept for the next open to show while it reads them again
   checks:
     s.checks?.logins === undefined && s.checks?.tools === undefined
       ? undefined
@@ -592,7 +592,7 @@ export const closed = (s: SettingsState): SettingsState => ({
 /** Closes: every change is saved already (a colour field open puts its hex back, as Esc does). */
 export const close = (s: SettingsState): Out => same(closed(unconfirmed(s)));
 
-/** The `ui.*` keys a look shows while their change saves (#108 S4), by where they go in its stage. */
+/** The `ui.*` keys a look shows while their change saves, by where they go in its stage. */
 const LOOK_KEYS: Readonly<Record<string, (stage: LookStage, value: unknown) => LookStage>> = {
   'ui.theme': (st, v) => (typeof v === 'string' ? { ...st, theme: v } : st),
   'editor.scheme': (st, v) => (typeof v === 'string' ? { ...st, scheme: v } : st),

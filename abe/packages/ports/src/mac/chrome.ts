@@ -1,5 +1,5 @@
 /**
- * Google Chrome on the Mac on a browser profile's own folder (#103), IO only, 1.0's rules
+ * Google Chrome on the Mac on a browser profile's own folder, IO only, 1.0's rules
  * (`app/src/abe_command/browser.rs`): `open -n [-g] -a "Google Chrome" --args --user-data-dir=<dir>
  * --remote-debugging-port=0 …`, which hands Chrome to launchd; Chrome picks the debugging port
  * and writes it first in the folder's `DevToolsActivePort`. A second start on a running folder

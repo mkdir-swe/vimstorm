@@ -1,5 +1,5 @@
 /**
- * The Boxes tab (#104 S2, board X-Boxes) as the bridge drives it in the pane slot: its one read and
+ * The Boxes tab (board X-Boxes) as the bridge drives it in the pane slot: its one read and
  * the quiet 5-minute one, the columns per state, problems first, the clock moving Up / Cost / the
  * stuck time, events changing rows in place, ⏎ attaching, the filter, and the empty, login and
  * unread states.
@@ -79,7 +79,7 @@ const drive = (params: Record<string, string> = {}) => {
   return d;
 };
 
-/** A read of the tab: its boxes and, beside them, their workspaces' ports (#16). */
+/** A read of the tab: its boxes and, beside them, their workspaces' ports. */
 const READS = ['box list', 'port list'];
 
 const argvs = (commands: readonly Command[]) =>
@@ -108,7 +108,7 @@ describe('the boxes screen', () => {
     expect(argvs(d.send({ kind: 'open', params: {}, size: SIZE }).commands)).toEqual([]);
   });
 
-  test('opened again once another tab had the pane (#156): its last rows at once, read anew', () => {
+  test('opened again once another tab had the pane: its last rows at once, read anew', () => {
     const tableOf = (node: Node): Table => {
       const t = node.kind === 'Island' ? node.children[0] : undefined;
 
@@ -166,7 +166,7 @@ describe('the boxes screen', () => {
     ]);
   });
 
-  test("Release: a box on another abe than this Mac's says its version, the skew on hover (#188)", () => {
+  test("Release: a box on another abe than this Mac's says its version, the skew on hover", () => {
     const skew =
       "demo-shop-1 runs abe 2.0.0-alpha.0, this machine 2.2.0-1a2b3c4d: commands newer than the box's abe fail there · update the box release (docs/cloud.md › A new abe on your box)";
     const d = drive().read(
@@ -196,7 +196,7 @@ describe('the boxes screen', () => {
       'demo-shop-2 | — | ● starting · 6 min | m8g.large | — | v11 | 6 min | $0.01 today | —',
     );
     expect(d.rows()[1]).toContain('● running · serve not answering · ');
-    // The State cell's tooltip: what is true and the next step, as --on and box status say it (#143).
+    // The State cell's tooltip: what is true and the next step, as --on and box status say it.
     const [stuck, silent] = d.table.props.rows.map((r) => r.cells[2]?.tooltip);
 
     expect(stuck).toBe(
@@ -225,7 +225,7 @@ describe('the boxes screen', () => {
 
   test("State's hues as DS AgentStatus: running warn, starting, stopping and asleep dim", () => {
     const fresh = { ...X_BOXES.stuck, launchedAt: at(-2) };
-    // as the serve lists a box being stopped (#235): no serve, workspace or idle stop
+    // as the serve lists a box being stopped: no serve, workspace or idle stop
     const stopping: BoxData = {
       ...X_BOXES.running,
       name: 'demo-shop-6',
@@ -306,7 +306,7 @@ describe('the boxes screen', () => {
       event({ type: 'box.state', data: { box: 'demo-shop-1', state: 'stopped', cause: 'stop' } }),
     );
     expect(argvs(d.commands)).toEqual([]);
-    // the list worked with the keys holds its order (#264): the rows change in place
+    // the list worked with the keys holds its order: the rows change in place
     expect(d.rows()).toEqual([
       'demo-shop-1 | — | ○ asleep | m8g.large | — | v11 | — | $0.12 today | —',
       'demo-shop-3 | — | ● starting | m8g.large | — | v11 | 0 min | $0.84 today | —',
@@ -449,14 +449,14 @@ describe('the boxes screen', () => {
       .keys('/', 's', 't', 'o', 'c', 'k');
 
     expect(boxesScreen.typing?.(d.state)).toBe(true);
-    // #1's title: its workspace's row
+    // `#1`'s title: its workspace's row
     expect(d.names()).toEqual(['box:demo-shop-1:ws:1']);
     expect(d.table.props.note).toBe('/stock▏ · 1 of 7');
     expect(d.table.props.filter).toBe('stock');
     d.keys('<CR>');
     expect(d.table.props.note).toBe('/stock · 1 of 7');
     expect(boxesScreen.typing?.(d.state)).toBe(false);
-    // `/` again: a new text (the Board's, #245)
+    // `/` again: a new text (the Board's)
     d.keys('/');
     expect(d.table.props.note).toBe('/▏');
     d.keys('#', '4');
@@ -544,7 +544,7 @@ describe('the boxes screen', () => {
       title: 'Boxes not read',
       line: 'boxes are off here',
     });
-    // serve.target local and no box profile (#344): off, in words, never a raw aws line
+    // serve.target local and no box profile: off, in words, never a raw aws line
     const off = drive()
       .tick()
       .send({
@@ -605,7 +605,7 @@ describe('the boxes screen', () => {
     expect(d.rows()[0]).toContain('● starting');
   });
 
-  test('woken (#217, #244): as its serve boots it says booting, dim (#213 B4), once it answers the list is read again for its stop and release', () => {
+  test('woken: as its serve boots it says booting, dim, once it answers the list is read again for its stop and release', () => {
     const d = drive().read([X_BOXES.asleep], []);
 
     d.tick(1).send(
@@ -616,7 +616,7 @@ describe('the boxes screen', () => {
       }),
     );
     expect(d.rows()[0]).toContain('● starting');
-    // EC2 runs it, its serve not answering yet (#143): a normal boot, booting in dim (#244, #213 B4)
+    // EC2 runs it, its serve not answering yet: a normal boot, booting in dim
     d.send(event({ type: 'box.step', data: { box: 'demo-shop-3', step: 'booting' }, at: at(1) }));
     d.tick(2);
     expect(d.rows()[0]).toContain('● booting |');
@@ -651,7 +651,7 @@ describe('the boxes screen', () => {
     expect(d.table.props.rows[0]?.cells[5]?.tooltip).toBe('abe 2.2.0-6897e4a1');
   });
 
-  test('its serve answering while box list is out: read once more after that answer (#217)', () => {
+  test('its serve answering while box list is out: read once more after that answer', () => {
     const d = drive().read([X_BOXES.asleep], []);
 
     d.tick(6);
@@ -668,7 +668,7 @@ describe('the boxes screen', () => {
     expect(argvs(d.commands)).toEqual([]);
   });
 
-  test('its serve answering before the first answer, or for a box not known yet: read once more too (#217)', () => {
+  test('its serve answering before the first answer, or for a box not known yet: read once more too', () => {
     // before the first answer
     const first = drive();
 
@@ -700,7 +700,7 @@ describe('the boxes screen', () => {
     expect(made.rows()[1]).toContain('● running');
   });
 
-  test('booting while box list is out: that answer is read again (#217)', () => {
+  test('booting while box list is out: that answer is read again', () => {
     const d = drive().read([X_BOXES.asleep], []);
 
     d.tick(6);
@@ -721,7 +721,7 @@ describe('the boxes screen', () => {
     expect(d.rows()[0]).toContain('● booting |');
   });
 
-  test('a normal boot is booting, not a problem (#244, #213 B4); past 15 min, a refused link or a serve that went, red', () => {
+  test('a normal boot is booting, not a problem; past 15 min, a refused link or a serve that went, red', () => {
     // its serve not answering since its boot (serve says its sshd not up yet so too)
     const booting: BoxData = {
       ...X_BOXES.asleep,
@@ -766,7 +766,7 @@ describe('the boxes screen', () => {
     expect(late.table.props.rows[0]?.hue).toBe('bad');
   });
 
-  test('r reads the list again (#217); while it is out, nothing more', () => {
+  test('r reads the list again; while it is out, nothing more', () => {
     const d = drive().read([X_BOXES.running], []);
 
     expect(argvs(d.keys('r').commands)).toEqual(READS);
@@ -801,7 +801,7 @@ describe("the tab's cost as core's box helpers say it", () => {
 });
 
 /**
- * The box's menu (#104 S3, board X-BoxMenu) as the bridge carries it: ⌘⏎ on a row hands the menu
+ * The box's menu (board X-BoxMenu) as the bridge carries it: ⌘⏎ on a row hands the menu
  * to Command mode, which keys and draws it; what it hands back goes to the screen; the screen's
  * menus and confirms go back to Command mode. `out` is what reached neither (runs, shell effects).
  */
@@ -886,7 +886,7 @@ const effects = (commands: readonly Command[]) =>
 
 type Effect = ReturnType<typeof effects>[number];
 
-/** demo-shop-1 with #1's workspace on it (ADR 0022): its story and workspace the box row's too. */
+/** demo-shop-1 with `#1`'s workspace on it (ADR 0022): its story and workspace the box row's too. */
 const holding1: BoxData = {
   ...X_BOXES.running,
   workspaces: [X_BOXES.ws(1, 'mkdir-swe/demo-shop')],
@@ -961,7 +961,7 @@ describe('the box menu', () => {
     expect(rows).toContain('Stop now');
     // `box forward` never waits for it
     expect(rows).toContain('Forward port… — when it answers');
-    // booting (#244): EC2 runs it, its serve not up yet: the menu of a starting box too
+    // booting: EC2 runs it, its serve not up yet: the menu of a starting box too
     const booting = menuOn(
       [
         {
@@ -1006,7 +1006,7 @@ describe('the box menu', () => {
     ]);
   });
 
-  test('Stop now with a session working there asks first, then stops it with --yes (#316)', () => {
+  test('Stop now with a session working there asks first, then stops it with --yes', () => {
     const working = {
       ...X_BOXES.running,
       session: { id: '1-ab12', state: 'working' as const, since: at(-5) },
@@ -1219,7 +1219,7 @@ describe('the box menu', () => {
   });
 });
 
-describe('times across tonight’s DST change (#260): 03:00 CEST → 02:00 CET', () => {
+describe('times across tonight’s DST change: 03:00 CEST → 02:00 CET', () => {
   test('each box’s stop from its own instant; one past the change names its zone', () => {
     const zoneWas = process.env.TZ;
 
@@ -1260,7 +1260,7 @@ describe('times across tonight’s DST change (#260): 03:00 CEST → 02:00 CET',
   });
 });
 
-describe('boxes of other repos (#262): this repo’s first, every other’s named on its row', () => {
+describe('boxes of other repos: this repo’s first, every other’s named on its row', () => {
   const other = (name: string, card: number): BoxData => ({
     ...X_BOXES.running,
     name,
@@ -1327,15 +1327,15 @@ const shown = (d: ReturnType<typeof drive>) =>
     return r.id === d.table.props.selected ? `>${name}` : name;
   });
 
-describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
-  test('names in number order: demo-shop-2 before demo-shop-10 (#272)', () => {
+describe('the boxes list', () => {
+  test('names in number order: demo-shop-2 before demo-shop-10', () => {
     const d = drive().read(THIRTEEN, []);
 
     expect(shown(d)).toEqual(['>d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7']);
     expect(d.keys('G').names().at(-1)).toBe('box:demo-shop-13');
   });
 
-  test('the tree’s moves: a count, Ö, PgDn, End, Home, ⌃D (#271)', () => {
+  test('the tree’s moves: a count, Ö, PgDn, End, Home, ⌃D', () => {
     const d = drive().read(THIRTEEN, []);
 
     expect(d.keys('5', 'ö').table.props.selected).toBe('box:demo-shop-6');
@@ -1346,7 +1346,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(d.keys('L', '<C-d>').table.props.selected).toBe('box:demo-shop-11');
   });
 
-  test('a box woken under the cursor changes in place; sorted afresh once the keys leave (#264)', () => {
+  test('a box woken under the cursor changes in place; sorted afresh once the keys leave', () => {
     const d = drive().read(THIRTEEN, []).keys('3', 'ö');
 
     expect(shown(d)).toEqual(['d1', 'd2', 'd3', '>d4', 'd5', 'd6', 'd7']);
@@ -1362,7 +1362,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(shown(d).slice(0, 3)).toEqual(['>d4', 'd6', 'd1']);
   });
 
-  test('maximized before any key: every row that fits is drawn (#264 re-test)', () => {
+  test('maximized before any key: every row that fits is drawn', () => {
     const d = drive().read(THIRTEEN, []).send({ kind: 'focus', focused: true });
 
     expect(shown(d)).toHaveLength(7);
@@ -1370,7 +1370,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(shown(d)).toEqual(['>d1', ...Array.from({ length: 12 }, (_, i) => `d${i + 2}`)]);
   });
 
-  test('a menu opened from the list keeps the order: Wake changes the row in place (#264 reopened)', () => {
+  test('a menu opened from the list keeps the order: Wake changes the row in place', () => {
     const d = drive().read(THIRTEEN, []).keys('4', 'ö');
 
     expect(shown(d)).toEqual(['d1', 'd2', 'd3', 'd4', '>d5', 'd6', 'd7']);
@@ -1391,7 +1391,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(shown(d)[0]).toBe('>d5');
   });
 
-  test('the selected box terminated: the next one takes its place, the window stays (#267)', () => {
+  test('the selected box terminated: the next one takes its place, the window stays', () => {
     const d = drive().read(THIRTEEN, []).keys('G', 'l', 'l');
 
     expect(shown(d)).toEqual(['d7', 'd8', 'd9', 'd10', '>d11', 'd12', 'd13']);
@@ -1412,7 +1412,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(d.table.props.selected).toBe('box:demo-shop-12');
   });
 
-  test('/ types k l ö ä, arrows move, ⏎ once attaches, Esc puts it back and keeps the keys (#268 #263)', () => {
+  test('/ types k l ö ä, arrows move, ⏎ once attaches, Esc puts it back and keeps the keys', () => {
     const d = drive().read(THIRTEEN, []).keys('3', 'ö', '/', '1');
 
     expect(shown(d)).toEqual(['>d1', 'd10', 'd11', 'd12', 'd13']);
@@ -1443,7 +1443,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(d.table.props.selected).toBe('box:demo-shop-12');
   });
 
-  test('r says it reads, then when it read (#287)', () => {
+  test('r says it reads, then when it read', () => {
     const d = drive().read(THIRTEEN, []);
 
     expect(d.table.props.note).toBe('Read 10:00');
@@ -1454,7 +1454,7 @@ describe('the boxes list (QA2 C: #263 #264 #267 #268 #271 #272 #287)', () => {
     expect(d.table.props.note).toBe('Read 10:02');
   });
 
-  test('the wheel over the Table scrolls the rows, the selection stays (#323)', () => {
+  test('the wheel over the Table scrolls the rows, the selection stays', () => {
     const d = drive().read(THIRTEEN, []);
 
     d.send({ kind: 'scroll', id: 'boxes-table', x: 0, y: 3 });
@@ -1619,7 +1619,7 @@ describe('boxes per repo (ADR 0022): each box with its workspaces under it, an o
 
     on102.keys('d', 'o', 'w', '<CR>');
     expect(argvs(on102.out)).toEqual(['session download 102-ef56']);
-    // no session of #102 on this Mac: grey, the box's own (#101's) never taken
+    // no session of `#102` on this Mac: grey, the box's own (`#101`'s) never taken
     const none = menuOn(
       [{ ...sessions, cardSessions: [{ card: '101', id: '101-ab12' }] }],
       [],
@@ -1668,7 +1668,7 @@ describe('boxes per repo (ADR 0022): each box with its workspaces under it, an o
   });
 });
 
-describe("a workspace's ports (#16): under its row, forwarded or offered, opened in the browser", () => {
+describe("a workspace's ports: under its row, forwarded or offered, opened in the browser", () => {
   const box: BoxData = {
     ...X_BOXES.running,
     name: 'demo-shop',

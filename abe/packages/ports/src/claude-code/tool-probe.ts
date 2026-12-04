@@ -1,4 +1,4 @@
-/** `ToolProbe` (#108): a tool's check on serve's own PATH, as a session would find the tool. */
+/** `ToolProbe`: a tool's check on serve's own PATH, as a session would find the tool. */
 import { accessSync, constants, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { type ToolProbe, type ToolRan } from '@abe/core';
@@ -63,7 +63,7 @@ export const eachOnPath = (bin: string, path: string): string[] => {
   });
 };
 
-/** A check run with every copy of its tool on `env`'s PATH, in order (#179). */
+/** A check run with every copy of its tool on `env`'s PATH, in order. */
 export const runEachOnPath = async (argv: readonly string[], env: Env): Promise<ToolRan[]> => {
   const [bin, ...args] = argv;
 
@@ -77,7 +77,7 @@ export const runEachOnPath = async (argv: readonly string[], env: Env): Promise<
 const versions = new Map<string, ToolRan>();
 
 /**
- * `claude --version` of every claude on a session's PATH, in order (#179): what
+ * `claude --version` of every claude on a session's PATH, in order: what
  * `claudeForSession` picks from. Each file's answer is kept until the file changes.
  */
 export const claudeVersions = async (env: Env): Promise<ToolRan[]> => {
@@ -101,7 +101,7 @@ export const claudeVersions = async (env: Env): Promise<ToolRan[]> => {
 
 /**
  * Runs each check with serve's own environment `env`, found on its `PATH`; the node managers are
- * looked for under `home` (#145) each time, so one installed since serve started counts.
+ * looked for under `home` each time, so one installed since serve started counts.
  */
 export const pathToolProbe = (o: { env: Env; home: string }): ToolProbe => ({
   managers: () => Promise.resolve(foundManagers(o.env, o.home)),

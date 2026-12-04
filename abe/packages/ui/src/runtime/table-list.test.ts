@@ -1,4 +1,4 @@
-/** The pane tabs' shared list rules (#137): what fits, the selection, the moves, the `/` filter. */
+/** The pane tabs' shared list rules: what fits, the selection, the moves, the `/` filter. */
 import { describe, expect, test } from 'bun:test';
 import {
   filterNote,
@@ -48,7 +48,7 @@ describe('a pane tab’s list', () => {
     expect(keepInView(1, 2, 3)).toBe(1);
   });
 
-  test('the moves of the tree and Pipelines (#271): counts, L Ö, pages, Home End, gg G', () => {
+  test('the moves of the tree and Pipelines: counts, L Ö, pages, Home End, gg G', () => {
     const l = list(ROWS);
     const at = (ks: string[]) => keys(l, ks).selected;
 
@@ -62,7 +62,7 @@ describe('a pane tab’s list', () => {
     expect(at(['<C-d>'])).toBe('a2');
     expect(at(['<End>'])).toBe('c12');
     expect(at(['<End>', '<Home>'])).toBe('a1');
-    // a count before Home / End as before gg / G: that row (#334)
+    // a count before Home / End as before gg / G: that row
     expect(at(['5', '<Home>'])).toBe('b5');
     expect(at(['3', '<End>'])).toBe('a3');
     expect(at(['G', 'g', 'g'])).toBe('a1');
@@ -75,7 +75,7 @@ describe('a pane tab’s list', () => {
     expect(listKey(settle(START, l), '<Esc>', l).key).toBe('<Esc>');
   });
 
-  test('the selection follows its row while the rows re-sort, on the same screen row (#264)', () => {
+  test('the selection follows its row while the rows re-sort, on the same screen row', () => {
     const before = keys(list(ROWS), ['4', 'ö']);
 
     expect(drawn(before, list(ROWS))).toBe('a3 b4 >b5');
@@ -86,7 +86,7 @@ describe('a pane tab’s list', () => {
     expect(drawn(free, list(slept))).toBe('a2 b4 >b5');
   });
 
-  test('worked with the keys, the order holds; new rows go where the sort puts them (#264)', () => {
+  test('worked with the keys, the order holds; new rows go where the sort puts them', () => {
     const l = list(ROWS);
     const p = keys(l, ['ö', 'ö']);
     const woke = ['a3', 'a0', ...ROWS.filter((r) => r !== 'a3')];
@@ -103,7 +103,7 @@ describe('a pane tab’s list', () => {
     expect(shownRows(settle(released(p), list(woke)), list(woke))[0]).toBe('a3');
   });
 
-  test('a selected row that goes gives way to the next, else the one before; the window stays (#267)', () => {
+  test('a selected row that goes gives way to the next, else the one before; the window stays', () => {
     const l = list(ROWS);
     const p = keys(l, ['5', 'ö']);
 
@@ -118,7 +118,7 @@ describe('a pane tab’s list', () => {
     expect(listClick(settle(START, l), 'b8', l).selected).toBe('b8');
   });
 
-  test('a key acts on the rows as drawn, even ones changed without a settle (#264 #267)', () => {
+  test('a key acts on the rows as drawn, even ones changed without a settle', () => {
     const p = settle(START, list(['a', 'b', 'c', 'd']));
     // b sorted first since (a tick moved it): the first key holds that order, not the last one
     const moved = listKey(p, 'ö', list(['b', 'a', 'c', 'd'])).state;
@@ -135,7 +135,7 @@ describe('a pane tab’s list', () => {
     expect(windowed(onC, list(['a', 'b', 'd'])).selected).toBe('d');
   });
 
-  test('the / filter (#268, as the Board’s #245): k l ö ä type, arrows and pages move', () => {
+  test('the / filter (as the Board’s): k l ö ä type, arrows and pages move', () => {
     const l = list(ROWS);
     const typed = keys(l, ['ö', '/', '1']);
 
@@ -146,7 +146,7 @@ describe('a pane tab’s list', () => {
     expect(typed.selected).toBe('a1');
     expect(keys(l, ['<Down>', '<Down>', '<Up>'], typed).selected).toBe('c10');
     expect(keys(l, ['<PageDown>'], typed).selected).toBe('c12');
-    // Home / End the first and last match (#334), never the field's caret
+    // Home / End the first and last match, never the field's caret
     expect(keys(l, ['<End>'], typed).selected).toBe('c12');
     expect(keys(l, ['<End>', '<Home>'], typed).selected).toBe('a1');
     expect(keys(l, ['<End>'], typed).filter?.text).toBe('1');
@@ -155,7 +155,7 @@ describe('a pane tab’s list', () => {
     expect(keys(l, ['<C-u>'], typed).filter?.text).toBe('');
   });
 
-  test('the / filter is a macOS field: ← → ⌥← ⌘→ move its caret, typing and ⌫ at it (#314)', () => {
+  test('the / filter is a macOS field: ← → ⌥← ⌘→ move its caret, typing and ⌫ at it', () => {
     const l = list(ROWS);
     const typed = keys(l, ['/', 'a', '2', '<Left>', '<Left>', 'c', '<Right>', '<BS>']);
 
@@ -188,7 +188,7 @@ describe('a pane tab’s list', () => {
     expect([again.filter?.text, again.filter?.typing, again.selected]).toEqual(['', true, 'c10']);
   });
 
-  test('Esc while typing puts the row and scroll back; on a kept filter keeps the row (#263)', () => {
+  test('Esc while typing puts the row and scroll back; on a kept filter keeps the row', () => {
     const l = list(ROWS);
     const before = keys(l, ['4', 'ö']);
 
@@ -224,7 +224,7 @@ describe('a pane tab’s list', () => {
     expect(keys(l, ['<C-f>', '<C-b>']).selected).toBe('a1');
   });
 
-  test('the wheel moves the view, not the selection (#323): kept in the list, a move brings it back', () => {
+  test('the wheel moves the view, not the selection: kept in the list, a move brings it back', () => {
     const l = list(ROWS);
     const start = settle(START, l);
     const down = listScroll(start, 2, l);

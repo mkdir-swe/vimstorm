@@ -28,10 +28,10 @@ export type PickRow = {
   risky?: boolean | undefined;
   /**
    * A group's dim heading drawn above the row (Command mode's `#1234 Cart total…`, `Board`,
-   * `Anywhere`, `More`, #346), a separator line above it unless it is the first row.
+   * `Anywhere`, `More`), a separator line above it unless it is the first row.
    */
   section?: string | undefined;
-  /** Dim, monospace, before the text in a column of its own (Held writes' `09:41`, #24). */
+  /** Dim, monospace, before the text in a column of its own (Held writes' `09:41`). */
   lead?: string | undefined;
 };
 export type PickLayer = {
@@ -41,16 +41,16 @@ export type PickLayer = {
     title: string;
     /** The filter row with what is typed so far; absent: no filter row. */
     filter?: string | undefined;
-    /** The filter's dim words while nothing is typed (`Ask anything, or a command`, #346). */
+    /** The filter's dim words while nothing is typed (`Ask anything, or a command`). */
     placeholder?: string | undefined;
-    /** The filter's caret in characters (`field.ts`, #314); absent: at its end. */
+    /** The filter's caret in characters (`field.ts`); absent: at its end. */
     caret?: number | undefined;
     /** The rows shown (a window of them: the screen scrolls). */
     rows: PickRow[];
     /** The row the cursor is on. */
     selected?: string | undefined;
     /**
-     * More rows than shown (#261): the first shown's index and how many there are. The popup
+     * More rows than shown: the first shown's index and how many there are. The popup
      * draws a scrollbar beside the rows, as a WebStorm list popup does; absent when all fit.
      */
     scroll?: { top: number; total: number } | undefined;
@@ -59,11 +59,11 @@ export type PickLayer = {
     message?: string | undefined;
     /** The ad text: only a key this pick adds. */
     hint?: string | undefined;
-    /** Dim after the title (`demo-shop · nothing left this Mac`, #24). */
+    /** Dim after the title (`demo-shop · nothing left this Mac`). */
     caption?: string | undefined;
-    /** 820 px wide, not 480: a list whose rows say a lot (Held writes, #24). */
+    /** 820 px wide, not 480: a list whose rows say a lot (Held writes). */
     wide?: boolean | undefined;
-    /** The house mark before the title, in the path hue (local mode, #24). */
+    /** The house mark before the title, in the path hue (local mode). */
     local?: boolean | undefined;
   };
 };
@@ -74,7 +74,7 @@ export type PromptLayer = {
     title: string;
     /** The field's text. */
     text: string;
-    /** Its caret in characters (`field.ts`, #314); absent: at its end. */
+    /** Its caret in characters (`field.ts`); absent: at its end. */
     caret?: number | undefined;
     hint?: string | undefined;
     /** Why ⏎ did not take the text: drawn as `✗ error` in the ad text. */
@@ -185,7 +185,7 @@ export type CardDialog = {
     /** The meta line's words, in order: the assignee, the tags. */
     meta: string[];
     /**
-     * The story look's facts line word by word, each in its colour (F-Story, #294): the type rose
+     * The story look's facts line word by word, each in its colour (F-Story): the type rose
      * for a Bug (else the story's), the points blue, the tags gold after a dim `label`; the rest
      * dim. Drawn in place of `meta` when given.
      */
@@ -196,13 +196,13 @@ export type CardDialog = {
     scroll: number;
     buttons: DialogButton[];
     /**
-     * The card's Sheets (#79), beside the sections: one row each (`sheet:<card>/<id>`), `loading`
+     * The card's Sheets, beside the sections: one row each (`sheet:<card>/<id>`), `loading`
      * or `error` while `abe card show` has not answered them. `focused`: the keys are in its rows
      * (Tab), `selected` the row they are on.
      */
     sheets?: DialogSheets | undefined;
     /**
-     * The story look (2.1 #107 S3, board F-Story): a dim cap (`Story · demo-shop`) and a close
+     * The story look (board F-Story): a dim cap (`Story · demo-shop`) and a close
      * button over `#id` and the title, `meta` as the facts line under it; no kicker or state badge.
      */
     heading?: string | undefined;
@@ -214,10 +214,10 @@ export type CardDialog = {
     linked?: DialogLink[] | undefined;
     /** Dim words before the footer's buttons (`⌘⏎ more`); a click on them is `dialog:menu`. */
     hint?: string | undefined;
-    /** Why the last write was refused (New card's, #346): red on its own line over the footer. */
+    /** Why the last write was refused (New card's): red on its own line over the footer. */
     error?: string | undefined;
     /**
-     * The story look's Comments after the sections (#238): the card's thread oldest first, each
+     * The story look's Comments after the sections: the card's thread oldest first, each
      * `by · when` over its markdown (VimStorm's renderer); being read, or unreadable (`message`).
      */
     comments?: CommentThread | undefined;
@@ -382,7 +382,7 @@ export type CommentThread = {
 };
 
 /**
- * The CommentBox (DS 2.0 `components/CommentBox`, ticket #77): a card's thread, oldest first, the
+ * The CommentBox (DS 2.0 `components/CommentBox`): a card's thread, oldest first, the
  * destination, the draft with its caret, Send. 640 px, near the top of the view. A
  * click names `comment:send`.
  */
@@ -398,7 +398,7 @@ export type CommentBox = {
     destination: string;
     /** The text so far (lines by `\n`); empty: the placeholder after the caret. */
     draft: string;
-    /** The draft's caret in characters (`field.ts`, #314); absent: at its end. */
+    /** The draft's caret in characters (`field.ts`); absent: at its end. */
     caret?: number | undefined;
     /** The app's own field's last `draft` number taken (`fromDraft`); absent: none yet. */
     seq?: number | undefined;
@@ -450,7 +450,7 @@ export type LaunchWorkflowRow =
 export type LaunchReach = { env: string; label: string; on: boolean; click?: string | undefined };
 
 /**
- * The Launch box (#342, #347): a launch set up before it starts, its Launch note typed (lines by
+ * The Launch box: a launch set up before it starts, its Launch note typed (lines by
  * ⇧⏎), the standing notes and reference going along dim, its workflow and where it runs. 640 px,
  * near the top of the view, as the CommentBox. A click names `launch:go`, a workflow's
  * `launch:workflow:<id>`, a place's `launch:runs:<id>` or `launch:prod`.
@@ -546,5 +546,5 @@ export const LaunchBoxSchema = z.strictObject({
   }),
 });
 
-/** The story dialog's ⇧⏎ on its primary (#347): handed back as this row; Launch agent opens the Launch box. */
+/** The story dialog's ⇧⏎ on its primary: handed back as this row; Launch agent opens the Launch box. */
 export const PRIMARY_BOX = 'primary-box';

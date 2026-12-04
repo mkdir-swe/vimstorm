@@ -76,7 +76,7 @@ describe('execLink', () => {
 /**
  * The SSM link against a fake `aws`: SSM Run Command keeps only the first 24,000 characters a
  * command printed, so an output at that length is said cut on stderr (a screenshot read through
- * it came back black below its first rows, #66); a shorter one comes back as printed.
+ * it came back black below its first rows); a shorter one comes back as printed.
  */
 const box: Box = {
   id: 'i-0123456789abcdef0',

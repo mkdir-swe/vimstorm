@@ -1,26 +1,26 @@
 /**
- * The Boxes tab (#104 S2, board X-Boxes): the bottom pane's `boxes` screen, a Table of your boxes
+ * The Boxes tab (board X-Boxes): the bottom pane's `boxes` screen, a Table of your boxes
  * (`abe box list`: EC2 only lists the ones tagged with your login) and your placements Queued for
  * one, a 30 px row each. It reads `box list` once on open; after that `box.state` and `box.idle`
  * change rows in place (a box it does not know is read with the list again), a `box.step`
  * `booting` says a waking box runs with its `serve` not answering yet, a `box.state` `running`
- * (its serve answers) reads the list again for its idle stop and abe (#217), `r` reads it now, and
+ * (its serve answers) reads the list again for its idle stop and abe, `r` reads it now, and
  * while it is the pane's screen it reads the list again quietly every 5 minutes for what changed
  * outside Abe. Up, Cost and how long a box has been starting tick from the clock without reads.
  *
  * Problems first (stuck starting over 5 minutes, running with its `serve` not answering or not
  * reached past its boot: core's `boxReachWords`, the tooltip its `boxReachText`; a normal boot is
- * starting, #244), then running, starting,
+ * starting), then running, starting,
  * Queued, stopping, asleep; by name within each. ⏎ attaches: a bottom-pane Terminal tab on the
  * box's own shell, `abe box attach <box> -- bash -l` (a sleeping box is woken by the attach
- * itself); on a workspace row, its card's workspace's shell. Open card is the jump (#106) along
- * the selected row's story (`linked`): its card. ⌘⏎ opens the box's menu (#104 S3, board X-BoxMenu):
+ * itself); on a workspace row, its card's workspace's shell. Open card is the jump along
+ * the selected row's story (`linked`): its card. ⌘⏎ opens the box's menu (board X-BoxMenu):
  * its rows by state (`boxMenu`), Keep awake / Let it sleep / Stop now / Wake run in Command mode,
  * the rest come back here: Attach, Forward port… (its port asked), Resize… (a pick of the sizes up
  * to the team's `limits.maxBoxSize`, asked `y` when sessions run on it) and
  * Terminate… (red, `t` as the menu's first key, asked `y`; IAM's refusal said in a red balloon).
  *
- * A dev server's ports (#16): `port list` is read with `box list`; under each workspace row, one
+ * A dev server's ports: `port list` is read with `box list`; under each workspace row, one
  * row per port of that (box, card), forwarded (`:3000 → localhost:3000 · ● open`) or offered
  * (`:3000 listening`, dim); `port.forward` and `workspace.ports` change them in place. ⏎ opens it
  * in the browser, forwarding it first (`port open`); ⌘⏎ Open in browser · Stop forwarding.
@@ -112,7 +112,7 @@ export type BoxesState = ListPlace & {
   now?: string | undefined;
   boxes?: BoxData[] | undefined;
   queued?: QueuedBoxData[] | undefined;
-  /** The repo `box list` was asked in (its `here`): its boxes first (#262); none: not known. */
+  /** The repo `box list` was asked in (its `here`): its boxes first; none: not known. */
   here?: RepoHere | undefined;
   /** Why the boxes were not read (`box list` refused, `boxes.unread`); cleared by a list read. */
   /**
@@ -125,11 +125,11 @@ export type BoxesState = ListPlace & {
   /** When `box list` was last asked (ms), and whether its answer is still to come. */
   readAt?: number | undefined;
   reading: boolean;
-  /** When the last `box list` answered (the clock's time then): the key line says it (#287). */
+  /** When the last `box list` answered (the clock's time then): the key line says it. */
   readDone?: string | undefined;
   /** The `box.state` moves said while `box list` is out: put back on its answer. */
   since?: readonly BoxMoveAt[] | undefined;
-  /** A box's `serve` answered while `box list` was out (#217): read again once it answers. */
+  /** A box's `serve` answered while `box list` was out: read again once it answers. */
   again?: boolean | undefined;
   /**
    * The board's card titles (`card list`), read once a box tagged with a card has no `abe:title`:
@@ -144,11 +144,11 @@ export type BoxesState = ListPlace & {
   want?: string | undefined;
   /** The box whose Resize… waits on the team's `limits.maxBoxSize` being read. */
   resizing?: string | undefined;
-  /** `port list` (#16): the forwards this Mac holds and the ports offered, kept by events. */
+  /** `port list`: the forwards this Mac holds and the ports offered, kept by events. */
   ports?: BoxPorts | undefined;
 };
 
-/** The workspaces' ports (#16): forwarded, or listening and offered. */
+/** The workspaces' ports: forwarded, or listening and offered. */
 export type BoxPorts = { forwards: PortForward[]; offered: PortOffer[] };
 
 type Out = { state: BoxesState; commands: Command[] };
@@ -190,7 +190,7 @@ export type BoxRow = {
   /** The repo it works on (`owner/name`), null when it does not say. */
   repo: string | null;
   /**
-   * Another repo's box (#262): that repo, named on its row; every repo's while the one it was
+   * Another repo's box: that repo, named on its row; every repo's while the one it was
    * asked in is not known and the boxes are of more than one.
    */
   elsewhere?: string | undefined;
@@ -209,9 +209,9 @@ export type BoxRow = {
    * `boxBootingText`): the State cell's tooltip.
    */
   why?: string | undefined;
-  /** Starting as a booting box (#244), its State `booting` (core's word, #213 B4). */
+  /** Starting as a booting box, its State `booting` (core's word). */
   booting?: true;
-  /** A port row (#16), under its workspace's: forwarded (`forward`), else offered. */
+  /** A port row, under its workspace's: forwarded (`forward`), else offered. */
   port?: PortRow | undefined;
 };
 
@@ -265,7 +265,7 @@ const boxRow = (b: BoxData, now: number, titles: BoxesState['titles']): BoxRow =
       why: boxReachText(b.name, problem, now),
     };
 
-  // a normal boot (#244): with the starting ones, `booting`, its tooltip when it answers
+  // a normal boot: with the starting ones, `booting`, its tooltip when it answers
   if (boxBooting(b, now))
     return { ...base, look: 'starting', booting: true, why: boxBootingText(b.name) };
 
@@ -275,7 +275,7 @@ const boxRow = (b: BoxData, now: number, titles: BoxesState['titles']): BoxRow =
 /** The clock's last `tick` (the bridge sends one as a screen opens; before it, the epoch). */
 const nowOf = (s: BoxesState): number => (s.now === undefined ? 0 : Date.parse(s.now));
 
-/** A workspace's ports (#16), by port: each forward of it, then each port offered there. */
+/** A workspace's ports, by port: each forward of it, then each port offered there. */
 const portsOf = (ports: BoxPorts | undefined, box: string, card: string): PortRow[] => {
   const forwards = (ports?.forwards ?? []).filter((f) => f.box === box && f.card === card);
   const held = new Set(forwards.map((f) => f.port));
@@ -355,7 +355,7 @@ export const boxRows = (s: BoxesState): BoxRow[] => {
     .flatMap((r) => [r, ...workspaceRows(r, s.titles, s.ports)]);
 };
 
-/** This repo's boxes first (and one that names none), then each other repo's by its name (#262). */
+/** This repo's boxes first (and one that names none), then each other repo's by its name. */
 const repoOrder = (here: RepoHere | undefined, a: string | null, b: string | null): number => {
   const rank = (r: string | null) =>
     r === null || (here !== undefined && isHere(here, r)) ? '' : r.toLowerCase();
@@ -364,7 +364,7 @@ const repoOrder = (here: RepoHere | undefined, a: string | null, b: string | nul
 };
 
 /**
- * A row named with its repo when it is another's (#262): never the repo it was asked in; every
+ * A row named with its repo when it is another's: never the repo it was asked in; every
  * repo while that is not known (no checkout there, an older serve) and the boxes are of more
  * than one; none while they are all of one.
  */
@@ -574,7 +574,7 @@ export const boxMenu = (row: BoxRow): Menu => {
     };
   const awake = b.state === 'running' || b.state === 'pending';
   const kept = b.idle?.keptBy.includes('awake') === true;
-  // starting, or booting with its serve not up yet (#244: its row says starting)
+  // starting, or booting with its serve not up yet (its row says starting)
   const later = b.state === 'pending' || row.look === 'starting' ? 'when it answers' : undefined;
   // why what needs it awake cannot run (else, wakes it)
   const asleep = awake ? undefined : asleepWhy(b);
@@ -608,7 +608,7 @@ export const boxMenu = (row: BoxRow): Menu => {
       id: 'stop',
       text: 'Stop now',
       ...(asleep === undefined ? {} : { reason: asleep }),
-      // a session working there ends mid-turn: asked first, as `box stop` asks --yes (#316)
+      // a session working there ends mid-turn: asked first, as `box stop` asks --yes
       does:
         b.session?.state === 'working' || b.session?.state === 'starting'
           ? {
@@ -683,7 +683,7 @@ type MenuBase = { kind: 'menu'; id: string; title: string };
 const isOpen = (p: PortRow): p is PortRow & { forward: PortForward } => p.forward?.state === 'open';
 
 /**
- * ⌘⏎ on a port row (#16): Open in browser (forwarding it first), Stop forwarding while this Mac
+ * ⌘⏎ on a port row: Open in browser (forwarding it first), Stop forwarding while this Mac
  * holds a forward of it (`port close`, run in Command mode: `port.forward` says it closed).
  */
 const portMenu = (box: string, p: PortRow, base: MenuBase): Menu => {
@@ -839,7 +839,7 @@ const onKey = (s0: BoxesState, raw: string): Out => {
   const login = loginOf(s);
 
   if (key === undefined) return none(s);
-  // read again now (#217), as the 5-minute read does; sorted afresh
+  // read again now, as the 5-minute read does; sorted afresh
   if (key === 'r') return reading(settle(released(s)));
   if (key === '<CR>' && login !== undefined) return { state: s, commands: [loginCommand(login)] };
   if (row === undefined) return none(s);
@@ -859,7 +859,7 @@ const PORTS_READ = 'boxes:ports';
 
 const browse = (f: { local: number }): Command => shell({ kind: 'open-url', url: forwardUrl(f) });
 
-/** ⏎ on a port row (#16): an open forward in the browser; else forwarded first (`port open`). */
+/** ⏎ on a port row: an open forward in the browser; else forwarded first (`port open`). */
 const openPort = (s: BoxesState, box: string, p: PortRow): Out =>
   isOpen(p)
     ? { state: s, commands: [browse(p.forward)] }
@@ -877,7 +877,7 @@ const openPort = (s: BoxesState, box: string, p: PortRow): Out =>
 const onClick = (s: BoxesState, id: string): Out =>
   id.startsWith(BOX_ROW) || id === LOGIN_ROW ? none(listClick(s, id, listOf(s))) : none(s);
 
-/** Stop now's run, `boxes:stop:<box>` (#316): a refusal asks, then stops with --yes. */
+/** Stop now's run, `boxes:stop:<box>`: a refusal asks, then stops with --yes. */
 const STOP = 'boxes:stop:';
 
 /** A `box resize` run's id: `boxes:resize:<box> <size>` (a refusal names neither). */
@@ -936,7 +936,7 @@ const onChoice = (s: BoxesState, input: Extract<Input, { kind: 'choice' }>): Out
     }
     case 'open':
       return row.port === undefined ? none(s) : openPort(s, row.name, row.port);
-    // a workspace's port (#16): forwarded by serve, then opened; the box's own in a terminal tab
+    // a workspace's port: forwarded by serve, then opened; the box's own in a terminal tab
     case 'forward': {
       const port = input.values?.[0];
 
@@ -973,7 +973,7 @@ const onChoice = (s: BoxesState, input: Extract<Input, { kind: 'choice' }>): Out
           { kind: 'run', id: 'boxes:terminate', argv: ['box', 'terminate', row.name, '--yes'] },
         ],
       };
-    // asked first when a session works there (#316): then with --yes
+    // asked first when a session works there: then with --yes
     case 'stop': {
       const works = row.box?.session?.state === 'working' || row.box?.session?.state === 'starting';
 
@@ -1070,7 +1070,7 @@ const onActed = (s: BoxesState, input: Extract<Input, { kind: 'result' }>): Out 
         };
     }
 
-    // a session began working there since the list was read (#316): asked, then with --yes
+    // a session began working there since the list was read: asked, then with --yes
     if (input.id.startsWith(STOP) && code === 'confirm') {
       const box = input.id.slice(STOP.length);
 
@@ -1108,7 +1108,7 @@ const onActed = (s: BoxesState, input: Extract<Input, { kind: 'result' }>): Out 
       commands: [status(firstLine ?? `${d.box}: ${d.to}`)],
     };
   }
-  // Stop now, asked first (#316): its state comes as `box.state`, the answer on the status line
+  // Stop now, asked first: its state comes as `box.state`, the answer on the status line
   if (input.command === 'box stop')
     return { state: s, commands: [status(firstLine ?? `${input.reply.data.name} stopped`)] };
   if (input.command === 'box terminate') {
@@ -1132,7 +1132,7 @@ const onActed = (s: BoxesState, input: Extract<Input, { kind: 'result' }>): Out 
   }
   if (input.id === 'boxes:download')
     return { state: s, commands: [status(firstLine ?? 'Downloaded')] };
-  // forwarded (#16): opened in the browser, a failure said as a refusal is
+  // forwarded: opened in the browser, a failure said as a refusal is
   if (input.command === 'port open') {
     const f = input.reply.data;
     const out = forwardMoved(s, f);
@@ -1194,7 +1194,7 @@ const samePort =
     forwardKey(x) === forwardKey(k);
 
 /**
- * A forward moved (#16: `port open`'s answer, `port.forward`): its row in place, offered no more;
+ * A forward moved (`port open`'s answer, `port.forward`): its row in place, offered no more;
  * a local port not the box's said on the status line once, as it opens.
  */
 const forwardMoved = (s: BoxesState, f: PortForward): Out => {
@@ -1261,7 +1261,7 @@ const onEvent = (s: BoxesState, event: Event): Out => {
     case 'box.state': {
       const at = Date.parse(event.at);
       const running = event.data.state === 'running';
-      // said while the list is read: put back on its answer; its serve answering (#217): that
+      // said while the list is read: put back on its answer; its serve answering: that
       // answer, asked before, says no idle stop or abe yet, so the list is read once more after it
       const kept: BoxesState = s.reading
         ? {
@@ -1278,7 +1278,7 @@ const onEvent = (s: BoxesState, event: Event): Out => {
       if (boxes === 'read') return reading(kept);
       const next = settle({ ...kept, boxes });
 
-      // its serve answers (#217): read again for what only its status says (the idle stop, its
+      // its serve answers: read again for what only its status says (the idle stop, its
       // abe; a box resized in Command mode its new size)
       return running && !next.reading ? reading(next) : none(next);
     }
@@ -1344,12 +1344,12 @@ const stepBoxes = (s: BoxesState, input: Input): Out => {
       return onKey(s, input.key);
     case 'click':
       return onClick(s, input.id);
-    // the wheel over the Table moves its rows, not the selection (#323)
+    // the wheel over the Table moves its rows, not the selection
     case 'scroll':
       return none(input.id === 'boxes-table' ? listScroll(s, input.y, listOf(s)) : s);
     case 'text':
       return none(listText(s, input.text, listOf(s)) ?? s);
-    // the list lost the keyboard: its rows sorted afresh; not to a layer opened over it (#264)
+    // the list lost the keyboard: its rows sorted afresh; not to a layer opened over it
     case 'focus':
       return input.focused || input.layer === true ? none(s) : moved(released(s));
     case 'choice':
@@ -1401,7 +1401,7 @@ const untilCell = (b: BoxData, now?: number): TableCell => {
     : { text: `stops at ${clock(idle.stopsAt, now)}`, hue: 'dim' };
 };
 
-/** Its launch template version and, while it runs, its abe: in warn when not this Mac's (#188). */
+/** Its launch template version and, while it runs, its abe: in warn when not this Mac's. */
 const releaseCell = (b: BoxData): TableCell => {
   const v = b.release === null ? undefined : `v${b.release}`;
 
@@ -1482,7 +1482,7 @@ const repoBoxCell = (r: BoxRow): TableCell => {
 const fixedTip = (port: number): string =>
   `fixed: the repo's auth callback names it, only localhost:${String(port)} will do`;
 
-/** A forward's state (#16): open in good, its moves and a sleeping box dim, failed bad. */
+/** A forward's state: open in good, its moves and a sleeping box dim, failed bad. */
 const FORWARD_CELL: Readonly<Record<PortForward['state'], TableCell>> = {
   open: { mark: '●', text: 'open', hue: 'good' },
   opening: { mark: '●', text: 'opening', hue: 'dim' },
@@ -1490,7 +1490,7 @@ const FORWARD_CELL: Readonly<Record<PortForward['state'], TableCell>> = {
   failed: { text: 'failed', hue: 'bad' },
 };
 
-/** A port row (#16): `:3000 → localhost:3000 · ● open`, or `:3000 listening` dim. */
+/** A port row: `:3000 → localhost:3000 · ● open`, or `:3000 listening` dim. */
 const portCells = (p: PortRow): TableCell[] => {
   const f = p.forward;
   const tip = [
@@ -1566,12 +1566,12 @@ const cellsOf = (r: BoxRow, now: number): TableCell[] => {
   ];
 };
 
-/** `qa2-e-85a7`: a repo's name without its owner, as a row names it (#262). */
+/** `qa2-e-85a7`: a repo's name without its owner, as a row names it. */
 const repoName = (repo: string): string => repo.slice(repo.indexOf('/') + 1);
 
 /**
  * The Story cell: `#101 box check`; another repo's `qa2-e-85a7#101 box check`, its tooltip the
- * whole repo (#262: never read as this project's).
+ * whole repo (never read as this project's).
  */
 const storyCell = (r: BoxRow, card: number): TableCell => {
   const tip = [
@@ -1586,7 +1586,7 @@ const storyCell = (r: BoxRow, card: number): TableCell => {
   };
 };
 
-/** No card: a dash, or another repo's name (#262). */
+/** No card: a dash, or another repo's name. */
 const elsewhereCell = (r: BoxRow): TableCell =>
   r.elsewhere === undefined
     ? DASH
@@ -1612,7 +1612,7 @@ const noteOf = (s: BoxesState): string | undefined => {
 
   if (filter !== undefined) return filter;
   if (s.boxes === undefined || loginOf(s) !== undefined) return undefined;
-  // `r` and the quiet read say they read, then when the rows were read (#287)
+  // `r` and the quiet read say they read, then when the rows were read
   if (s.reading) return 'Reading box list…';
   if (s.failed !== undefined) return `Boxes not read · ${s.failed.message}`;
 
@@ -1627,7 +1627,7 @@ const FOOT = [
 
 /**
  * The key line: ⏎ on a box row is the box's shell, on a workspace row its workspace's; on a port
- * row it opens it in the browser (#16); the login row's, logging in.
+ * row it opens it in the browser; the login row's, logging in.
  */
 const footOf = (login: boolean, row: BoxRow | undefined) => {
   if (login) return [{ keys: '⏎', label: 'log in to AWS' }];
@@ -1675,7 +1675,7 @@ export const boxesTable = (s: BoxesState): Table => {
       rows: drawn,
       ...(chosen === undefined ? {} : { selected: chosen }),
       ...(note === undefined ? {} : { note }),
-      // Esc clears it before it gives the keys back (#263)
+      // Esc clears it before it gives the keys back
       ...(s.filter === undefined ? {} : { filter: s.filter.text }),
       ...(drawn.length === 0 ? { empty: emptyOf(s) } : {}),
       foot: footOf(login !== undefined, selected),
@@ -1693,7 +1693,7 @@ const WORDS: readonly Word[] = [
 ];
 
 /**
- * Another tab took the pane (#156): opened again it draws the boxes it last read at once, and reads
+ * Another tab took the pane: opened again it draws the boxes it last read at once, and reads
  * them anew (`opened` false), the selection, scroll and card titles kept. The clock is not kept:
  * the next read's time is the first tick's, so the quiet 5-minute read counts from it.
  */
@@ -1711,7 +1711,7 @@ const keepBoxes = (s: BoxesState): BoxesState => {
   return kept;
 };
 
-/** Where the Boxes list's keys are (#346): the selected box as the Subject, its ⌘⏎ rows. */
+/** Where the Boxes list's keys are: the selected box as the Subject, its ⌘⏎ rows. */
 const boxesHere = (s: BoxesState): Here => {
   const row = selectedRow(s);
 

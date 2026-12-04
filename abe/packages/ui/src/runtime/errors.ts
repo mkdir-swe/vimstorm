@@ -1,5 +1,5 @@
 /**
- * How an error goes away (#348), the one rule for every balloon and status line a screen says,
+ * How an error goes away, the one rule for every balloon and status line a screen says,
  * applied by the bridge (`serve/src/process/bridge.ts`) as they go to the shell:
  *
  * - **Its cause gone, it goes at once.** An error said on a run's answer is that run's (its `key`:
@@ -102,7 +102,7 @@ export type ErrorSaid = {
   balloon: Extract<ShellEffect, { kind: 'balloon' }>;
   /** Its action when it needs you (null: it stays with none), undefined when it fades. */
   action: NeedsYouAction | null | undefined;
-  /** The status line saying it too (#280): there once its balloon is closed, fading as it does. */
+  /** The status line saying it too: there once its balloon is closed, fading as it does. */
   line: SaidLine;
 };
 
@@ -140,7 +140,7 @@ export const errorSaid = (
   };
 };
 
-/** How long a status line that is no error stays (#204): then it fades, as WebStorm's do. */
+/** How long a status line that is no error stays: then it fades, as WebStorm's do. */
 export const STATUS_FADE_MS = 30_000;
 
 /**

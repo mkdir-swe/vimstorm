@@ -1,5 +1,5 @@
 /**
- * The Settings dialog (2.1 #108 S2): WebStorm's Settings over every view, a layer the bridge mounts
+ * The Settings dialog: WebStorm's Settings over every view, a layer the bridge mounts
  * once beside Command mode (`serve/src/process/bridge.ts`), opened by ⌘, (the app's `open settings`) and
  * `:settings`. Its tree is core's catalogue; each page's rows are `abe settings list`'s, read each
  * time it opens with `abe settings problems` (the login and tool checks run then, never behind
@@ -14,7 +14,7 @@
  * `abe settings propose`, one pull request. A theme, density or font picked is live in every
  * window at once (the `look` command, `lookDue`) until the rows read it back (S4).
  *
- * This file is the step; its parts live per page in `settings-*.ts` (#345): `settings-state` (the
+ * This file is the step; its parts live per page in `settings-*.ts`: `settings-state` (the
  * state and its one `Mode`), `-tree`, `-rows`, `-change`, `-list`, `-records`, `-logins`, `-import`,
  * `-colours`, `-profiles`, `-propose`, `-writes`, `-keys`, `-view`.
  */
@@ -62,7 +62,7 @@ const stepSettings =
     );
 
 /**
- * The focus is a row, never an index (#297): an answer that adds or drops rows above it (Logins
+ * The focus is a row, never an index: an answer that adds or drops rows above it (Logins
  * before Tools, a problem gone, a profile added) keeps the cursor on the row it was on. Keys and
  * clicks move it themselves; an answer that put the cursor somewhere itself is left alone.
  */
@@ -76,7 +76,7 @@ const rowKept = (r: SettingsDialogRules, before: SettingsState, input: Input, ou
     input.kind === 'text'
   )
     return out;
-  // a list answer moves the cursor only to keep it on the page (`clampRow`): it still follows its row (#325)
+  // a list answer moves the cursor only to keep it on the page (`clampRow`): it still follows its row
   const clamped = input.kind === 'result' && input.command === 'settings list';
 
   if (!before.open || !s.open || (s.row !== before.row && !clamped)) return out;

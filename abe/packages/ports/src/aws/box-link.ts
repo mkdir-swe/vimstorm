@@ -1,6 +1,6 @@
 /**
  * How the Mac's `serve` runs `abe` on a box: a command that runs `abe <argv>` there. By default
- * SSH through the box's EC2 Instance Connect Endpoint (`eiceLink`, `eice-link.ts`; ADR 0021, #91).
+ * SSH through the box's EC2 Instance Connect Endpoint (`eiceLink`, `eice-link.ts`; ADR 0021).
  * `$ABE_BOX_LINK` names another: `exec:<path>`, an ssh-like command (`<path> [-t] <box> -- abe …`);
  * `docker:<container>`, `docker exec` into the stand-in box on this Mac's Docker
  * (`abe/images/fake-box`); `socket:<path>`, this machine's `abe` on that socket; `ssm`, the box's
@@ -166,7 +166,7 @@ const SSM_POLL_MS = 500;
 /**
  * SSM Run Command hands back only the first 24,000 characters a command printed (`aws ssm
  * get-command-invocation`'s `StandardOutputContent` / `StandardErrorContent`): a screenshot read
- * through it as base64 came back a PNG black below its first rows (#66).
+ * through it as base64 came back a PNG black below its first rows.
  */
 export const SSM_OUTPUT_LIMIT = 24_000;
 const cutNote = (what: string) =>

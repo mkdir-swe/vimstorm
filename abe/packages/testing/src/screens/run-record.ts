@@ -1365,7 +1365,7 @@ export const runTrees = (): Record<string, Node> => {
     'run-build': done().click('run:step:build:1').tree,
     // the first Checks: lint red, sent back to build with its output
     'run-checks': done().click('run:step:checks:1').tree,
-    // the first Review: its finding fixed in build #3, a noted one, the risk
+    // the first Review: its finding fixed in the third build, a noted one, the risk
     'run-review': done().click('run:step:review:1').tree,
     // card 4's to-tickets: the tickets by wave, T1 open with its spec lines
     'run-tickets': driveRun({ params: { card: '4', root: SIGN_IN_WT } })

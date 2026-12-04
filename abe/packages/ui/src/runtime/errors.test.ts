@@ -1,4 +1,4 @@
-/** How an error goes away (#348): it fades, it stays only when it needs you, its cause gone it goes. */
+/** How an error goes away: it fades, it stays only when it needs you, its cause gone it goes. */
 import { describe, expect, test } from 'bun:test';
 import {
   ERROR_FADE_MS,
@@ -15,7 +15,7 @@ import {
 
 const at = (ms: number) => new Date(Date.parse('2026-10-25T11:00:00.000Z') + ms).toISOString();
 
-describe('an error fades (#348)', () => {
+describe('an error fades', () => {
   test('after 8 s and the time to read it, 30 s at most', () => {
     expect(errorFadeMs('Boom')).toBe(ERROR_FADE_MS + 250);
     expect(errorFadeMs('the card did not move (move-failed)')).toBe(ERROR_FADE_MS + 6 * 250);
@@ -58,7 +58,7 @@ describe('an error fades (#348)', () => {
   });
 });
 
-describe('only what needs you stays (#348)', () => {
+describe('only what needs you stays', () => {
   test.each<[string, string | undefined, string | null]>([
     [
       'no Azure DevOps token from az (az exited 1): run `az login --allow-no-subscriptions` and retry (auth)',
@@ -85,7 +85,7 @@ describe('only what needs you stays (#348)', () => {
   });
 });
 
-describe('a status line fades (#204)', () => {
+describe('a status line fades', () => {
   test('after its time; not before', () => {
     const line = { text: "Stopped #30's session", at: at(0) };
 

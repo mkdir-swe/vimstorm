@@ -17,7 +17,7 @@ import { PrPickRow, ReviewAsk } from '../review/review-asks';
 const v = z.literal(UI_CONTRACT);
 
 /**
- * Where a screen is mounted (#119): `main` the Factory view's body, `chat` the Chat column beside
+ * Where a screen is mounted: `main` the Factory view's body, `chat` the Chat column beside
  * the Editor (and the Factory view), `pane` the bottom pane's tab, `review` the Git Log's PR
  * review (its strip and files pane, which VimStorm's Git tool window draws), `popup` a screen
  * over `main`'s, centred, `main` dimmed behind it (a Board card's Card page): while it is open
@@ -29,7 +29,7 @@ export const Slot = z.enum(SLOTS);
 export type Slot = z.infer<typeof Slot>;
 
 /**
- * The Editor's caret (#119): its file relative to the shown project's folder, its 1-based line,
+ * The Editor's caret: its file relative to the shown project's folder, its 1-based line,
  * and the selected lines while there is a selection. The Chat slot's implicit context.
  */
 export const Caret = z.strictObject({
@@ -42,7 +42,7 @@ export const Caret = z.strictObject({
 export type Caret = z.infer<typeof Caret>;
 
 /**
- * What the Editor says of itself before its `:` (#346, `config/app/colon.lua`): Neovim's Ex
+ * What the Editor says of itself before its `:` (`config/app/colon.lua`): Neovim's Ex
  * command names, the caret, its context menu's items (`enabled: false` grey).
  */
 export const EditorHereData = z.strictObject({
@@ -74,7 +74,7 @@ export const Widget = z.strictObject({
   text: z.string(),
   hue: Hue.optional(),
   /**
-   * A box's cloud before the words (#104's `☁ 3 boxes`): filled in the accent while a box runs,
+   * A box's cloud before the words (`☁ 3 boxes`): filled in the accent while a box runs,
    * an outline dim when all sleep; in the widget's hue when it has one.
    */
   cloud: z.enum(CLOUD_STATES).optional(),
@@ -87,7 +87,7 @@ export const Widget = z.strictObject({
 });
 export type Widget = z.infer<typeof Widget>;
 
-/** A stripe item's group (#20): the top one's places, the bottom one's tool windows. */
+/** A stripe item's group: the top one's places, the bottom one's tool windows. */
 export const StripeGroup = z.enum(['top', 'bottom']);
 export type StripeGroup = z.infer<typeof StripeGroup>;
 
@@ -96,7 +96,7 @@ export const StripeDot = z.enum(['needs-you', 'failed', 'running']);
 export type StripeDot = z.infer<typeof StripeDot>;
 
 /**
- * One item of the stripe (#20, `stripe.ts`): WebStorm's tool window stripe at the window's left
+ * One item of the stripe (`stripe.ts`): WebStorm's tool window stripe at the window's left
  * edge. A click is a `click` on `widget:stripe:<id>` too (the shell opens it itself). `hidden`
  * and the group it is in are your View tweaks; `workspaceOnly` ones (Run, Terminal, Git) leave the
  * stripe outside a workspace (the Board).
@@ -117,7 +117,7 @@ export const StripeItem = z.strictObject({
 });
 export type StripeItem = z.infer<typeof StripeItem>;
 
-/** Settings, the toolbar's gear (#20): its tooltip, a dot while it lists problems. */
+/** Settings, the toolbar's gear: its tooltip, a dot while it lists problems. */
 export const StripeGear = z.strictObject({
   tooltip: z.string().min(1),
   dot: StripeDot.optional(),
@@ -163,7 +163,7 @@ export type PrototypeLook = z.infer<typeof PrototypeLook>;
 export const ShellEffect = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('view'), view: z.enum(['editor', 'factory']) }),
   /**
-   * Open a folder as a project; with `attach` a cloud session's workspace (#74): the Editor's
+   * Open a folder as a project; with `attach` a cloud session's workspace: the Editor's
    * Neovim, its terminal tabs and its tree's and git's reads run through those argv
    * (`abe workspace attach-spec`), the folder being the box's.
    */
@@ -182,17 +182,17 @@ export const ShellEffect = z.discriminatedUnion('kind', [
         box: z.strictObject({ name: z.string(), region: z.string().nullable() }),
         /** The box is not known to run: RemoteState says Waking until Neovim answers. */
         waking: z.boolean(),
-        /** What RemoteState's Download locally (⌘⏎) clicks once connecting failed (#88). */
+        /** What RemoteState's Download locally (⌘⏎) clicks once connecting failed. */
         download: z.string().optional(),
       })
       .optional(),
     /**
-     * Open workspace's landing (#105 Behaviour 7): the Chat column shown beside it (pinned on its
+     * Open workspace's landing: the Chat column shown beside it (pinned on its
      * session) with the keys, the project already shown or not.
      */
     chat: z.boolean().optional(),
     /**
-     * Welcome's ⏎ on a card (#212): the project opened in the Factory view with this card
+     * Welcome's ⏎ on a card: the project opened in the Factory view with this card
      * selected (its Chat on it), launching nothing.
      */
     card: z.number().int().positive().optional(),
@@ -206,7 +206,7 @@ export const ShellEffect = z.discriminatedUnion('kind', [
     kind: z.literal('show'),
     place: z.enum(['chat', 'sessions', 'boxes', 'pipelines', 'git']),
   }),
-  /** A stripe item opened as its click opens it (#11: `:`'s Go to, #20). */
+  /** A stripe item opened as its click opens it (`:`'s Go to). */
   z.strictObject({ kind: z.literal('stripe-open'), id: z.string().min(1) }),
   /**
    * Sessions ⏎ on a card's session: its workspace at `path` on the page it last had there (the
@@ -227,7 +227,7 @@ export const ShellEffect = z.discriminatedUnion('kind', [
   }),
   /**
    * A new tab in the Chat column's Terminal mode running `argv` (`abe` is the bridge's own), named
-   * `title`, shown with the keyboard (#104: ⏎ on a box attaches to it). The Factory view has no
+   * `title`, shown with the keyboard (⏎ on a box attaches to it). The Factory view has no
    * Terminal mode of its own yet: the Editor is shown with it.
    */
   z.strictObject({
@@ -236,14 +236,14 @@ export const ShellEffect = z.discriminatedUnion('kind', [
     title: z.string().min(1),
   }),
   /**
-   * The session the Chat slot's `chat` screen is pinned to (#340), unless it ended: the Editor's
+   * The session the Chat slot's `chat` screen is pinned to, unless it ended: the Editor's
    * Terminal mode has a pinned first tab **Claude Code** on it (the screen's `mode: terminal`
    * Terminal, `abe session attach <id>` / `abe box attach <box> --session <id>`), shells beside
    * it; null: no such tab. Sent on every `open` once the sessions are read and when it changed.
    */
   z.strictObject({ kind: z.literal('chat-session'), session: z.string().min(1).nullable() }),
   /**
-   * A balloon (#348, `errors.ts`): an error fades after its reading time or at the next key or
+   * A balloon (`errors.ts`): an error fades after its reading time or at the next key or
    * click, unless it `stays` (it needs you: closed by a click, its action or its cause gone).
    */
   z.strictObject({
@@ -259,14 +259,14 @@ export const ShellEffect = z.discriminatedUnion('kind', [
     /** Where it was said (the screen), for the history (the status bar's `⚠ N`). */
     where: z.string().min(1).optional(),
   }),
-  /** The balloon with this key closes now: its cause is gone (#348: the run answered ok). */
+  /** The balloon with this key closes now: its cause is gone (the run answered ok). */
   z.strictObject({ kind: z.literal('drop-balloon'), key: z.string().min(1) }),
   /** A repo moved on this Mac (serve followed it): Recent Projects names it at `to`, not `from`. */
   z.strictObject({ kind: z.literal('repo-moved'), from: z.string(), to: z.string() }),
   /** The whole set: an empty list clears them. */
   z.strictObject({ kind: z.literal('widgets'), widgets: z.array(Widget) }),
   /**
-   * The stripe's items (#20, `stripe.ts`), the whole set in order, and Settings' gear.
+   * The stripe's items (`stripe.ts`), the whole set in order, and Settings' gear.
    * Whole-state: sent only when it changed.
    */
   z.strictObject({ kind: z.literal('stripe'), items: z.array(StripeItem), gear: StripeGear }),
@@ -279,18 +279,18 @@ export const ShellEffect = z.discriminatedUnion('kind', [
   /** Neovim's own command line (`::`): the Editor shown, its `:` typed. */
   z.strictObject({ kind: z.literal('cmdline') }),
   /**
-   * `Run in Neovim` (#346): the Editor shown, `text` run on Neovim's own command line as if typed
+   * `Run in Neovim`: the Editor shown, `text` run on Neovim's own command line as if typed
    * after its `:` (`w`, `%s/a/b/g`, `42`), its message on Neovim's message line.
    */
   z.strictObject({ kind: z.literal('ex'), text: z.string().min(1) }),
   /**
-   * One of the caret's context menu items (#346, `config/menu.lua`'s, what ⌘⏎ and a right-click
+   * One of the caret's context menu items (`config/menu.lua`'s, what ⌘⏎ and a right-click
    * show there), chosen in `:`: the Editor shown, Lua runs item `index` of the ones it sent.
    */
   z.strictObject({ kind: z.literal('editor-item'), index: z.number().int().nonnegative() }),
   /**
-   * One of the window's own actions, from `:`'s Anywhere rows (#346): Search Everywhere's All tab,
-   * Recent Projects (⌘⇧O); Welcome's Open… (⌘O) and New Project… (#212), a folder picked in
+   * One of the window's own actions, from `:`'s Anywhere rows: Search Everywhere's All tab,
+   * Recent Projects (⌘⇧O); Welcome's Open… (⌘O) and New Project…, a folder picked in
    * the system's panel and opened as a project; Workflows (`:workflows`), the Project tree's Abe
    * node revealed (the workflows and skills in force, each opened in the Editor).
    */
@@ -298,32 +298,32 @@ export const ShellEffect = z.discriminatedUnion('kind', [
     kind: z.literal('app'),
     action: z.enum(['search-everywhere', 'recent-projects', 'open', 'new-project', 'workflows']),
   }),
-  /** Welcome's Remove from list (#212): the project leaves the recent list, read anew. */
+  /** Welcome's Remove from list: the project leaves the recent list, read anew. */
   z.strictObject({ kind: z.literal('forget-project'), path: z.string().min(1) }),
   /**
-   * Welcome's chrome (#212): Mine's Needs you count on the Dock icon (0: none), the board's crumb
+   * Welcome's chrome: Mine's Needs you count on the Dock icon (0: none), the board's crumb
    * on the status bar (empty: none). Sent whenever either changes.
    */
   z.strictObject({
     kind: z.literal('welcome'),
     needsYou: z.number().int().nonnegative(),
     crumb: z.string(),
-    /** The page shown (#3): the stripe picks Board, Project (`projects`), Sessions or Boxes. */
+    /** The page shown: the stripe picks Board, Project (`projects`), Sessions or Boxes. */
     page: z.enum(['board', 'projects', 'sessions', 'boxes']).optional(),
   }),
   /**
-   * Welcome's Clone… (#3): `git clone <url>` into `~/projects/<name>` off the UI thread, then the
+   * Welcome's Clone…: `git clone <url>` into `~/projects/<name>` off the UI thread, then the
    * project opened (a folder already there opens as is); the status bar says it and any failure.
    */
   z.strictObject({ kind: z.literal('clone-project'), url: z.string().min(1) }),
   /** The terminal under this key is dropped now, its program hung up (`terminal.ts`). */
   z.strictObject({ kind: z.literal('drop-terminal'), key: z.string().min(1) }),
   /**
-   * The Factory view's selected card (#105 S3): the app opens the Chat slot's `chat` screen on it
-   * (`{card, whose?, title?}`) while the Factory view is shown, at once in Chat mode (#309), once
+   * The Factory view's selected card: the app opens the Chat slot's `chat` screen on it
+   * (`{card, whose?, title?}`) while the Factory view is shown, at once in Chat mode, once
    * it rested 300 ms in Terminal mode (each card attaches its session); `owner`: the assignee's
    * name when the card is a teammate's (Chat read-only); `title`: the card's title as the Board
-   * has it, so Chat's header names it in the same frame as its body (#309). Null: no card
+   * has it, so Chat's header names it in the same frame as its body. Null: no card
    * selected (the ring on an empty column: Chat on none). Not sent before the cards are read.
    * Whole-state: sent only when it changed.
    */
@@ -336,14 +336,14 @@ export const ShellEffect = z.discriminatedUnion('kind', [
   /** Open this URL in the browser (a card on Azure Boards). */
   z.strictObject({ kind: z.literal('open-url'), url: z.url() }),
   /**
-   * The Run bar's expand button (3.0 #21): as ⌥⌘⏎ on the main area, maximized (Chat and the pane
+   * The Run bar's expand button: as ⌥⌘⏎ on the main area, maximized (Chat and the pane
    * not drawn), or back when it is. Esc, unhandled there, restores it as ever.
    */
   z.strictObject({ kind: z.literal('expand') }),
   /**
    * A file opened in the Editor, which is shown. Without a line, in the shown project's (Linked's
    * Spec: the spec the run wrote); with one (absolute, 1-based), in the workspace holding it at
-   * that line, that workspace opened if needed (#113: ⏎ on a Chat diff card, Open all).
+   * that line, that workspace opened if needed (⏎ on a Chat diff card, Open all).
    */
   z.strictObject({
     kind: z.literal('open-file'),
@@ -351,7 +351,7 @@ export const ShellEffect = z.discriminatedUnion('kind', [
     line: z.number().int().positive().optional(),
   }),
   /**
-   * The header's one feed (#116, `workspaces.ts`): every story workspace's tab, context line, tree
+   * The header's one feed (`workspaces.ts`): every story workspace's tab, context line, tree
    * root, crumb and caption, the Factory view's line and crumb, and whether `serve` answers.
    * Whole-state: sent only when it changed.
    */
@@ -371,26 +371,26 @@ export const ShellEffect = z.discriminatedUnion('kind', [
   /** Go to this prototype's tile, on its Preview (New prototype…, a card's Prototype…). */
   z.strictObject({ kind: z.literal('open-prototype'), id: z.string().min(1) }),
   /**
-   * What the window draws with (#108 S4, `abe theme look`): the theme's every colour token, light
+   * What the window draws with (`abe theme look`): the theme's every colour token, light
    * or dark, the density and the fonts. Sent by the bridge at start, on `settings.changed` (a theme
    * file's change too) and while a Settings screen stages a change (the `look` command).
    * Whole-state: sent only when it changed.
    */
   z.strictObject({ kind: z.literal('look'), look: Look }),
   /**
-   * Give this slot the keyboard (#107: ⏎ on a Sessions row puts Chat on its session with the
-   * keys). The host moves it (#105); the app answers with `focus`.
+   * Give this slot the keyboard (⏎ on a Sessions row puts Chat on its session with the
+   * keys). The host moves it; the app answers with `focus`.
    */
   z.strictObject({ kind: z.literal('focus'), slot: Slot }),
   /**
-   * The Feel in force (#121, `abe settings feel`): the behaviour switches the shell honours (the
+   * The Feel in force (`abe settings feel`): the behaviour switches the shell honours (the
    * tree's reveal, click and marks, the tabs' limit, dot and preview, auto-save). Sent by the
    * bridge once serve answers, on `project` and on `settings.changed`. Whole-state: sent only
    * when it changed.
    */
   z.strictObject({ kind: z.literal('feel'), feel: FeelSwitches }),
   /**
-   * A key this slot's screen did not take (#119): with no layer, menu or card of its own open,
+   * A key this slot's screen did not take: with no layer, menu or card of its own open,
    * Esc in the Chat column gives the keyboard back to the code (the app's, after it sent the key).
    */
   z.strictObject({ kind: z.literal('unhandled'), slot: Slot, key: z.string().min(1) }),
@@ -473,7 +473,7 @@ export const UserInput = z.discriminatedUnion('kind', [
   /** Files pasted or dropped on the app's field (an image saved to a file first): absolute paths. */
   z.strictObject({ kind: z.literal('attach'), paths: z.array(z.string().min(1)).min(1) }),
   /**
-   * The wheel or the trackpad over the node with this id (#247), in whole steps the shell counted:
+   * The wheel or the trackpad over the node with this id, in whole steps the shell counted:
    * `y` down (+) or up (−), `x` right (+) or left (−). A Board column scrolls by cards, the
    * Board's columns (`columns`) sideways by columns; the selection stays.
    */
@@ -489,14 +489,14 @@ export const UserInput = z.discriminatedUnion('kind', [
 export type UserInput = z.infer<typeof UserInput>;
 
 /**
- * Where a jump goes (#106): the story's workspace (Open workspace), the story itself (Open card),
+ * Where a jump goes: the story's workspace (Open workspace), the story itself (Open card),
  * Linked (⌃L).
  */
 export const JUMP_TOS = ['workspace', 'story', 'linked'] as const;
 export type JumpTo = (typeof JUMP_TOS)[number];
 
 /**
- * What had the keyboard when a jump key was pressed (#106 Behaviour 4): a slot's screen, or a
+ * What had the keyboard when a jump key was pressed: a slot's screen, or a
  * surface of the shown workspace (the Editor's splits, the Project tree, Git, the toolbar).
  */
 export const JUMP_PLACES = [
@@ -529,7 +529,7 @@ export const AppFrame = z.discriminatedUnion('type', [
   /**
    * Another project is shown: its folder, as `hello`'s `root`; `box` the cloud workspace's box
    * when the shown project is one (its attach's `box.name`; `root` then stays the last local
-   * folder), `branch` the branch checked out there (#119: Chat pins by them).
+   * folder), `branch` the branch checked out there (Chat pins by them).
    */
   z.strictObject({
     v,
@@ -561,7 +561,7 @@ export const AppFrame = z.discriminatedUnion('type', [
   /** Which slot has the keyboard now (null: none, the Editor or another surface has it). */
   z.strictObject({ v, type: z.literal('focus'), slot: Slot.nullable() }),
   /**
-   * The window (#236): the view it shows and whether it is the active window, sent at the start
+   * The window: the view it shows and whether it is the active window, sent at the start
    * and whenever either changes. While the Factory view is shown the bridge holds `abe fresh
    * --follow` (serve looks at once and every 2 min); the window coming to the front on it asks
    * `abe fresh` at once.
@@ -571,21 +571,21 @@ export const AppFrame = z.discriminatedUnion('type', [
     type: z.literal('window'),
     view: z.enum(['editor', 'factory']),
     active: z.boolean(),
-    /** The stripe's place in the main area (#11: `:`'s Go to leaves it out). */
+    /** The stripe's place in the main area (`:`'s Go to leaves it out). */
     place: z.string().min(1).optional(),
   }),
-  /** The Editor's caret moved (#119), debounced: given to the `chat` slot's screen. */
+  /** The Editor's caret moved, debounced: given to the `chat` slot's screen. */
   z.strictObject({ v, type: z.literal('caret'), ...Caret.shape }),
-  /** No file open in the Editor (#119): the `chat` slot's implicit context clears. */
+  /** No file open in the Editor: the `chat` slot's implicit context clears. */
   z.strictObject({ v, type: z.literal('no-caret') }),
   /**
-   * `:` pressed in the Editor (#346), just before its `:` key: Neovim's Ex command names, the file
+   * `:` pressed in the Editor, just before its `:` key: Neovim's Ex command names, the file
    * at the caret (relative to the shown folder), its line and selection, and the caret's context
    * menu items (`text`, its `key`): Command mode's Subject there, and `Run in Neovim`.
    */
   z.strictObject({ v, type: z.literal('editor-here'), ...EditorHereData.shape }),
   /**
-   * How far the card dialog with this node id scrolls as drawn, in `l` / `ö` steps (#253): sent
+   * How far the card dialog with this node id scrolls as drawn, in `l` / `ö` steps: sent
    * once its page is laid out and again when that changes (the window resized, Sheets came). Its
    * keys scroll within it; the source's line count was only an estimate.
    */
@@ -605,7 +605,7 @@ export const AppFrame = z.discriminatedUnion('type', [
   /** What a BrowserView's page did (`browser.ts`): loaded, blocked, focus, failed. */
   z.strictObject({ v, type: z.literal('browser'), key: z.string().min(1), event: BrowserEvent }),
   /**
-   * ⌃L (or ⌃⌥L) pressed (#106): jump to Linked, from what had the keyboard. The shell never sends
+   * ⌃L (or ⌃⌥L) pressed: jump to Linked, from what had the keyboard. The shell never sends
    * one from an nvim split or a PTY for the plain key: it stays theirs.
    */
   z.strictObject({ v, type: z.literal('jump'), to: z.enum(JUMP_TOS), from: JumpFrom }),

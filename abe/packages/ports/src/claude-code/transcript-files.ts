@@ -1,5 +1,5 @@
 /**
- * `TranscriptFiles` (#113): a session's transcript files and its worktree's snapshots, read with
+ * `TranscriptFiles`: a session's transcript files and its worktree's snapshots, read with
  * `sh` and `git` where the session runs. One set of scripts for both places: on this machine
  * through `localExec`, on a box inside the workspace container through `docker exec`
  * (`containerExec`). IO only: what the lines and the diff mean is core's.

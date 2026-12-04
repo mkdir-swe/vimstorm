@@ -1,5 +1,5 @@
 /**
- * The workspace jump on the Factory overview (#106, #105 S4; ⌃W and the `g w` of #74 before it): the story's session's
+ * The workspace jump on the Factory overview (⌃W and `g w` before it): the story's session's
  * workspace in the Editor with Chat shown beside it. The screen asks `abe workspace attach-spec`;
  * a local one opens its worktree as a plain project, a cloud one opens with the argv the shell
  * spawns through, Chat saying Waking while its box is not known to run.
@@ -82,7 +82,7 @@ const shells = (commands: Command[]) =>
   commands.flatMap((c) => (c.kind === 'shell' ? [c.effect] : []));
 
 describe('the workspace jump: the story’s workspace in the Editor, Chat beside it', () => {
-  test('pressed before the runs and sessions are read: their answers go on to it (#335)', () => {
+  test('pressed before the runs and sessions are read: their answers go on to it', () => {
     let held = step(BOARD, BOARD.init, { kind: 'open', params: {}, size: SIZE });
 
     held = step(BOARD, held.state, cardsAnswer(MINE, true));

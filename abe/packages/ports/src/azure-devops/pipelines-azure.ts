@@ -294,7 +294,7 @@ export const adoPipelines = (o: AdoPipelinesOptions): Pipelines => {
         if (!read.ok) return read;
         const runs = read.data.value.map(runOfBuild).slice((page - 1) * top, page * top);
 
-        // a build at an approval is in progress to Azure (#236): the approvals still pending say
+        // a build at an approval is in progress to Azure: the approvals still pending say
         // which wait, read only while one runs (not to be read: the builds as they are); other
         // checks (an exclusive lock, business hours) are not approvals and stay running
         if (!runs.some((r) => r.status === 'running')) return { ok: true, data: runs };
@@ -356,7 +356,7 @@ export const adoPipelines = (o: AdoPipelinesOptions): Pipelines => {
         if (!t.ok) return t;
         const run = runOfBuild(b.data);
         const stages = stagesOf(t.data);
-        // held at a stage's approval: waiting, as `runs` says it (#236)
+        // held at a stage's approval: waiting, as `runs` says it
         const waiting = run.status === 'running' && stages.some((x) => x.status === 'waiting');
 
         return { ok: true, data: { ...run, ...(waiting ? { status: 'waiting' } : {}), stages } };

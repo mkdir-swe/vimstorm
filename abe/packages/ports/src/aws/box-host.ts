@@ -1,5 +1,5 @@
 /**
- * The box's own machine (#92): `sudo -n shutdown -h now` once its `serve` finds it idle (`ubuntu`
+ * The box's own machine: `sudo -n shutdown -h now` once its `serve` finds it idle (`ubuntu`
  * has passwordless sudo for everything, cloud-init's default, besides the box module's sudoers
  * rule for it; EC2 then stops the instance, its disk kept), and
  * `who` for a login with a terminal: `abe box attach`'s SSH (`-tt`) on the box itself, and the

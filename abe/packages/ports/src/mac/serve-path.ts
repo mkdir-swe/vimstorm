@@ -1,5 +1,5 @@
 /**
- * serve's PATH on the Mac (#145): its person's login shell read once at start (`$SHELL -lic`, as
+ * serve's PATH on the Mac: its person's login shell read once at start (`$SHELL -lic`, as
  * a terminal starts it: `.zprofile` and `.zshrc`, where Volta, nvm, fnm, asdf and mise put their
  * node), and the node managers found on disk. The merge and the managers' places are
  * `core/src/install/serve-path.ts`'.

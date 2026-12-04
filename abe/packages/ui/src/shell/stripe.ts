@@ -1,6 +1,6 @@
 /**
- * The stripe (#20, boards ST-*): WebStorm's tool window stripe at the window's left edge, which
- * replaced the ear (#240). The top group holds the places (Project, Board, Run, then ⋯),
+ * The stripe (boards ST-*): WebStorm's tool window stripe at the window's left edge, which
+ * replaced the ear. The top group holds the places (Project, Board, Run, then ⋯),
  * one click swapping the main area; the bottom group what opens under the code (Terminal, then
  * Sessions, Boxes, Pipelines and Git). Run, Terminal and Git are a workspace's: on the
  * Board they leave the stripe, and the right-click menu greys them as "Only in a
@@ -150,7 +150,7 @@ const news = (id: StripeId, f: StripeFacts): { dot?: StripeDot; words?: string }
 
       if (b === undefined) return {};
       if (b.hue === 'bad') return { dot: 'failed', words: b.words };
-      // a box about to sleep with a session waiting on you (#192)
+      // a box about to sleep with a session waiting on you
       if (b.hue === 'warn') return { dot: 'needs-you', words: b.words };
 
       return { words: b.words };
@@ -203,7 +203,7 @@ export const stripeItems = (f: StripeFacts): StripeItem[] => {
   return [...items.filter((i) => i.group === 'top'), ...items.filter((i) => i.group === 'bottom')];
 };
 
-/** Settings, the toolbar's gear (it stays there, #20): `⚠` amber while Settings lists problems. */
+/** Settings, the toolbar's gear (it stays there): `⚠` amber while Settings lists problems. */
 export const stripeGear = (problems: number | undefined): StripeGear =>
   problems === undefined || problems === 0
     ? { tooltip: 'Settings · ⌘,' }
@@ -352,7 +352,7 @@ export const stripeTweaks = (all: readonly ViewTweak[], change: StripeChange): V
 };
 
 /**
- * Pipelines' dot (#240's badge), from the runs the Pipelines tab read: needs you for the runs
+ * Pipelines' dot, from the runs the Pipelines tab read: needs you for the runs
  * waiting at a gate you may approve; else failed for your branches whose latest run failed (a
  * branch you started a run on, its latest run whoever started it); else none.
  */

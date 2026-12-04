@@ -1,5 +1,5 @@
 /**
- * The Settings dialog drawn (#345 split of `settings.ts`): the tree, the page or `/`'s results, the
+ * The Settings dialog drawn (split from `settings.ts`): the tree, the page or `/`'s results, the
  * popups, the footer.
  */
 import {
@@ -62,7 +62,7 @@ import {
 } from './settings-state';
 import { hasHits, pageShown, problemCount, problemRows, visible } from './settings-tree';
 
-/** No page yet: a first open waits for Problems, unless you moved first (#297). */
+/** No page yet: a first open waits for Problems, unless you moved first. */
 export const held = (s: SettingsState) => s.holding && !s.moved && s.search === null;
 
 const READING = 'Reading settings…';
@@ -91,7 +91,7 @@ const sourceOf = (
 
   if (c?.reset === true) return { text: `reset to default · ${state}`, tone: 'link' };
   if (c !== undefined) return { text: `yours · ${state}`, tone: 'link' };
-  // a link row's value is its home row's, which says where it comes from (#345)
+  // a link row's value is its home row's, which says where it comes from
   if (row.link !== null) return { text: '' };
   if (listed === undefined) return { text: s.down === undefined ? 'reading…' : 'not read' };
   const feel = feelGives(s, row.key, listed);
@@ -99,7 +99,7 @@ const sourceOf = (
   if (feel !== undefined)
     return { text: `from Feel ${feelName(r, feel.feel)} · saving…`, tone: 'link' };
   if (listed.fixed !== null) return { text: `fixed · ${listed.fixed.why}` };
-  // only a real source (#345): the editor's built-in value says nothing, every row would carry
+  // only a real source: the editor's built-in value says nothing, every row would carry
   // it; Abe's pages say each row's, built-in too, so Repo, Yours and built-in read at a glance
   const said =
     listed.differs?.text ??
@@ -115,7 +115,7 @@ const sourceOf = (
 };
 
 /**
- * The greyed choices, one line per reason (#300: Box size's four sizes over the largest said
+ * The greyed choices, one line per reason (Box size's four sizes over the largest said
  * once): `haiku greyed, <why>`, `4 choices greyed, <why>`.
  */
 const greyedWords = (row: CatalogueRow, greyed: ListedRow['greyed']): string[] => {
@@ -180,7 +180,7 @@ const controlOf = (
     }
     case 'text':
     case 'number': {
-      // one width per kind (#345): it never grows while typed in
+      // one width per kind: it never grows while typed in
       const look = {
         size: row.control === 'number' ? ('number' as const) : row.size,
         ...(row.unit === null ? {} : { unit: row.unit }),
@@ -317,7 +317,7 @@ export const settingNode = (
   const said = defaultSaid(listed);
   const reset = canReset;
   // ... nor a help or a plain source line: each cell says its own (`built-in · current`), and a
-  // row's line drew right of the cells or under the last one's (#325: `built-in built-in`)
+  // row's line drew right of the cells or under the last one's (`built-in built-in`)
   const cells = control.kind === 'themes';
   const help = control.kind === 'list' ? chipsHelp(row, valueOf(s, row, listed)) : row.help;
 
@@ -347,16 +347,16 @@ export const settingNode = (
   };
 };
 
-/** A row's way out as its button says it: an info row's is a proposal, suggested (#168). */
+/** A row's way out as its button says it: an info row's is a proposal, suggested. */
 const wayLabel = (s: SettingsState, p: SettingsProblem): ProblemRow['props']['way'] => {
   if (isInfoRow(p)) return { label: 'propose…' };
-  // one button word (#345): `fix…` for every way but a file opened in the Editor
+  // one button word: `fix…` for every way but a file opened in the Editor
   if (p.way.kind === 'file') return { label: 'open' };
   if (p.way.kind !== 'fix') return { label: 'fix…', tone: 'warn' };
   const f = s.fix;
   const mine = f?.item === problemFixId(p, p.way.command);
 
-  // its fix in the strip: the row says what ⏎ does now, as a check row does (#300)
+  // its fix in the strip: the row says what ⏎ does now, as a check row does
   if (mine && f.state === 'queued') return { label: 'queued · ⏎ runs it', tone: 'warn' };
 
   return { label: 'fix…', tone: 'warn' };
@@ -524,7 +524,7 @@ const pageNode = (r: SettingsDialogRules, s: SettingsState): Node => {
       ],
       s.row,
     );
-  // the rows once read, never drawn unchecked then flipped as the values land (#297)
+  // the rows once read, never drawn unchecked then flipped as the values land
   if (s.list === undefined && s.down === undefined)
     return page(crumbs, scope, [empty(READING)], s.row);
   const ls = settingLines(pageLines(r, s, id));
@@ -572,7 +572,7 @@ const pagesChanged = (r: SettingsDialogRules, s: SettingsState): Set<string> => 
 };
 
 /**
- * A tree row's count: Problems' warn one (dim with info rows only, #168), a search's hits, else a
+ * A tree row's count: Problems' warn one (dim with info rows only), a search's hits, else a
  * page's problems.
  */
 const countOf = (

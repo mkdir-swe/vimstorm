@@ -1,5 +1,5 @@
 /**
- * Welcome's Sessions and Boxes pages (#212; the stripe's bottom items there, #3): the serve-wide lists, so
+ * Welcome's Sessions and Boxes pages (the stripe's bottom items there): the serve-wide lists, so
  * they need no project. Sessions: your live sessions, the ones that need you first; ⏎ opens its
  * workspace on its card (as Welcome's ⏎ on a card does). Boxes: your boxes and what each holds,
  * to look at (their actions are the bottom pane's, in a project).
@@ -51,7 +51,7 @@ export const liveSessions = (
         b.session.since.localeCompare(a.session.since),
     );
 
-/** What the sessions say on the stripe (#3): who needs you, what runs, what failed. */
+/** What the sessions say on the stripe: who needs you, what runs, what failed. */
 export const sessionsCounts = (
   sessions: readonly SessionData[] | undefined,
   now: string | undefined,

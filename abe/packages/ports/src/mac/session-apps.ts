@@ -1,5 +1,5 @@
 /**
- * A local session's apps (#182, #146), run by `serve` outside the session's sandbox: `abe run`'s
+ * A local session's apps, run by `serve` outside the session's sandbox: `abe run`'s
  * pack scripts and the database hook, each to its end in a process group of its own
  * (`runInGroup`), their output in `<state>/sessions/<id>/apps/`. A kept script's group and
  * worktree go in `apps.jsonl` there, so the pack's stop script run through `abe run` is followed

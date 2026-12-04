@@ -1,5 +1,5 @@
 /**
- * The words of `abe box attach`'s loop (#91), kept out of the package's exports: what ssh runs on
+ * The words of `abe box attach`'s loop, kept out of the package's exports: what ssh runs on
  * the box, and what the attach says while its box is not up yet.
  */
 import { CONTAINER, LABEL, shellWord } from '@abe/core';
@@ -7,7 +7,7 @@ import { CONTAINER, LABEL, shellWord } from '@abe/core';
 export type AttachWhat =
   /** The session's terminal on the box: its `abe session attach <id>` (tmux, kept across drops). */
   | { session: string }
-  /** A command on the box; `shared`: on the box's one shared SSH connection when it needs no terminal (#93). */
+  /** A command on the box; `shared`: on the box's one shared SSH connection when it needs no terminal. */
   | { command: readonly string[]; shared?: boolean }
   /**
    * A login shell in a workspace container (`card`'s, else the first running one); the box's
@@ -20,14 +20,13 @@ export const BEGAN = 'abe-box-attach:began';
 
 /**
  * What the attach says while its box is not up yet, by the state the refusal names (`box x is
- * starting · …`, `boxReachText`): starting, it waits for it; asleep, `Waking <box>…` (#104
- * Behaviour 5).
+ * starting · …`, `boxReachText`): starting, it waits for it; asleep, `Waking <box>…`.
  */
 export const wakingLine = (box: string, refusal: string): string =>
   /\bis starting\b/.test(refusal) ? `${box} is starting, waiting for it…` : `Waking ${box}…`;
 
 /**
- * A login shell where the work is (#104 Behaviour 5, #244): a workspace container's as its user
+ * A login shell where the work is: a workspace container's as its user
  * in the clone, as VimStorm's terminal tabs open it (`attachSpecOf`'s `shell`): `card`'s, else the
  * first one running (a box holds one per card, ADR 0022); while none runs there, the box's own
  * login shell, said so (`-- bash -l` is that one asked for). The words go through the box's shell
@@ -50,7 +49,7 @@ const workspaceShell = (card: string | undefined): readonly string[] => [
 /**
  * The words ssh runs on the box. A `--` command without a terminal writes the began mark on
  * stderr first (taken out again; it says the command may have run, so a drop is not retried); one
- * with a terminal has none: the pty merges the box's stderr into the screen (#89). A terminal's
+ * with a terminal has none: the pty merges the box's stderr into the screen. A terminal's
  * command is run again on a drop (a shell starts afresh), so a one-shot command given a terminal
  * may run twice.
  */

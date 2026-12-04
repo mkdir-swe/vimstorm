@@ -1,4 +1,4 @@
-/** What a run says, in words (#204): local times, sentences. */
+/** What a run says, in words: local times, sentences. */
 import { describe, expect, test } from 'bun:test';
 import { localTime, localTimes, sentence, stopSessionConfirm } from './said';
 
@@ -33,7 +33,7 @@ describe('times in local time', () => {
 test("a CLI's line as a sentence", () => {
   expect(sentence('commented on AB#30')).toBe('Commented on AB#30');
   expect(sentence('')).toBe('');
-  // a name keeps its case (#217): a box, a branch, a file
+  // a name keeps its case: a box, a branch, a file
   expect(sentence('demo-shop-3 kept up until abe box sleep')).toBe(
     'demo-shop-3 kept up until abe box sleep',
   );
@@ -43,7 +43,7 @@ test("a CLI's line as a sentence", () => {
   expect(sentence('done.')).toBe('Done.');
 });
 
-describe('Stop…’s question (#204, #246)', () => {
+describe('Stop…’s question', () => {
   test('a running session: its Claude Code stops, its worktree and branch stay', () => {
     expect(stopSessionConfirm(4, { state: 'working', branch: 'card/4-x' })).toEqual({
       question: "Stop #4's session?",

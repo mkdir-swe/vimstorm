@@ -1,5 +1,5 @@
 /**
- * The Settings dialog's keys, clicks and answers (#345 split of `settings.ts`): moves, the mode
+ * The Settings dialog's keys, clicks and answers (split from `settings.ts`): moves, the mode
  * with the keys first, typed text.
  */
 import { type SettingsDialogRules } from '@abe/core';
@@ -129,7 +129,7 @@ const pageKey = (r: SettingsDialogRules, s: SettingsState, key: string): Out => 
 
   if (folded !== undefined) return folded;
 
-  // k to the tree, from the results too (#299: on a lit page, as Tab takes it there)
+  // k to the tree, from the results too (on a lit page, as Tab takes it there)
   if (LEFT.has(key))
     return same(results(s) === undefined ? { ...s, focus: 'tree' } : intoTree(r, s));
   if (key === '<CR>') return line === undefined ? same(s) : change(r, s, line);
@@ -152,7 +152,7 @@ const pageKey = (r: SettingsDialogRules, s: SettingsState, key: string): Out => 
   return same(s);
 };
 
-/** Tab's order (#152): the search field, the tree, the page, Close, and round. */
+/** Tab's order: the search field, the tree, the page, Close, and round. */
 const FOCUS_ORDER: readonly SettingsFocus[] = ['search', 'tree', 'page', 'close'];
 
 const tab = (r: SettingsDialogRules, s: SettingsState, by: 1 | -1): SettingsState => {
@@ -160,7 +160,7 @@ const tab = (r: SettingsDialogRules, s: SettingsState, by: 1 | -1): SettingsStat
   const focus = FOCUS_ORDER[(at + by + FOCUS_ORDER.length) % FOCUS_ORDER.length] ?? 'tree';
 
   if (focus === 'search') return startSearch(s);
-  // the page taken while a first open waits for Problems: that page, no jump after (#297)
+  // the page taken while a first open waits for Problems: that page, no jump after
   if (focus === 'page' && held(s)) return { ...s, focus, moved: true };
   // out of a search with nothing typed: no search left behind for Esc to clear
   if (s.focus === 'search' && searching(s) === undefined)
@@ -321,10 +321,10 @@ const onKey = (r: SettingsDialogRules, s0: SettingsState, raw: string): Out => {
   if (key === '<S-Tab>') return same(tab(r, s, -1));
   if (s.focus === 'close') return key === '<CR>' || key === '<Space>' ? close(s) : same(s);
   if (key === 'g') return same({ ...s, g: true });
-  // ↑ off the first result: back in the search field (#299, WebStorm's)
+  // ↑ off the first result: back in the search field (WebStorm's)
   if (UP.has(key) && s.focus === 'page' && s.row === 0 && results(s) !== undefined)
     return same({ ...s, focus: 'search' });
-  // every list's moves (`list-moves.ts`, #334): Home / End as `gg` / `G`, the pages
+  // every list's moves (`list-moves.ts`): Home / End as `gg` / `G`, the pages
   const m = listMove(key, PAGE_ROWS);
 
   if (m?.kind === 'to') return move(r, s, m.row === 'last' ? 'last' : 'first');
@@ -656,7 +656,7 @@ export const reply = (r: SettingsDialogRules, s: SettingsState, input: Input): O
     };
 
     // Problems first: the answer the page waited for lands there while you have not moved (an
-    // info row alone never lands it); a later one never moves the page under you (#297)
+    // info row alone never lands it); a later one never moves the page under you
     if (s.holding && problemCount(next) > 0 && !s.moved && s.open && s.search === null)
       return same({ ...next, node: 'problems', row: 0 });
     // none left: off Problems, once the checks said so too (a files-only answer has not checked)

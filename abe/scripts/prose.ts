@@ -22,17 +22,12 @@ export const ROOTS = [
   'app/src',
   'app/tests',
   'docs',
+  'nvim',
   'tests',
 ] as const;
 
 /** Text outside the packages' `src` not swept yet, by path from the repository's root. */
-export const UNSWEPT: readonly string[] = [
-  'abe/images',
-  'abe/packages/core/skills',
-  'abe/scripts',
-  'docs',
-  'tests',
-];
+export const UNSWEPT: readonly string[] = ['abe/packages/core/skills', 'docs', 'tests'];
 
 const READ = /\.(tsx?|rs|lua|md)$/;
 

@@ -1,5 +1,5 @@
 /**
- * Linked's rows (#109 S1), pure: the ten rows of a story from the parts `serve` read for it
+ * Linked's rows, pure: the ten rows of a story from the parts `serve` read for it
  * (`abe story linked`), their words and what dims, each failed read on its own row; and the live
  * rules, which `abe watch` events change them (the Run row moved in place, the rest read again).
  * Here, not in core, because the Run row is the header's look (`lookOf`, `RAIL_STAGE_OF`) and the Story
@@ -57,12 +57,12 @@ export type LinkedParts = {
   card: Read<CardShowData>;
   /** The story's newest run (`factory status <id>`), null for none. */
   run: Read<FactoryRunData | null>;
-  /** `run` is one History keeps (none shown): the card stands for it no more (#335). */
+  /** `run` is one History keeps (none shown): the card stands for it no more. */
   cleared?: true;
   /** Your sessions (`session list`); the story's are picked here. */
   sessions: Read<SessionData[]>;
   /**
-   * The newest version of the story's prototype in the org store (#351); null: none there.
+   * The newest version of the story's prototype in the org store; null: none there.
    * Absent: not read (no org store, or a run with no prototype of the store's).
    */
   prototype?: Read<number | null>;
@@ -78,7 +78,7 @@ export type LinkedParts = {
   boxes?: Read<BoxData[]>;
   /** Your Sheets (`sheet list --card`); the story's are picked here. */
   sheets: Read<SheetSummary[]>;
-  /** The rows another part reads (`--part`, #341): said `Reading…`, whatever the parts here say. */
+  /** The rows another part reads (`--part`): said `Reading…`, whatever the parts here say. */
   reading?: readonly LinkedKey[];
   /** The branch the story's work is on as read (its session's, else its card's). */
   branch?: string;
@@ -86,7 +86,7 @@ export type LinkedParts = {
 
 /**
  * `now`: when the parts were read; `home` shortens a path to `~`. The box's stop is on the Mac's
- * clock from its own instant (#260: never a fixed offset, which is an hour off across a DST change).
+ * clock from its own instant (never a fixed offset, which is an hour off across a DST change).
  */
 export type LinkedEnv = { now: string; home: string };
 
@@ -113,7 +113,7 @@ const shown = (words: string, opens: LinkedOpens | null, time: Row['time'] = nul
 });
 const dimmed = (words: string): Row => ({ words, time: null, dim: true, error: null, opens: null });
 const NONE_YET = dimmed('none yet');
-/** A row whose part is still being read (#341). */
+/** A row whose part is still being read. */
 const READING = dimmed('Reading…');
 
 /** `text` with its whitespace one space each, cut to `max` with `…`. */
@@ -157,7 +157,7 @@ const versionOf = (url: string): number | undefined => {
 };
 
 /**
- * The story's prototype (#351): the version its run was built from, and a newer one made since
+ * The story's prototype: the version its run was built from, and a newer one made since
  * (`v2 · v3 is newer`: tell Chat); with no run, the newest; one in code by its branch.
  */
 const prototypeRow = (p: LinkedParts): Row => {
@@ -188,7 +188,7 @@ const specRow = (p: LinkedParts): Row => {
   const run = p.run.data;
 
   if (run === null) return NONE_YET;
-  // A spec issue Make card opened before #351; since, the run's own Spec writes it.
+  // A spec issue Make card opened before ADR 0023; since, the run's own Spec writes it.
   if (run.reference !== null && run.reference.spec !== null) {
     if (p.specIssue === undefined) return shown(run.reference.spec, null);
     if (!p.specIssue.ok) return unread(p.specIssue.error);
@@ -234,7 +234,7 @@ const linkedRun = (run: FactoryRunData, sessions: readonly SessionData[]): Linke
     session: run.session,
     stage: run.stage,
     state: run.state,
-    // the header's and the Board's clock (#147)
+    // the header's and the Board's clock
     since: clockSince(run, session),
     reason: run.reason,
     outcome: run.outcome,
@@ -255,8 +255,8 @@ const newestOf = (sessions: readonly SessionData[]): SessionData | undefined =>
   [...sessions].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))[0];
 
 /**
- * The story's sessions, the live ones first: an older ended one stays beside a newer one (#343:
- * Launch new agent… leaves it in Linked, where it is picked to reopen).
+ * The story's sessions, the live ones first: an older ended one stays beside a newer one
+ * (Launch new agent… leaves it in Linked, where it is picked to reopen).
  */
 export const storySessions = (sessions: readonly SessionData[], story: number): SessionData[] => {
   const mine = sessions.filter((s) => s.card === story && s.kind === 'card');
@@ -280,13 +280,13 @@ const sessionsRow = (sessions: Read<SessionData[]>, story: number, on: CardOn | 
       String(listed.length),
       [...new Set(listed.map(whereOf))].join(', '),
       ...(working > 0 ? [plural(working, 'subagent')] : []),
-      // as the Run row's word (#258): stopped when you stopped the one the card is on (#335)
+      // as the Run row's word: stopped when you stopped the one the card is on
       ...(ended ? [word?.stopped === true ? 'stopped' : 'ended'] : []),
     ].join(' · '),
     {
       kind: 'sessions',
       ids: listed.map((s) => s.id),
-      // all ended: ⏎ reopens the one the card is on (`cardSession`), as Chat and the card do (#343)
+      // all ended: ⏎ reopens the one the card is on (`cardSession`), as Chat and the card do
       ...(ended && word !== undefined && sessionReopens(word) ? { reopen: word.id } : {}),
     },
   );
@@ -300,7 +300,7 @@ const CHECK_MARKS: Readonly<Record<PrData['checks']['state'], string>> = {
 };
 
 /**
- * `#16 AB#102 The cart total… · closed`: open or not, its title after its number (#224), cut so an
+ * `#16 AB#102 The cart total… · closed`: open or not, its title after its number, cut so an
  * open one's checks and reviews still fit Linked's row.
  */
 const prRow = (read: LinkedParts['pr']): Row => {
@@ -366,7 +366,7 @@ const tilde = (path: string, home: string): string =>
     ? `~${path.slice(home.length)}`
     : path;
 
-/** The card's session's folder (#335, `cardSession`): its run's worktree, else the session's. */
+/** The card's session's folder (`cardSession`): its run's worktree, else the session's. */
 const worktreeRow = (p: LinkedParts, on: CardOn | undefined, home: string): Row => {
   const run = on?.run;
   const path = run !== undefined && run.worktree !== '' ? run.worktree : on?.session?.worktree;
@@ -381,12 +381,12 @@ const worktreeRow = (p: LinkedParts, on: CardOn | undefined, home: string): Row 
   return shown(tilde(path, home), { kind: 'workspace', session: on?.id ?? null, path });
 };
 
-/** The card's session's box (#335, `cardSession`). */
+/** The card's session's box (`cardSession`). */
 const boxRow = (p: LinkedParts, on: CardOn | undefined, now: string): Row => {
   if (!p.sessions.ok) return unread(p.sessions.error);
   const session = on?.session;
   const never = session?.neverPlaced === true;
-  // one that never got a box (#246): the card's own box, if an earlier run left one
+  // one that never got a box: the card's own box, if an earlier run left one
   const tagged =
     never && p.boxes?.ok === true
       ? p.boxes.data.find(
@@ -412,7 +412,7 @@ const boxRow = (p: LinkedParts, on: CardOn | undefined, now: string): Row => {
       ? []
       : [idle.stopsAt === null ? 'kept awake' : `stops at ${screenClock(idle.stopsAt, now)}`];
 
-  // booting while its serve does not answer yet (#213 B4), as the Boxes tab says it
+  // booting while its serve does not answer yet, as the Boxes tab says it
   const state = boxScreenWords(box, Date.parse(now));
 
   return shown([cardBoxWords(name, p.story, box), state, ...until].join(' · '), opens);
@@ -440,7 +440,7 @@ const sheetsRow = (p: LinkedParts): Row => {
 const row = (key: LinkedKey, r: Row): LinkedRow => ({ key, label: LABELS[key], ...r });
 
 /**
- * The session the story's card is on (#335), of its newest shown run and your sessions: as its
+ * The session the story's card is on, of its newest shown run and your sessions: as its
  * Board card, Chat and the workspace jump read it (`cardSession`, a run History keeps no longer stands). `serve`'s read takes its branch and repo from it too.
  */
 export const linkedSession = (
@@ -484,7 +484,7 @@ export const linkedOf = (p: LinkedParts, env: LinkedEnv): StoryLinkedData => {
   };
 };
 
-/** Linked before any part is in (#341): the ten rows, each `Reading…`. */
+/** Linked before any part is in: the ten rows, each `Reading…`. */
 export const linkedReading = (story: number, at: string): StoryLinkedData => ({
   story,
   title: '',
@@ -495,7 +495,7 @@ export const linkedReading = (story: number, at: string): StoryLinkedData => ({
 });
 
 /**
- * One part's answer over what is shown (#341): the rows it read in place, the rows it did not
+ * One part's answer over what is shown: the rows it read in place, the rows it did not
  * (`reading`) as they were, and those `kept` (newer than its read: an event moved them) too; the
  * title once the story is read, the run's facts once its run is.
  */
@@ -533,7 +533,7 @@ export const linkedSettled = (d: StoryLinkedData, error: string): StoryLinkedDat
   };
 };
 
-/** The data with its run's facts changed (Linked has no Run row: Run is on the stripe, 3.0 #21). */
+/** The data with its run's facts changed (Linked has no Run row: Run is on the stripe). */
 const withRun = (d: StoryLinkedData, run: LinkedRun): StoryLinkedData => ({ ...d, run });
 
 /** The Box row's box, if it shows one. */
@@ -574,7 +574,7 @@ export const linkedOnEvent = (
   switch (e.type) {
     case 'factory.stage': {
       if (e.data.card !== d.story) return still;
-      // another session's run on the story's number: maybe another repo's (#256), the read says
+      // another session's run on the story's number: maybe another repo's, the read says
       if (d.run?.session !== e.data.session) return { data: d, reread: ALL };
       // the clock goes on within a stay on one rail stage (`stayStart`); a plain step stays on the
       // one it came from, and where one before it was the read that follows says
@@ -592,7 +592,7 @@ export const linkedOnEvent = (
         since: stays ? d.run.since : e.data.since,
         reason: e.data.reason,
         outcome: e.data.outcome,
-        // where a person ended it (#230); an older box's serve says none: the read does
+        // where a person ended it; an older box's serve says none: the read does
         ...(e.data.ended === undefined ? {} : { ended: e.data.ended }),
       };
 
@@ -610,7 +610,7 @@ export const linkedOnEvent = (
                 sessionWaitingOn: e.data.state === 'waiting' ? (e.data.waitingOn ?? null) : null,
                 sessionStopped:
                   e.data.state === 'ended' && (e.data.cause === 'stop' || d.run.sessionStopped),
-                // why it ended, as it ended (#316)
+                // why it ended, as it ended
                 ...(e.data.reason === undefined ? {} : { sessionReason: e.data.reason }),
                 // waiting on you: the clock from now (the read asked again says the rest)
                 ...(e.data.state === 'waiting' && d.run.outcome === null
@@ -631,13 +631,13 @@ export const linkedOnEvent = (
     case 'box.state':
       return { data: d, reread: e.data.box === boxOf(d) ? ['box'] : NONE };
     case 'box.step':
-      // its box booting (#213 B4): its serve not answering yet, as the list then says
+      // its box booting: its serve not answering yet, as the list then says
       return {
         data: d,
         reread: e.data.step === 'booting' && e.data.box === boxOf(d) ? ['box'] : NONE,
       };
     case 'board.changed':
-      // the story changed on Azure DevOps outside Abe (#236)
+      // the story changed on Azure DevOps outside Abe
       return {
         data: d,
         reread:
@@ -646,7 +646,7 @@ export const linkedOnEvent = (
             : NONE,
       };
     case 'github.changed':
-      // its pull request moved: a review, a push, a merge (#236)
+      // its pull request moved: a review, a push, a merge
       return {
         data: d,
         reread:
@@ -657,7 +657,7 @@ export const linkedOnEvent = (
             : NONE,
       };
     case 'pipelines.changed':
-      // a run on its branch started or moved on, on the provider in force (#236)
+      // a run on its branch started or moved on, on the provider in force
       return {
         data: d,
         reread: e.data.runs.some((r) => onStoryBranch(r.branch, d)) ? ['pipelines'] : NONE,

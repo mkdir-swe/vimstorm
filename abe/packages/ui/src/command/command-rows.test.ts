@@ -1,5 +1,5 @@
 /**
- * The `:` line's rows and where ⏎ rests (#346), as tables: what is listed from where it was
+ * The `:` line's rows and where ⏎ rests, as tables: what is listed from where it was
  * opened, hidden vs grey, at most six Subject rows, More only once typed, and the resting rule.
  */
 import { describe, expect, test } from 'bun:test';
@@ -88,7 +88,7 @@ const ALL = entries(HELP, [
   },
 ]);
 
-/** With the Board's `new <title>` word (#346). */
+/** With the Board's `new <title>` word. */
 const WITH_NEW = entries(HELP, [
   {
     word: 'new',
@@ -117,7 +117,7 @@ const rowsOf = (
   return { ids: rows.map((r) => r.id), rows, resting: rows[resting]?.id };
 };
 
-describe('the `:` line on a card, nothing typed (#346)', () => {
+describe('the `:` line on a card, nothing typed', () => {
   test("the card's runnable rows under its caption, at most six, then All …; Board; Anywhere", () => {
     const { ids, rows, resting } = rowsOf('');
 
@@ -166,7 +166,7 @@ describe('the `:` line on a card, nothing typed (#346)', () => {
     expect(ids.some((id) => id.startsWith('command:'))).toBe(false);
   });
 
-  test('a menu whose first rows spend: ⏎ rests on the first that spends nothing (#313)', () => {
+  test('a menu whose first rows spend: ⏎ rests on the first that spends nothing', () => {
     const menu: Menu = {
       ...CARD_MENU,
       rows: [row('launch', 'Launch agent', { costly: true }), row('move', 'Move…')],
@@ -181,7 +181,7 @@ describe('the `:` line on a card, nothing typed (#346)', () => {
   });
 });
 
-describe('which row ⏎ takes, once typed (#346)', () => {
+describe('which row ⏎ takes, once typed', () => {
   test.each<[string, string, string]>([
     ['one word: the best command, as today', 'move', 'subject:move'],
     ['one word of the table', 'status', 'command:status'],
@@ -269,7 +269,7 @@ describe('which row ⏎ takes, once typed (#346)', () => {
   });
 });
 
-describe('the `:` line in the Editor (#346)', () => {
+describe('the `:` line in the Editor', () => {
   const editor: HereInput = {
     kind: 'here',
     serving: true,
@@ -314,7 +314,7 @@ describe('the `:` line in the Editor (#346)', () => {
   });
 });
 
-describe("the Factory install's row by the shown checkout (#11)", () => {
+describe("the Factory install's row by the shown checkout", () => {
   const WITH_INSTALL = entries(
     {
       ...HELP,
@@ -421,7 +421,7 @@ describe("the Factory install's row by the shown checkout (#11)", () => {
   });
 });
 
-describe("Go to: the stripe's items, once typed (#11, #20)", () => {
+describe("Go to: the stripe's items, once typed", () => {
   const STRIPE: StripeGo[] = [
     { id: 'project', label: 'Project', key: '⌘1', group: 'top' },
     { id: 'board', label: 'Board', key: '⌘⌥A', group: 'top' },

@@ -1,5 +1,5 @@
 /**
- * A browser's sign-ins through Chrome DevTools (#103 S3), IO only: a small client on the browser's
+ * A browser's sign-ins through Chrome DevTools, IO only: a small client on the browser's
  * own WebSocket (flat sessions), reading every cookie and the local storage of the origins core's
  * `stateOrigins` names, and setting them into another browser. Cookies need no page; local storage
  * needs a frame of its origin, so each origin gets a setup tab whose every request DevTools answers

@@ -1,9 +1,9 @@
 /**
- * Where the Editor's keys are, for `:` and `?` (#346): the app sends it just before the Editor's
+ * Where the Editor's keys are, for `:` and `?`: the app sends it just before the Editor's
  * `:` (`editor-here`). The Subject is the file at the caret (the selection if any): `Ask about
  * cart.ts:42`, said to the Abe chat as `(about api/src/cart.ts:42)`, its rows the caret's context menu items (what ⌘⏎
  * and a right-click show there, `config/menu.lua`), each run in Lua as the `editor-item` shell
- * effect; the view's row is the Board (the stripe's items are `:`'s Go to once typed, #11); the Ex
+ * effect; the view's row is the Board (the stripe's items are `:`'s Go to once typed); the Ex
  * command names give `Run in Neovim`.
  */
 import type { Caret, EditorHereData } from '../runtime/protocol';
@@ -84,7 +84,7 @@ export const editorHere = (
     kind: 'here',
     here: {
       keys: 'editor',
-      // `New card “…”` only where the Board has a board (#346)
+      // `New card “…”` only where the Board has a board
       board: o.board === true,
       view: {
         title: 'Editor',

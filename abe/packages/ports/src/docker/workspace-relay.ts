@@ -1,5 +1,5 @@
 /**
- * A box's relays into its workspaces (#16): a listener on the box's own 127.0.0.1 whose every
+ * A box's relays into its workspaces: a listener on the box's own 127.0.0.1 whose every
  * connection runs `docker exec -i <container> abe port pipe <port>` and pipes bytes both ways, so
  * a server bound to the workspace's own loopback is reached too. The connection ending stops the
  * pipe; the pipe ending closes the connection.

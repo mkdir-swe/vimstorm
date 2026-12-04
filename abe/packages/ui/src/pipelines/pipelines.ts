@@ -253,7 +253,7 @@ const LOG = 'pipelines:log:';
 
 /** The bar over the table and the run head: px (L-01's scope row, L-05's head). */
 const BAR_H = 30;
-/** Under this width the summary leaves the overview to the runs (#207). */
+/** Under this width the summary leaves the overview to the runs. */
 const SUMMARY_FROM = 900;
 const SUMMARY_W = 380;
 /** The graph's job panel and the log view's left side. */
@@ -626,7 +626,7 @@ const onResult = (s0: PipelinesState, tagged: Extract<Input, { kind: 'result' }>
     const read = chain(settle(next), readSelected);
 
     if (input.id !== LIST) return read;
-    // the stripe's Pipelines dot (#20): to approve, failed on your branches
+    // the stripe's Pipelines dot: to approve, failed on your branches
     const badge: Command = {
       kind: 'shell',
       effect: pipelinesDot(input.reply.data.runs, input.reply.data.me),
@@ -2431,7 +2431,7 @@ const PIPELINES_EVENTS: ReadonlySet<Event['type']> = new Set([
 export const pipelinesScreen: Screen<PipelinesState> = {
   events: PIPELINES_EVENTS,
   name: 'pipelines',
-  // `?` lists the Pipelines tab's keys (#346)
+  // `?` lists the Pipelines tab's keys
   here: () => ({ keys: 'pipelines' }),
   init: INIT,
   step: stepPipelines,

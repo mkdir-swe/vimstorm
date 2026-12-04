@@ -1,11 +1,11 @@
 /**
- * Core's settings words that screens show (#168 Overrides, Problems' info rows, a row's open
- * proposals), redeclared here because ui reads only core's types (#37). `settings-words.test.ts`
+ * Core's settings words that screens show (Overrides, Problems' info rows, a row's open
+ * proposals), redeclared here because ui reads only core's types. `settings-words.test.ts`
  * keeps them equal to core's.
  */
 import type { ListedRow, PersonalOverride, SettingsProblem } from '@abe/core';
 
-/** An info row (#168: your Override), not a problem: never counted, never landed on. */
+/** An info row (your Override), not a problem: never counted, never landed on. */
 export const isInfoRow = (p: SettingsProblem): boolean => p.kind === 'override';
 
 /** The rows that are problems (`isInfoRow` left out): what counts and lands. */
@@ -35,7 +35,7 @@ export const overrideWords = (o: PersonalOverride): string =>
 const REF =
   /\b[\w/-]+\.(?:rs|lua)\b(?::[\d-]+)?|\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b|\bWsIcon\w+|\(expUI_dark palette\)|:\d+\b/g;
 /**
- * A Colours token's usage as the dialog shows it (#300): where it shows, its source references
+ * A Colours token's usage as the dialog shows it: where it shows, its source references
  * (`FRAME_BG (theme.rs:54).`, `(darcula.lua:4)`, `not yet in theme.rs`) left out; core keeps them.
  */
 export const tokenHelp = (usage: string): string =>

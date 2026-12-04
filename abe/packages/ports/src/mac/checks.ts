@@ -1,5 +1,5 @@
 /**
- * What a Factory run's checks need from this machine (ticket #46): a check's command run in the
+ * What a Factory run's checks need from this machine: a check's command run in the
  * worktree and git's diff against the merge base for the built-in checks (`localRunTree`; a box's
  * are `containerRunTree`'s). IO only: what the output means is core's (`core/src/factory/checks.ts`).
  */

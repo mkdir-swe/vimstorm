@@ -1,8 +1,8 @@
 /**
  * The key help (board Keys, `2.1 · Every key`) as Command mode's menu: `?` in the Abe view
  * lists this view's keys (the Board's, the window's, the jumps, the layers'), `?` in a dialog the
- * dialog's (#281), a second `?` (`??`) every key of the window, a section per row's detail;
- * typing filters it. The jump is there with its two exceptions (#106 AC 7): ⌃L, and ⌃⌥L in an
+ * dialog's, a second `?` (`??`) every key of the window, a section per row's detail;
+ * typing filters it. The jump is there with its two exceptions: ⌃L, and ⌃⌥L in an
  * nvim split or a terminal. A row only says; ⏎ closes it.
  */
 import { JUMP_KEYS } from '../board/jumps';
@@ -16,7 +16,7 @@ export const KEY_HELP_MENU = 'keys';
 export const EVERY_KEY_MENU = 'keys:every';
 
 /**
- * Where `?` was pressed (#346: the surface with the keys): the Abe view, a story dialog,
+ * Where `?` was pressed (the surface with the keys): the Abe view, a story dialog,
  * another dialog, the pane's Sessions, Boxes or Pipelines, Chat, the Editor, Welcome; `every`
  * for `??`.
  */

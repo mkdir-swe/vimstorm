@@ -1,5 +1,5 @@
 /**
- * The workspace container's AppArmor profile (`images/box/apparmor/abe-workspace`, #67): Docker's
+ * The workspace container's AppArmor profile (`images/box/apparmor/abe-workspace`): Docker's
  * docker-default with only the mounts Claude Code's sandbox (bubblewrap) makes, and the box
  * host's script that loads it. Proved against bwrap on a real box (`.scratch/2.0/t67`); here its
  * shape is held: no mount rule but bwrap's places and file system types, docker-default's other

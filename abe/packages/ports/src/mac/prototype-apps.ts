@@ -73,7 +73,7 @@ export const localPrototypeApps = (o: LocalPrototypeAppsOptions): PrototypeApps 
       undefined,
       GIT_TIMEOUT_MS,
     );
-  /** Where a start's `dir` (a developer prototype's worktree, #83) is kept: `stop` runs there. */
+  /** Where a start's `dir` (a developer prototype's worktree) is kept: `stop` runs there. */
   const givenFile = (id: string) => join(o.dir, id, 'app.dir');
   const given = (id: string): string | undefined => {
     try {

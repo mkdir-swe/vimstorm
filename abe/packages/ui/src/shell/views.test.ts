@@ -1,5 +1,5 @@
 /**
- * View tweaks (#85): `views` hides, reorders and relabels a screen's parts by node id; every screen
+ * View tweaks: `views` hides, reorders and relabels a screen's parts by node id; every screen
  * the bridge opens draws its tree with them, read again on each settings change. Then a product
  * owner's `:improve show the terminal again` through Command mode and the overview, routed as the
  * bridge routes them.
@@ -256,7 +256,7 @@ describe('every screen draws with your views', () => {
   });
 });
 
-describe('a cloud launch’s clock by the second through the wrapper (#142)', () => {
+describe('a cloud launch’s clock by the second through the wrapper', () => {
   const at = '2026-10-01T09:00:00.000Z';
   const starting: SessionData = {
     ...session('s4', 'starting', 1),

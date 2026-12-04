@@ -1,5 +1,5 @@
 /**
- * `scripts/version.sh`: the version a build carries (#188), `packages/serve`'s and the commit,
+ * `scripts/version.sh`: the version a build carries, `packages/serve`'s and the commit,
  * `-dirty` for a tree with changes, or `ABE_VERSION` when named.
  */
 import { afterEach, expect, test } from 'bun:test';

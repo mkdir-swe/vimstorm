@@ -1,5 +1,5 @@
 /**
- * The Launch box (#342, #347): a card's run set up before it starts, in Command mode. The note
+ * The Launch box: a card's run set up before it starts, in Command mode. The note
  * types in the app's own field (a native text area: selection, copy and paste, ↑ ↓ by row, undo),
  * told as numbered `draft`s; ⇧⏎ a new line, ↑ on its first row / ↓ on its last the workflow (all
  * of them while the keys come here: no app field), ⌃R where it runs (local or a box),
@@ -97,7 +97,7 @@ export type LaunchLayer = {
   reach?: Partial<Record<ReachEnv, boolean>> | undefined;
   /**
    * When it opened, and its last ⏎ (ms, the clock's): a ⏎ within the guard of either launches
-   * nothing (#313, #285): the ⏎ that chose `Launch agent…`, a double or a held one.
+   * nothing: the ⏎ that chose `Launch agent…`, a double or a held one.
    */
   opened?: number | undefined;
   enter?: number | undefined;

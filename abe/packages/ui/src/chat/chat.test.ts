@@ -1,5 +1,5 @@
 /**
- * Chat as the window's Chat column draws it on the Factory view's card (2.1 #105 S3): the Chat
+ * Chat as the window's Chat column draws it on the Factory view's card: the Chat
  * slot's `chat` screen opened with `{card}` (and `whose` for a teammate's card), as the bridge
  * drives it: the Show link, a teammate's card read-only, the start. The session's own Chat is the
  * rendered one (`rendered.test.ts`).
@@ -112,7 +112,7 @@ const boxEnter = (card: number): Input => ({
   values: ['', '', '', ''],
 });
 
-describe('a teammate’s card (#105 Behaviour 6)', () => {
+describe('a teammate’s card', () => {
   const coupon = listCard(9, 'Coupon field accepts spaces', 'New', 'Sam Sample');
 
   test('read-only: their name on line 1, why it is empty, no launch, no menu', () => {
@@ -120,7 +120,7 @@ describe('a teammate’s card (#105 Behaviour 6)', () => {
 
     expect(argvs(d.commands)).toEqual(['card show 9']);
     d.send({ ...cardShowAnswer(coupon, []), id: 'card:9' });
-    // the 2.1 header (#291): the card's title as written, whose, the empty rail; no ⌘⏎
+    // the 2.1 header: the card's title as written, whose, the empty rail; no ⌘⏎
     expect(header(d.tree)).toEqual({
       title: 'Chat',
       env: "Sam Sample's session",
@@ -157,7 +157,7 @@ describe('a teammate’s card (#105 Behaviour 6)', () => {
   });
 });
 
-describe('the start (#105 Behaviour 4)', () => {
+describe('the start', () => {
   test('⏎ opens the Launch box, its ⏎ launches once: ● Launching… and its line, then the session as it comes', () => {
     const d = drive(7, RUNS, SESSIONS, { root: '/p/shop' });
 

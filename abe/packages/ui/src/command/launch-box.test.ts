@@ -1,5 +1,5 @@
 /**
- * The Launch box (#342, #347) in Command mode: typing writes the Launch note, ⇧⏎ a new line,
+ * The Launch box in Command mode: typing writes the Launch note, ⇧⏎ a new line,
  * ↑ / ↓ the workflow (preselected by the card's on:), ⌃R where it runs, ⌃P prod for this session;
  * ⏎ hands `[note, workflow, runs, prod]` back, Esc keeps the draft per card, the standing notes dim, the count from 1500 and nothing launched past 2000.
  */
@@ -225,7 +225,7 @@ describe('the Launch box', () => {
     expect(d.choices()).toHaveLength(1);
   });
 
-  test('a ⏎ just after it opened, or a held one, launches nothing (#313, #285)', () => {
+  test('a ⏎ just after it opened, or a held one, launches nothing', () => {
     const tick = (ms: number): Input => ({
       kind: 'tick',
       at: new Date(Date.parse('2026-10-25T09:00:00.000Z') + ms).toISOString(),
@@ -408,7 +408,7 @@ const SOURCES: WorkflowSource[] = [
   source('feature', 'built-in', 'Feature', 'Any card.', 'default'),
 ];
 
-/** `workflow list` answered for the box on #102. */
+/** `workflow list` answered for the box on `#102`. */
 const listed = (): Input => ({
   kind: 'result',
   id: 'launch:workflows:102',

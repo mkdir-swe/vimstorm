@@ -1,5 +1,5 @@
 /**
- * The Settings dialog (#108 S2) through its layer, as the bridge drives it: opened, its reads
+ * The Settings dialog through its layer, as the bridge drives it: opened, its reads
  * answered from core's own list and problems over the demo shop's Layers, then keys and clicks.
  */
 import { describe, expect, test } from 'bun:test';
@@ -299,7 +299,7 @@ describe('the tree’s keys', () => {
     expect(focused(l)).toMatchObject({ props: { label: 'View tweaks' } });
     key(l, 'g', 'g');
     expect(focused(l)).toMatchObject({ props: { label: 'Feel' } });
-    // End / Home as G / gg (#334)
+    // End / Home as G / gg
     key(l, '<End>');
     expect(focused(l)).toMatchObject({ props: { label: 'View tweaks' } });
     key(l, '<Home>');
@@ -316,7 +316,7 @@ describe('the tree’s keys', () => {
     expect(dialog(l).props.focus).toBe('page');
     key(l, '<Tab>');
     expect(dialog(l).props.focus).toBe('close');
-    // round to the search field (#152), then the tree
+    // round to the search field, then the tree
     key(l, '<Tab>');
     expect(dialog(l).props.focus).toBe('search');
     key(l, '<Tab>');
@@ -350,7 +350,7 @@ describe('a setting row', () => {
     const { l } = open({}, DEMO_LAYERS);
 
     expect(at(l, 'boxes-cloud', 'Largest disk').props).toMatchObject({
-      // a number's field is 72 wide with its unit after it (#345)
+      // a number's field is 72 wide with its unit after it
       control: { kind: 'field', text: '300', size: 'number', unit: 'GB' },
       help: 'a box disk grows by itself up to this',
       source: { text: 'Repo' },
@@ -360,7 +360,7 @@ describe('a setting row', () => {
     // Abe's pages say every row's source, built-in too: Repo, Yours or built-in at a glance
     expect(row(l, 'Max boxes per person').props.source).toEqual({ text: 'built-in' });
     expect(row(l, 'Max boxes per person').props.hint).toBeUndefined();
-    // the editor's built-in value says nothing (#345): no `built-in` under every row
+    // the editor's built-in value says nothing: no `built-in` under every row
     expect(at(l, 'editor-font', 'Ligatures').props.source).toEqual({ text: '' });
     // yours differing from the default says both
     expect(at(l, 'appearance', 'Chat column open by default').props).toMatchObject({
@@ -687,7 +687,7 @@ describe('⌘⏎ proposes for the repo (S-Propose)', () => {
         ),
       }),
     );
-    // #175: every open proposal
+    // Every open proposal
     expect(row(l, 'Idle stop').props.pr).toBe('PRs #14, #3 open');
     expect(row(l, 'Box size').props.pr).toBeUndefined();
   });
@@ -834,7 +834,7 @@ describe('/ searches every page', () => {
         kids(g).map((r) => (r.kind === 'SettingRow' ? r.props.label : r.kind)),
       ]),
     ).toEqual([
-      // the page found by its name first (#152)
+      // the page found by its name first
       [
         'Boxes & cloud',
         [
@@ -845,7 +845,7 @@ describe('/ searches every page', () => {
           'Largest disk',
           'Idle stop',
           'Waiting on you',
-          // Your environment and Stores (#344)
+          // Your environment and Stores
           'AWS profile',
           'AWS region',
           'Box owner',
@@ -857,9 +857,9 @@ describe('/ searches every page', () => {
         'Agents & models',
         ['My skills on top', 'Local sessions', "Your MCP servers, never a repo's"],
       ],
-      // Local mode's line: no boxes (#24)
+      // Local mode's line: no boxes
       ['Local mode', ['Agents']],
-      // serve.target: `cloud: your own box per repo` (#139, ADR 0022)
+      // serve.target: `cloud: your own box per repo` (ADR 0022)
       ['Tools check', ['Commands run']],
     ]);
     expect(treeRows(l).find((r) => r.label === 'Boxes & cloud')?.count).toEqual({
@@ -898,7 +898,7 @@ describe('/ searches every page', () => {
   });
 });
 
-describe('search finds pages, the tree walks, ⌘A selects (#152)', () => {
+describe('search finds pages, the tree walks, ⌘A selects', () => {
   const selectedRow = (l: MountedLayer) => treeRows(l).find((r) => r.selected === true)?.label;
   const hits = (l: MountedLayer) =>
     settingRows(l)
@@ -1121,7 +1121,7 @@ describe('Problems first', () => {
     key(l, '<Esc>');
     expect(fixOf(l)).toBeUndefined();
     key(l, 'ö', 'ö');
-    // one button word (#345): a row to go to is a fix too
+    // one button word: a row to go to is a fix too
     expect(focused(l)).toMatchObject({ kind: 'ProblemRow', props: { way: { label: 'fix…' } } });
     key(l, '<CR>');
     expect(crumbs(l)).toBe('Abe › Factory policy');
@@ -1129,7 +1129,7 @@ describe('Problems first', () => {
     expect(rows(l).at(-1)).toBeDefined();
   });
 
-  test('your Override is an info row (#168): listed, never counted, never landed on', () => {
+  test('your Override is an info row: listed, never counted, never landed on', () => {
     const { l } = open({}, OVERRIDE_LAYERS, false);
 
     // it opens where it would with no problems; the tree row shows, its count dim
@@ -1438,7 +1438,7 @@ describe('Logins & tools (S-Logins)', () => {
     expect(runs(click(l, 'settings:tree:logins-tools'))).toEqual([]);
   });
 
-  test('a Mac without Docker: its row says it is optional, no warning, its install still a fix (#164)', () => {
+  test('a Mac without Docker: its row says it is optional, no warning, its install still a fix', () => {
     const { l } = open();
 
     logins(l, { where: 'this Mac', tools: [toolCheck('docker', { found: false }, false)] });
@@ -1480,7 +1480,7 @@ describe('Logins & tools (S-Logins)', () => {
     const again = l.send({ kind: 'exit', key: termKey, code: 0 });
 
     expect(fixOf(l)?.props.state).toBe('ended · checked again');
-    // #345: each row says checking… until its read lands, never the answer from before the fix
+    // Each row says checking… until its read lands, never the answer from before the fix
     expect(checkRows(l)[2]?.props).toMatchObject({
       label: 'Azure DevOps',
       state: { text: 'checking…' },
@@ -1503,7 +1503,7 @@ describe('Logins & tools (S-Logins)', () => {
     expect(l.tree?.kind).toBe('SettingsDialog');
   });
 
-  test('a read refused keeps its rows, saying why, so the other read’s rows stay put (#345)', () => {
+  test('a read refused keeps its rows, saying why, so the other read’s rows stay put', () => {
     const { l } = open();
     const asked = runs(click(l, 'settings:tree:logins-tools'));
 
@@ -1537,7 +1537,7 @@ describe('Logins & tools (S-Logins)', () => {
     ]);
   });
 
-  test('a login refusal first (no logins here) keeps every row; the page is not serve down (#345)', () => {
+  test('a login refusal first (no logins here) keeps every row; the page is not serve down', () => {
     const { l } = open();
     const asked = runs(click(l, 'settings:tree:logins-tools'));
     const scope = () => {
@@ -1716,7 +1716,7 @@ const writeAnswer = (
   reply: { ok: true, data: { file: '/home/me/.config/abe/settings.yaml', done, list: PROFILES } },
 });
 
-describe('Browser profiles (#103 S4)', () => {
+describe('Browser profiles', () => {
   test('the table: the repo’s, then yours, the built-in; where sign-ins live; the default marked', () => {
     const { l } = open();
 
@@ -2157,7 +2157,7 @@ const localShown = (l: MountedLayer, checkout: string | null = '/work/demo-shop'
   l.send(localAnswer(status?.id ?? '', 'local status', checkout, on));
 };
 
-describe('Local mode (#24, LM-Setting)', () => {
+describe('Local mode (LM-Setting)', () => {
   test("the page: this checkout's name and yours, the checkbox, what it means, every checkout", () => {
     const { l } = open();
 
@@ -2251,7 +2251,7 @@ describe('Local mode (#24, LM-Setting)', () => {
   });
 });
 
-describe('Import config (#120)', () => {
+describe('Import config', () => {
   test('⏎ on a source reads what it would bring; Space unticks; Import writes only the ticked', () => {
     const { l } = open();
 
@@ -2264,7 +2264,7 @@ describe('Import config (#120)', () => {
     ]);
     const [dry] = runs(key(l, '<CR>'));
 
-    // #153: a value before it is read, so the line below sits under one
+    // A value before it is read, so the line below sits under one
     expect(row(l, 'WebStorm').props.control).toEqual({ kind: 'value', text: 'not read' });
     expect(dry?.argv).toEqual(['settings', 'import', 'vscode', '--dry-run']);
     expect(row(l, 'VS Code').props.control).toEqual({ kind: 'value', text: 'reading…' });
@@ -2312,7 +2312,7 @@ describe('Import config (#120)', () => {
   });
 });
 
-describe('Import config: an honest count (#153)', () => {
+describe('Import config: an honest count', () => {
   const RICH: SettingsImportData = {
     ...IMPORT,
     rows: [
@@ -2367,7 +2367,7 @@ describe('Import config: an honest count (#153)', () => {
     expect(focused(l)).toMatchObject({ props: { label: 'Import 3 settings' } });
   });
 
-  // #129: a key on one of the Keymap's actions is a match Import writes to your keys.json
+  // A key on one of the Keymap's actions is a match Import writes to your keys.json
   test('a matched key binding ticks, and Import names it key:<the key>', () => {
     const { l } = open();
     const KEYS: SettingsImportData = {
@@ -2604,7 +2604,7 @@ const themeRead = (cs: readonly Command[]) =>
 
 const looks = (cs: readonly Command[]) => cs.flatMap((c) => (c.kind === 'look' ? [c.stage] : []));
 
-describe('Appearance: the theme list, live at once (#108 S4, T-Appearance)', () => {
+describe('Appearance: the theme list, live at once (T-Appearance)', () => {
   test('its page reads abe theme list once; each theme a preview cell in its own colours', () => {
     const { l, first } = open();
     const read = themeRead(first);
@@ -2654,7 +2654,7 @@ describe('Appearance: the theme list, live at once (#108 S4, T-Appearance)', () 
   });
 });
 
-describe('one home per setting (#345): the editor scheme on Color scheme, links elsewhere', () => {
+describe('one home per setting: the editor scheme on Color scheme, links elsewhere', () => {
   test('Color scheme’s Scheme: Same as theme (the theme shown), then each theme; a pick is live', () => {
     const { l, first } = open();
 
@@ -2877,8 +2877,8 @@ const groupsOf = (l: MountedLayer) =>
       : [];
   });
 
-describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () => {
-  test('`/` finds a token too (#345): its row on Editor › Color scheme, ⏎ its colour field', () => {
+describe('Colours: the 260 tokens, live while changed (T-Colours)', () => {
+  test('`/` finds a token too: its row on Editor › Color scheme, ⏎ its colour field', () => {
     const l = colours();
 
     key(l, '/');
@@ -2896,7 +2896,7 @@ describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () 
     expect(row(l, 'abe-needs-you').props.control).toMatchObject({ kind: 'colour', editing: true });
   });
 
-  test('Color scheme picked while searching: the found token shows, marked, its group open, the filter aside (#345)', () => {
+  test('Color scheme picked while searching: the found token shows, marked, its group open, the filter aside', () => {
     const l = colours();
 
     // a filter left from an earlier visit that hides it
@@ -2915,7 +2915,7 @@ describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () 
     expect(settingRows(l).filter((r) => r.props.control.kind === 'colour')).toEqual([]);
   });
 
-  test('a search on a page with no themes reads them, for the tokens it finds (#345)', () => {
+  test('a search on a page with no themes reads them, for the tokens it finds', () => {
     const { l } = open({ page: 'agents' });
     const typed = [...key(l, '/'), ...l.send({ kind: 'text', text: 'needs' })];
 
@@ -2933,7 +2933,7 @@ describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () 
       { head: '▸ Diff · 20 tokens', rows: 0 },
       { head: '▸ Terminal · 20 tokens', rows: 0 },
     ]);
-    // nothing after Colours: its rows landing late move nothing above them (#297)
+    // nothing after Colours: its rows landing late move nothing above them
     expect(settingRows(l).at(-1)?.props.label).toBe('▸ Terminal');
     expect(row(l, 'Filter').props.source.text).toBe('260 in 6 groups');
     at(l, 'color-scheme', 'Filter');
@@ -2948,7 +2948,7 @@ describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () 
     );
   });
 
-  test('⏎ or ä opens a group, k on it or a token folds it (#300)', () => {
+  test('⏎ or ä opens a group, k on it or a token folds it', () => {
     const l = colours();
 
     at(l, 'color-scheme', 'Filter');
@@ -3011,7 +3011,7 @@ describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () 
     });
     const set = runs(answered);
 
-    // #177: a theme of yours written over is said
+    // A theme of yours written over is said
     expect(statusOf(answered)).toContain(
       'Colours saved as Islands Dark (yours), replacing your earlier one',
     );
@@ -3112,7 +3112,7 @@ describe('Colours: the 260 tokens, live while changed (#108 S4, T-Colours)', () 
   });
 });
 
-describe('a field refused keeps what was typed, in plain words (#298)', () => {
+describe('a field refused keeps what was typed, in plain words', () => {
   test('an empty Tab limit is no limit, written as null', () => {
     const { l } = open();
 
@@ -3176,7 +3176,7 @@ describe('a field refused keeps what was typed, in plain words (#298)', () => {
   });
 });
 
-describe('one look per control kind (#345)', () => {
+describe('one look per control kind', () => {
   test('a number field takes digits alone; l and ö step it while it is open', () => {
     const { l } = open();
 
@@ -3207,7 +3207,7 @@ describe('one look per control kind (#345)', () => {
   });
 });
 
-describe('the dialog never jumps under you (#297)', () => {
+describe('the dialog never jumps under you', () => {
   test('the settings files answer first: the page shows at once, the checks landing later move nothing', () => {
     const l = mountLayer(settingsLayer(SETTINGS_RULES));
 
@@ -3323,7 +3323,7 @@ describe('the dialog never jumps under you (#297)', () => {
     });
   });
 
-  test('Logins & tools draws its rows at once as checking…, each read filling its own in place (#345)', () => {
+  test('Logins & tools draws its rows at once as checking…, each read filling its own in place', () => {
     const { l } = open();
     const asked = runs(click(l, 'settings:tree:logins-tools'));
     const ids = () => checkRows(l).map((r) => r.id);
@@ -3438,7 +3438,7 @@ describe('the dialog never jumps under you (#297)', () => {
   });
 });
 
-describe('search counts what it shows; its keys at the top (#299)', () => {
+describe('search counts what it shows; its keys at the top', () => {
   const scopeOf = (l: MountedLayer) => {
     const p = pageOf(l);
 
@@ -3483,7 +3483,7 @@ describe('search counts what it shows; its keys at the top (#299)', () => {
   });
 });
 
-describe('page polish (#300)', () => {
+describe('page polish', () => {
   test('a queued fix goes when the cursor leaves its row; the problem row says it is queued', () => {
     const { l } = open();
 
@@ -3506,7 +3506,7 @@ describe('page polish (#300)', () => {
     expect(fixOf(l)).toBeUndefined();
   });
 
-  test('a Feel picked shows what it brings where no Layer writes it, and never the theme (#345)', () => {
+  test('a Feel picked shows what it brings where no Layer writes it, and never the theme', () => {
     const { l } = open();
 
     at(l, 'appearance', 'Feel');
@@ -3578,7 +3578,7 @@ describe('page polish (#300)', () => {
   });
 });
 
-describe('the dialog’s words and Reset colours (#325)', () => {
+describe('the dialog’s words and Reset colours', () => {
   test('a choice shows in words; picking one writes its value', () => {
     const { l } = open({}, CLEAN_LAYERS, false);
 
@@ -3777,7 +3777,7 @@ describe('the dialog’s words and Reset colours (#325)', () => {
   });
 });
 
-describe('the Theme row’s cells say it all (#325)', () => {
+describe('the Theme row’s cells say it all', () => {
   test('no help right of the cells, no source line under the last one; a pick being saved says so', () => {
     const { l, first } = open();
 

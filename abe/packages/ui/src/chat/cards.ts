@@ -1,5 +1,5 @@
 /**
- * Chat's cards (2.1 #114, slice t114b; boards R-Question, C-Question, C-Answered, C-Permission,
+ * Chat's cards (slice t114b; boards R-Question, C-Question, C-Answered, C-Permission,
  * C-NeedsYou, C-Override, C-Grill, C-States, R-Anatomy): what the session asks you, answered in
  * Chat with one card and a digit.
  *
@@ -83,7 +83,7 @@ export type QuestionCard = {
     own?: string | undefined;
     /** Your own words being typed: the own row is a field with them. */
     typing?: string | undefined;
-    /** Their caret in characters (`field.ts`, #314); absent: at their end. */
+    /** Their caret in characters (`field.ts`); absent: at their end. */
     caret?: number | undefined;
     /** The app's own field types them: the last `draft` number taken (`Composer.seq`'s rule). */
     seq?: number | undefined;
@@ -154,7 +154,7 @@ export type OverrideCard = {
     title: string;
     line: string;
     reason: string;
-    /** The reason's caret in characters (`field.ts`, #314); absent: at its end. */
+    /** The reason's caret in characters (`field.ts`); absent: at its end. */
     caret?: number | undefined;
     /** ⏎ with no reason: the field marked. */
     missing?: boolean | undefined;
@@ -294,12 +294,12 @@ export type HeldCard = Omit<AskCard, 'kind' | 'options' | 'own'> & {
   retry?: string[] | undefined;
   /** A run's Needs you on a sign-in past its wait: what Sign in again (option 1) runs. */
   again?: string[] | undefined;
-  /** A run's Needs you: the card its End the run… (option 3) ends (#184). */
+  /** A run's Needs you: the card its End the run… (option 3) ends. */
   ends?: number | undefined;
-  /** Its own row is selected first (a run's Needs you that asks a question, #303). */
+  /** Its own row is selected first (a run's Needs you that asks a question). */
   ownFirst?: true | undefined;
   /**
-   * A run's Needs you: the answers its agent offered (#213), options 1..n sent as the next
+   * A run's Needs you: the answers its agent offered, options 1..n sent as the next
    * prompt; Open workspace and End the run… follow them.
    */
   offers?: readonly string[] | undefined;
@@ -321,7 +321,7 @@ export type Folded = {
   /**
    * A question's or a grill round's (first) question: its answer went as the session's next
    * prompt (`Answer to "<question>": …`), so once the transcript has that prompt its line there
-   * is the record (it outlives the app), not this (#275).
+   * is the record (it outlives the app), not this.
    */
   question?: string | undefined;
 };
@@ -384,7 +384,7 @@ export type CardFacts = {
   card?: number | null | undefined;
   /** A teammate's session: their name; every card read-only. */
   whose?: string | undefined;
-  /** Its session ended (stopped too): its asks take no answer, only a run's Needs you does (#317). */
+  /** Its session ended (stopped too): its asks take no answer, only a run's Needs you does. */
   ended?: boolean | undefined;
   /** The keys are elsewhere (a message being typed): the card waits, Tab gives them to it. */
   waits?: boolean | undefined;
@@ -393,10 +393,10 @@ export type CardFacts = {
 /** A waiting card's foot: how its keys are had. */
 export const WAITS_FOOT = 'Tab to answer';
 
-/** Why an ended session's ask shows no keys: nothing can answer it (#317). */
+/** Why an ended session's ask shows no keys: nothing can answer it. */
 const ENDED_ASK = 'Its session ended: no answer reaches it';
 
-/** An ask of a session that ended (#317): read-only, the keys the screen's (⏎ Retry). */
+/** An ask of a session that ended: read-only, the keys the screen's (⏎ Retry). */
 const askEnded = (f: CardFacts, card: HeldCard): boolean =>
   f.ended === true && card.kind !== 'needs-you';
 
@@ -456,7 +456,7 @@ const roundNumbers = (c: Cards, cards: readonly HeldCard[]): Record<string, numb
 const held = (a: AskCard): HeldCard => ({ ...a });
 
 /**
- * The picks serve keeps on a round's cards (#342: after a restart, from another client), under
+ * The picks serve keeps on a round's cards (after a restart, from another client), under
  * the ones made here: a pick made here and not yet heard back stays.
  */
 const keptPicks = (c: Cards, open: readonly HeldCard[]): Record<string, CardPick> => ({
@@ -559,14 +559,14 @@ export const cardsEvent = (c: Cards, session: string, event: Event): Cards => {
 };
 
 /**
- * Whether a Needs you's reason asks the person something (#303): its first line has a question
+ * Whether a Needs you's reason asks the person something: its first line has a question
  * mark ending a sentence (not a URL's query). A failed setup's reason quotes its output, whatever
  * it asks: never a question to you, its way on is Done, continue once it is fixed.
  */
 const asksSomething = (reason: string): boolean =>
   !reason.startsWith("the repo's setup") && /\?(?=[\s)"'”’…]|$)/.test(reason.split('\n')[0] ?? '');
 
-/** Its pull request merged and the merge's deploy failed (#361): it waits on you, not on GitHub. */
+/** Its pull request merged and the merge's deploy failed: it waits on you, not on GitHub. */
 const deployFailed = (run: FactoryRunData): boolean =>
   run.pr?.state === 'merged' && run.pr.deploy === 'failure';
 
@@ -580,7 +580,7 @@ const WORKSPACE = { label: 'Open workspace', recommended: false, letter: 'w' };
 const SESSION_OWN = new Set(['waiting on you in Chat', 'its session ended']);
 
 /**
- * A Factory run's Needs you as a card (#114 S5): only when the run waits on you for a reason of
+ * A Factory run's Needs you as a card: only when the run waits on you for a reason of
  * its own (the agent's `needs-you`, a no-start, a failed setup), not its session's (`waiting on
  * you in Chat`: its question cards say why; `its session ended`). Its session ended (a no-start
  * always has), nothing can be sent to it: `1 Retry` (the card launched again, as ⌘⏎'s Retry) and
@@ -609,7 +609,7 @@ export const needsYouCard = (
     expired: null,
   };
 
-  // #361: merged, its deploy failed: re-run it and Done follows, or end the run; no continue
+  // Merged, its deploy failed: re-run it and Done follows, or end the run; no continue
   if (deployFailed(run))
     return {
       ...base,
@@ -630,7 +630,7 @@ export const needsYouCard = (
       options: [
         { n: 1, label: 'Retry', recommended: true },
         { ...WORKSPACE, n: 2 },
-        // a prototype is never ended as a run: it has no 3 here, as before #184
+        // a prototype is never ended as a run: it has no 3 here
         ...(run.prototype
           ? []
           : [{ n: 3, label: 'End the run…', recommended: false, letter: 'e' }]),
@@ -658,7 +658,7 @@ export const needsYouCard = (
       ends: run.prototype ? undefined : run.card,
     };
 
-  // #213: the agent named the answers: those first, nothing recommended, then the two of every one
+  // The agent named the answers: those first, nothing recommended, then the two of every one
   if (run.options.length > 0)
     return {
       ...base,
@@ -673,7 +673,7 @@ export const needsYouCard = (
       ends: run.prototype ? undefined : run.card,
     };
 
-  // #303: a question has no Done to recommend: your answer leads (selected), 2 and 3 stay theirs
+  // A question has no Done to recommend: your answer leads (selected), 2 and 3 stay theirs
   if (asksSomething(run.reason))
     return {
       ...base,
@@ -722,7 +722,7 @@ export const cardsRun = (
   const card = needsYouCard(run, session);
   const was = c.needsYou;
 
-  // the same card, unless its session ended meanwhile (its Retry form, #317) or its sign-in went
+  // the same card, unless its session ended meanwhile (its Retry form) or its sign-in went
   // past its wait (Sign in again)
   const offers = (x: HeldCard | undefined) => (x?.offers ?? []).join('\n');
 
@@ -939,7 +939,7 @@ const answerOne = (c: Cards, card: HeldCard, p: CardPick, f: CardFacts): Out => 
         commands:
           typeof f.card === 'number' ? [{ kind: 'jump', to: 'workspace', story: f.card }] : [],
       };
-    // End the run… (#184): `abe factory end`, asked how and why; stopping its session alone
+    // End the run…: `abe factory end`, asked how and why; stopping its session alone
     // would leave the run waiting on you with nothing behind it
     if ('option' in p && p.option === 3 && card.ends !== undefined)
       return {
@@ -1048,7 +1048,7 @@ const typingKey = (c: Cards, g: Group, card: HeldCard, key: string, f: CardFacts
 };
 
 /**
- * A grill question's pick told to serve as it is made (#342: `session answer --pick`), so a
+ * A grill question's pick told to serve as it is made (`session answer --pick`), so a
  * restart, a second client and Reopen show it; the round itself goes once all are picked.
  */
 const pickCommand = (session: string, card: HeldCard, p: CardPick): Command => ({
@@ -1484,7 +1484,7 @@ export const openOverride = (c: Cards, what: string, f: CardFacts): Cards => {
 };
 
 /**
- * Chat's header row for the session's Overrides (#114 S4): `Test DB write · overridden by you:
+ * Chat's header row for the session's Overrides: `Test DB write · overridden by you:
  * <reason>` (the shell draws the ✎ and the warn hue), the newest first with `+N` for the rest.
  */
 export const overrideLine = (
@@ -1544,7 +1544,7 @@ export const askParts = (
 
 const span = (n: number) => (n === 1 ? '1' : `1–${n}`);
 
-/** The digits a card's options take: `1–3`, or `1 or 3` when one is skipped (a make card, #136). */
+/** The digits a card's options take: `1–3`, or `1 or 3` when one is skipped (a make card). */
 const digitsOf = (card: HeldCard): string => {
   const ns = card.options.filter((o) => o.letter === undefined).map((o) => o.n);
 
@@ -1568,7 +1568,7 @@ const footOf = (card: HeldCard, c: Cards): string => {
 };
 
 /**
- * A grill round's key line (#286), short enough for the 420 px column: `y` only on a question with
+ * A grill round's key line, short enough for the 420 px column: `y` only on a question with
  * a recommendation, `o` only where your own words go; `⏎ send all` before `Tab next`, and first
  * once every question has its answer.
  */
@@ -1656,7 +1656,7 @@ const questionCard = (
   };
 };
 
-/** The round's foot: its keys, or why there are none (#317). */
+/** The round's foot: its keys, or why there are none. */
 const roundFoot = (
   ended: boolean,
   typing: boolean,

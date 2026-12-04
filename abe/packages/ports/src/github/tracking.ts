@@ -3,7 +3,7 @@
  * deployments, a pull request's checks) and `gh pr view` for a pull request. A pull request's
  * checks are its head's Actions workflow runs (the newest per workflow) and commit statuses, never
  * check runs: a fine-grained token, a box's login, cannot read those (GitHub offers it no Checks
- * permission, #67). GitHub's answers are read with zod here; what they mean is core's
+ * permission). GitHub's answers are read with zod here; what they mean is core's
  * (`checkRunState`, `deployState` …).
  */
 import {

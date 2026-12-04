@@ -1,4 +1,4 @@
-/** A Layer file written back (#176): only the edited key's lines change; comments and flow style stay. */
+/** A Layer file written back: only the edited key's lines change; comments and flow style stay. */
 import { describe, expect, test } from 'bun:test';
 import { yamlText } from './settings';
 
