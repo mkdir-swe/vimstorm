@@ -1768,7 +1768,7 @@ export const FactoryRunData = z.object({
   /** Every run of its checks, each result's output cut to its tail; absent: none kept. */
   checks: z.array(ChecksKept).optional(),
   /**
-   * The sign-in serve started for it that it waits on quietly (`SSO · finish in Chrome (work)`),
+   * The sign-in serve asked of you for it that it waits on quietly (`SSO · waiting on your sign-in`),
    * its card's word meanwhile; null or absent: none. Never kept: a serve started again has none.
    */
   signingIn: z.string().nullable().optional(),

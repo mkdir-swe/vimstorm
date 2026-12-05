@@ -111,9 +111,13 @@ const refusedOnce = (code: string) => {
   });
 };
 
-/** az's sign-in a board read waits on moved. */
-const signIn = (seq: number, state: 'waiting' | 'late' | 'landed'): Input =>
-  eventInput({ type: 'login.signin', seq, data: { login: 'az', state } });
+/** A sign-in moved (az's, a board read waits on, unless named). */
+const signIn = (seq: number, state: 'asked' | 'waiting' | 'late' | 'landed', login = 'az'): Input =>
+  eventInput({
+    type: 'login.signin',
+    seq,
+    data: { login, state, awsProfile: null, browser: 'work' },
+  });
 
 describe('the Card page', () => {
   test('the story as a page: its head, sections, comments, the actions; ⌘⏎ the card’s menu', () => {
@@ -397,11 +401,12 @@ describe('the Card page', () => {
     test.each<[string, string, string, string[]]>([
       ['the board did not answer: not read, and why', 'offline', '#4 not read', []],
       [
-        'az’s login expired: serve signs in to az, the page says so',
-        'signing-in',
-        'Signing in to az…',
-        [],
+        'az’s login expired: its sign-in asked, not read, Retry and Sign in',
+        'sign-in-asked',
+        '#4 not read',
+        ['Retry r', 'Sign in s'],
       ],
+      ['az’s sign-in opened: the page says it signs in', 'signing-in', 'Signing in to az…', []],
       [
         'az’s sign-in past its wait: not read, Retry and Sign in again',
         'not-signed-in',
@@ -444,6 +449,27 @@ describe('the Card page', () => {
       // the reads (again after Sign in again) answered: the card
       d.answer();
       expect(props(d).title).toBe('Cart total includes shipping');
+    });
+
+    test.each<[string, (d: ReturnType<typeof refusedOnce>) => void, string[]]>([
+      ['s: az’s sign-in opened', (d) => d.keys('s'), ['login again az']],
+      ['a click on Sign in: the same', (d) => d.click('card:sign-in'), ['login again az']],
+      [
+        'it opened: read again, to say it signs in',
+        (d) => d.send(signIn(31, 'waiting')),
+        ['card show 4', 'card members', 'settings get serve.target'],
+      ],
+      [
+        'an aws login’s sign-in moved: not its, nothing read',
+        (d) => d.send(signIn(31, 'landed', 'aws:corp')),
+        [],
+      ],
+    ])('az’s sign-in asked of you, %s', (_, act, asked) => {
+      const d = refusedOnce('sign-in-asked').answer();
+
+      d.take();
+      act(d);
+      expect(reads(d)).toEqual(asked);
     });
   });
 

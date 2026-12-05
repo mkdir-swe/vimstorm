@@ -16,6 +16,48 @@ import {
 /** `abe login again`: the login whose sign-in was started again. */
 export const LoginAgainData = z.object({ login: z.string() });
 
+/**
+ * Where a sign-in Abe asked of you stands: `asked` (its login not signed in, nothing opened until
+ * you press Sign in), `waiting` (opened: finish it in its Chrome), `late` (opened, past its wait
+ * and not done), `landed` (signed in: what waited on it goes on).
+ */
+export const SIGN_IN_MOVES = ['asked', 'waiting', 'late', 'landed'] as const;
+export type SignInMove = (typeof SIGN_IN_MOVES)[number];
+
+/** A sign-in not landed yet: where it stands. */
+export type SignInOpen = Exclude<SignInMove, 'landed'>;
+
+/** A sign-in Abe asked of you and that has not landed (`abe login pending`, `login.signin`). */
+export const PendingSignIn = z.object({
+  /** Its login: `aws:<sso-session>`, `az`. */
+  login: z.string(),
+  state: z.enum(SIGN_IN_MOVES),
+  /** The aws profile it was asked for; null: az, or none named. */
+  awsProfile: z.string().nullable(),
+  /** The browser profile its page opens in; null: the default browser. */
+  browser: z.string().nullable(),
+});
+export type PendingSignIn = z.infer<typeof PendingSignIn>;
+
+/** Where a sign-in's page opens, in words: `Chrome (work)`, else `your browser`. */
+export const signInWhere = (browser: string | null): string =>
+  browser === null ? 'your browser' : `Chrome (${browser})`;
+
+/** `abe login pending`: the sign-ins Abe asked of you that have not landed. */
+export const LoginPendingData = z.object({ signIns: z.array(PendingSignIn) });
+export type LoginPendingData = z.infer<typeof LoginPendingData>;
+
+const pendingText = (d: LoginPendingData): string =>
+  d.signIns.length === 0
+    ? 'no sign-in waits on you'
+    : d.signIns
+        .map((s) =>
+          s.state === 'asked'
+            ? `${s.login}: not signed in (abe login again ${s.login} opens its sign-in in ${signInWhere(s.browser)})`
+            : `${s.login}: open in ${signInWhere(s.browser)}${s.state === 'late' ? ', past its wait' : ''}`,
+        )
+        .join('\n');
+
 export const LOGIN_COMMANDS = {
   login: command({
     noun: 'login',
@@ -112,17 +154,27 @@ export const LOGIN_COMMANDS = {
     noun: 'login',
     verb: 'again',
     summary:
-      "start again the sign-in a run waits on at Needs you (its Sign in again): its page in the login's browser profile; the run goes on by itself once it lands",
+      "open the sign-in Abe asked of you (the balloon's Sign in, a Needs you's Sign in again): its page in the login's browser profile, again when it is open; what waits on it goes on by itself once it lands",
     inSession: false,
     args: {
       login: {
         kind: 'positional',
         type: 'string',
         required: true,
-        summary: 'the login the run waits on: aws:<sso-session> or az',
+        summary: 'the login asked: aws:<sso-session> or az',
       },
     },
     result: LoginAgainData,
-    text: (d) => `signing in to ${d.login} again: finish it in the browser`,
+    text: (d) => `signing in to ${d.login}: finish it in the browser`,
+  }),
+  'login pending': command({
+    noun: 'login',
+    verb: 'pending',
+    summary:
+      'the sign-ins Abe asked of you that have not landed: each login, whether its page is open, and the browser profile it opens in',
+    inSession: false,
+    args: {},
+    result: LoginPendingData,
+    text: pendingText,
   }),
 };

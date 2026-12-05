@@ -428,10 +428,10 @@ describe('the look of a run', () => {
     ],
     [
       'waiting quietly on a sign-in serve started: its line',
-      run('checks', 'running', { signingIn: 'SSO · finish in Chrome (work)' }),
+      run('checks', 'running', { signingIn: 'SSO · waiting on your sign-in' }),
       { state: 'waiting' },
       'running',
-      'SSO · finish in Chrome (work)',
+      'SSO · waiting on your sign-in',
       '●',
       'normal',
       'running',

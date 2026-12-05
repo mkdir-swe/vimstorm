@@ -1,18 +1,20 @@
 /**
  * Runs never fail on an expired login: what a run needs signed in (an aws profile's keys, az) is
- * made so here, for that run. Not signed in, serve starts the login's sign-in itself
- * (`SignIns.start`, its page in the login's Chrome) and the run waits quietly up to
- * `SIGN_IN_WAIT_MS` with one short line (`SSO · finish in Chrome (work)`); signed in, it goes on.
- * Not done by then, the caller puts the run at Needs you with the reason this gives, and the
- * sign-in's landing (its tool signed in, else a sparse look every `pollMs`) is a promise the caller
- * resumes the run on. One sign-in per login at a time: every run waiting on it joins it. Nothing
- * is kept on disk: a serve started again never starts a sign-in it did not see asked.
+ * made so here, for that run. Not signed in, serve *asks* you to sign in (ADR 0044): nothing opens
+ * by itself; the window's balloon (`login.signin` `asked`) offers Sign in, which opens the login's
+ * page in its Chrome (`again`, `abe login again`). The run waits quietly up to `SIGN_IN_WAIT_MS`
+ * with one short line (`SSO · waiting on your sign-in`); signed in by then, it goes on. Not, the
+ * caller puts the run at Needs you with the reason this gives, and the sign-in's landing (its tool
+ * signed in, else a sparse look every `pollMs`, which finds one done in Terminal too) is a promise
+ * the caller resumes the run on. One sign-in per login at a time: every run waiting on it joins it.
+ * Nothing is kept on disk: a serve started again asks anew only what its work meets again.
  *
  * The same sign-ins keep the logins in use fresh (`startLoginKeeper`: each one's own token read
- * every `LOGIN_KEEP_EVERY_MS`, which renews it while its login lasts, its sign-in started once it
- * no longer works), answer a session's agent whose command met an expired login (`expired`), and
- * serve's own board reads that met az's (`signedInBoard`: they say it signs in, and are read again
- * once it lands).
+ * every `LOGIN_KEEP_EVERY_MS`, which renews it while its login lasts, its sign-in asked once it no
+ * longer works), answer a session's agent whose command met an expired login (`expired`), and
+ * serve's own board reads that met az's (`signedInBoard`: they say az is not signed in, and are
+ * read again once it lands). Every move of each is told (`moved`): asked, opened (`waiting`), past
+ * its wait (`late`), landed.
  */
 import {
   awsLoginOfProfile,
@@ -30,11 +32,13 @@ import {
   LoginId,
   loginNeeds,
   loginsToKeep,
+  type PendingSignIn,
   refused,
   repoLoginsReason,
   type RepoLoginRow,
   SIGN_IN_WAIT_MS,
-  type SignInMove,
+  type SignInOpen,
+  signInWhere,
 } from '@abe/core';
 import { awsConfigText, azureFolderAt, type SettingsService } from '../layer/settings';
 import { type RepoLoginsCtx, repoLoginStatus } from './logins';
@@ -43,17 +47,19 @@ import { type SignIns } from './sign-in';
 /** A profile's keys (`InstallRepo.awsCredentials`), or why not (an expired login). */
 export type AwsKeys = { ok: true; env: Record<string, string> } | { ok: false; why: string };
 
-/** How often a sign-in that went to Needs you is looked at again (aws read): sparse. */
+/** How often a sign-in not landed is looked at (aws read): sparse. */
 export const SIGN_IN_POLL_MS = 60_000;
 
-/** A sign-in a run waits on: its login, the profile asked, its browser profile, for whom. */
+/** A sign-in asked of you: its login, the profile asked, its browser profile, for whom. */
 export type SignInWait = {
   login: LoginId;
+  /** Where it stands: asked (nothing open), opened (`waiting`), opened and past its wait. */
+  state: SignInOpen;
   /** The aws profile it was asked for; null: az. */
   awsProfile: string | null;
-  /** The browser profile its page opened in; null: the default browser. */
+  /** The browser profile its page opens in; null: the default browser. */
   browser: string | null;
-  /** The run's quiet line while it waits (`SSO · finish in Chrome (work)`). */
+  /** The run's quiet line while it waits (`SSO · waiting on your sign-in`). */
   line: string;
   /** Who waits on it quietly, within the wait (a run's session): ids given. */
   for: readonly string[];
@@ -62,8 +68,8 @@ export type SignInWait = {
 };
 
 /**
- * What `ensure` found: signed in (now, or after the sign-in it started), or why not with the
- * sign-in still open (`landed` resolves once its login works; null: nothing to sign in to, as a
+ * What `ensure` found: signed in (now, or after the sign-in it asked), or why not with the
+ * sign-in still asked (`landed` resolves once its login works; null: nothing to sign in to, as a
  * profile with no SSO login or no sign-ins here).
  */
 export type Ensured =
@@ -76,7 +82,7 @@ export type KeysEnsured =
 
 export type LoginRefreshOptions = {
   /** serve's sign-ins; none: nothing is signed in, a login not usable is said as before. */
-  signIns: Pick<SignIns, 'start'> | undefined;
+  signIns: Pick<SignIns, 'start' | 'browserOf'> | undefined;
   /** The aws config's text (`$AWS_CONFIG_FILE`, else `~/.aws/config`); '' when unread. */
   awsConfig: () => string;
   /** A profile's keys now. */
@@ -84,10 +90,10 @@ export type LoginRefreshOptions = {
   sleep: (ms: number) => Promise<void>;
   /** How long a run waits quietly (default `SIGN_IN_WAIT_MS`). */
   waitMs?: number;
-  /** How often a late sign-in's login is looked at (default `SIGN_IN_POLL_MS`). */
+  /** How often a sign-in's login is looked at (default `SIGN_IN_POLL_MS`). */
   pollMs?: number;
-  /** A sign-in serve's own reads wait on (`reading`) moved: open again, late, landed. */
-  moved?: (login: LoginId, state: SignInMove) => void;
+  /** A sign-in moved: asked, opened, past its wait, landed (`login.signin`). */
+  moved?: (s: PendingSignIn) => void;
 };
 
 /** What a login asked to be signed in needs: how to tell it works, and its sign-in's words. */
@@ -102,8 +108,8 @@ export type LoginAsk = {
   /** Its quiet line as it starts waiting, null once it stops (signed in, or past the wait). */
   said?: (line: string | null) => void;
   /**
-   * False: no sign-in started for it (work serve picked up again at its start): past the wait at
-   * once, its landing still watched, and Sign in again starts one.
+   * False: work serve picked up again at its start: past the wait at once (Needs you), its
+   * sign-in asked all the same and its landing watched.
    */
   start?: boolean;
   /** Whether the login works now. */
@@ -119,36 +125,38 @@ export type Kept =
   | (Omit<LoginAsk, keyof Waiter | 'awsProfile'> & { cwd: string });
 
 export type LoginRefresh = {
-  /** `ask.login` signed in: now, or after a sign-in serve starts and waits on up to the wait. */
+  /** `ask.login` signed in: now, or after a sign-in serve asks and waits on up to the wait. */
   ensure: (ask: LoginAsk, why: string) => Promise<Ensured>;
   /** `profile`'s keys, signing in first when they are not given (`ensure`). */
   awsKeys: (profile: string, o?: Waiter) => Promise<KeysEnsured>;
-  /** Sign in again (a Needs you's action): the login's sign-in started anew, or joined. */
+  /**
+   * You asked to sign in (the balloon's Sign in, a Needs you's Sign in again): the login's sign-in
+   * opened in its Chrome, its page again while its tool runs. False: none asked.
+   */
   again: (login: LoginId) => boolean;
-  /** The sign-in `who` waited on past the wait, still open: its login and landing; null: none. */
+  /** The sign-in `who` waited on past the wait, not landed: its login and landing; null: none. */
   lateFor: (who: string) => { login: LoginId; landed: Promise<void> } | null;
   /**
-   * `ask.login` known expired (a session's command said so): its sign-in joined, or started now
-   * (again when its tool gave up), and waited on as `ensure` does. Its browser profile at once;
-   * null: serve runs no sign-ins here.
+   * `ask.login` known expired (a session's command said so): its sign-in asked, or joined, and
+   * waited on as `ensure` does. Null: serve runs no sign-ins here.
    */
   expired: (
     ask: Kept & Waiter,
     why: string,
   ) => { login: LoginId; browser: string | null; ensured: Promise<Ensured> } | null;
   /**
-   * A read of serve's own (the board's) met `ask.login` not signed in: its sign-in joined, or
-   * started now (anew when its tool gave up), never waited on here. Whether its reads are past the
-   * wait (`late`), told to `moved` as it goes late and lands; null: serve runs no sign-ins here.
+   * A read of serve's own (the board's) met `ask.login` not signed in: its sign-in asked, or
+   * joined, never waited on here: where it stands. Null: serve runs no sign-ins here.
    */
   reading: (
     ask: Omit<LoginAsk, keyof Waiter>,
-  ) => { login: LoginId; browser: string | null; late: boolean } | null;
+  ) => { login: LoginId; browser: string | null; state: SignInOpen } | null;
   /**
-   * Each login of `kept` looked at once (one per login; one with a sign-in open is left to its
-   * own watch): its tool's read renews it, and one that no longer works gets its sign-in.
+   * Each login of `kept` looked at once (one per login; one already asked is left to its own
+   * watch): its tool's read renews it, and one that no longer works is asked.
    */
   keep: (kept: readonly Kept[]) => Promise<void>;
+  /** The sign-ins asked and not landed (`abe login pending`). */
   waiting: () => readonly SignInWait[];
   close: () => void;
 };
@@ -157,24 +165,27 @@ export type LoginRefresh = {
 export const AWS_EXPIRED =
   /Token has expired|ExpiredToken|SSO session|sso login|Error loading SSO Token|Unable to locate credentials|InvalidClientTokenId/i;
 
-/** The quiet line a run shows while it waits on a sign-in. */
-export const signInLine = (login: LoginId, browser: string | null): string =>
-  `${login === 'az' ? 'az' : 'SSO'} · finish in ${browser === null ? 'your browser' : `Chrome (${browser})`}`;
+/** The quiet line a run shows while it waits on a sign-in asked of you. */
+export const signInLine = (login: LoginId): string =>
+  `${login === 'az' ? 'az' : 'SSO'} · waiting on your sign-in`;
 
-/** Why a run waits at Needs you once its sign-in is late. */
+/** Why a run waits at Needs you once its sign-in is late: nothing opens until you press. */
 export const signInLate = (what: string, browser: string | null): string =>
-  `${what} is not signed in yet: finish the sign-in in ${browser === null ? 'your browser' : `Chrome (${browser})`} and the run goes on by itself, or Sign in again`;
+  `${what} is not signed in: Sign in opens its sign-in in ${signInWhere(browser)}, and the run goes on by itself once it lands`;
 
 type Pending = {
-  ask: Omit<LoginAsk, 'for' | 'said'>;
+  ask: Omit<LoginAsk, 'for' | 'said' | 'start'>;
   browser: string | null;
+  state: SignInOpen;
   /** Each waiter, and whether it went past the wait. */
   for: Map<string, boolean>;
   landed: Promise<void>;
-  /** Its sign-in's tool ended (signed in or gave up): a new expiry starts one anew. */
-  toolEnded: boolean;
-  /** serve's own reads wait on it (`reading`): whether past the wait. */
-  reads?: { late: boolean };
+  /** How many times it was opened: a wait or a tool of an older opening says nothing. */
+  opened: number;
+  /** The last opening's tool still runs. */
+  toolRuns: boolean;
+  /** Wakes its watch (a tool ended): looked at at once. */
+  wake: () => void;
 };
 
 export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
@@ -184,77 +195,60 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
   /** Closed: no watch looks again. */
   const life = { closed: false };
 
+  const told = (p: Pending, state: PendingSignIn['state']) =>
+    o.moved?.({
+      login: p.ask.login,
+      state,
+      awsProfile: p.ask.awsProfile ?? null,
+      browser: p.browser,
+    });
+  const moveTo = (p: Pending, state: SignInOpen) => {
+    p.state = state;
+    told(p, state);
+  };
+
   const waits = (): SignInWait[] =>
     [...pending.values()].map((p) => ({
       login: p.ask.login,
+      state: p.state,
       awsProfile: p.ask.awsProfile ?? null,
       browser: p.browser,
-      line: signInLine(p.ask.login, p.browser),
+      line: signInLine(p.ask.login),
       for: [...p.for].filter(([, late]) => !late).map(([who]) => who),
       late: [...p.for].filter(([, late]) => late).map(([who]) => who),
     }));
-  const started = (ask: Omit<LoginAsk, 'for' | 'said'>, again = false) => {
-    const signIns = o.signIns;
-
-    if (signIns === undefined) return undefined;
-
-    return signIns.start({
-      login: ask.login,
-      ...(ask.awsProfile === undefined ? {} : { awsProfile: ask.awsProfile }),
-      ...(ask.azureConfigDir === undefined ? {} : { azureConfigDir: ask.azureConfigDir }),
-      ...(ask.cwd === undefined ? {} : { cwd: ask.cwd }),
-      ...(again ? { again } : {}),
-    });
-  };
 
   /**
-   * Resolves once the login works: looked at as its tool ends, then every `pollMs` (a sign-in
-   * finished later, or one the person ran in Terminal). Never resolves once closed.
+   * Resolves once the login works: looked at every `pollMs` (a sign-in finished later, or one the
+   * person ran in Terminal), and at once as an opened sign-in's tool ends; one that gave up is
+   * asked again. Never resolves once closed or let go.
    */
-  const watch = async (
-    ask: Omit<LoginAsk, 'for' | 'said'>,
-    done: Promise<unknown>,
-  ): Promise<void> => {
-    const tool = { ended: false };
-    const first = done.then(
-      () => {
-        tool.ended = true;
-      },
-      () => {
-        tool.ended = true;
-      },
-    );
+  const watch = async (p: Pending): Promise<void> => {
+    let woke = Promise.withResolvers<undefined>();
 
+    p.wake = () => {
+      woke.resolve(undefined);
+    };
     for (;;) {
-      // its tool's end looked at once, at once; then only every `pollMs`
-      await (tool.ended ? o.sleep(pollMs) : Promise.race([first, o.sleep(pollMs)]));
-      if (life.closed) return new Promise(() => undefined);
-      if (await ask.works().catch(() => false)) return;
+      const ended = await Promise.race([
+        woke.promise.then(() => true),
+        o.sleep(pollMs).then(() => false),
+      ]);
+
+      if (ended) woke = Promise.withResolvers<undefined>();
+      if (life.closed || pending.get(p.ask.login) !== p) return new Promise(() => undefined);
+      if (await p.ask.works().catch(() => false)) return;
+      // its tool gave up: asked again, the person opens it again
+      if (ended && !p.toolRuns && p.state !== 'asked') moveTo(p, 'asked');
     }
   };
 
-  /** `p.toolEnded` once `done` settles. */
-  const tracked = (p: Pending, done: Promise<unknown>) => {
-    p.toolEnded = false;
-    const ended = () => {
-      p.toolEnded = true;
-    };
-
-    void done.then(ended, ended);
-  };
-
-  /** The sign-in for `ask.login`: the one going, else one started now (none when `start` is false). */
+  /** The sign-in asked for `ask.login`: the one going, else one asked now. */
   const pendingFor = (ask: LoginAsk): Pending | undefined => {
     const had = pending.get(ask.login);
 
     if (had !== undefined) return had;
     if (o.signIns === undefined) return undefined;
-    const run =
-      ask.start === false
-        ? { profile: null, done: new Promise<never>(() => undefined) }
-        : started(ask);
-
-    if (run === undefined) return undefined;
     const kept: Pending['ask'] = {
       login: ask.login,
       works: ask.works,
@@ -264,22 +258,59 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
     };
     const p: Pending = {
       ask: kept,
-      browser: run.profile,
+      browser: o.signIns.browserOf(ask.login, ask.cwd),
+      state: 'asked',
       for: new Map(),
-      landed: watch(kept, run.done).then(() => {
-        pending.delete(ask.login);
-        if (p.reads !== undefined) o.moved?.(ask.login, 'landed');
-      }),
-      toolEnded: false,
+      landed: Promise.resolve(),
+      opened: 0,
+      toolRuns: false,
+      wake: () => undefined,
     };
 
-    tracked(p, run.done);
+    p.landed = watch(p).then(() => {
+      pending.delete(ask.login);
+      told(p, 'landed');
+    });
     pending.set(ask.login, p);
+    told(p, 'asked');
 
     return p;
   };
 
-  /** `ask.login`, known not to work, signed in: its sign-in waited on up to the wait. */
+  /** You asked: `p`'s page opened (again while its tool runs), late once the wait passes. */
+  const open = (p: Pending) => {
+    const signIns = o.signIns;
+
+    if (signIns === undefined) return;
+    p.opened += 1;
+    const n = p.opened;
+    const run = signIns.start({
+      login: p.ask.login,
+      ...(p.ask.awsProfile === undefined ? {} : { awsProfile: p.ask.awsProfile }),
+      ...(p.ask.azureConfigDir === undefined ? {} : { azureConfigDir: p.ask.azureConfigDir }),
+      ...(p.ask.cwd === undefined ? {} : { cwd: p.ask.cwd }),
+      again: true,
+    });
+    const ended = () => {
+      if (p.opened !== n) return;
+      p.toolRuns = false;
+      p.wake();
+    };
+
+    p.toolRuns = true;
+    p.browser = run.profile;
+    moveTo(p, 'waiting');
+    void run.done.then(ended, ended);
+    void Promise.race([p.landed.then(() => true), o.sleep(waitMs).then(() => false)]).then(
+      (landed) => {
+        // landed is told as it lands; opened again since, its own wait counts
+        if (landed || life.closed || p.opened !== n || p.state !== 'waiting') return;
+        if (pending.get(p.ask.login) === p) moveTo(p, 'late');
+      },
+    );
+  };
+
+  /** `ask.login`, known not to work, signed in: its sign-in asked and waited on up to the wait. */
   const signedIn = async (ask: LoginAsk, why: string): Promise<Ensured> => {
     const p = pendingFor(ask);
 
@@ -289,7 +320,7 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
       ask.start === false
         ? false
         : await (async () => {
-            ask.said?.(signInLine(ask.login, p.browser));
+            ask.said?.(signInLine(ask.login));
             const landed = await Promise.race([
               p.landed.then(() => true),
               o.sleep(waitMs).then(() => false),
@@ -359,56 +390,15 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
     const ask = askOf(k, o.awsConfig());
 
     if (o.signIns === undefined || ask === null) return null;
-    const had = pending.get(ask.login);
-
-    // the one open joined; one whose tool gave up (its page gone stale) started anew
-    if (had?.toolEnded === true) {
-      const run = started(had.ask);
-
-      if (run !== undefined) tracked(had, run.done);
-    }
     const ensured = signedIn(ask, why);
 
-    return {
-      login: ask.login,
-      browser: pending.get(ask.login)?.browser ?? had?.browser ?? null,
-      ensured,
-    };
-  };
-
-  /** serve's own reads wait on `p` from now: late once the wait passes with it not landed. */
-  const readsWait = (p: Pending) => {
-    const reads = { late: false };
-
-    p.reads = reads;
-    void Promise.race([p.landed.then(() => true), o.sleep(waitMs).then(() => false)]).then(
-      (landed) => {
-        // landed is said as it lands; a Sign in again since waits anew
-        if (landed || p.reads !== reads || life.closed) return;
-        reads.late = true;
-        o.moved?.(p.ask.login, 'late');
-      },
-    );
+    return { login: ask.login, browser: pending.get(ask.login)?.browser ?? null, ensured };
   };
 
   const reading: LoginRefresh['reading'] = (ask) => {
-    const had = pending.get(ask.login);
-
-    if (had?.reads !== undefined)
-      return { login: ask.login, browser: had.browser, late: had.reads.late };
-    if (o.signIns === undefined) return null;
-    // a run's open joined; one whose tool gave up (its page gone stale) started anew
-    if (had?.toolEnded === true) {
-      const run = started(had.ask);
-
-      if (run !== undefined) tracked(had, run.done);
-    }
     const p = pendingFor(ask);
 
-    if (p === undefined) return null;
-    readsWait(p);
-
-    return { login: ask.login, browser: p.browser, late: false };
+    return p === undefined ? null : { login: ask.login, browser: p.browser, state: p.state };
   };
 
   const keep: LoginRefresh['keep'] = async (kept) => {
@@ -436,15 +426,7 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
       const p = pending.get(login);
 
       if (p === undefined) return false;
-      // its page again while one runs; a new one once its tool gave up: the watch goes on
-      const run = started(p.ask, true);
-
-      if (run !== undefined) tracked(p, run.done);
-      // serve's own reads wait on it anew
-      if (p.reads !== undefined) {
-        readsWait(p);
-        o.moved?.(login, 'waiting');
-      }
+      open(p);
 
       return true;
     },
@@ -464,7 +446,7 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
 
 export type LoginRefreshCtx = { serve: { loginRefresh?: LoginRefresh | undefined } };
 
-/** `abe login again`: a run's Needs you's Sign in again. */
+/** `abe login again` (the balloon's Sign in, Sign in again) and `abe login pending`. */
 export const refreshHandlers = () =>
   ({
     'login again': (args, ctx) => {
@@ -476,12 +458,27 @@ export const refreshHandlers = () =>
         );
       if (ctx.serve.loginRefresh?.again(login.data) !== true)
         return Promise.resolve(
-          refused('no-sign-in', `no run waits on a sign-in to ${login.data} here`),
+          refused('no-sign-in', `no sign-in to ${login.data} is asked of you here`),
         );
 
       return Promise.resolve({ ok: true, data: { login: login.data } });
     },
-  }) satisfies HandlersFor<Pick<typeof LOGIN_COMMANDS, 'login again'>, LoginRefreshCtx>;
+    'login pending': (_, ctx) =>
+      Promise.resolve({
+        ok: true,
+        data: {
+          signIns: (ctx.serve.loginRefresh?.waiting() ?? []).map((w) => ({
+            login: w.login,
+            state: w.state,
+            awsProfile: w.awsProfile,
+            browser: w.browser,
+          })),
+        },
+      }),
+  }) satisfies HandlersFor<
+    Pick<typeof LOGIN_COMMANDS, 'login again' | 'login pending'>,
+    LoginRefreshCtx
+  >;
 
 /** A repo login serve can sign in itself: aws for a named profile, az. */
 const signable = (n: RepoLoginRow): boolean =>
@@ -642,12 +639,15 @@ export type ExpiredSession = {
   said?: (line: string | null) => void;
   /** Past the wait: its Needs you, cleared by itself once `late.landed`. */
   late: (why: string, late: { login: LoginId; landed: Promise<void> }) => void;
+  /** Signed in within the wait: its agent, told to end its turn, is told to go on. */
+  landed: (login: LoginId) => void;
 };
 
 /**
  * A tool hook's payload (PostToolUse / PostToolUseFailure) read for a login its Bash command met
- * expired (core's `expiredLoginOf`): serve starts that login's sign-in (or joins the one open)
- * and gives the words its agent is told beside the result (`expiredLoginWords`); none: undefined.
+ * expired (core's `expiredLoginOf`): serve asks you for that login's sign-in (or joins the one
+ * asked) and gives the words its agent is told beside the result (`expiredLoginWords`: the person
+ * was asked, it is told when it lands); none: undefined.
  * An aws command that names no profile takes the checkout's own when it uses one SSO login.
  */
 export const expiredInSession = (
@@ -700,21 +700,30 @@ export const expiredInSession = (
       ? null
       : (o.refresh?.expired(kept, `the ${e.tool} login expired in session ${session.id}`) ?? null);
 
-  if (asked === null) return expiredLoginWords(said, { started: false, browser: null });
+  if (asked === null) return expiredLoginWords(said, { asked: false });
   void asked.ensured.then((ensured) => {
-    if (!ensured.ok && ensured.landed !== null && ensured.login !== null)
+    if (ensured.ok) session.landed(asked.login);
+    else if (ensured.landed !== null && ensured.login !== null)
       session.late(ensured.why, { login: ensured.login, landed: ensured.landed });
   });
 
-  return expiredLoginWords(said, { started: true, browser: asked.browser });
+  return expiredLoginWords(said, { asked: true });
 };
+
+/** A board read's refusal as its az sign-in stands: asked of you, open, past its wait. */
+const SIGN_IN_CODES = {
+  asked: 'sign-in-asked',
+  waiting: 'signing-in',
+  late: 'not-signed-in',
+} as const satisfies Record<SignInOpen, string>;
 
 /**
  * The board as serve reads it (ADR 0044): a call the port refused `az-login` (az's login expired
- * or missing) starts az's sign-in, or joins the one open (`LoginRefresh.reading`, in the az folder
- * the board reads with), and answers `signing-in` while it is open, `not-signed-in` past the wait;
- * `moved` says when it lands, and the reader reads again. Every call goes to the port first, so one
- * after the login landed (or signed in in Terminal) reads as ever. No sign-ins here: as the port.
+ * or missing) asks you for az's sign-in, or joins the one asked (`LoginRefresh.reading`, in the az
+ * folder the board reads with), and answers `sign-in-asked` until you open it, `signing-in` while
+ * it is open, `not-signed-in` past its wait; `moved` tells each move and its landing, and the
+ * reader reads again. Every call goes to the port first, so one after the login landed (or signed
+ * in in Terminal) reads as ever. No sign-ins here: as the port.
  */
 export const signedInBoard = (
   board: Board,
@@ -744,10 +753,7 @@ export const signedInBoard = (
 
     return {
       ok: false,
-      error: {
-        code: at.late ? 'not-signed-in' : 'signing-in',
-        message: boardSignInWords(at.late, at.browser),
-      },
+      error: { code: SIGN_IN_CODES[at.state], message: boardSignInWords(at.state, at.browser) },
     };
   };
 

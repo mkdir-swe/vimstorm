@@ -26,9 +26,11 @@ export const BOARD_ERRORS = [
   'auth',
   /** az's login expired or is missing (`az` gave no token): a sign-in to az fixes it. */
   'az-login',
-  /** serve opened az's sign-in for it (or joined the one open): read again once it lands. */
+  /** az is not signed in and serve asked you to sign in (nothing opened): Sign in opens it. */
+  'sign-in-asked',
+  /** az's sign-in is open (you pressed Sign in): read again once it lands. */
   'signing-in',
-  /** az's sign-in serve opened is past its wait and not done: Sign in again, or read again. */
+  /** az's sign-in you opened is past its wait and not done: Sign in again, or read again. */
   'not-signed-in',
   /** The card changed meanwhile (its revision moved). */
   'conflict',

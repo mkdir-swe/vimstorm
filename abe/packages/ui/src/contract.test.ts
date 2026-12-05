@@ -1529,6 +1529,21 @@ const trees = (): Record<string, Node> => ({
   'factory-800': factoryTree({ kind: 'resize', size: { width: 800, height: 846 } }),
   'factory-team': factoryTree(key('<Tab>')),
   'factory-filter': factoryTree(key('/'), key('c'), key('a'), key('r'), key('t')),
+  // az's sign-in for the cards asked of you (nothing opened yet): why in the header, Retry and
+  // Sign in after it
+  'factory-sign-in-asked': factoryTree({
+    kind: 'result',
+    id: 'cards:mine',
+    command: 'card list',
+    reply: {
+      ok: false,
+      error: {
+        code: 'sign-in-asked',
+        message:
+          'az is not signed in: Sign in opens its sign-in in Chrome (work) (abe login again az)',
+      },
+    },
+  }),
   // az's sign-in for the cards past its wait: why in the header, Retry and Sign in again after it
   'factory-sign-in-late': factoryTree({
     kind: 'result',

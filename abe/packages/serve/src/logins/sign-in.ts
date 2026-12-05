@@ -65,6 +65,8 @@ export type SignIns = {
   }) => SignInRun;
   /** The sign-in running for `login`, if any. */
   running: (login: LoginId) => SignInRun | undefined;
+  /** The browser profile `login`'s page opens in at `cwd` (its Layers'); null: the default browser. */
+  browserOf: (login: LoginId, cwd?: string) => string | null;
   /** The env a sign-in tool or a session gets: `$BROWSER` the opener; `login` when Abe runs it. */
   openerEnv: (login?: LoginId) => OpenerEnv;
   /**
@@ -210,6 +212,7 @@ export const openSignIns = (o: SignInsOptions): SignIns => {
     open,
     start,
     running: (login) => runs.get(login),
+    browserOf: (login, cwd) => profileOf(login, cwd),
     openerEnv,
     loginOf: async (pid, awsProfile) => {
       const args = await o.tools.argsOf(pid);

@@ -1,5 +1,6 @@
 /** How an error goes away: it fades, it stays only when it needs you, its cause gone it goes. */
 import { describe, expect, test } from 'bun:test';
+import { type PendingSignIn } from '@abe/core';
 import {
   ERROR_FADE_MS,
   errorFadeMs,
@@ -10,6 +11,7 @@ import {
   MAX_FADE_MS,
   needsYou,
   runKey,
+  signInBalloon,
   STATUS_FADE_MS,
 } from './errors';
 
@@ -82,6 +84,50 @@ describe('only what needs you stays', () => {
     expect(needsYou('Boom (move-failed)')).toBeUndefined();
     expect(needsYou('Boom (constructor)')).toBeUndefined();
     expect(needsYou('Boom', 'toString')).toBeUndefined();
+  });
+});
+
+describe('a sign-in asked of you: a balloon that stays until it lands, nothing opened until you press', () => {
+  test.each<[string, PendingSignIn, { text: string; action: string }]>([
+    [
+      'az asked: expired, Sign in',
+      { login: 'az', state: 'asked', awsProfile: null, browser: 'work' },
+      { text: 'az login expired', action: 'Sign in' },
+    ],
+    [
+      'an aws login asked for a profile of its session: both named',
+      { login: 'aws:corp', state: 'asked', awsProfile: 'dev', browser: null },
+      { text: 'AWS SSO login corp (dev) expired', action: 'Sign in' },
+    ],
+    [
+      'a legacy aws profile, its own login: named once',
+      { login: 'aws:dev', state: 'asked', awsProfile: 'dev', browser: null },
+      { text: 'AWS SSO login dev expired', action: 'Sign in' },
+    ],
+    [
+      'opened: finish it in its Chrome, Open again',
+      { login: 'az', state: 'waiting', awsProfile: null, browser: 'work' },
+      { text: 'az login: finish signing in in Chrome (work)', action: 'Open again' },
+    ],
+    [
+      'past its wait: as opened',
+      { login: 'aws:corp', state: 'late', awsProfile: 'dev', browser: null },
+      { text: 'AWS SSO login corp: finish signing in in your browser', action: 'Open again' },
+    ],
+  ])('%s', (_, signIn, said) => {
+    expect(signInBalloon(signIn)).toEqual({
+      kind: 'balloon',
+      tone: 'warning',
+      key: `signin:${signIn.login}`,
+      stays: true,
+      ...said,
+    });
+  });
+
+  test('landed: it goes', () => {
+    expect(
+      signInBalloon({ login: 'az', state: 'landed', awsProfile: null, browser: 'work' }),
+    ).toEqual({ kind: 'drop-balloon', key: 'signin:az' });
   });
 });
 

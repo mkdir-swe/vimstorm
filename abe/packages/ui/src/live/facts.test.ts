@@ -464,15 +464,25 @@ const ROWS: readonly (readonly [string, Row])[] = [
     },
   ],
   [
-    'the az sign-in a card list waits on moved (landed, late, opened again): the failed one read again, not the other',
+    'the az sign-in a card list waits on moved (landed, late, opened): the failed one read again, not the other; an aws login’s, none',
     {
       inputs: [
         follow('cards:mine', 'cards:team'),
         CUT,
         cardsAnswer([C4], false),
-        ev(2, { type: 'login.signin', data: { login: 'az', state: 'landed' } }),
+        ev(2, {
+          type: 'login.signin',
+          data: { login: 'az', state: 'landed', awsProfile: null, browser: null },
+        }),
         cardsAnswer([C4], true),
-        ev(3, { type: 'login.signin', data: { login: 'az', state: 'late' } }),
+        ev(3, {
+          type: 'login.signin',
+          data: { login: 'aws:corp', state: 'asked', awsProfile: 'dev', browser: null },
+        }),
+        ev(4, {
+          type: 'login.signin',
+          data: { login: 'az', state: 'late', awsProfile: null, browser: null },
+        }),
       ],
       asked: ['card list --mine --closed', 'card list --closed', 'card list --mine --closed'],
       facts: (f) => f.mine?.cards.map((c) => c.id),

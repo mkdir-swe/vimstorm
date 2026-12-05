@@ -1193,13 +1193,13 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           awsConfig: o.signIns.tools.awsConfig,
           keys: o.install.repo.awsCredentials,
           sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
-          // the board's reads waiting on it: read again as it moves
-          moved: (login, state) => events.emit('login.signin', { login, state }),
+          // each move told: the window's balloon, the board's reads read again
+          moved: (signIn) => events.emit('login.signin', signIn),
           ...o.loginRefresh,
         });
   /**
    * A run's aws keys, signed in first when expired: the run's quiet line said while it waits.
-   * `restored` (work picked up again as serve started): no sign-in opened, Needs you at once.
+   * `restored` (work picked up again as serve started): its sign-in asked, Needs you at once.
    */
   const runKeys = (run: { repo: string; session: string }, restored = false) =>
     loginRefresh === undefined
@@ -1321,7 +1321,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           return 'works' in check && check.works;
         };
   // The logins in use kept fresh (`refresh.ts`): those of the checkouts in view and of the live
-  // sessions, each looked at sparsely, its sign-in started once it no longer works.
+  // sessions, each looked at sparsely, its sign-in asked of you once it no longer works.
   const loginSettings = settings;
   const keeper: LoginKeeper | undefined =
     loginRefresh === undefined || loginSettings === undefined || o.signIns === undefined
@@ -1343,14 +1343,21 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           ...(o.loginKeepMs === undefined ? {} : { every: o.loginKeepMs }),
         });
   /**
-   * A session's agent whose command met an expired login: its sign-in started (`refresh.ts`), the
-   * agent told to wait on it. Past the wait a run's goes to Needs you, back by itself once it
-   * lands; any other session waiting at its turn by then is told to go on.
+   * A session's agent whose command met an expired login: its sign-in asked of you (`refresh.ts`),
+   * the agent told to end its turn and told when it lands. Past the wait a run's goes to Needs
+   * you, back by itself once it lands; a session waiting at its turn by then is told to go on.
    */
   const loginExpired = (id: string, payload: unknown): string | undefined => {
     const meta = sessions?.metaOf(id);
 
     if (meta === undefined || loginRefresh === undefined) return undefined;
+    /** Its agent, waiting at its turn on the sign-in, told it landed. */
+    const goOn = (login: string) => {
+      const now = sessions?.metaOf(id);
+
+      if (now?.state === 'waiting' && now.waitingOn === 'turn')
+        void sessions?.send(id, signedInWords(login));
+    };
 
     return expiredInSession(
       { refresh: loginRefresh, settings, azWorks },
@@ -1374,12 +1381,10 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
             return;
           }
           void late.landed.then(() => {
-            const now = sessions?.metaOf(id);
-
-            if (now?.state === 'waiting' && now.waitingOn === 'turn')
-              void sessions?.send(id, signedInWords(late.login));
+            goOn(late.login);
           });
         },
+        landed: goOn,
       },
       payload,
     );

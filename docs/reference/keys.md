@@ -60,9 +60,9 @@ With `/` (or `::`) typed or an operator pending (`d`), a move elsewhere still go
 
 ## A board read waiting on az's sign-in
 
-When az's login stopped a read of the board (expired or missing), serve opens az's sign-in in its Chrome (ADR 0044) and the Board's header and the Card page say they are signing in to az; once it lands they are read again by themselves. Past its minute's wait they say why it was not read, with two buttons:
+When az's login stopped a read of the board (expired or missing), serve asks you to sign in to az (ADR 0044; nothing opens by itself) and the Board's header and the Card page say az is not signed in, with **Retry** and **Sign in**. Once you open it they say they are signing in to az; once it lands they are read again by themselves. Opened and past its minute's wait they say why it was not read, with **Retry** and **Sign in again**:
 
 | Key (Board, Card page) | Action |
 |---|---|
-| `s` (or a click on **Sign in again**) | az's sign-in opened anew (`abe login again az`); none open any more (serve started again): the read again starts one |
+| `s` (or a click on **Sign in** / **Sign in again**) | az's sign-in opened in its Chrome (`abe login again az`), its page again when open; none asked any more (serve started again): the read again asks one |
 | `r` (or a click on **Retry**) | Read again |

@@ -515,22 +515,32 @@ const readAgain = (s: FactoryState): Out => {
   return { state: asked.state, commands: [...asked.commands, reread()] };
 };
 
-/** Sign in again's run: az's sign-in opened anew. */
+/** Sign in's run: az's sign-in opened (anew past its wait). */
 const SIGN_IN_AGAIN = 'board-sign-in';
 
-/** The header's buttons once az's sign-in for the cards is past its wait: their click ids. */
-const SIGN_IN_ACTIONS = [
+/**
+ * The header's buttons while az's sign-in for the cards waits on you: asked (nothing opened yet:
+ * Sign in), or past its wait (Sign in again); their click ids.
+ */
+const signInActions = (signIn: AzSignIn) => [
   { id: 'signin:retry', label: 'Retry', keys: 'r' },
-  { id: 'signin:again', label: 'Sign in again', keys: 's' },
+  {
+    id: 'signin:again',
+    label: signIn === 'sign-in-asked' ? 'Sign in' : 'Sign in again',
+    keys: 's',
+  },
 ];
 
 /** Where az's sign-in stands for the shown tab's card list (live's refusal code); none: another. */
 const tabSignIn = (s: FactoryState): AzSignIn | undefined =>
   azSignInOf(s.facts?.read[cardsTab(s.tab) === 'mine' ? 'cards:mine' : 'cards:team'].failed?.code);
 
-/** `s`, Sign in again: az's sign-in opened anew, once its wait passed with the cards not read. */
+/**
+ * `s`, Sign in (again): az's sign-in opened, while it is asked of you or past its wait with the
+ * cards not read.
+ */
 const signInAgain = (s: FactoryState): Out =>
-  tabSignIn(s) === 'not-signed-in'
+  tabSignIn(s) === 'sign-in-asked' || tabSignIn(s) === 'not-signed-in'
     ? { state: s, commands: [{ kind: 'run', id: SIGN_IN_AGAIN, argv: ['login', 'again', 'az'] }] }
     : { state: s, commands: [] };
 
@@ -1406,7 +1416,7 @@ const onClick = (s0: FactoryState, id: string): { state: FactoryState; commands:
   const none = (state: FactoryState) => ({ state, commands: [] });
   // `Show <title>` in a terminal's rows (⌘-click): that Sheet, its title exactly first
   if (id.startsWith('show:')) return sheetFound(s0, id.slice('show:'.length), true);
-  // the header's Retry and Sign in again, as `r` and `s`
+  // the header's Retry and Sign in (again), as `r` and `s`
   if (id === 'signin:retry') return readAgain(s0);
   if (id === 'signin:again') return signInAgain(s0);
   // an empty column's `＋ New card`
@@ -2771,7 +2781,7 @@ const stepOverview = (s0: FactoryState, input: Input): Out => {
       if (input.id.startsWith(CHECKOUT)) return onCheckedOut(s, input);
       if (isActionAnswer(input.id)) return onLaunched(s, input);
       if (input.id.startsWith(PROTO_START)) return onPrototype(s, input);
-      // Sign in again answered: opened anew (its `login.signin` reads the cards again), or none
+      // Sign in answered: opened (its `login.signin` reads the cards again), or none
       // open any more (serve started again): reading them again starts one
       if (input.id === SIGN_IN_AGAIN) {
         if (input.reply.ok) return { state: s, commands: [] };
@@ -3026,8 +3036,11 @@ const boardHeader = (s: FactoryState, active: boolean): BoardHeader => {
   else if (failure !== undefined && signIn === 'signing-in')
     note = `${failure.charAt(0).toUpperCase()}${failure.slice(1)}`;
   else if (failure !== undefined) note = `Board not read · ${failure}`;
-  // its sign-in past its wait: Retry and Sign in again beside why
-  const late = signIn === 'not-signed-in' && note === `Board not read · ${failure}`;
+  // its sign-in asked of you (nothing opened yet) or past its wait: Retry and Sign in (again)
+  // beside why
+  const yours =
+    (signIn === 'sign-in-asked' || signIn === 'not-signed-in') &&
+    note === `Board not read · ${failure}`;
   const cols = columnsOf(s);
   const l = columnLayout(columnsWidth(s), cols.length);
   // scrolled sideways: the columns out of view named at the right
@@ -3063,7 +3076,7 @@ const boardHeader = (s: FactoryState, active: boolean): BoardHeader => {
               },
             ],
       ...(note === undefined ? {} : { note }),
-      ...(late ? { actions: SIGN_IN_ACTIONS } : {}),
+      ...(yours ? { actions: signInActions(signIn) } : {}),
       ...(more === undefined ? {} : { more }),
     },
   };

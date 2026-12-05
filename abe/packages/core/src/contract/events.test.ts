@@ -117,7 +117,13 @@ describe('the event union', () => {
       'event 50 is not from this serve; next is 1',
     ],
     [{ type: 'launch.started', data: { card: 4, repo: '/r' } }, 'AB#4 from /r'],
-    [{ type: 'login.signin', data: { login: 'az', state: 'late' } }, 'az sign-in late'],
+    [
+      {
+        type: 'login.signin',
+        data: { login: 'az', state: 'asked', awsProfile: null, browser: 'work' },
+      },
+      'az sign-in asked',
+    ],
     [
       {
         type: 'launch.ended',

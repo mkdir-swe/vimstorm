@@ -17,6 +17,7 @@ import {
   type Envelope,
   Event,
   Failure,
+  type PendingSignIn,
   help,
   type LookStage,
   openPage,
@@ -74,6 +75,8 @@ import {
   SLOTS,
   BALLOON_CLICK,
   errorSaid,
+  SIGN_IN_BALLOON,
+  signInBalloon,
   lineFaded,
   lineGoesOnInput,
   type NeedsYouAction,
@@ -493,6 +496,11 @@ export const runBridge = async (
       string,
       { asker: Pick<Mounted, 'send'>; run?: RunCommand; action?: NeedsYouAction | null }
     >;
+    /**
+     * The sign-ins asked of you shown in their balloons (`login.signin`, `abe login pending`), by
+     * login: the balloon as last sent.
+     */
+    signIns: Map<string, string>;
     /** `abe watch` is connected to a serve now: an Ask can start. */
     serving: boolean;
     /** The window's view and whether it is active (`window`). */
@@ -514,6 +522,7 @@ export const runBridge = async (
     looks: [],
     kept: new Map(),
     errors: new Map(),
+    signIns: new Map(),
   };
   /** Set by the stdin loop while `watch` awaits: read through a call so it is read anew. */
   const closed = () => held.closed;
@@ -906,11 +915,110 @@ export const runBridge = async (
     if (held.status?.error?.key === key) clearStatus();
   };
 
+  /** The logins whose sign-in moved since the pending list was last asked for: theirs is newer. */
+  let signInsHeard = new Set<string>();
+
   /**
-   * A click on an error balloon's action: Settings' logins, the run again, the Boxes tab.
-   * The balloon stays until its cause is gone: the run answered ok.
+   * A sign-in asked of you moved: its balloon (`signInBalloon`) shown or replaced under its
+   * login's key, sent only when it changed; landed, it goes.
+   */
+  const signInMoved = (signIn: PendingSignIn) => {
+    const effect = signInBalloon(signIn);
+
+    if (effect.kind === 'drop-balloon') {
+      if (held.signIns.delete(signIn.login)) out({ v: UI_CONTRACT, type: 'shell', effect });
+
+      return;
+    }
+    const text = JSON.stringify(effect);
+
+    if (held.signIns.get(signIn.login) === text) return;
+    held.signIns.set(signIn.login, text);
+    out({ v: UI_CONTRACT, type: 'shell', effect });
+  };
+
+  /** Which read of the pending sign-ins is the newest, so an older answer arriving late is dropped. */
+  let signInsAsked = 0;
+
+  /**
+   * The sign-ins asked of you as serve holds them (`abe login pending`), each one's balloon: read
+   * once serve answers, again after a break (an app or serve started again still shows them). One
+   * that moved meanwhile is said by its move; one no longer listed has landed.
+   */
+  const readSignIns = () => {
+    signInsAsked += 1;
+    const n = signInsAsked;
+    const heard = new Set<string>();
+
+    signInsHeard = heard;
+    ownReads.add(`signins:${n}`);
+    shellReads = shellReads
+      .then(() => answer({ id: `signins:${n}`, argv: ['login', 'pending'] }, false, o))
+      .then(
+        (got) => {
+          if (n !== signInsAsked || held.closed) return;
+          if (got.command !== 'login pending' || !got.reply.ok) {
+            log(`no sign-ins: ${got.reply.ok ? 'not a list' : got.reply.error.message}`);
+
+            return;
+          }
+          const listed = got.reply.data.signIns;
+
+          for (const signIn of listed) if (!heard.has(signIn.login)) signInMoved(signIn);
+          for (const login of [...held.signIns.keys()])
+            if (!heard.has(login) && !listed.some((l) => l.login === login))
+              signInMoved({ login, state: 'landed', awsProfile: null, browser: null });
+        },
+        (err: unknown) => {
+          log(String(err));
+        },
+      );
+  };
+
+  /** The bridge's own `abe login again`s, each its own id. */
+  let signInsOpened = 0;
+
+  /**
+   * A sign-in balloon's Sign in (Open again): `abe login again <login>` opens its page in its
+   * Chrome; its move (`waiting`) replaces the balloon. None asked any more (serve started again):
+   * the balloon goes.
+   */
+  const openSignIn = (login: string) => {
+    signInsOpened += 1;
+    const id = `signin-open:${signInsOpened}`;
+
+    ownReads.add(id);
+    void firstTry.promise
+      .then(() => answer({ id, argv: ['login', 'again', login] }, false, o))
+      .then(
+        (got) => {
+          if (held.closed || got.reply.ok) return;
+          if (got.reply.error.code === 'no-sign-in')
+            signInMoved({ login, state: 'landed', awsProfile: null, browser: null });
+          else
+            perform(layer, [
+              {
+                kind: 'shell',
+                effect: { kind: 'balloon', tone: 'error', text: got.reply.error.message },
+              },
+            ]);
+        },
+        (err: unknown) => {
+          log(String(err));
+        },
+      );
+  };
+
+  /**
+   * A click on a balloon's action: a sign-in's Sign in; an error's Settings' logins, the run
+   * again, the Boxes tab. An error's balloon stays until its cause is gone: the run answered ok.
    */
   const balloonAction = (key: string) => {
+    if (key.startsWith(SIGN_IN_BALLOON)) {
+      openSignIn(key.slice(SIGN_IN_BALLOON.length));
+
+      return;
+    }
     const said = held.errors.get(key);
 
     if (said === undefined) return;
@@ -1678,6 +1786,11 @@ export const runBridge = async (
       sendFeel();
     }
     if (event.data.type === 'repo.moved') repoMoved(event.data.data, true);
+    // a sign-in asked of you moved: its balloon (the screens hear it too)
+    if (event.data.type === 'login.signin') {
+      signInsHeard.add(event.data.data.login);
+      signInMoved(event.data.data);
+    }
     if (
       event.data.type === 'command.ran' &&
       event.data.data.tag !== undefined &&
@@ -1728,6 +1841,8 @@ export const runBridge = async (
       delete held.logged;
       held.following = reached.value;
       held.serving = true;
+      // the sign-ins asked of you before this watch: their balloons
+      readSignIns();
       if (closed()) reached.value.close();
       // Back after a break: what the screen read may be another serve's; read it again.
       if (broke) {

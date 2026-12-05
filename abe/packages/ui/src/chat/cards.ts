@@ -292,7 +292,7 @@ export type HeldCard = Omit<AskCard, 'kind' | 'options' | 'own'> & {
   own: string | null;
   /** A run's Needs you on an ended session: what its Retry (option 1) runs. */
   retry?: string[] | undefined;
-  /** A run's Needs you on a sign-in past its wait: what Sign in again (option 1) runs. */
+  /** A run's Needs you on a sign-in past its wait: what Sign in (option 1) runs. */
   again?: string[] | undefined;
   /** A run's Needs you: the card its End the run… (option 3) ends. */
   ends?: number | undefined;
@@ -642,14 +642,14 @@ export const needsYouCard = (
 
   const last = run.prototype ? 'Stop the run' : 'End the run…';
 
-  // a sign-in serve started, past its wait: it goes on by itself once it lands; Sign in again
-  // opens it anew
+  // a sign-in asked of you, past its wait: it goes on by itself once it lands; Sign in opens it
+  // (its page again when open)
   if (typeof run.signInAgain === 'string')
     return {
       ...base,
       why: `The run waits in ${railWord(run)} until the sign-in lands, then goes on by itself`,
       options: [
-        { n: 1, label: 'Sign in again', recommended: true },
+        { n: 1, label: 'Sign in', recommended: true },
         { ...WORKSPACE, n: 2 },
         { n: 3, label: last, recommended: false, letter: 'e' },
       ],
@@ -723,7 +723,7 @@ export const cardsRun = (
   const was = c.needsYou;
 
   // the same card, unless its session ended meanwhile (its Retry form) or its sign-in went
-  // past its wait (Sign in again)
+  // past its wait (Sign in)
   const offers = (x: HeldCard | undefined) => (x?.offers ?? []).join('\n');
 
   if (
@@ -926,7 +926,7 @@ const answerOne = (c: Cards, card: HeldCard, p: CardPick, f: CardFacts): Out => 
         cards: fold(c, [card], line),
         commands: [{ kind: 'run', id: `${RUN_PREFIX}retry:${card.id}`, argv: card.retry }],
       };
-    // Sign in again: the sign-in opened anew; the card stays until it lands
+    // Sign in: the sign-in opened; the card stays until it lands
     if (card.again !== undefined && 'option' in p && p.option === 1)
       return {
         cards: c,

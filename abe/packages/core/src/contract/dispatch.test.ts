@@ -521,6 +521,7 @@ describe('the command table', () => {
       ],
       ['login', 'restore', 'abe login restore [--json]', false],
       ['login', 'again', 'abe login again <login> [--json]', false],
+      ['login', 'pending', 'abe login pending [--json]', false],
       ['install', null, 'abe install [--repo <repo>] [--json]', false],
       ['install', 'reset', 'abe install reset [--repo <repo>] [--json]', false],
       ['install', 'status', 'abe install status [--repo <repo>] [--json]', true],

@@ -183,7 +183,7 @@ const POST = 'card-comment:';
 const CHECKOUT = 'card-checkout:';
 const SIGN_IN = 'card-sign-in';
 
-/** The unread page's actions once az's sign-in is late: their click ids. */
+/** The unread page's actions while az's sign-in waits on you (asked, or late): their click ids. */
 const SIGN_IN_AGAIN = 'card:sign-in';
 const RETRY = 'card:retry';
 const PROTOTYPE = 'card-prototype:';
@@ -702,9 +702,12 @@ const readAgain = (s: CardPageState): Out => {
   return { state: asked.state, commands: [...asked.commands, factsAgain] };
 };
 
-/** `s`, Sign in again: az's sign-in opened anew, once its wait passed with the card not read. */
+/**
+ * `s`, Sign in (again): az's sign-in opened, while it is asked of you or past its wait with the
+ * card not read.
+ */
 const signInAgain = (s: CardPageState): Out =>
-  s.shown === undefined && s.signIn === 'not-signed-in'
+  s.shown === undefined && (s.signIn === 'sign-in-asked' || s.signIn === 'not-signed-in')
     ? { state: s, commands: [{ kind: 'run', id: SIGN_IN, argv: ['login', 'again', 'az'] }] }
     : none(s);
 
@@ -832,7 +835,7 @@ const onResult = (s0: CardPageState, input: Answer | Refused): Out => {
 
     return none({ ...s, read: { ...s.read, images: { ...s.read.images, ...answered } } });
   }
-  // Sign in again answered: opened anew (its `login.signin` reads again), or none open any more
+  // Sign in answered: opened (its `login.signin` reads again), or none asked any more
   // (serve started again): the read again starts one
   if (id === SIGN_IN)
     return input.reply.ok || input.reply.error.code === 'no-sign-in'
@@ -974,8 +977,9 @@ const onEvent = (s: CardPageState, e: Event): Out => {
         ? asking(s, [showRead(card)])
         : none(s);
     case 'login.signin':
-      // the az sign-in its read waits on moved: landed fills the page, late offers Sign in again
-      return s.signIn === undefined ? none(s) : asking(s, allReads(s));
+      // the az sign-in its read waits on moved: opened says so, landed fills the page, late
+      // offers Sign in again; another login's (aws) is not its
+      return s.signIn === undefined || e.data.login !== 'az' ? none(s) : asking(s, allReads(s));
     default:
       return none(s);
   }
@@ -1097,12 +1101,20 @@ const unreadTitle = (s: CardPageState): string => {
   return s.signIn === 'signing-in' ? 'Signing in to az…' : `#${cardName(s.card)} not read`;
 };
 
-/** The unread page's actions: Retry and Sign in again (the primary, last) once az's sign-in is past its wait. */
+/**
+ * The unread page's actions: Retry and Sign in (the primary, last) while az's sign-in is asked of
+ * you, Retry and Sign in again once it is past its wait.
+ */
 const unreadButtons = (s: CardPageState): DialogButton[] =>
-  s.signIn === 'not-signed-in'
+  s.signIn === 'sign-in-asked' || s.signIn === 'not-signed-in'
     ? [
         { id: RETRY, label: 'Retry', keys: 'r' },
-        { id: SIGN_IN_AGAIN, label: 'Sign in again', keys: 's', primary: true },
+        {
+          id: SIGN_IN_AGAIN,
+          label: s.signIn === 'sign-in-asked' ? 'Sign in' : 'Sign in again',
+          keys: 's',
+          primary: true,
+        },
       ]
     : [];
 

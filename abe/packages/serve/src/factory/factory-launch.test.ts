@@ -1431,8 +1431,9 @@ describe('a card starts only where the install is done', () => {
   );
 });
 
-// serve signs an expired aws login in itself (`refresh.ts`): the launch waits quietly with its line
-// on the card, then goes on; past the wait a run waits at Needs you and goes on once it lands
+// serve asks you to sign in to an expired aws login (`refresh.ts`), nothing opened until you press:
+// the launch waits quietly with its line on the card, and goes on once you sign in within the wait;
+// past it a run waits at Needs you and goes on once it lands
 describe('an expired aws login of an enabled environment, with sign-ins here', () => {
   let root: string;
   let claude: FakeClaude;
@@ -1440,9 +1441,11 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
   let install: ReturnType<typeof installFakes>;
   let logins: ReturnType<typeof fakeLoginTools>;
   const AT = '2026-10-27T09:00:00.000Z';
-  /** Each `aws sso login` serve ran, and how the row finishes it. */
+  /** Each `aws sso login` serve ran (once you pressed Sign in), and how the row finishes it. */
   const ran: (readonly string[])[] = [];
   let finish: 'now' | 'held' = 'now';
+  /** The person presses Sign in (the balloon's, a Needs you's Sign in again). */
+  const press = (login: string) => s.request('login', 'again', login, '--json');
   const held: (() => void)[] = [];
 
   beforeAll(async () => {
@@ -1509,19 +1512,19 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
 
   test.each<[string, string[], 'now' | 'held', Record<string, unknown>]>([
     [
-      'factory run, finished within the wait: launched, running',
+      'factory run, Sign in pressed and finished within the wait: launched, running',
       ['factory', 'run', '4'],
       'now',
       { state: 'running', reason: null },
     ],
     [
-      'factory run, not finished within the wait: Needs you with Sign in again, on by itself once it lands',
+      'factory run, nothing pressed within the wait: Needs you with Sign in, on by itself once it lands',
       ['factory', 'run', '5'],
       'held',
       { state: 'needs-you', signInAgain: 'aws:shop' },
     ],
     [
-      'session launch --card, not finished within the wait: launched all the same',
+      'session launch --card, nothing pressed within the wait: launched all the same',
       ['session', 'launch', '--card', '6'],
       'held',
       { state: 'starting' },
@@ -1539,11 +1542,10 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
     finish = how;
     ran.length = 0;
     const w = watching(s.state.socket, ['watch', '--json', '--since', '0']);
-    const reply: unknown = JSON.parse(
-      (await s.request(...launch, '--repo', repo, '--json')).stdout,
-    );
+    const replied = s.request(...launch, '--repo', repo, '--json');
     const card = Number(launch.at(launch[0] === 'factory' ? 2 : 3));
     const notes: unknown[] = [];
+    const asked: unknown[] = [];
 
     for (;;) {
       const e = EventLine.parse(JSON.parse(await w.next(10_000)));
@@ -1554,13 +1556,26 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
 
       if (e.type === 'launch.started' && d.success && d.data.card === card)
         notes.push(d.data.note ?? null);
+      // asked of you, nothing opened: the row presses Sign in, or not
+      if (e.type === 'login.signin') {
+        asked.push(e.data);
+        if (how === 'now' && ran.length === 0) await press('aws:shop');
+      }
       if (e.type === 'launch.ended' && d.success && d.data.card === card) break;
     }
     w.close();
+    const reply: unknown = JSON.parse((await replied).stdout);
 
-    // its sign-in ran once, its page through Abe's opener; the card said so while it waited
-    expect(ran).toEqual([['aws', 'sso', 'login', '--profile', 'shop-test']]);
-    expect(notes).toEqual([null, 'SSO · finish in your browser', null]);
+    // asked, nothing opened until pressed: then its sign-in ran once, its page through Abe's
+    // opener; the card said it waits while it waited
+    expect(asked[0]).toEqual({
+      login: 'aws:shop',
+      state: 'asked',
+      awsProfile: 'shop-test',
+      browser: null,
+    });
+    expect(ran).toEqual(how === 'now' ? [['aws', 'sso', 'login', '--profile', 'shop-test']] : []);
+    expect(notes).toEqual([null, 'SSO · waiting on your sign-in', null]);
     expect(reply).toMatchObject({ ok: true, data: launch[0] === 'factory' ? shown : {} });
     if (launch[0] !== 'factory') {
       for (const release of held.splice(0)) release();
@@ -1571,7 +1586,12 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
 
     if (how === 'held') {
       expect(data.reason).toContain(
-        'test: the aws login of shop-test is not signed in yet: finish the sign-in in your browser and the run goes on by itself',
+        'test: the aws login of shop-test is not signed in: Sign in opens its sign-in in your browser, and the run goes on by itself once it lands',
+      );
+      // its Sign in pressed, finished in the browser
+      await press('aws:shop');
+      await until('its sign-in ran', () =>
+        Promise.resolve(ran.length === 1 && held.length === 1 ? true : undefined),
       );
       for (const release of held.splice(0)) release();
       // landed: its Needs you over the login answered by itself
@@ -1589,21 +1609,23 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
     await s.request('session', 'stop', data.session, '--json');
   });
 
-  // an agent's own command meets an expired login: serve starts its sign-in and tells the agent
-  // (the tool result's added words) to wait on it with abe login, then run the command again
-  test.each<[string, string, string, string | null, (readonly string[])[]]>([
+  // an agent's own command meets an expired login: serve asks you to sign in and tells the agent
+  // (the tool result's added words) to end its turn; once you signed in it is told to go on
+  test.each<[string, string, string, string | null, string | null, (readonly string[])[]]>([
     [
-      'aws, its profile named: its sign-in started',
+      'aws, its profile named: its sign-in asked',
       'aws s3 ls --profile shop-test',
       'Error when retrieving token from sso: Token has expired and refresh failed',
-      'Abe: the aws (shop-test) login expired, and Abe opened its sign-in in your browser. Run `abe login aws --profile shop-test`',
+      'Abe: the aws (shop-test) login expired, and Abe asked the person to sign in to it again.',
+      'aws:shop',
       [['aws', 'sso', 'login', '--profile', 'shop-test']],
     ],
     [
-      'az with no account, the board on Azure DevOps: its sign-in started',
+      'az with no account, the board on Azure DevOps: its sign-in asked',
       'az boards query --wiql x',
       "ERROR: Please run 'az login' to setup account.",
-      'Abe: the az login expired, and Abe opened its sign-in in your browser. Run `abe login az`',
+      'Abe: the az login expired, and Abe asked the person to sign in to it again.',
+      'az',
       [['az', 'login', '--allow-no-subscriptions']],
     ],
     [
@@ -1611,9 +1633,10 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
       'aws s3 ls --profile shop-test',
       'bucket',
       null,
+      null,
       [],
     ],
-  ])('%s', { timeout: 30_000 }, async (name, command, error, words, signIns) => {
+  ])('%s', { timeout: 30_000 }, async (name, command, error, words, login, signIns) => {
     scriptClaude(s.state.dir, [{ say: 'ok' }]);
     const repo = realpathSync(checkout(join(root, name.replaceAll(/\W+/g, '-'))));
 
@@ -1654,16 +1677,19 @@ describe('an expired aws login of an enabled environment, with sign-ins here', (
 
     if (words === null) expect(added).toBeUndefined();
     else expect(added).toStartWith(words);
-    await until('its sign-in started', () =>
-      Promise.resolve(ran.length === signIns.length ? true : undefined),
-    );
-    expect(ran).toEqual(signIns);
-    if (signIns.length > 0) {
-      // its turn ends past the wait; once the sign-in lands it is told to go on
+    // nothing opened until the person presses Sign in
+    expect(ran).toEqual([]);
+    if (login !== null) {
+      // its turn ends past the wait; Sign in pressed, once it lands it is told to go on
       await s.requestAs(launched.id, repo, 'hook', 'Stop', '--payload', '{}', '--json');
       await new Promise((done) => setTimeout(done, 700));
+      await press(login);
+      await until('its sign-in ran', () =>
+        Promise.resolve(ran.length === signIns.length ? true : undefined),
+      );
       logins.set('az', true);
     }
+    expect(ran).toEqual(signIns);
     for (const release of held.splice(0)) release();
     if (signIns.length > 0)
       await until('told to go on', () =>

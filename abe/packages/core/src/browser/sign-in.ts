@@ -8,10 +8,16 @@
  * `aws:<profile>`), `az`, `github`, `source:<source id>`. The run browser stays `browser.default`.
  */
 import { z } from 'zod';
-import { entraBlock, macAwsLoginArgv, macAzLoginArgv } from '../logins';
+import {
+  entraBlock,
+  macAwsLoginArgv,
+  macAzLoginArgv,
+  signInWhere,
+  type SignInOpen,
+} from '../logins';
 import { type BrowserProfile, ProfileName } from './browser-profiles';
 
-/** How long a run waits quietly for a sign-in it started before it goes to Needs you. */
+/** How long a run waits quietly for a sign-in asked of you before it goes to Needs you. */
 export const SIGN_IN_WAIT_MS = 60_000;
 
 const AWS_NAME = /^[\w.+@-]+$/;
@@ -374,39 +380,35 @@ const loginWhat = (e: ExpiredLogin): string =>
 
 /**
  * What a session's agent is told once a command of its own met an expired login (the hook's
- * additional context): serve opened the sign-in in `browser` (`started`; null: the default
- * browser), so it waits on it with `abe login`, then runs the command again; past the wait it ends
- * its turn and is told when the sign-in lands. Not started: `abe login` starts it.
+ * additional context): Abe asked the person to sign in (`asked`: a balloon in the window, nothing
+ * opened until they press it), so the agent ends its turn saying so and is told when the sign-in
+ * lands, then runs the command again. Not asked (no sign-ins here): `abe login` signs it in.
  */
-export const expiredLoginWords = (
-  e: ExpiredLogin,
-  o: { started: boolean; browser: string | null },
-): string => {
-  const where = o.browser === null ? 'your browser' : `Chrome (${o.browser})`;
-  const wait = `Run \`${loginCommand(e)}\`: it waits up to a minute for the sign-in to land; signed in, run the failed command again.`;
-
-  return o.started
-    ? `Abe: the ${loginWhat(e)} login expired, and Abe opened its sign-in in ${where}. ${wait} If it says the sign-in waits on the person, end your turn saying to finish it in ${where}: Abe tells you when it lands. Never run az login or aws sso login yourself.`
-    : `Abe: the ${loginWhat(e)} login expired. ${wait}`;
-};
+export const expiredLoginWords = (e: ExpiredLogin, o: { asked: boolean }): string =>
+  o.asked
+    ? `Abe: the ${loginWhat(e)} login expired, and Abe asked the person to sign in to it again. End your turn saying the ${loginWhat(e)} sign-in waits on them: Abe tells you when it lands, and then you run the failed command again. Never run az login, aws sso login or abe login yourself.`
+    : `Abe: the ${loginWhat(e)} login expired. Run \`${loginCommand(e)}\`: it waits up to a minute for the sign-in to land; signed in, run the failed command again.`;
 
 /** What a session waiting at its turn is told once the sign-in it was told of landed. */
 export const signedInWords = (login: LoginId): string =>
   `Abe: the ${login === 'az' ? 'az' : login} login is signed in now: run again what failed on it, and go on.`;
 
-/** Where a sign-in serve's own reads (the board's) wait on stands: open, past its wait, landed. */
-export const SIGN_IN_MOVES = ['waiting', 'late', 'landed'] as const;
-export type SignInMove = (typeof SIGN_IN_MOVES)[number];
+/** A login named for you: `az login`, `AWS SSO login corp`. */
+export const loginName = (login: LoginId): string =>
+  login.startsWith('aws:') ? `AWS SSO login ${login.slice(4)}` : `${login} login`;
 
 /**
- * What a board read says once az's login stopped it: serve opened its sign-in in `browser` (null:
- * the default browser) and the cards are read again once it lands, or (`late`) that sign-in is
- * past its wait: finish it, or sign in again.
+ * What a board read says once az's login stopped it: az is not signed in and Sign in opens its
+ * sign-in in `browser` (`asked`; null: the default browser), its sign-in is open there and the
+ * cards are read again once it lands (`waiting`), or that sign-in is past its wait (`late`).
  */
-export const boardSignInWords = (late: boolean, browser: string | null): string => {
-  const where = browser === null ? 'your browser' : `Chrome (${browser})`;
+export const boardSignInWords = (state: SignInOpen, browser: string | null): string => {
+  const where = signInWhere(browser);
 
-  return late
+  if (state === 'asked')
+    return `az is not signed in: Sign in opens its sign-in in ${where} (abe login again az)`;
+
+  return state === 'late'
     ? `az is not signed in yet: finish its sign-in in ${where}, or sign in again (abe login again az)`
     : `signing in to az: finish it in ${where}, and the cards are read again once it lands`;
 };

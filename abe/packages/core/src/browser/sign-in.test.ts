@@ -293,14 +293,11 @@ describe('a login an agent’s command met expired, read off its tool hook', () 
 
   test.each<[Parameters<typeof expiredLoginWords>, string]>([
     [
-      [{ tool: 'az' }, { started: true, browser: 'work' }],
-      'Abe: the az login expired, and Abe opened its sign-in in Chrome (work). Run `abe login az`: it waits up to a minute for the sign-in to land; signed in, run the failed command again. If it says the sign-in waits on the person, end your turn saying to finish it in Chrome (work): Abe tells you when it lands. Never run az login or aws sso login yourself.',
+      [{ tool: 'az' }, { asked: true }],
+      'Abe: the az login expired, and Abe asked the person to sign in to it again. End your turn saying the az sign-in waits on them: Abe tells you when it lands, and then you run the failed command again. Never run az login, aws sso login or abe login yourself.',
     ],
     [
-      [
-        { tool: 'aws', profile: null },
-        { started: false, browser: null },
-      ],
+      [{ tool: 'aws', profile: null }, { asked: false }],
       'Abe: the aws login expired. Run `abe login aws --profile <the profile the command used>`: it waits up to a minute for the sign-in to land; signed in, run the failed command again.',
     ],
   ])('what the agent is told: %j', (args, words) => {

@@ -429,7 +429,14 @@ describe('the board read', () => {
     'Azure DevOps cannot be reached at 127.0.0.1:7466: connection refused',
   );
   const cut: Replies = repliesBy({ 'card list': CUT });
-  /** az's login stopped the read: serve signing in to az for it, or that sign-in past its wait. */
+  /**
+   * az's login stopped the read: its sign-in asked of you, opened (signing in), or past its wait.
+   */
+  const ASKED =
+    'az is not signed in: Sign in opens its sign-in in Chrome (work) (abe login again az)';
+  const asked: Replies = repliesBy({
+    'card list': refused('card list', 'sign-in-asked', ASKED),
+  });
   const SIGNING_IN =
     'signing in to az: finish it in Chrome (work), and the cards are read again once it lands';
   const NOT_SIGNED_IN =
@@ -440,6 +447,13 @@ describe('the board read', () => {
   const notSignedIn: Replies = repliesBy({
     'card list': refused('card list', 'not-signed-in', NOT_SIGNED_IN),
   });
+  /** A sign-in moved: az's, or another login's. */
+  const signInMoved = (login: string, state: 'asked' | 'waiting' | 'late' | 'landed') =>
+    eventInput({
+      type: 'login.signin',
+      seq: 40,
+      data: { login, state, awsProfile: null, browser: 'work' },
+    });
 
   test.each<[string, () => Board, string | undefined, number]>([
     [
@@ -476,7 +490,13 @@ describe('the board read', () => {
       0,
     ],
     [
-      'az’s login expired: serve signing in to az, said as such, not as not read',
+      'az’s login expired: its sign-in asked of you, not read, and why',
+      () => unread().answer(asked),
+      `Board not read · ${ASKED}`,
+      0,
+    ],
+    [
+      'its sign-in opened: signing in to az, said as such, not as not read',
       () => unread().answer(signingIn),
       'Signing in to az: finish it in Chrome (work), and the cards are read again once it lands',
       0,
@@ -545,13 +565,10 @@ describe('the board read', () => {
     ],
     [
       'its sign-in lands: the cards read again by themselves',
-      (d) =>
-        d.send(
-          eventInput({ type: 'login.signin', seq: 40, data: { login: 'az', state: 'landed' } }),
-        ),
+      (d) => d.send(signInMoved('az', 'landed')),
       ['card list --mine --closed', 'card list --closed'],
     ],
-  ])('az’s sign-in past its wait: Retry and Sign in again in the header; %s', (_, act, asked) => {
+  ])('az’s sign-in past its wait: Retry and Sign in again in the header; %s', (_, act, want) => {
     const d = unread().answer(notSignedIn);
 
     expect(props(d.tree, 'board-head').actions).toEqual([
@@ -560,7 +577,32 @@ describe('the board read', () => {
     ]);
     expect(
       reads(act(fresh(d))).filter((r) => r.startsWith('card ') || r.startsWith('login')),
-    ).toEqual(asked);
+    ).toEqual(want);
+  });
+
+  test.each<[string, (d: Board) => Board, string[]]>([
+    ['s: az’s sign-in opened', (d) => d.keys('s'), ['login again az']],
+    ['a click on Sign in: the same', (d) => d.send(click('signin:again')), ['login again az']],
+    [
+      'it opened: the cards read again, to say it signs in',
+      (d) => d.send(signInMoved('az', 'waiting')),
+      ['card list --mine --closed', 'card list --closed'],
+    ],
+    [
+      'an aws login’s sign-in moved: no card list’s, nothing read',
+      (d) => d.send(signInMoved('aws:corp', 'landed')),
+      [],
+    ],
+  ])('az’s sign-in asked of you: Retry and Sign in in the header; %s', (_, act, want) => {
+    const d = unread().answer(asked);
+
+    expect(props(d.tree, 'board-head').actions).toEqual([
+      { id: 'signin:retry', label: 'Retry', keys: 'r' },
+      { id: 'signin:again', label: 'Sign in', keys: 's' },
+    ]);
+    expect(
+      reads(act(fresh(d))).filter((r) => r.startsWith('card ') || r.startsWith('login')),
+    ).toEqual(want);
   });
 
   /** `install status` of an install going on (its record, at Env files), or a join not begun. */

@@ -8,18 +8,21 @@ import { afterEach, describe, expect, test } from 'bun:test';
 import { mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Event, readEnvelope, UiRenderData } from '@abe/core';
+import { type Board, type Boarded, Event, readEnvelope, UiRenderData } from '@abe/core';
 import { settingsPlaces } from '@abe/ports';
 import {
   cli,
   type Cli,
+  fakeLoginStore,
+  fakeLoginTools,
   macServed,
   type Ran,
   requestAt,
+  type ScenarioOptions,
   type Streaming,
   tempState,
 } from '@abe/testing';
-import { asTrees, BridgeFrame } from '@abe/ui';
+import { asTrees, BridgeFrame, signInBalloon } from '@abe/ui';
 import { type z } from 'zod';
 import {
   appOpenParams,
@@ -130,15 +133,15 @@ const real = () => {
 };
 
 /** The client's code in this test, on a serve in it: no process per command. */
-/** `mine`: your settings on this Mac (`settings.yaml`) before serve starts. */
-const inProcess = async (mine?: string) => {
+/** `mine`: your settings on this Mac (`settings.yaml`) before serve starts; `more`: serve's fakes. */
+const inProcess = async (mine?: string, more: Omit<ScenarioOptions, 'state'> = {}) => {
   const state = tempState();
 
   if (mine !== undefined) {
     mkdirSync(join(state.dir, '.config', 'abe'), { recursive: true });
     writeFileSync(join(state.dir, '.config', 'abe', 'settings.yaml'), mine);
   }
-  const s = await macServed({}, { state });
+  const s = await macServed({}, { ...more, state });
   const o: ClientOptions = {
     cwd: s.state.dir,
     where: {
@@ -1058,6 +1061,93 @@ describe('Command mode over the bridge', () => {
       type: 'shell',
       effect: { kind: 'drop-balloon', key: 'run:sheet\u0000list' },
     });
+  });
+
+  test('a sign-in asked of you: its balloon at the bridge’s start, Sign in opens it, landed it goes', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'abe-signin-'));
+    const logins = fakeLoginTools(join(root, 'home'));
+    /** Each sign-in serve ran, held until the person finishes it. */
+    const ran: (readonly string[])[] = [];
+    const finished = Promise.withResolvers<undefined>();
+    const noAz = <T>(): Promise<Boarded<T>> =>
+      Promise.resolve({
+        ok: false,
+        error: { code: 'az-login', message: "Please run 'az login' to setup account." },
+      });
+    const board: Board = {
+      list: noAz,
+      currentSprint: noAz,
+      changes: noAz,
+      show: noAz,
+      image: noAz,
+      comment: noAz,
+      tag: noAz,
+      move: noAz,
+      assign: noAz,
+      members: noAz,
+      me: noAz,
+      create: noAz,
+      attach: noAz,
+      write: noAz,
+    };
+
+    await inProcess(undefined, {
+      board,
+      storedLogins: { secret: null, store: fakeLoginStore(), tools: logins, home: root },
+      signIns: {
+        opener: join(root, 'abe-sign-in'),
+        self: ['abe'],
+        defaultBrowser: ['true'],
+        env: { HOME: root, PATH: '/usr/bin:/bin' },
+        tools: {
+          argsOf: () => Promise.resolve(undefined),
+          awsConfig: () => '',
+          run: async (argv) => {
+            ran.push(argv);
+            await finished.promise;
+
+            return { exit: 0, stdout: '', stderr: '' };
+          },
+        },
+      },
+    });
+    const repo = join(root, 'shop');
+
+    Bun.spawnSync(['git', 'init', '-q', repo]);
+    mkdirSync(join(repo, '.abe'));
+    writeFileSync(
+      join(repo, 'abe.yaml'),
+      'board: { organization: "https://dev.azure.com/o", project: Shop, team: Web }\n',
+    );
+    // the board read met az expired: asked of you, nothing opened
+    const read = await requestAt(abe.state.socket, repo, 'card', 'list', '--json');
+
+    expect(read.stdout).toContain('"code":"sign-in-asked"');
+    const bridge = app(spawn('ui', 'bridge'));
+    const signIn = (f: BridgeFrame) =>
+      f.type === 'shell' &&
+      (f.effect.kind === 'balloon' || f.effect.kind === 'drop-balloon') &&
+      f.effect.key === 'signin:az';
+    const shown = async () => (await bridge.until(signIn)).filter(signIn).at(-1);
+    const balloon = (state: 'asked' | 'waiting' | 'landed'): BridgeFrame => ({
+      v: 2,
+      type: 'shell',
+      effect: signInBalloon({ login: 'az', state, awsProfile: null, browser: null }),
+    });
+
+    bridge.send(HELLO);
+    // asked before the bridge watched: read at its start
+    expect(await shown()).toEqual(balloon('asked'));
+    expect(ran).toEqual([]);
+    // its Sign in: abe login again az opens it, the balloon says to finish it in the browser
+    bridge.send({ v: 2, type: 'input', input: { kind: 'click', id: 'balloon:signin:az' } });
+    expect(await shown()).toEqual(balloon('waiting'));
+    expect(ran).toEqual([['az', 'login', '--allow-no-subscriptions']]);
+    // finished: landed, the balloon goes
+    logins.set('az', true);
+    finished.resolve(undefined);
+    expect(await shown()).toEqual(balloon('landed'));
+    rmSync(root, { recursive: true, force: true });
   });
 
   test('commands run in the shown project’s folder: hello’s root, then project’s', async () => {

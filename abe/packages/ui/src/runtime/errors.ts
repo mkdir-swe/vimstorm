@@ -14,7 +14,11 @@
  *   strip logging in); answered ok, it goes.
  * - **Nothing is lost**: the shell keeps every error balloon in its history (the status bar's
  *   `⚠ N`), with when and where (`where`, the screen that said it).
+ *
+ * A sign-in Abe asked of you (`login.signin`, ADR 0044) has a balloon of its own that stays until
+ * it lands (`signInBalloon`): nothing opens until you press its Sign in.
  */
+import { loginName, type PendingSignIn, signInWhere } from '@abe/core';
 import type { ShellEffect } from './protocol';
 
 /** An error's least time on screen. */
@@ -86,6 +90,42 @@ export const runKey = (argv: readonly string[]): string => `run:${argv.join('\u0
 
 /** The click on a balloon's action: `balloon:<key>`. */
 export const BALLOON_CLICK = 'balloon:';
+
+/** A sign-in's balloon key, `signin:<login>`: its click is `balloon:signin:<login>`. */
+export const SIGN_IN_BALLOON = 'signin:';
+
+/** What a sign-in's balloon offers: asked, Sign in; opened, Open again (its page in front again). */
+export const SIGN_IN_ACTIONS = { asked: 'Sign in', open: 'Open again' } as const;
+
+/**
+ * A sign-in Abe asked of you, as its balloon (keyed by its login, so each move replaces it):
+ * asked, the login expired with Sign in (`abe login again`, which opens its page); opened or past
+ * its wait, finish it in its Chrome with Open again; landed, it goes. It stays until it lands.
+ */
+export const signInBalloon = (
+  s: PendingSignIn,
+): Extract<ShellEffect, { kind: 'balloon' } | { kind: 'drop-balloon' }> => {
+  const key = `${SIGN_IN_BALLOON}${s.login}`;
+
+  if (s.state === 'landed') return { kind: 'drop-balloon', key };
+  const name = loginName(s.login);
+  // an aws login named by the profile asked too, when that is not its own name
+  const profile =
+    s.awsProfile === null || s.login === `aws:${s.awsProfile}` ? '' : ` (${s.awsProfile})`;
+
+  return {
+    kind: 'balloon',
+    tone: 'warning',
+    key,
+    stays: true,
+    ...(s.state === 'asked'
+      ? { text: `${name}${profile} expired`, action: SIGN_IN_ACTIONS.asked }
+      : {
+          text: `${name}: finish signing in in ${signInWhere(s.browser)}`,
+          action: SIGN_IN_ACTIONS.open,
+        }),
+  };
+};
 
 /** The status line, as the bridge holds it: an error's carries its key and its fade. */
 export type SaidLine = {

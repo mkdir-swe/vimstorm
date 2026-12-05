@@ -333,7 +333,7 @@ const overLook = (run: RunFacts): Look => {
  * A run's look, first rule that matches: over (`overLook`: On test, Answered, Not reproduced…);
  * Queued past the team's box limit; Starting while its box or claude starts (a cloud launch's
  * step word); in pr, as its pull request stands; Stopped when you stopped its session; a
- * sign-in serve started that it waits on quietly, its line (`SSO · finish in Chrome (work)`); Box
+ * sign-in serve asked of you that it waits on quietly, its line (`SSO · waiting on your sign-in`); Box
  * asleep when its box stopped under it; Failed when its session ended on its own while the run
  * waits; Needs you; its session waiting, Needs you on a question or a dialog, else Idle (serve
  * calls a waiting session's run Needs you, so Idle shows only between that `session.state` and
@@ -391,7 +391,7 @@ const runLook = (
   if (session?.state === 'starting') return startingLook(session, now);
   if (run.stage === 'pr' && run.pr !== null) return prLook(run.pr, run.state);
   if (stopped) return STOPPED;
-  // waiting quietly on a sign-in serve started for it: its line (`SSO · finish in Chrome (work)`)
+  // waiting quietly on a sign-in serve asked of you for it: its line (`SSO · waiting on your sign-in`)
   if (run.state === 'running' && typeof run.signingIn === 'string') return running(run.signingIn);
   // its box stopped under it: nothing failed, Retry goes on there
   if (run.state === 'needs-you' && session !== undefined && endedWithBox(session))

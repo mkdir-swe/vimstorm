@@ -17,7 +17,7 @@ import {
   TranscriptEntry,
   WAITING_ON,
 } from '../session';
-import { BrowserStopReason, LoginId, SIGN_IN_MOVES } from '../browser';
+import { BrowserStopReason } from '../browser';
 import { SUBAGENT_STATES, subagentText } from '../skills';
 import {
   FactoryCardEvent,
@@ -32,7 +32,7 @@ import {
 import { BoardDiscardData, HeldWrite, LocalPr } from '../local-mode';
 import { SessionOverride, SettingsChangedData } from '../layer';
 import { ImproveRetroEvent, improveRetroText, SHIP_REASONS } from '../improve';
-import { LOGIN_TOOLS, LoginRestoreData, STORE_CAUSES } from '../logins';
+import { LOGIN_TOOLS, LoginRestoreData, PendingSignIn, STORE_CAUSES } from '../logins';
 import { PROTOTYPE_STATES, PrototypeId } from '../prototype';
 import { TriageDoneEvent, triageDoneText } from '../triage';
 import {
@@ -218,7 +218,7 @@ export const EVENTS = {
    * A card's launch was asked (`factory run`, `session launch`), from any screen or the CLI: it is
    * Launching on every screen on the card until its session is listed. `repo` is the checkout it
    * was launched from (`--repo`'s folder), or the GitHub repo typed in its place. Said again with
-   * `note` while it waits quietly on a sign-in serve started (`SSO · finish in Chrome (work)`),
+   * `note` while it waits quietly on a sign-in serve asked of you (`SSO · waiting on your sign-in`),
    * the card's word until it is said without.
    */
   'launch.started': event({
@@ -513,11 +513,12 @@ export const EVENTS = {
     text: (d) => `${d.tool ?? 'logins'}: ${d.code}: ${d.message}`,
   }),
   /**
-   * A login's sign-in serve's own reads (the board's) wait on moved: opened, or opened again
-   * (`waiting`), past its wait (`late`: Sign in again), signed in (`landed`: read again).
+   * A sign-in Abe asked of you moved: asked (its login met expired, nothing opened: the window's
+   * balloon offers Sign in; again once its opened tool gave up), opened (`waiting`: finish it in
+   * its Chrome), past its wait (`late`), signed in (`landed`: what waited on it goes on).
    */
   'login.signin': event({
-    data: z.object({ login: LoginId, state: z.enum(SIGN_IN_MOVES) }),
+    data: PendingSignIn,
     text: (d) => `${d.login} sign-in ${d.state}`,
   }),
   /**

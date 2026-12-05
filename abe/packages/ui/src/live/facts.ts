@@ -660,11 +660,14 @@ const onEvent = (s: LiveState, event: Event): Out => {
       // the board in the settings (an install wrote it to abe.yaml): its cards
       return event.data.keys.includes('board') ? ask(s, CARD_LISTS) : { state: s, commands: [] };
     case 'login.signin':
-      // the az sign-in a card list waits on moved (landed, late, opened again): those read again
-      return ask(
-        s,
-        CARD_LISTS.filter((id) => f.read[id].failed !== undefined),
-      );
+      // the az sign-in a card list waits on moved (asked, opened, late, landed): those read
+      // again; another login's (aws) is no card list's
+      return event.data.login === 'az'
+        ? ask(
+            s,
+            CARD_LISTS.filter((id) => f.read[id].failed !== undefined),
+          )
+        : { state: s, commands: [] };
     case 'board.changed': {
       // a teammate's change on Azure DevOps: only the changed cards, as serve read them
       const mine = boardMoved(f.mine, event.data, true);

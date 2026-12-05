@@ -1287,7 +1287,7 @@ describe('a launch runs one factory run, from the shown project', () => {
             [
               eventInput({
                 type: 'launch.started',
-                data: { card: 4, repo: ROOT, note: 'SSO · finish in Chrome (work)' },
+                data: { card: 4, repo: ROOT, note: 'SSO · waiting on your sign-in' },
               }),
             ],
             {
@@ -1296,7 +1296,7 @@ describe('a launch runs one factory run, from the shown project', () => {
                   rail: {
                     segments: ['todo', 'todo', 'todo', 'todo', 'todo'],
                     glyph: '●',
-                    word: 'SSO · finish in Chrome (work)',
+                    word: 'SSO · waiting on your sign-in',
                     state: 'starting',
                   },
                 },
