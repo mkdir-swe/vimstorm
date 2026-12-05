@@ -174,7 +174,7 @@ describe('moving a card', () => {
         ok: false,
         error: {
           code: 'rejected',
-          message: `'${state}' is not a state of AB#1 (a User Story): New, Active, Resolved, Closed, Removed`,
+          message: `'${state}' is not a state of L-1 (a User Story): New, Active, Resolved, Closed, Removed`,
         },
       });
       expect(ok(await board.show(REF, 1)).state).toBe('New');
@@ -439,7 +439,7 @@ describe('a card that is not there', () => {
   test.each(rows)('%s: not-found', async (_, call) => {
     expect(await call(world().board)).toEqual({
       ok: false,
-      error: { code: 'not-found', message: "AB#7 is not on this machine's board Demo" },
+      error: { code: 'not-found', message: "L-7 is not on this machine's board Demo" },
     });
   });
 });

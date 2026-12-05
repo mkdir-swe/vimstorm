@@ -110,6 +110,7 @@ import {
 import {
   askOneShot,
   boxesIn,
+  cardBoardIn,
   checkoutOf,
   type CredsCache,
   LAYER_HANDLERS,
@@ -1676,6 +1677,8 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     };
     const printed = await dispatch(read.request.argv, handlers, ctx, caller, {
       now: o.clock.now(),
+      // its cards as the board of the checkout it was typed in names them
+      board: cardBoardIn(settings, read.request.cwd),
     });
 
     commandRan(events, read.request.argv, printed.exit, read.request.tag);
@@ -1749,6 +1752,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           movedBack: (id) => sessions?.unmove(id),
           stateDir: o.sessions?.stateDir ?? dirname(o.socket),
           clock: o.clock,
+          boardAt: (where) => cardBoardIn(settings, where ?? process.cwd()),
           limitAt: (where) =>
             settings?.at(where ?? process.cwd()).values['limits.maxBoxesPerPerson'] ??
             coreDefaults()['limits.maxBoxesPerPerson'],
@@ -1857,6 +1861,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
         ? undefined
         : await startSessions({
             ...o.sessions,
+            boardAt: (dir) => cardBoardIn(settings, dir),
             ...(local === undefined
               ? {}
               : { database: { start: local.database, stop: local.stopDatabase } }),

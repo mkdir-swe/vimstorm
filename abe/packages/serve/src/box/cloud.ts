@@ -85,6 +85,8 @@ import {
   WorkspaceData,
   WorkspaceRemoved,
   DEFAULT_PROFILE,
+  boardCardName,
+  type BoardRef,
   cardHasSession,
   isHere,
   type RepoHere,
@@ -177,6 +179,8 @@ export type CloudOptions = {
   sync?: BoxSyncer;
   /** What serve says of a failure nobody waits on (a sync that did not go). */
   log?: (message: string) => void;
+  /** The board in force in `where`, how a refusal names its cards (`#4` on GitHub); none: `AB#4`. */
+  boardAt?: (where: string | null) => Pick<BoardRef, 'provider'>;
 };
 
 /** A cloud run's prototype reference: its run's record, its prompt's words, its files' folder. */
@@ -596,6 +600,9 @@ const NOT_YET = new Set(['box-unreachable', 'serve-unreachable']);
 const notYet = (o: Outcome<unknown>) => !o.ok && NOT_YET.has(o.error.code);
 
 export const startCloud = (o: CloudOptions): CloudSessions => {
+  /** A card as the board in force where it was launched names it. */
+  const cardName = (card: number | null, where: string | null) =>
+    card === null ? 'the card' : boardCardName(card, o.boardAt?.(where) ?? {});
   const pollMs = o.pollMs ?? 2000;
   const statusMs = o.statusTimeoutMs ?? STATUS_TIMEOUT_MS;
   const boxAttach = o.boxAttach ?? [...o.self, 'box', 'attach'];
@@ -1269,7 +1276,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         if (!put.ok)
           return failed(
             'reference-failed',
-            `the box could not take AB#${start.card}'s prototype reference: ${put.error.message}`,
+            `the box could not take ${cardName(start.card, start.where)}'s prototype reference: ${put.error.message}`,
           );
         keep({ ...(known.get(start.id) ?? start), reference: referenceDropped(ref) });
       }
@@ -1855,7 +1862,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
   /** Ended on this Mac: the run never reached its box. */
   const endHere = (m: CloudMeta, as: Ending, reason: string): Outcome<EndedHere> => {
     if (m.run?.outcome !== null && m.run?.outcome !== undefined)
-      return refused('run-done', `AB#${m.card}'s run is done already`);
+      return refused('run-done', `${cardName(m.card, m.where)}'s run is done already`);
     const stepped = stepRun(queuedRun(m), { type: 'end', as, reason }, stamp());
 
     if (!stepped.ok) return refused(stepped.code, stepped.message);
@@ -1878,7 +1885,11 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
       (m) => m.card === card && m.repo === repo && OPEN.has(m.state),
     );
 
-    if (busy !== undefined) return refused('card-has-session', cardHasSession(card, busy.id, repo));
+    if (busy !== undefined)
+      return refused(
+        'card-has-session',
+        cardHasSession(card, busy.id, repo, o.boardAt?.(busy.where) ?? {}),
+      );
     // A session moved here earlier and away again comes back under its own id.
     if (id !== undefined && known.has(id) && known.get(id)?.moved === null)
       return refused('session-exists', `session ${id} is on its box already`);
@@ -1925,7 +1936,10 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
         );
 
         if (busy !== undefined && was.card !== null)
-          return refused('card-has-session', cardRunningText(was.card, busy.id));
+          return refused(
+            'card-has-session',
+            cardRunningText(was.card, busy.id, o.boardAt?.(was.where) ?? {}),
+          );
         const listed = await placeable();
 
         if (!listed.ok) return listed;
@@ -2359,7 +2373,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
     if (!listed.data.some((b) => b.name === m.box && b.state === 'running'))
       return refused(
         'box-asleep',
-        `${m.box} sleeps: AB#${card}'s run is ended there once it is awake (abe box start ${m.box})`,
+        `${m.box} sleeps: ${cardName(card, m.where)}'s run is ended there once it is awake (abe box start ${m.box})`,
       );
     const ended = await forward(o.link, FactoryEndData, m.box, [
       'factory',
@@ -2503,7 +2517,11 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
       if (m === undefined) return unknown(launched.data.id);
       // the card's plain session its box ran still, picked up: it goes on, no run
-      if (!m.factory) return refused('card-has-session', cardHasSession(card.id, m.id, repo));
+      if (!m.factory)
+        return refused(
+          'card-has-session',
+          cardHasSession(card.id, m.id, repo, o.boardAt?.(m.where) ?? {}),
+        );
       if (started(m)) await refresh([m]);
 
       return { ok: true, data: runOf(known.get(m.id) ?? m) };
@@ -2524,7 +2542,10 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
 
       if (!listed.ok) return listed;
       if (!listed.data.some((b) => b.name === m.box && b.state === 'running'))
-        return refused('box-asleep', `${m.box} sleeps: AB#${card}'s checks run once it is awake`);
+        return refused(
+          'box-asleep',
+          `${m.box} sleeps: ${cardName(card, m.where)}'s checks run once it is awake`,
+        );
 
       return forward(o.link, FactoryChecksData, m.box, ['factory', 'checks', String(card)]);
     },
@@ -2542,7 +2563,7 @@ export const startCloud = (o: CloudOptions): CloudSessions => {
           on: 'box',
           ended: refused(
             'session-starting',
-            `AB#${card}'s run is starting on ${m.box}: end it once it runs, or Stop… it now`,
+            `${cardName(card, m.where)}'s run is starting on ${m.box}: end it once it runs, or Stop… it now`,
           ),
         };
       const onBox = await endOnBox(m, card, as, reason);

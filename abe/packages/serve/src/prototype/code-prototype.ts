@@ -57,7 +57,7 @@ import { type BoardCtx } from '../board/board';
 import { type FactoryCtx, runStarted } from '../factory/factory';
 import { putVersion, readOrgPrototype } from '../sheets/org';
 import { boardAt, orgAt } from '../local-mode/local-mode';
-import { serveTargetIn } from '../layer/settings';
+import { cardBoardIn, serveTargetIn } from '../layer/settings';
 import {
   dropDatabase,
   fresh,
@@ -391,6 +391,7 @@ const start = (
         instructions: codePrototypeInstructions({
           id: meta.id,
           card: id,
+          board: cardBoardIn(ctx.settings, repo),
           branch,
           base: head.data.branch,
           commit: head.data.commit,

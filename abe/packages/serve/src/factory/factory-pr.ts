@@ -63,7 +63,7 @@ import {
 import { readOwnBody } from '../session/own';
 import { answer, type Factory, type FactoryCtx, intoBranchOn, noChecksIn, ownRun } from './factory';
 import { boardKindIn, type Sessions } from '../session/sessions';
-import { checkoutOf, type SettingsService } from '../layer/settings';
+import { cardBoardIn, checkoutOf, type SettingsService } from '../layer/settings';
 
 /** A box workspace's removal refused for now (someone still in it, Docker or Postgres down): tried again. */
 const AGAIN: ReadonlySet<string> = new Set([
@@ -225,7 +225,7 @@ export const prHandlers = () =>
     'factory pr': (args, ctx) =>
       ownRun(ctx, 'pr', async (f, run) => {
         // Asked before anything is pushed or opened.
-        const not = prRefusal(run);
+        const not = prRefusal(run, cardBoardIn(ctx.settings, ctx.cwd));
 
         if (not !== undefined) return refused(not.code, not.message);
         // From the workspace container the file is the container's: read there, in the worktree.

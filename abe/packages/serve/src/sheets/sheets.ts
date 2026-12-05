@@ -40,6 +40,7 @@ import {
 import { type LocalSheets, localSheets } from '@abe/ports';
 import { type BoardCtx, withCard, withOwnCard } from '../board/board';
 import { ownPath } from '../session/own';
+import { cardNameIn } from '../layer/settings';
 import { cardSheets, readOrgSheet } from './org';
 import { orgAt } from '../local-mode/local-mode';
 import { requestCard, type WorkspaceCtx } from '../box/workspace';
@@ -129,6 +130,7 @@ const contextOf = (
 
 /** Yours, by id or title, at `version` (default the newest). */
 const yours = async (
+  ctx: SheetsCtx,
   s: Sheets,
   ref: string,
   version: number | undefined,
@@ -139,7 +141,7 @@ const yours = async (
   if (parsed.kind === 'card')
     return refused(
       'not-yours',
-      `${ref} is attached to AB#${parsed.card}, not one of yours: abe sheet open ${ref} opens it`,
+      `${ref} is attached to ${cardNameIn(ctx.settings, ctx.cwd, parsed.card)}, not one of yours: abe sheet open ${ref} opens it`,
     );
   const meta = findYours(await s.local.all(), parsed.id);
 
@@ -265,7 +267,7 @@ export const sheetsHandlers = <C extends SheetsCtx>() =>
       }),
     'sheet show': (args, ctx) =>
       withSheets(ctx, async (s) => {
-        const found = await yours(s, args.id, args.version);
+        const found = await yours(ctx, s, args.id, args.version);
 
         if (!found.ok) return found;
         const { meta, version } = found.data;
@@ -286,7 +288,7 @@ export const sheetsHandlers = <C extends SheetsCtx>() =>
         const org = orgAt(ctx, ctx.cwd);
 
         if (org === undefined) return NO_ORG_STORE;
-        const found = await yours(s, args.id, undefined);
+        const found = await yours(ctx, s, args.id, undefined);
 
         if (!found.ok) return found;
         const { meta, version } = found.data;
@@ -365,11 +367,17 @@ export const sheetsHandlers = <C extends SheetsCtx>() =>
 
           if (!info.ok) return info;
           if (info.data === undefined)
-            return refused('not-found', `no Sheet ${ref.id} is attached to AB#${ref.card}`);
+            return refused(
+              'not-found',
+              `no Sheet ${ref.id} is attached to ${cardNameIn(ctx.settings, ctx.cwd, ref.card)}`,
+            );
           const n = args.version ?? info.data.versions.at(-1)?.n ?? 1;
 
           if (!info.data.versions.some((v) => v.n === n))
-            return refused('not-found', `${ref.id} v${n} is not attached to AB#${ref.card}`);
+            return refused(
+              'not-found',
+              `${ref.id} v${n} is not attached to ${cardNameIn(ctx.settings, ctx.cwd, ref.card)}`,
+            );
           const html = await org.get(sheetKey(ref.card, ref.id, n));
 
           if (!html.ok) return html;
@@ -386,7 +394,7 @@ export const sheetsHandlers = <C extends SheetsCtx>() =>
             html.data,
           );
         }
-        const found = await yours(s, args.id, args.version);
+        const found = await yours(ctx, s, args.id, args.version);
 
         if (!found.ok) return found;
         const { meta, version } = found.data;

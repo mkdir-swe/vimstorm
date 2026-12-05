@@ -11,6 +11,8 @@ export { type CredsCache, type ReachCtx } from './reach';
 export {
   azureFolderAt,
   boxesIn,
+  cardBoardIn,
+  cardNameIn,
   checkoutOf,
   loadSettings,
   serveTargetIn,

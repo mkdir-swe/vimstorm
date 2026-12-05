@@ -9,7 +9,10 @@ import {
   type SignInStores,
   addsNothing,
   type ArgsOf,
+  boardCardName,
+  type BoardRef,
   boardOf,
+  cardBoardOf,
   checkEntries,
   checksExample,
   cutChecks,
@@ -147,6 +150,19 @@ export const checkoutOf = (o: { repo: string; worktree?: string | undefined }): 
     : o.repo;
 
 export type SettingsCtx = { cwd: string; settings: SettingsService | undefined };
+
+/** The board in force in `dir`, as its cards are named (`boardCardName`); none read: Azure Boards'. */
+export const cardBoardIn = (
+  settings: Pick<SettingsService, 'at'> | undefined,
+  dir: string,
+): Pick<BoardRef, 'provider'> => cardBoardOf(settings?.at(dir).values.board);
+
+/** `card` as the board in force in `dir` names it: `#4` on GitHub, `L-4` on this machine, else `AB#4`. */
+export const cardNameIn = (
+  settings: Pick<SettingsService, 'at'> | undefined,
+  dir: string,
+  card: number,
+): string => boardCardName(card, cardBoardIn(settings, dir));
 
 /** Why a checkout's launches stay on this machine whatever `serve.target` says; none: they follow it. */
 const launchesHereWhy = (merged: Merged, dir: string): string | null => {

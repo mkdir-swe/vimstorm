@@ -985,6 +985,8 @@ describe('the board setting', () => {
       const listed = await abe.json(CardListData, 'card', 'list', '--mine');
       const moved = await abe.json(CardData, 'card', 'move', '#3', 'Active');
       const text = await abe.run('card', 'list');
+      // every line names the card as the board does: the issue, never Azure's AB#3
+      const movedText = await abe.run('card', 'move', '3', 'Active');
 
       expect(listed.doc).toMatchObject({
         ok: true,
@@ -1000,6 +1002,7 @@ describe('the board setting', () => {
       });
       expect(moved.doc).toMatchObject({ ok: true, data: { id: 3, state: 'Active' } });
       expect(text.stdout).toContain('#3        New  Show stock');
+      expect(movedText.stdout).toStartWith('#3 (Active) ');
       expect(gh.calls().map((c) => c.argv.slice(0, 4).join(' '))).toContain(
         'api -X PATCH repos/acme/shop/issues/3',
       );

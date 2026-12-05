@@ -12,6 +12,7 @@
  */
 import { z } from 'zod';
 import { boardCardName, type BoardRef } from '../board';
+import { type TextAt } from '../command';
 import { type CheckEntry, isBuiltInCheck, type BuiltInCheck } from '../layer/settings/checks';
 import { LOCALE } from '../session/session';
 
@@ -401,9 +402,9 @@ const resultWords = (r: CheckResult) => {
   return `${r.status} (${r.exit === null ? 'killed' : `exit ${r.exit}`}, ${seconds(r.durationMs)})`;
 };
 
-export const factoryChecksText = (d: FactoryChecksData): string =>
+export const factoryChecksText = (d: FactoryChecksData, at?: TextAt): string =>
   [
-    `AB#${d.card} checks ${verdictWords(d)}  ${d.file}`,
+    `${boardCardName(d.card, at?.board ?? {})} checks ${verdictWords(d)}  ${d.file}`,
     ...d.settings.map((p) => `  settings: ${p}`),
     ...d.results.map((r) => `  ${r.name.padEnd(20)}  ${resultWords(r)}`),
     '',
@@ -423,9 +424,13 @@ const block = (text: string) => {
 };
 
 /** `.scratch/<card>/checks.md`: every result with its output, the Evidence a run's checks leave. */
-export const checksMarkdown = (d: FactoryChecksData, at: string): string =>
+export const checksMarkdown = (
+  d: FactoryChecksData,
+  at: string,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
   [
-    `# Checks · AB#${d.card}`,
+    `# Checks · ${boardCardName(d.card, board)}`,
     '',
     `${HEADS[verdictOf(d)]} at ${at} (${d.cause === 'checks' ? 'after build' : 'on demand'}), in ${d.worktree}.`,
     ...(d.none ? ['', NO_CHECKS_HELP] : []),

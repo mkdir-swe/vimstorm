@@ -52,7 +52,7 @@ import { dirname } from 'node:path';
 import { z } from 'zod';
 import { writeYamlFile } from '@abe/ports';
 import { factoryLaunch, type FactoryCtx } from '../factory/factory';
-import { runOverridesIn } from '../layer/settings';
+import { cardBoardIn, runOverridesIn } from '../layer/settings';
 import { launchWorkflow } from '../skills/workflows';
 import { inForce, sessionReach } from '../layer/reach';
 import { type LaunchExtras, launchSettings, type SessionCtx } from '../session/sessions';
@@ -290,6 +290,7 @@ const run = async (
           instructions: codePrototypeInstructions({
             id: proto.id,
             card,
+            board: cardBoardIn(ctx.settings, checkout.data),
             branch: w.branch,
             base: proto.base,
             commit: proto.commit,

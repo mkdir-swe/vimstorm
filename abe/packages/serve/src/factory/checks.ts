@@ -39,7 +39,7 @@ import {
   redactText,
   type ChecksEnv,
 } from '@abe/core';
-import { checkoutOf, type SettingsService } from '../layer/settings';
+import { cardBoardIn, cardNameIn, checkoutOf, type SettingsService } from '../layer/settings';
 import { AWS_EXPIRED } from '../logins';
 
 /**
@@ -129,7 +129,10 @@ const checksOnce = async (
   at?: ChecksAt,
 ): Promise<Outcome<ChecksRan>> => {
   if (!(await o.tree(run.card).exists(run.worktree)))
-    return refused('no-worktree', `AB#${run.card}'s worktree is gone: ${run.worktree}`);
+    return refused(
+      'no-worktree',
+      `${cardNameIn(o.settings, checkoutOf(run), run.card)}'s worktree is gone: ${run.worktree}`,
+    );
   const merged = o.settings?.at(checkoutOf(run));
   const values = merged?.values ?? coreDefaults();
   let diff: Promise<BaseDiff> | undefined;
@@ -222,7 +225,15 @@ const checksOnce = async (
 
   const wrote = await o
     .tree(run.card)
-    .write(run.worktree, data.file, checksMarkdown(data, new Date(o.clock.now()).toISOString()));
+    .write(
+      run.worktree,
+      data.file,
+      checksMarkdown(
+        data,
+        new Date(o.clock.now()).toISOString(),
+        cardBoardIn(o.settings, checkoutOf(run)),
+      ),
+    );
 
   if (!wrote.ok) return refused(wrote.error.code, wrote.error.message);
   o.emit(checksEvent(data));

@@ -90,6 +90,7 @@ import {
   stageEventOf,
   type SessionState,
   type BoardRef,
+  boardCardName,
   INTERRUPTED,
   INTERRUPTED_REASON,
   type SetupRan,
@@ -130,6 +131,8 @@ import { type Checks, type ChecksAt, type ChecksRan } from './checks';
 import { type StepSummarizer } from './step-summary';
 import { repoHere } from '../contract/here';
 import {
+  cardBoardIn,
+  cardNameIn,
   checkoutOf,
   type RunOverrides,
   runOverridesIn,
@@ -349,6 +352,8 @@ export const startFactory = (o: FactoryOptions): Factory => {
    * `owner/name`, no folder here: in `asked`, where the person asked), and keeps how that went on
    * the run; a failure is said, and the run goes on.
    */
+  /** The board in force in a run's checkout, as its refusals name its card. */
+  const boardOfRun = (run: Run) => cardBoardIn(o.settings, checkoutOf(run));
   const moveBoard = async (
     run: Run,
     column: 'active' | 'done' | 'new',
@@ -437,7 +442,7 @@ export const startFactory = (o: FactoryOptions): Factory => {
     const run = runs.get(id);
 
     if (run === undefined) return refused('no-run', `session ${id} runs no Factory run`);
-    const stepped = step(run, move, stamp());
+    const stepped = step(run, move, stamp(), boardOfRun(run));
 
     if (!stepped.ok) return refused(stepped.code, stepped.message);
     keep(run, sessionOf(id), stepped.run, cause);
@@ -654,7 +659,8 @@ export const startFactory = (o: FactoryOptions): Factory => {
       if (run === undefined) return;
       const stepped = sessionMove(was, data);
 
-      const moved = stepped === undefined ? undefined : step(run, stepped, stamp());
+      const moved =
+        stepped === undefined ? undefined : step(run, stepped, stamp(), boardOfRun(run));
 
       // a Done run's session that ended its turn is stopped then: `keep` releases it
       keep(run, was, moved?.ok === true ? moved.run : run, data.cause);
@@ -802,6 +808,7 @@ export const holdReference = async (
   org: OrgStore | undefined,
   repo: string,
   card: number,
+  board: Pick<BoardRef, 'provider'> = {},
 ): Promise<Outcome<HeldReference | undefined>> => {
   const found = await referenceOf(org, repo, card);
 
@@ -810,14 +817,14 @@ export const holdReference = async (
 
   if (ref === undefined || org === undefined) return { ok: true, data: undefined };
   const files = await mkdtemp(join(tmpdir(), 'abe-reference-'));
-  const got = await downloadVersion(org, ref.repo, card, ref.meta.version, files);
+  const got = await downloadVersion(org, ref.repo, card, ref.meta.version, files, board);
 
   if (!got.ok) {
     await rm(files, { recursive: true, force: true });
 
     return refused(
       got.error.code,
-      `AB#${card}'s prototype reference did not read: ${got.error.message}`,
+      `${boardCardName(card, board)}'s prototype reference did not read: ${got.error.message}`,
     );
   }
 
@@ -922,7 +929,12 @@ export const notARun = async (
         ];
   const none = runs?.length === 0;
 
-  return refused('no-run', none ? `no run on AB#${card}: ${said}` : said);
+  return refused(
+    'no-run',
+    none && card !== undefined
+      ? `no run on ${cardNameIn(ctx.settings, ctx.cwd, card)}: ${said}`
+      : said,
+  );
 };
 
 /**
@@ -944,7 +956,11 @@ export const ownRun = async <T>(
 
   if (run === undefined) return notARun(ctx, ctx.session);
   // A session reopened after its run was over: a plain conversation, no stage moves.
-  if (runOver(run)) return refused('run-over', runOverText(run.card, run.outcome));
+  if (runOver(run))
+    return refused(
+      'run-over',
+      runOverText(run.card, run.outcome, cardBoardIn(ctx.settings, ctx.cwd)),
+    );
 
   return then(ctx.serve.factory, run);
 };
@@ -972,6 +988,7 @@ export const severalRuns = (
   runs: readonly Run[],
   card: number,
   here: RepoHere | undefined,
+  board: Pick<BoardRef, 'provider'>,
 ): Outcome<never> | undefined => {
   if (here !== undefined) return undefined;
   const checkouts = [...new Set(runs.map((r) => mainCheckout(r.repo) ?? r.repo))];
@@ -979,7 +996,7 @@ export const severalRuns = (
   return checkouts.length > 1
     ? refused(
         'several-runs',
-        `AB#${card} has runs in ${checkouts.join(' and ')}: type it in the checkout it is for`,
+        `${boardCardName(card, board)} has runs in ${checkouts.join(' and ')}: type it in the checkout it is for`,
       )
     : undefined;
 };
@@ -1253,16 +1270,20 @@ const reportedMove = async (
   kind: 'review' | 'verify',
   report: { suffix: string; text: string; html?: string } | undefined,
   move: (path: string | null) => Move,
+  board: Pick<BoardRef, 'provider'>,
 ): Promise<Outcome<FactoryRunData>> => {
   if (report !== undefined && run.worktree === '')
-    return refused('no-worktree', `AB#${run.card}'s run has no worktree to keep its report in`);
+    return refused(
+      'no-worktree',
+      `${boardCardName(run.card, board)}'s run has no worktree to keep its report in`,
+    );
   // Numbered by what the folder holds, so a report of an earlier level is never written over.
   const dir = reportPath(run.worktree, run.card, kind, '');
   const path =
     report === undefined
       ? null
       : join(dir, `${(await f.tree(run.card).count(dir)) + 1}${report.suffix}`);
-  const tried = step(run, move(path), f.stamp());
+  const tried = step(run, move(path), f.stamp(), board);
 
   if (!tried.ok) return refused(tried.code, tried.message);
   if (path !== null && report !== undefined) {
@@ -1446,15 +1467,22 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
         if (file !== undefined && !file.ok) return file;
         const report = text === undefined ? undefined : { suffix: '.md', text: text.data };
 
-        return reportedMove(f, run, 'review', report, (path) => ({
-          type: 'review',
-          findings: args.findings,
-          report: path,
-          regression: namesOf(args.regression ?? ''),
-          ...(file === undefined
-            ? {}
-            : { items: file.data.findings, earlier: file.data.earlier, risk: file.data.risk }),
-        }));
+        return reportedMove(
+          f,
+          run,
+          'review',
+          report,
+          (path) => ({
+            type: 'review',
+            findings: args.findings,
+            report: path,
+            regression: namesOf(args.regression ?? ''),
+            ...(file === undefined
+              ? {}
+              : { items: file.data.findings, earlier: file.data.earlier, risk: file.data.risk }),
+          }),
+          cardBoardIn(ctx.settings, ctx.cwd),
+        );
       }),
     'factory verify': (args, ctx) =>
       ownRun(ctx, 'verify', async (f, run) => {
@@ -1493,16 +1521,23 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
         const verdicts = args.phase === 'after' ? featureResults(text.data) : [];
 
         const ran = args.result === 'not-reproduced' ? await browserRan(ctx, run) : undefined;
-        const moved = await reportedMove(f, run, 'verify', report, (path) => ({
-          type: 'verify',
-          phase: args.phase,
-          result: args.result,
-          report: path ?? '',
-          regression: namesOf(args.regression ?? ''),
-          ...(verdicts.length === 0 ? {} : { features: verdicts }),
-          ...(path === null || html === undefined ? {} : { html: verifyHtmlPath(path) }),
-          ...(ran === undefined ? {} : { browserRan: ran }),
-        }));
+        const moved = await reportedMove(
+          f,
+          run,
+          'verify',
+          report,
+          (path) => ({
+            type: 'verify',
+            phase: args.phase,
+            result: args.result,
+            report: path ?? '',
+            regression: namesOf(args.regression ?? ''),
+            ...(verdicts.length === 0 ? {} : { features: verdicts }),
+            ...(path === null || html === undefined ? {} : { html: verifyHtmlPath(path) }),
+            ...(ran === undefined ? {} : { browserRan: ran }),
+          }),
+          cardBoardIn(ctx.settings, ctx.cwd),
+        );
 
         // A bug that did not reproduce ends the run (its `ends:`): its spike kept with the report.
         const now = moved.ok ? f.get(run.session) : undefined;
@@ -1558,7 +1593,7 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
         if (card !== undefined && found.card !== card)
           return refused(
             'not-your-session',
-            `session ${ctx.session} may see only its own run, not AB#${card}'s`,
+            `session ${ctx.session} may see only its own run, not ${cardNameIn(ctx.settings, ctx.cwd, card)}'s`,
           );
 
         return { ok: true, data: { runs: own === undefined ? [] : [factory.data(own)] } };
@@ -1597,12 +1632,15 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
       if (ctx.session !== undefined && own?.card !== card)
         return refused(
           'not-your-session',
-          `session ${ctx.session} may run only its own run's checks, not AB#${card}'s`,
+          `session ${ctx.session} may run only its own run's checks, not ${cardNameIn(ctx.settings, ctx.cwd, card)}'s`,
         );
       // the card of the repo it is asked in, never another repo's of the same number
       const { here } = own === undefined ? await repoHere(ctx.cwd) : {};
       const ofCard = factory.all().filter((r) => r.card === card && isHere(here, r.repo));
-      const several = own === undefined ? severalRuns(ofCard, card, here) : undefined;
+      const several =
+        own === undefined
+          ? severalRuns(ofCard, card, here, cardBoardIn(ctx.settings, ctx.cwd))
+          : undefined;
 
       if (several !== undefined) return several;
       const run = own ?? ofCard.at(-1);
@@ -1612,13 +1650,16 @@ export const factoryHandlers = <Ctx extends FactoryCtx>() =>
         const boxed =
           ctx.session === undefined ? await ctx.serve.cloud?.checks(card, here) : undefined;
 
-        return boxed ?? refused('no-run', `AB#${card} has no Factory run`);
+        return (
+          boxed ??
+          refused('no-run', `${cardNameIn(ctx.settings, ctx.cwd, card)} has no Factory run`)
+        );
       }
       // A developer's prototype has no checks: it never ships.
       if (run.prototype)
         return refused(
           PROTOTYPE_NEVER_SHIPS,
-          `AB#${card}'s run is a developer's prototype: it has no checks, it never ships`,
+          `${cardNameIn(ctx.settings, ctx.cwd, card)}'s run is a developer's prototype: it has no checks, it never ships`,
         );
 
       return factory.checks(run);
@@ -1630,7 +1671,7 @@ const noOrgStore = (ctx: FactoryCtx, card: CardDetail, repo: string) =>
   orgAt(ctx, repo) === undefined && hasPrototype(card)
     ? refused(
         'no-org-store',
-        `AB#${card.id} has a prototype, but ABE_ORG_STORE names no org store to read it from (file://<dir> or s3://<bucket>)`,
+        `${cardNameIn(ctx.settings, repo, card.id)} has a prototype, but ABE_ORG_STORE names no org store to read it from (file://<dir> or s3://<bucket>)`,
       )
     : undefined;
 
@@ -1745,7 +1786,12 @@ export const runCard = async (
     const workflow = launchWorkflowFor(ctx.settings, where, placed.data.card, args.workflow);
 
     if (!workflow.ok) return workflow;
-    const held = await holdReference(orgAt(ctx, where), repo, placed.data.card.id);
+    const held = await holdReference(
+      orgAt(ctx, where),
+      repo,
+      placed.data.card.id,
+      cardBoardIn(ctx.settings, where),
+    );
 
     if (!held.ok) return held;
     try {
@@ -1797,7 +1843,12 @@ export const runCard = async (
   const lates = [...left, ...(logins.late === null ? [] : [logins.late])];
   // a login it waits on that no sign-in covers: the person answers, never on by itself
   const resumes = logins.reason === null || logins.late !== null;
-  const held = await holdReference(orgAt(ctx, repo), repo, read.data.id);
+  const held = await holdReference(
+    orgAt(ctx, repo),
+    repo,
+    read.data.id,
+    cardBoardIn(ctx.settings, repo),
+  );
 
   if (!held.ok) return held;
   const reference = held.data;

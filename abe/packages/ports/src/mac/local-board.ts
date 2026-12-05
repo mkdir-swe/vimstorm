@@ -13,6 +13,7 @@ import {
   type Board,
   type Boarded,
   type BoardRef,
+  boardCardName,
   CardData,
   CardDetail,
   type Clock,
@@ -61,7 +62,7 @@ export const localBoard = (o: { dir: string; clock: Clock; me: Person }): Board 
   const { me } = o;
   const fileOf = (b: BoardRef) => join(o.dir, `${slug(b.project)}.json`);
   const missing = (b: BoardRef, id: number) =>
-    fail('not-found', `AB#${id} is not on this machine's board ${b.project}`);
+    fail('not-found', `${boardCardName(id, b)} is not on this machine's board ${b.project}`);
   const stateList = STATES.join(', ');
 
   const load = (b: BoardRef): Boarded<Stored[]> => {
@@ -237,7 +238,7 @@ export const localBoard = (o: { dir: string; clock: Clock; me: Person }): Board 
           return to === undefined
             ? fail(
                 'rejected',
-                `'${state}' is not a state of AB#${id} (a ${card.type}): ${stateList}`,
+                `'${state}' is not a state of ${boardCardName(id, b)} (a ${card.type}): ${stateList}`,
               )
             : tidy({ ...card, state: to });
         }),

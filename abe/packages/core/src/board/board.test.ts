@@ -17,6 +17,7 @@ import {
   organizationOf,
   parseCardId,
   boardCardName,
+  cardBoardOf,
   type BoardRef,
   parseTags,
   retag,
@@ -181,17 +182,32 @@ describe('parseCardId', () => {
 });
 
 describe("a card's name where people and GitHub read it", () => {
-  const rows: [string, Pick<BoardRef, 'provider'>, string][] = [
-    ['Azure Boards: GitHub links it to the card', {}, 'AB#4'],
+  // the `board` setting a checkout has, the board its cards are named by, the name
+  const rows: [string, unknown, Pick<BoardRef, 'provider'>, string][] = [
+    [
+      'Azure Boards: GitHub links it to the card',
+      { organization: 'https://dev.azure.com/acme', project: 'Shop', team: 'Shop' },
+      {},
+      'AB#4',
+    ],
+    ['no board set: Azure Boards', undefined, {}, 'AB#4'],
     [
       "on this machine: nothing GitHub links (AB#4 is Azure's card 4)",
       { provider: 'local' },
+      { provider: 'local' },
       'L-4',
     ],
-    ['a GitHub board: the issue itself', { provider: 'github' }, '#4'],
+    ['a GitHub board: the issue itself', { provider: 'github' }, { provider: 'github' }, '#4'],
+    [
+      'a GitHub board as typed, its repo not read yet: still the issue',
+      { provider: 'GitHub Issues' },
+      { provider: 'github' },
+      '#4',
+    ],
   ];
 
-  test.each(rows)('%s', (_, board, name) => {
+  test.each(rows)('%s', (_, setting, board, name) => {
+    expect(cardBoardOf(setting)).toEqual(board);
     expect(boardCardName(4, board)).toBe(name);
   });
 });

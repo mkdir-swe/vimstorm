@@ -10,6 +10,7 @@ import {
   PLAIN_SESSION_INSTRUCTIONS,
 } from '../skills/instructions';
 import { type Run } from '../factory/factory';
+import { boardCardName, type BoardRef } from '../board/board';
 import { localWhen } from '../command';
 
 /**
@@ -66,8 +67,12 @@ export const reopenedPrompt = (
 };
 
 /** `abe factory <command>` from a session reopened after its run was over. */
-export const runOverText = (card: number, outcome: string | null): string =>
-  `AB#${card}'s run is over${outcome === null ? ' (cleared)' : ` (${outcome})`}: this reopened session is a plain conversation on its own branch, no Factory stage and no new pull request. A follow-up change is a new agent the person launches (Launch new agent…).`;
+export const runOverText = (
+  card: number,
+  outcome: string | null,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
+  `${boardCardName(card, board)}'s run is over${outcome === null ? ' (cleared)' : ` (${outcome})`}: this reopened session is a plain conversation on its own branch, no Factory stage and no new pull request. A follow-up change is a new agent the person launches (Launch new agent…).`;
 
 /** Why a reopen is refused: its worktree and branch gone (Launch new agent… starts fresh). */
 export const worktreeGoneText = (o: {
@@ -82,8 +87,11 @@ export const boxGoneText = (box: string): string =>
   `its box ${box} is gone (terminated): its workspace and conversation went with it · Launch new agent… starts fresh`;
 
 /** Why a reopen is refused while another session of the card runs. */
-export const cardRunningText = (card: number | string, session: string): string =>
-  `AB#${card} has a running session ${session}: stop it first`;
+export const cardRunningText = (
+  card: number,
+  session: string,
+  board: Pick<BoardRef, 'provider'> = {},
+): string => `${boardCardName(card, board)} has a running session ${session}: stop it first`;
 
 /**
  * Whether a session was reopened at or after `since` (a Done run's: when it became Done): its

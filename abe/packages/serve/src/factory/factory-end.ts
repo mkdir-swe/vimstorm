@@ -24,6 +24,7 @@ import {
   NOT_COMMENTED,
 } from '@abe/core';
 import { type EndedHere } from '../box/cloud';
+import { cardBoardIn, cardNameIn } from '../layer/settings';
 import { repoHere } from '../contract/here';
 import { type Factory, type FactoryCtx, notARun, severalRuns } from './factory';
 
@@ -96,7 +97,8 @@ const endRun = async (
   if (!moved.ok) return moved;
   const ended = moved.data.ended;
 
-  if (ended === null) return refused('not-ended', `AB#${run.card}'s run did not end`);
+  if (ended === null)
+    return refused('not-ended', `${cardNameIn(ctx.settings, ctx.cwd, run.card)}'s run did not end`);
   const text = runEndComment({
     card: run.card,
     session: run.session,
@@ -126,7 +128,8 @@ const endRun = async (
 const endedHere = async (ctx: FactoryCtx, here: EndedHere): Promise<Outcome<FactoryEndData>> => {
   const { run, session } = here;
 
-  if (run.ended === null) return refused('not-ended', `AB#${run.card}'s run did not end`);
+  if (run.ended === null)
+    return refused('not-ended', `${cardNameIn(ctx.settings, ctx.cwd, run.card)}'s run did not end`);
   // Its card to its outcome's column, as every end moves it (New when abandoned).
   const column = cardMoveOf({ stage: run.ended.from, outcome: null }, run);
   const board =
@@ -166,9 +169,13 @@ const endOwn = async (
   if (card !== undefined && card !== run.card)
     return refused(
       'not-your-session',
-      `session ${session} may end only its own run, AB#${run.card}'s, not AB#${card}'s`,
+      `session ${session} may end only its own run, ${cardNameIn(ctx.settings, ctx.cwd, run.card)}'s, not ${cardNameIn(ctx.settings, ctx.cwd, card)}'s`,
     );
-  if (run.outcome !== null) return refused('run-done', `AB#${run.card}'s run is done already`);
+  if (run.outcome !== null)
+    return refused(
+      'run-done',
+      `${cardNameIn(ctx.settings, ctx.cwd, run.card)}'s run is done already`,
+    );
 
   return endRun(ctx, f, run, args.as, args.reason, true);
 };
@@ -190,7 +197,7 @@ export const endHandlers = () =>
       const runs = factory.all().filter((r) => r.card === card && isHere(here, r.repo));
       // An ended run not cleared yet never hides a newer one on a box.
       const open = runs.filter((r) => r.outcome === null);
-      const several = severalRuns(open, card, here);
+      const several = severalRuns(open, card, here, cardBoardIn(ctx.settings, ctx.cwd));
 
       if (several !== undefined) return several;
       const live = open.at(-1);
@@ -205,7 +212,7 @@ export const endHandlers = () =>
       const ended = runs.at(-1);
 
       return ended === undefined
-        ? refused('no-run', `AB#${card} has no Factory run`)
-        : refused('run-done', `AB#${card}'s run is done already`);
+        ? refused('no-run', `${cardNameIn(ctx.settings, ctx.cwd, card)} has no Factory run`)
+        : refused('run-done', `${cardNameIn(ctx.settings, ctx.cwd, card)}'s run is done already`);
     },
   }) satisfies Partial<Handlers<FactoryCtx>>;

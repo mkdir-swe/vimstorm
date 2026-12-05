@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir, userInfo } from 'node:os';
 import {
   AWS_LOGIN_HOME,
-  boardOf,
+  cardBoardOf,
   COMMANDS,
   type EventBoard,
   textOf,
@@ -174,11 +174,8 @@ const boxProfileIn = (cwd: string): string | null => {
 };
 
 /** The board in force in `cwd`, how the CLI's lines name its cards; none read: Azure's. */
-const boardIn = (cwd: string): EventBoard => {
-  const board = boardOf(loadSettings(settingsPlaces(env, homedir()), repoRoot(cwd)).values.board);
-
-  return board.ok ? board.board : {};
-};
+const boardIn = (cwd: string): EventBoard =>
+  cardBoardOf(loadSettings(settingsPlaces(env, homedir()), repoRoot(cwd)).values.board);
 
 /**
  * The az folder in force in `cwd` (ADR 0025), `~` under your home: `$AZURE_CONFIG_DIR`, else

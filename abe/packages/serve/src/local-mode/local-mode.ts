@@ -15,6 +15,8 @@ import {
   type Board,
   type BoardDiscardData,
   type BoardReadOnlyData,
+  type BoardRef,
+  boardCardName,
   isBoardWrite,
   CardDetail,
   cardOfBody,
@@ -751,12 +753,12 @@ export const cardRoutedBoard = (
   other: Board = raw,
 ): Board => {
   const refusing = (id: number, several: readonly string[]): Board => {
-    const no = () =>
+    const no = (b: Pick<BoardRef, 'provider'>) =>
       Promise.resolve({
         ok: false as const,
         error: {
           code: 'rejected' as const,
-          message: `AB#${id} has runs in ${several.join(' and ')}: type it in the checkout it is for`,
+          message: `${boardCardName(id, b)} has runs in ${several.join(' and ')}: type it in the checkout it is for`,
         },
       });
 

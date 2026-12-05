@@ -153,7 +153,12 @@ import {
   writeSessionMeta,
   abeFolder,
 } from '@abe/ports';
-import { type CheckoutFacts, serveTargetIn } from '../layer/settings';
+import {
+  cardNameIn,
+  type CheckoutFacts,
+  serveTargetIn,
+  type SettingsService,
+} from '../layer/settings';
 import { realPathAt, repoHere } from '../contract/here';
 import { type BoardCtx } from '../board/board';
 import { type CloudSessions } from '../box/cloud';
@@ -172,6 +177,8 @@ import { type LoginRefresh, type Waiter } from '../logins';
 
 export type SessionsOptions = {
   stateDir: string;
+  /** The board in force in a checkout, how a refusal names its cards (`#4` on GitHub); none: `AB#4`. */
+  boardAt?: (dir: string) => Pick<BoardRef, 'provider'>;
   /** The default state folders besides `stateDir` (another serve's): hidden from sessions too. */
   defaultStates?: readonly string[];
   /** Your own Layer's folder (`settingsPlaces`' `configDir`): never written by a session. */
@@ -904,7 +911,10 @@ export const startSessions = async (o: SessionsOptions): Promise<Sessions> => {
           );
 
     if (busy !== undefined)
-      return refused('card-has-session', cardHasSession(busy.card ?? '?', busy.id, repo));
+      return refused(
+        'card-has-session',
+        cardHasSession(busy.card ?? '?', busy.id, repo, o.boardAt?.(repo) ?? {}),
+      );
     if (id !== undefined && !SESSION_ID.test(id))
       return refused('usage', `not a session id (4-a1b2): ${id}`, 2);
     // A session that moved away from here may come back: one marked moved, or, moved
@@ -1952,7 +1962,10 @@ const originBranch = async (
  * nothing. Never a refusal: branches keep their names.
  */
 export const branchSharedOf = async (
-  ctx: { serve: Pick<SessionCtx['serve'], 'sessions' | 'cloud'> },
+  ctx: {
+    settings?: SettingsService | undefined;
+    serve: Pick<SessionCtx['serve'], 'sessions' | 'cloud'>;
+  },
   s: Pick<SessionData, 'id' | 'card' | 'repo' | 'branch' | 'worktree' | 'base'>,
 ): Promise<string | undefined> => {
   if (s.card === null || s.branch === '' || !isAbsolute(s.repo)) return undefined;
@@ -1975,7 +1988,7 @@ export const branchSharedOf = async (
       : github !== undefined && x.repo.toLowerCase() === github;
 
     if (same)
-      return `AB#${s.card} runs in ${x.box ?? x.repo} too (session ${x.id}), a clone of the same origin: both push ${x.branch} and one pull request`;
+      return `${cardNameIn(ctx.settings, s.repo, s.card)} runs in ${x.box ?? x.repo} too (session ${x.id}), a clone of the same origin: both push ${x.branch} and one pull request`;
   }
   // made here now, yet origin had it at the last fetch: another clone pushed it
   return s.base !== undefined && (await originHadBranch(s.repo, s.branch))

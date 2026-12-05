@@ -22,6 +22,7 @@ import {
 } from '../ports';
 import {
   type BoardRef,
+  boardCardName,
   CardData,
   type CardDetail,
   isDoneState,
@@ -535,8 +536,9 @@ const samePerson = (a: Person | null, b: Person): boolean =>
     ? a.email.toLowerCase() === b.email.toLowerCase()
     : a.name === b.name);
 
-/** `AB#12`, or a held card's `LC3`. */
-const cardRef = (id: number) => (isLocalNumber(id) ? localCardName(id) : `AB#${id}`);
+/** `AB#12` (`#12` on a GitHub board), or a held card's `LC3`. */
+const cardRef = (id: number, board: Pick<BoardRef, 'provider'>) =>
+  isLocalNumber(id) ? localCardName(id) : boardCardName(id, board);
 
 /** The fields `held`'s edits of `card` set, the later over the earlier. */
 const editsOf = (held: readonly HeldWrite[], card: number): CardEdit =>
@@ -646,7 +648,7 @@ export const heldBoard = (inner: Board, hold: HeldStore): Board => {
     move: async (board, id, state) => {
       await hold.record({
         kind: 'card-move',
-        what: `move ${cardRef(id)} to ${state}`,
+        what: `move ${cardRef(id, board)} to ${state}`,
         where: onBoard(board),
         card: id,
         to: state,
@@ -661,7 +663,7 @@ export const heldBoard = (inner: Board, hold: HeldStore): Board => {
 
       await hold.record({
         kind: 'card-assign',
-        what: `assign ${cardRef(id)} to ${to}`,
+        what: `assign ${cardRef(id, board)} to ${to}`,
         where: onBoard(board),
         card: id,
         to,
@@ -679,7 +681,7 @@ export const heldBoard = (inner: Board, hold: HeldStore): Board => {
     tag: async (board, id, change) => {
       await hold.record({
         kind: 'card-tag',
-        what: `tag ${cardRef(id)}${tagWords(change)}`,
+        what: `tag ${cardRef(id, board)}${tagWords(change)}`,
         where: onBoard(board),
         card: id,
         open: { kind: 'card', id },
@@ -694,7 +696,7 @@ export const heldBoard = (inner: Board, hold: HeldStore): Board => {
     write: async (board, id, text) => {
       await hold.record({
         kind: 'card-write',
-        what: `edit ${cardRef(id)}: ${Object.keys(text).join(', ')}`,
+        what: `edit ${cardRef(id, board)}: ${Object.keys(text).join(', ')}`,
         where: onBoard(board),
         card: id,
         body: [text.title, text.description, text.acceptanceCriteria]
@@ -708,7 +710,7 @@ export const heldBoard = (inner: Board, hold: HeldStore): Board => {
     comment: async (board, id, markdown) => {
       const w = await hold.record({
         kind: 'card-comment',
-        what: `comment on ${cardRef(id)}`,
+        what: `comment on ${cardRef(id, board)}`,
         where: onBoard(board),
         card: id,
         body: markdown,
@@ -757,7 +759,7 @@ export const heldBoard = (inner: Board, hold: HeldStore): Board => {
     attach: async (board, id, file) => {
       const w = await hold.record({
         kind: 'card-attach',
-        what: `attach ${file.name} to ${cardRef(id)}`,
+        what: `attach ${file.name} to ${cardRef(id, board)}`,
         where: onBoard(board),
         card: id,
         file,

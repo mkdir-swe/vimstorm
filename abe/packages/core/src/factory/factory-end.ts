@@ -5,6 +5,8 @@
  * pull request is told (its card is not: `NOT_COMMENTED`), and the command's answer.
  */
 import { z } from 'zod';
+import { boardCardName } from '../board';
+import { type TextAt } from '../command';
 import { type Ending, ENDINGS, FactoryRunData, type RunEnd, type Verification } from './factory';
 
 /** How an ending reads in words. */
@@ -91,9 +93,9 @@ export const FactoryEndData = z.object({
 });
 export type FactoryEndData = z.infer<typeof FactoryEndData>;
 
-export const factoryEndText = (d: Omit<FactoryEndData, 'run'>): string =>
+export const factoryEndText = (d: Omit<FactoryEndData, 'run'>, at?: TextAt): string =>
   `${[
-    `AB#${d.card} ended: ${ENDING_WORDS[d.as]} · ${d.reason}`,
+    `${boardCardName(d.card, at?.board ?? {})} ended: ${ENDING_WORDS[d.as]} · ${d.reason}`,
     `  card      ${d.comment}`,
     ...(d.pr === null ? [] : [`  pr        ${d.pr}`]),
     `  session   ${d.session}`,

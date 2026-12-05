@@ -27,6 +27,7 @@
  */
 import { z } from 'zod';
 import { boardCardName, type BoardRef } from '../board';
+import { type TextAt } from '../command';
 import { judgeKindOf } from './run-flow';
 import { FeatureResult } from './verification-pack';
 import {
@@ -961,8 +962,13 @@ const judgeFirst = (run: Run): Refusal | undefined =>
 const whereText = (run: Run) => (run.stage === 'step' && run.step !== null ? run.step : run.stage);
 
 /** A review or verify move's run: not done, in one of `stages`; else why not. */
-const inStage = (run: Run, ...stages: readonly Stage[]): Refusal | undefined => {
-  if (run.outcome !== null) return refuse('run-done', `AB#${run.card}'s run is done`);
+const inStage = (
+  run: Run,
+  board: Pick<BoardRef, 'provider'>,
+  ...stages: readonly Stage[]
+): Refusal | undefined => {
+  if (run.outcome !== null)
+    return refuse('run-done', `${boardCardName(run.card, board)}'s run is done`);
   if (!stages.includes(run.stage))
     return refuse('not-this-stage', `the run is in ${whereText(run)}, not ${stages.join(' or ')}`);
 
@@ -970,17 +976,22 @@ const inStage = (run: Run, ...stages: readonly Stage[]): Refusal | undefined => 
 };
 
 /** Why the agent's own move waits: the run needs the person first, or undefined. */
-const waitsOnYou = (run: Run): Refusal | undefined =>
+const waitsOnYou = (run: Run, board: Pick<BoardRef, 'provider'> = {}): Refusal | undefined =>
   run.needsYou === null
     ? undefined
     : refuse(
         'needs-you',
-        `AB#${run.card}'s run waits on the person (${run.needsYou.reason}): it goes on once they answer in Chat`,
+        `${boardCardName(run.card, board)}'s run waits on the person (${run.needsYou.reason}): it goes on once they answer in Chat`,
       );
 
 /** A review round: on, back to build, or Needs you (`reviewed`). */
-const review = (run: Run, move: Extract<Move, { type: 'review' }>, at: string): Stepped => {
-  const not = inStage(run, 'review') ?? waitsOnYou(run) ?? judgeFirst(run);
+const review = (
+  run: Run,
+  move: Extract<Move, { type: 'review' }>,
+  at: string,
+  board: Pick<BoardRef, 'provider'>,
+): Stepped => {
+  const not = inStage(run, board, 'review') ?? waitsOnYou(run, board) ?? judgeFirst(run);
 
   if (not !== undefined) return not;
   // Its findings are the facts its loops read (Feature's: findings → build, 3 rounds).
@@ -1069,7 +1080,12 @@ const reproduced = (run: Run, move: Extract<Move, { type: 'verify' }>, at: strin
 };
 
 /** A verification result: a bug's Before in reproduce, else verify's phases (`VERIFIED`). */
-const verify = (run: Run, move: Extract<Move, { type: 'verify' }>, at: string): Stepped => {
+const verify = (
+  run: Run,
+  move: Extract<Move, { type: 'verify' }>,
+  at: string,
+  board: Pick<BoardRef, 'provider'>,
+): Stepped => {
   if (
     move.result === 'not-reproduced' &&
     run.outcome === null &&
@@ -1077,7 +1093,8 @@ const verify = (run: Run, move: Extract<Move, { type: 'verify' }>, at: string): 
     run.stage !== 'reproduce'
   )
     return refuse('not-this-stage', NOT_REPRODUCED_EARLY);
-  const not = inStage(run, 'verify', 'reproduce') ?? waitsOnYou(run) ?? judgeFirst(run);
+  const not =
+    inStage(run, board, 'verify', 'reproduce') ?? waitsOnYou(run, board) ?? judgeFirst(run);
 
   if (not !== undefined) return not;
   if (run.stage === 'reproduce') return reproduced(run, move, at);
@@ -1102,14 +1119,18 @@ const verify = (run: Run, move: Extract<Move, { type: 'verify' }>, at: string): 
  * Why `abe factory pr` cannot open the pull request now, or undefined: the run is in pr, its pull
  * request not merged, not waiting on the person.
  */
-export const prRefusal = (run: Run): Refusal | undefined => {
-  if (run.prototype) return neverShips(run);
-  if (run.outcome !== null) return refuse('run-done', `AB#${run.card}'s run is done`);
+export const prRefusal = (
+  run: Run,
+  board: Pick<BoardRef, 'provider'> = {},
+): Refusal | undefined => {
+  if (run.prototype) return neverShips(run, board);
+  if (run.outcome !== null)
+    return refuse('run-done', `${boardCardName(run.card, board)}'s run is done`);
   if (run.stage !== 'pr')
     return refuse('not-this-stage', `the run is in ${whereText(run)}, not pr`);
   if (run.pr?.state === 'merged') return refuse('pr-merged', `${run.pr.url} is merged already`);
 
-  return waitsOnYou(run);
+  return waitsOnYou(run, board);
 };
 
 /** Why a prototype run refuses a move: it never ships. */
@@ -1127,10 +1148,10 @@ export const PROTOTYPE_TAKES: ReadonlySet<Move['type']> = new Set([
   'prototype-dropped',
 ]);
 
-const neverShips = (run: Run): Refusal =>
+const neverShips = (run: Run, board: Pick<BoardRef, 'provider'> = {}): Refusal =>
   refuse(
     PROTOTYPE_NEVER_SHIPS,
-    `AB#${run.card}'s prototype never ships: it stays in Build, with no checks, review or pull request; abe prototype make-card makes a card of it, built for real by its own run`,
+    `${boardCardName(run.card, board)}'s prototype never ships: it stays in Build, with no checks, review or pull request; abe prototype make-card makes a card of it, built for real by its own run`,
   );
 
 /**
@@ -1173,8 +1194,14 @@ const isStage = (s: string): s is Stage => STAGES.some((x) => x === s);
  * kind, finished with the facts it reports; its `done_when:` holding (a check) or asked (a judge);
  * then its loops and its `ends:`, else on (`afterStep`).
  */
-const stageDone = (run: Run, move: Extract<Move, { type: 'stage-done' }>, at: string): Stepped => {
-  if (run.outcome !== null) return refuse('run-done', `AB#${run.card}'s run is done`);
+const stageDone = (
+  run: Run,
+  move: Extract<Move, { type: 'stage-done' }>,
+  at: string,
+  board: Pick<BoardRef, 'provider'>,
+): Stepped => {
+  if (run.outcome !== null)
+    return refuse('run-done', `${boardCardName(run.card, board)}'s run is done`);
   const steps = stepsOf(run);
   const named = steps.find((s) => s.name === move.stage);
   const kind = named?.kind ?? (isStage(move.stage) ? move.stage : undefined);
@@ -1195,7 +1222,7 @@ const stageDone = (run: Run, move: Extract<Move, { type: 'stage-done' }>, at: st
     return refuse('not-this-stage', `the run is in ${whereText(run)}, not ${move.stage}`);
   if (!BY_STAGE_DONE.has(kind))
     return refuse('not-this-stage', `${move.stage} is not finished with stage-done`);
-  const waits = waitsOnYou(run) ?? judgeFirst(run);
+  const waits = waitsOnYou(run, board) ?? judgeFirst(run);
 
   if (waits !== undefined) return waits;
   // a fact the step does not report is dropped, never refused: serve's answer warns of it
@@ -1242,14 +1269,20 @@ const stageDone = (run: Run, move: Extract<Move, { type: 'stage-done' }>, at: st
  * working; a gate's yes runs its step, no skips it; an `ends:`'s yes ends the run with the step's
  * report, no goes on.
  */
-const judge = (run: Run, move: Extract<Move, { type: 'judge' }>, at: string): Stepped => {
-  if (run.outcome !== null) return refuse('run-done', `AB#${run.card}'s run is done`);
+const judge = (
+  run: Run,
+  move: Extract<Move, { type: 'judge' }>,
+  at: string,
+  board: Pick<BoardRef, 'provider'>,
+): Stepped => {
+  if (run.outcome !== null)
+    return refuse('run-done', `${boardCardName(run.card, board)}'s run is done`);
   const j = run.judging;
 
   if (j === null)
     return refuse(
       'nothing-to-judge',
-      `no judge waits on AB#${run.card}'s run in ${whereText(run)}`,
+      `no judge waits on ${boardCardName(run.card, board)}'s run in ${whereText(run)}`,
     );
   const reason = move.reason.trim();
 
@@ -1285,16 +1318,25 @@ const judge = (run: Run, move: Extract<Move, { type: 'judge' }>, at: string): St
   }
 };
 
-/** What one move does to a run at `at` (RFC 3339), or why it is refused. */
-export const step = (run: Run, move: Move, at: string): Stepped => {
+/**
+ * What one move does to a run at `at` (RFC 3339), or why it is refused, its card named as `board`
+ * names it (`#4` on GitHub; none said, `AB#4`).
+ */
+export const step = (
+  run: Run,
+  move: Move,
+  at: string,
+  board: Pick<BoardRef, 'provider'> = {},
+): Stepped => {
   const done = run.outcome !== null;
+  const card = boardCardName(run.card, board);
 
-  if (run.prototype && !PROTOTYPE_TAKES.has(move.type)) return neverShips(run);
+  if (run.prototype && !PROTOTYPE_TAKES.has(move.type)) return neverShips(run, board);
   switch (move.type) {
     case 'stage-done':
-      return stageDone(run, move, at);
+      return stageDone(run, move, at, board);
     case 'judge':
-      return judge(run, move, at);
+      return judge(run, move, at, board);
     case 'checks': {
       if (run.stage !== 'checks')
         return refuse('not-this-stage', `the run is in ${whereText(run)}, not checks`);
@@ -1311,11 +1353,11 @@ export const step = (run: Run, move: Move, at: string): Stepped => {
       return { ok: true, run: red ? moved : { ...moved, noChecks: false } };
     }
     case 'review':
-      return review(run, move, at);
+      return review(run, move, at, board);
     case 'verify':
-      return verify(run, move, at);
+      return verify(run, move, at, board);
     case 'needs-you':
-      if (done) return refuse('run-done', `AB#${run.card}'s run is done`);
+      if (done) return refuse('run-done', `${card}'s run is done`);
 
       return {
         ok: true,
@@ -1339,22 +1381,22 @@ export const step = (run: Run, move: Move, at: string): Stepped => {
       return { ok: true, run: { ...run, checks: [...run.checks, move.kept] } };
     case 'spike':
       return run.reported === null
-        ? refuse('not-reported', `AB#${run.card}'s run reported nothing`)
+        ? refuse('not-reported', `${card}'s run reported nothing`)
         : { ok: true, run: { ...run, reported: { ...run.reported, spike: move.spike } } };
     case 'pr-opened': {
-      const not = prRefusal(run);
+      const not = prRefusal(run, board);
 
       return not ?? withPr(run, datedWait(run.pr, move.pr, run.noChecks, at), at);
     }
     case 'pr-seen': {
       if (run.stage !== 'pr' || run.pr === null)
-        return refuse('no-pr', `AB#${run.card}'s run has no pull request open`);
+        return refuse('no-pr', `${card}'s run has no pull request open`);
 
       return withPr(run, datedWait(run.pr, { ...run.pr, ...move.pr }, run.noChecks, at), at);
     }
     case 'deployed': {
       if (run.stage !== 'pr' || run.pr?.state !== 'merged')
-        return refuse('not-merged', `AB#${run.card}'s pull request is not merged`);
+        return refuse('not-merged', `${card}'s pull request is not merged`);
       const pr = datedWait(
         run.pr,
         { ...run.pr, deploy: { state: move.state, url: move.url } },
@@ -1370,7 +1412,7 @@ export const step = (run: Run, move: Move, at: string): Stepped => {
       };
     }
     case 'cleared':
-      if (!done) return refuse('not-done', `AB#${run.card}'s run is not done`);
+      if (!done) return refuse('not-done', `${card}'s run is not done`);
 
       return { ok: true, run: { ...run, cleared: move.cleared } };
     case 'card-moved':
@@ -1383,11 +1425,11 @@ export const step = (run: Run, move: Move, at: string): Stepped => {
         : { ok: true, run };
     }
     case 'prototype-dropped':
-      if (!run.prototype) return refuse('not-a-prototype', `AB#${run.card}'s run is no prototype`);
+      if (!run.prototype) return refuse('not-a-prototype', `${card}'s run is no prototype`);
 
       return { ok: true, run: { ...run, cleared: move.cleared } };
     case 'end': {
-      if (done) return refuse('run-done', `AB#${run.card}'s run is done already`);
+      if (done) return refuse('run-done', `${card}'s run is done already`);
       const reason = move.reason.trim();
 
       if (reason === '')
@@ -1963,8 +2005,8 @@ const stateWords = (r: FactoryRunData): string =>
 
 const READY_FOR_REVIEW = 'ready for review';
 
-const runLines = (r: FactoryRunData) => [
-  `AB#${r.card}  ${r.stage === 'step' && r.step !== null ? r.step : r.stage}${r.prototype ? ' (prototype)' : ''}  ${stateWords(r)} since ${sinceOf(r)}  ${r.session}`,
+const runLines = (r: FactoryRunData, at?: TextAt) => [
+  `${boardCardName(r.card, at?.board ?? {})}  ${r.stage === 'step' && r.step !== null ? r.step : r.stage}${r.prototype ? ' (prototype)' : ''}  ${stateWords(r)} since ${sinceOf(r)}  ${r.session}`,
   `  ${r.title}`,
   ...(r.warning === undefined ? [] : [`  warning   ${r.warning}`]),
   ...(r.reason === null
@@ -2013,12 +2055,13 @@ export const factoryCardText = (
 ): string =>
   `${boardCardName(d.card, board)} ${d.error === null ? `moved to ${d.state}` : `not moved to ${d.state}: ${d.error}`} (${d.column})`;
 
-export const factoryRunText = (r: FactoryRunData): string => `${runLines(r).join('\n')}\n`;
+export const factoryRunText = (r: FactoryRunData, at?: TextAt): string =>
+  `${runLines(r, at).join('\n')}\n`;
 
-export const factoryStatusText = (s: FactoryStatusData): string =>
+export const factoryStatusText = (s: FactoryStatusData, at?: TextAt): string =>
   s.runs.length === 0
     ? 'no Factory runs\n'
-    : `${s.runs.map((r) => runLines(r).join('\n')).join('\n\n')}\n`;
+    : `${s.runs.map((r) => runLines(r, at).join('\n')).join('\n\n')}\n`;
 
 /** The `factory.stage` event's data: where a run is after a move or a change of state. */
 export const FactoryStageEvent = z.object({

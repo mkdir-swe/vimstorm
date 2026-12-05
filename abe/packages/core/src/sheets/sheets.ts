@@ -7,7 +7,8 @@
  * Sheet is served under.
  */
 import { z } from 'zod';
-import { CardDetail, cardDetailText, parseCardId } from '../board/board';
+import { boardCardName, CardDetail, cardDetailText, parseCardId } from '../board/board';
+import { type TextAt } from '../command';
 
 /** What a Sheet is served with: nothing but its own inline code and `data:` images. */
 export const SHEET_CSP =
@@ -706,47 +707,49 @@ export type SheetOpenData = z.infer<typeof SheetOpenData>;
 export const CardShowData = CardDetail.extend({ sheets: z.array(CardSheet) });
 export type CardShowData = z.infer<typeof CardShowData>;
 
-const where = (s: { card: number | null; attached: readonly unknown[] }) =>
+const where = (s: { card: number | null; attached: readonly unknown[] }, at?: TextAt) =>
   [
-    ...(s.card === null ? [] : [`AB#${s.card}`]),
+    ...(s.card === null ? [] : [boardCardName(s.card, at?.board ?? {})]),
     ...(s.attached.length === 0 ? [] : ['attached']),
   ].join(', ');
 
 export const sheetSaveText = (s: SheetSaveData): string =>
   `saved ${s.title} v${s.version} as ${s.id} (yours)\n${s.path}\n`;
 
-export const sheetListText = (l: SheetListData): string => {
+export const sheetListText = (l: SheetListData, at?: TextAt): string => {
   if (l.sheets.length === 0) return 'no Sheets\n';
   const width = Math.max(...l.sheets.map((s) => s.id.length));
 
   return `${l.sheets
     .map((s) => {
-      const tail = where({ card: s.card, attached: s.attached });
+      const tail = where({ card: s.card, attached: s.attached }, at);
 
       return `${s.id.padEnd(width)}  v${String(s.version).padEnd(3)} ${s.title}${tail === '' ? '' : `  (${tail})`}`;
     })
     .join('\n')}\n`;
 };
 
-export const sheetFindText = (f: SheetFindData): string =>
-  f.sheets.length === 0 ? `no Sheet matches ${f.query}\n` : sheetListText(f);
+export const sheetFindText = (f: SheetFindData, at?: TextAt): string =>
+  f.sheets.length === 0 ? `no Sheet matches ${f.query}\n` : sheetListText(f, at);
 
-export const sheetShowText = (s: SheetShowData): string => {
-  const tail = where(s);
+export const sheetShowText = (s: SheetShowData, at?: TextAt): string => {
+  const tail = where(s, at);
 
   return `${[
     `${s.title} v${s.version} (${s.id})${tail === '' ? '' : ` · ${tail}`}`,
     s.path,
     ...s.versions.map((v) => `  v${v.n}  ${v.at}  ${v.bytes} bytes`),
-    ...s.attached.map((a) => `  attached v${a.version} to AB#${a.card} at ${a.at}`),
+    ...s.attached.map(
+      (a) => `  attached v${a.version} to ${boardCardName(a.card, at?.board ?? {})} at ${a.at}`,
+    ),
   ].join('\n')}\n`;
 };
 
-export const sheetAttachText = (a: SheetAttachData): string =>
-  `attached ${a.title} v${a.version} to AB#${a.card}: ${a.address}\n`;
+export const sheetAttachText = (a: SheetAttachData, at?: TextAt): string =>
+  `attached ${a.title} v${a.version} to ${boardCardName(a.card, at?.board ?? {})}: ${a.address}\n`;
 
-export const cardShowText = (c: CardShowData): string =>
-  `${cardDetailText(c)}${
+export const cardShowText = (c: CardShowData, at?: TextAt): string =>
+  `${cardDetailText(c, at)}${
     c.sheets.length === 0
       ? ''
       : `\nSheets:\n${c.sheets.map((s) => `  ${s.title} v${s.version}  ${s.address}\n`).join('')}`

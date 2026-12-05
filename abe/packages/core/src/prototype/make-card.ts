@@ -7,6 +7,8 @@
  * here: the store's keys and records, the link line and section, and the answer.
  */
 import { z } from 'zod';
+import { boardCardName, type BoardRef } from '../board/board';
+import { type TextAt } from '../command';
 import { type RunReference } from '../factory/factory';
 import { PrototypeId } from './prototype';
 import { skillBody } from '../skills/skills';
@@ -240,8 +242,8 @@ export const MakeCardData = z.object({
 });
 export type MakeCardData = z.infer<typeof MakeCardData>;
 
-export const makeCardText = (d: MakeCardData): string =>
-  `made AB#${d.card} ${d.title} from ${d.prototype}${d.version === null ? ' (no org store: its diff stays in the worktree)' : `, prototype v${d.version} its reference`}\n${d.url}\n`;
+export const makeCardText = (d: MakeCardData, at?: TextAt): string =>
+  `made ${boardCardName(d.card, at?.board ?? {})} ${d.title} from ${d.prototype}${d.version === null ? ' (no org store: its diff stays in the worktree)' : `, prototype v${d.version} its reference`}\n${d.url}\n`;
 
 // ---------------------------------------------------------------------------------------------
 // The Factory's reference (ADR 0023)
@@ -276,12 +278,15 @@ const MOCKUP =
  * target, each mock's route and file, each screenshot's words, and that it is a mock-up. One in
  * code (make-card's) names its diff instead of changes.
  */
-export const prototypeReadme = (meta: OrgPrototypeVersion): string => {
+export const prototypeReadme = (
+  meta: OrgPrototypeVersion,
+  board: Pick<BoardRef, 'provider'> = {},
+): string => {
   const changes = [...meta.changes, ...meta.mocks].sort((a, b) => a.n - b.n);
   const code = meta.code;
 
   return [
-    `# Prototype v${meta.version} of AB#${meta.card}`,
+    `# Prototype v${meta.version} of ${boardCardName(meta.card, board)}`,
     '',
     prototypeLinkLine(meta),
     '',

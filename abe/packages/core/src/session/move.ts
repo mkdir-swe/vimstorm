@@ -8,6 +8,8 @@
  * builds, write credentials), and whatever runs (servers, terminals, the Reach a box's session had).
  */
 import { z } from 'zod';
+import { boardCardName } from '../board/board';
+import { type TextAt } from '../command';
 import { testFileRegex } from '../factory/checks';
 import { MOVE_SIDES, type MoveSide, SESSION_STATES } from './session';
 
@@ -213,7 +215,7 @@ const leftWords = (left: SessionMoveData['left']): string => {
   return [...counts].map(([why, n]) => `${LEAVE_WORDS[why]} (${n})`).join(', ');
 };
 
-export const sessionMoveText = (d: SessionMoveData): string => {
+export const sessionMoveText = (d: SessionMoveData, at?: TextAt): string => {
   const where = d.to === 'local' ? 'this machine' : `box ${d.box}`;
   const copied = [
     `the commits to ${d.head.slice(0, 7)}`,
@@ -228,7 +230,7 @@ export const sessionMoveText = (d: SessionMoveData): string => {
       : [`  box      ${d.box} ${d.boxStopped ? 'stopped, its disk kept' : 'not stopped'}`];
 
   return `${[
-    `${d.id}  AB#${d.card} moved to ${where}${d.state === 'queued' ? ' (queued: past your box limit)' : ''}`,
+    `${d.id}  ${boardCardName(d.card, at?.board ?? {})} moved to ${where}${d.state === 'queued' ? ' (queued: past your box limit)' : ''}`,
     `  worktree ${d.worktree}  ${d.branch}`,
     `  copied   ${copied.join(', ')}`,
     `  left     ${leftWords(d.left)}; ${NOT_CARRIED.join(', ')}`,

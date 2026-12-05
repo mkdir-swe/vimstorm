@@ -169,8 +169,13 @@ export const startOverdue = (
  * Why a launch on a card is refused while it has a session open, with the way on: attach
  * it, or stop it first.
  */
-export const cardHasSession = (card: number | string, session: string, repo: string): string =>
-  `AB#${card} already has session ${session} in ${repo}: attach it (abe session attach ${session}) or stop it first (abe session stop ${session})`;
+export const cardHasSession = (
+  card: number | string,
+  session: string,
+  repo: string,
+  board: Pick<BoardRef, 'provider'> = {},
+): string =>
+  `${typeof card === 'number' ? boardCardName(card, board) : `AB#${card}`} already has session ${session} in ${repo}: attach it (abe session attach ${session}) or stop it first (abe session stop ${session})`;
 
 /** The socket file a session's own `serve` socket is named: commands on it act on that session. */
 export const SESSION_SOCKET = 'session.sock';
@@ -1549,9 +1554,12 @@ export const sessionStateWords = (s: {
   waitingOn?: WaitingOn | null | undefined;
 }): string => (s.state === 'waiting' && s.waitingOn === 'turn' ? 'idle' : stateWords(s.state));
 
-/** What a session is on: its card, the prototype it builds, or the repo (the Abe chat). */
-export const sessionSubject = (s: KindFrom): string => {
-  if (s.card !== null) return `AB#${s.card}`;
+/**
+ * What a session is on: its card (as the board it was typed at names it), the prototype it
+ * builds, or the repo (the Abe chat).
+ */
+export const sessionSubject = (s: KindFrom, at?: TextAt): string => {
+  if (s.card !== null) return boardCardName(s.card, at?.board ?? {});
   if (s.prototype !== null) return `prototype ${s.prototype.id}`;
 
   return 'Abe chat';
@@ -1573,7 +1581,7 @@ const stateLine = (s: SessionData, at?: TextAt) =>
   }`;
 
 const oneLine = (s: SessionData, at?: TextAt, repo?: string) =>
-  `${s.id}  ${sessionSubject(s)}${repo === undefined ? '' : ` in ${repo}`}  ${stateLine(s, at)}  ${s.branch}${s.box === undefined ? '' : `  on ${s.box}`}`;
+  `${s.id}  ${sessionSubject(s, at)}${repo === undefined ? '' : ` in ${repo}`}  ${stateLine(s, at)}  ${s.branch}${s.box === undefined ? '' : `  on ${s.box}`}`;
 
 export const sessionText = (s: SessionData, at?: TextAt): string =>
   `${[
@@ -1663,8 +1671,8 @@ export const sessionUnqueueText = (u: SessionUnqueueData): string =>
     : u.queue.map((q) => `${queuedText(q)}\n`).join('');
 
 /** `abe session stop`: one line, the session stopped and what stays (`session show` has the rest). */
-export const sessionStopText = (s: SessionData): string =>
-  `stopped ${s.id}  ${sessionSubject(s)}: its worktree and branch ${s.branch} stay${s.box === undefined ? '' : ` on ${s.box}`}\n`;
+export const sessionStopText = (s: SessionData, at?: TextAt): string =>
+  `stopped ${s.id}  ${sessionSubject(s, at)}: its worktree and branch ${s.branch} stay${s.box === undefined ? '' : ` on ${s.box}`}\n`;
 
 export const sessionModelText = (m: SessionModelData): string =>
   `${m.id} on ${modelWords(m)}${m.effortPending ? ' (effort at the next resume)' : ''}\n`;

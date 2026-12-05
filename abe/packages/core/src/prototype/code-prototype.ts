@@ -9,6 +9,8 @@
  * upload and the answers.
  */
 import { z } from 'zod';
+import { boardCardName, type BoardRef } from '../board/board';
+import { type TextAt } from '../command';
 import { Clearing } from '../factory/factory-pr';
 import { CORE_INSTRUCTIONS } from '../skills/instructions';
 import {
@@ -120,12 +122,14 @@ export const codePrototypeInstructions = (p: {
    * Mac its app starts the normal way on them, no proxy. None or empty: behind the proxy.
    */
   fixedPorts?: readonly number[];
+  /** The board its card is on, how it is named (`#4` on GitHub); none: Azure Boards'. */
+  board?: Pick<BoardRef, 'provider'>;
 }): string =>
   [
     CORE_INSTRUCTIONS,
     `## A prototype session
 
-You write a throwaway prototype${p.card === null ? '' : ` of AB#${p.card}`} in real code, with the prototype skill. Your ${p.onBox === true ? 'clone' : 'worktree'} is on ${p.branch}, off ${p.base} at ${p.commit.slice(0, 7)}: it has no upstream and its pre-push hook refuses every push. ${appWhere(p)}
+You write a throwaway prototype${p.card === null ? '' : ` of ${boardCardName(p.card, p.board ?? {})}`} in real code, with the prototype skill. Your ${p.onBox === true ? 'clone' : 'worktree'} is on ${p.branch}, off ${p.base} at ${p.commit.slice(0, 7)}: it has no upstream and its pre-push hook refuses every push. ${appWhere(p)}
 
 ${PROTOTYPE_DESIGN_RULES}
 
@@ -286,5 +290,5 @@ export const DiscardData = z.object({
 });
 export type DiscardData = z.infer<typeof DiscardData>;
 
-export const discardText = (d: DiscardData): string =>
-  `discarded ${d.prototype}${d.card === null ? '' : ` on AB#${d.card}`}: session ${d.session} stopped, ${d.worktree} ${d.fate.worktree}${d.fate.why === null ? '' : ` (${d.fate.why})`}, ${d.branch} deleted\n`;
+export const discardText = (d: DiscardData, at?: TextAt): string =>
+  `discarded ${d.prototype}${d.card === null ? '' : ` on ${boardCardName(d.card, at?.board ?? {})}`}: session ${d.session} stopped, ${d.worktree} ${d.fate.worktree}${d.fate.why === null ? '' : ` (${d.fate.why})`}, ${d.branch} deleted\n`;

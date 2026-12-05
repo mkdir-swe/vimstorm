@@ -10,6 +10,7 @@ import {
   type CardListData,
   type Board,
   type BoardRef,
+  boardCardName,
   boardOf,
   doneCardsOf,
   type Handlers,
@@ -78,7 +79,7 @@ export const withOwnCard = <T>(
 
     return own.data === undefined || own.data.card === id
       ? then(board, id)
-      : Promise.resolve(notYours(own.data, `AB#${id}`));
+      : Promise.resolve(notYours(own.data, boardCardName(id, board)));
   });
 
 /** The comment's markdown, from `--text` or else the body file, or why it is none. */

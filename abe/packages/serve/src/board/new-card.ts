@@ -19,6 +19,7 @@ import {
 import { type BoardCtx, withBoard } from './board';
 import { askOneShot, type OneShotCtx } from '../layer/one-shot';
 import { ownSession, readOwnBody } from '../session/own';
+import { cardNameIn } from '../layer/settings';
 import { type Transcripts } from '../session/transcript';
 
 export type NewCardCtx = BoardCtx &
@@ -74,7 +75,9 @@ export const newCardHandlers = <Ctx extends NewCardCtx>() =>
       if (own.data !== undefined && parent !== own.data.card)
         return refused(
           'not-your-session',
-          `a session makes only tickets of its own card: --parent AB#${own.data.card}`,
+          own.data.card === null
+            ? 'a session makes only tickets of its own card, and it has none'
+            : `a session makes only tickets of its own card: --parent ${cardNameIn(ctx.settings, own.data.checkout, own.data.card)}`,
         );
       const description = await longField(
         ctx,

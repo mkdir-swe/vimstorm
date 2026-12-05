@@ -15,6 +15,8 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { isAbsolute } from 'node:path';
 import {
+  type BoardRef,
+  boardCardName,
   type CardShowData,
   type Clock,
   entriesOfLine,
@@ -57,7 +59,7 @@ import { type LogsCtx } from '../improve/logs';
 import { sessionHandlers } from '../session/sessions';
 import { type TrackingCtx } from '../board/tracking';
 import { cardShow } from '../sheets/sheets';
-import { checkoutOf } from '../layer/settings';
+import { cardBoardIn, checkoutOf } from '../layer/settings';
 
 export type RunRecordCtx = FactoryCtx &
   TrackingCtx &
@@ -352,11 +354,13 @@ export const readRunRecord = async (
   s: RunRecordSources,
   card: number,
   at: string,
+  board: Pick<BoardRef, 'provider'> = {},
 ): Promise<Outcome<RunRecordData>> => {
   const found = await s.find(card);
 
   if (!found.ok) return found;
-  if (found.data === null) return refused('no-run', `AB#${card} has no Factory run of yours`);
+  if (found.data === null)
+    return refused('no-run', `${boardCardName(card, board)} has no Factory run of yours`);
   const f = found.data;
 
   if (f.where === 'box') return s.forward(f.session, card);
@@ -642,6 +646,11 @@ export const runRecordHandlers = () =>
 
       if (card === undefined) return refused('usage', `not a card id (4, AB#4): ${args.card}`, 2);
 
-      return readRunRecord(sourcesOf(ctx), card, new Date(ctx.serve.clock.now()).toISOString());
+      return readRunRecord(
+        sourcesOf(ctx),
+        card,
+        new Date(ctx.serve.clock.now()).toISOString(),
+        cardBoardIn(ctx.settings, ctx.cwd),
+      );
     },
   }) satisfies Partial<Handlers<RunRecordCtx>>;

@@ -5,8 +5,12 @@
  * so). Pure, no imports: `ui` imports it as values.
  */
 
-/** When a command's text is rendered: the answering serve's clock (ms). */
-export type TextAt = { now: number };
+/**
+ * When and where a command's text is rendered: the answering serve's clock (ms), and the board of
+ * the checkout it was typed in, how its cards are named (`boardCardName`: `#4` on GitHub, `L-4`
+ * on this machine; none said, Azure Boards' `AB#4`).
+ */
+export type TextAt = { now: number; board?: { provider?: 'local' | 'github' | undefined } };
 
 const MIN_MS = 60_000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

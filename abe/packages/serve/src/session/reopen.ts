@@ -25,6 +25,7 @@ import { type FactoryCtx } from '../factory/factory';
 import { reopenPrototype } from '../prototype/code-prototype';
 import { type PrototypesCtx } from '../prototype/prototypes';
 import { sessionReach } from '../layer/reach';
+import { cardBoardIn } from '../layer/settings';
 import { openHub } from './hub';
 import { launchSettings, noSessions, yours } from './sessions';
 
@@ -72,7 +73,10 @@ export const reopen = async (
     const busy = there.ok ? await runningOnCard(ctx, there.data) : undefined;
 
     if (busy !== undefined && there.ok && there.data.card !== null)
-      return refused('card-has-session', cardRunningText(there.data.card, busy.id));
+      return refused(
+        'card-has-session',
+        cardRunningText(there.data.card, busy.id, cardBoardIn(ctx.settings, ctx.cwd)),
+      );
     const opened = await ctx.serve.cloud.reopen(id, message, short);
 
     if (opened.ok)
@@ -142,7 +146,11 @@ export const reopen = async (
     );
   const busy = await runningOnCard(ctx, meta);
 
-  if (busy !== undefined) return refused('card-has-session', cardRunningText(meta.card, busy.id));
+  if (busy !== undefined)
+    return refused(
+      'card-has-session',
+      cardRunningText(meta.card, busy.id, cardBoardIn(ctx.settings, meta.repo)),
+    );
   const run = ctx.serve.factory?.get(id);
   const goesOn = run !== undefined && !runOver(run);
   // its claude never ran a hook: no conversation to go back into, said with the way on

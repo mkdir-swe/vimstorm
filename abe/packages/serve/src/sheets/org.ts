@@ -6,6 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import {
   type Answered,
+  type BoardRef,
   cardSheetOf,
   type CardSheet,
   cardSheetsPrefix,
@@ -111,6 +112,7 @@ export const downloadVersion = async (
   card: number,
   n: number,
   dir: string,
+  board: Pick<BoardRef, 'provider'> = {},
 ): Promise<Answered<OrgPrototypeVersion>> => {
   const base = versionPrefix(repo, card, n);
   const listed = await org.list(base);
@@ -151,7 +153,7 @@ export const downloadVersion = async (
       error: { code: 'store-failed', message: `${base}meta.json does not read` },
     };
   try {
-    await writeFile(join(dir, REFERENCE_README), prototypeReadme(meta));
+    await writeFile(join(dir, REFERENCE_README), prototypeReadme(meta, board));
   } catch (err) {
     const why = err instanceof Error ? err.message : String(err);
 
