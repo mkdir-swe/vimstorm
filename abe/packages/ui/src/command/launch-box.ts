@@ -7,12 +7,13 @@
  * screen that opened it (`[note, workflow, runs, prod]`), Esc closes it keeping the draft for its
  * card. It reads the standing notes in force
  * (`settings explain launch.notes`) and shows them dim, the card workflows (`workflow list`):
- * grouped Repo's, Yours, Abe's, the one whose `on:` takes the card preselected with why, a warning
- * when the one picked does not take it (it still runs it); and the environments agents reach
+ * grouped Repo's, Yours, Abe's, the one whose `on:` takes the card preselected with why (the card
+ * read first when the screen that opened it did not say its type: ⏎ and Launch run that one), a
+ * warning when the one picked does not take it (it still runs it); and the environments agents reach
  * (`settings get agents.<env>`). A note of more than `MAX_NOTE` characters launches nothing; a dim
  * count shows from `NOTE_COUNT_FROM` on.
  */
-import { type LaunchChoices, type LaunchTarget } from '@abe/core';
+import { type LaunchChoices, type LaunchTarget, type WorkflowsData } from '@abe/core';
 import {
   CHAT_OPTION,
   CHAT_PICK,
@@ -86,7 +87,7 @@ export type LaunchLayer = {
   /** A prototype's reference once its card was read (`referenceWords`); unread: plain words. */
   reference?: string | undefined;
   /** The card workflows once read; `failed`: unreadable (it launches with the card's own). */
-  choices?: LaunchChoices | 'failed' | undefined;
+  listed?: Pick<WorkflowsData, 'workflows'> | 'failed' | undefined;
   /** The workflow picked; none: the preselected one. */
   workflow?: string | undefined;
   /** Where it runs picked; none: where `serve.target` says. */
@@ -106,7 +107,10 @@ export type LaunchLayer = {
 /** The run that reads the standing notes, by card. */
 export const STANDING_RUN = 'launch:standing:';
 
-/** The run that reads a prototype's card for its reference (its comments), by card. */
+/**
+ * The run that reads the card, by card: a prototype's reference (its comments), and its type and
+ * tags when the screen that opened the box did not say them.
+ */
 export const REFERENCE_RUN = 'launch:reference:';
 
 /** The run that reads the card workflows (`workflow list`), by card. */
@@ -128,7 +132,10 @@ const WORKFLOW_CLICK = 'launch:workflow:';
 const RUNS_CLICK = 'launch:runs:';
 const PROD_CLICK = 'launch:prod';
 
-/** The box open on its card, its kept draft back, the standing notes (and a reference) asked for. */
+/**
+ * The box open on its card, its kept draft back, the standing notes asked for, and the card read
+ * for a reference or for its type.
+ */
 export const openLaunch = (
   on: LaunchOn,
   kept: LaunchDraft | undefined,
@@ -151,7 +158,7 @@ export const openLaunch = (
       id: `${REACH_RUN[env]}${on.card}`,
       argv: ['settings', 'get', `agents.${env}`],
     })),
-    ...(on.prototype === true
+    ...(on.prototype === true || on.type === undefined
       ? [
           {
             kind: 'run' as const,
@@ -183,20 +190,29 @@ const runsNow = (l: LaunchLayer): Runs | undefined => {
 /** The card as a workflow's `on:` reads it. */
 const kindOf = (l: LaunchLayer) => ({ type: l.on.type ?? '', tags: l.on.tags ?? [] });
 
-/** The card's type is known: the preselection is the one serve makes. */
+/** The card's type is known (said, or the card read): the preselection is the one serve makes. */
 const kindKnown = (l: LaunchLayer) => l.on.type !== undefined;
+
+/**
+ * The card workflows offered, the one serve runs with no pick preselected; none before the list
+ * read, `failed` when it did not.
+ */
+const choicesOf = (l: LaunchLayer): LaunchChoices | 'failed' | undefined =>
+  l.listed === undefined || l.listed === 'failed' ? l.listed : launchChoices(kindOf(l), l.listed);
 
 /**
  * The workflow picked now: the person's, else the preselected one (the card's type known); none
  * before the list read.
  */
 const workflowNow = (l: LaunchLayer): string | undefined => {
-  if (chatPicked(l) || l.choices === undefined || l.choices === 'failed') return l.workflow;
-  const ids = l.choices.options.map((o) => o.id);
+  const choices = choicesOf(l);
+
+  if (chatPicked(l) || choices === undefined || choices === 'failed') return l.workflow;
+  const ids = choices.options.map((o) => o.id);
 
   if (l.workflow !== undefined && ids.includes(l.workflow)) return l.workflow;
 
-  return kindKnown(l) ? l.choices.picked : undefined;
+  return kindKnown(l) ? choices.picked : undefined;
 };
 
 /** Prod reached by this launch: on in the repo's settings, or turned on here (local only). */
@@ -216,7 +232,8 @@ const over = (draft: string): boolean => draft.trim().length > MAX_NOTE;
  * picked yet: from the first workflow.
  */
 const nextWorkflow = (l: LaunchLayer, by: 1 | -1): LaunchLayer => {
-  const read = l.choices === undefined || l.choices === 'failed' ? [] : l.choices.options;
+  const choices = choicesOf(l);
+  const read = choices === undefined || choices === 'failed' ? [] : choices.options;
   const ids = [CHAT_PICK, ...(read.length === 0 ? [''] : read.map((o) => o.id))];
   const at = ids.indexOf(workflowNow(l) ?? ids[1] ?? '');
   const next = ids[Math.min(ids.length - 1, Math.max(0, at + by))];
@@ -315,11 +332,10 @@ export const onStanding = (l: LaunchLayer, input: Answer | Refused): LaunchLayer
     : { ...l, standing: [] };
 
 /** The card workflows read: offered, one preselected; unreadable, the card's own runs. */
-export const onWorkflows = (l: LaunchLayer, input: Answer | Refused): LaunchLayer => {
-  if (input.command !== 'workflow list' || !input.reply.ok) return { ...l, choices: 'failed' };
-
-  return { ...l, choices: launchChoices(kindOf(l), input.reply.data) };
-};
+export const onWorkflows = (l: LaunchLayer, input: Answer | Refused): LaunchLayer =>
+  input.command === 'workflow list' && input.reply.ok
+    ? { ...l, listed: input.reply.data }
+    : { ...l, listed: 'failed' };
 
 /** Whether agents reach `env`, as the repo's settings say; unreadable, its default. */
 export const onReach =
@@ -331,12 +347,18 @@ export const onReach =
       ? { ...l, reach: { ...l.reach, [env]: input.reply.data.value } }
       : l;
 
-/** The prototype's card read: its newest link line's words; unread or none, plain words. */
+/**
+ * The card read: a prototype's newest link line's words (unread or none, plain words), and its
+ * type and tags when the box was not told them (unreadable, none preselected: serve still runs
+ * the one the card's `on:` takes).
+ */
 export const onReference = (l: LaunchLayer, input: Answer | Refused): LaunchLayer => {
-  const words =
-    input.command === 'card show' && input.reply.ok ? referenceWords(input.reply.data) : undefined;
+  if (input.command !== 'card show' || !input.reply.ok) return l;
+  const card = input.reply.data;
+  const words = l.on.prototype === true ? referenceWords(card) : undefined;
+  const on = l.on.type === undefined ? { ...l.on, type: card.type, tags: card.tags } : l.on;
 
-  return words === undefined ? l : { ...l, reference: words };
+  return { ...l, on, ...(words === undefined ? {} : { reference: words }) };
 };
 
 /** Chat's rows, first: its head and itself, marked when picked. */
@@ -373,11 +395,13 @@ const workflowsOf = (l: LaunchLayer): LaunchBox['props']['workflows'] => {
 
 /** The workflows' own rows: each source's head, then its workflows, the picked one marked. */
 const workflowRows = (l: LaunchLayer): LaunchBox['props']['workflows'] => {
-  if (l.choices === undefined) return { rows: [], note: 'Reading the workflows…' };
-  if (l.choices === 'failed')
+  const choices = choicesOf(l);
+
+  if (choices === undefined) return { rows: [], note: 'Reading the workflows…' };
+  if (choices === 'failed')
     return { rows: [], note: 'The workflows did not read: it runs the one the card’s on: takes' };
   const picked = workflowNow(l);
-  const options = l.choices.options;
+  const options = choices.options;
   const rows = (['repo', 'yours', 'built-in'] as const).flatMap((layer) => {
     const of = options.filter((o) => o.layer === layer);
 
@@ -402,7 +426,7 @@ const workflowRows = (l: LaunchLayer): LaunchBox['props']['workflows'] => {
   return {
     rows,
     note: kindKnown(l)
-      ? `${l.choices.why} Any other runs this card too.`
+      ? `${choices.why} Any other runs this card too.`
       : 'The one whose on: takes the card runs, else Feature; pick any other here.',
     ...(warn === null || !kindKnown(l) ? {} : { warn }),
   };

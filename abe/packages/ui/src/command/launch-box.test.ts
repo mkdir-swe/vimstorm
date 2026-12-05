@@ -87,6 +87,8 @@ describe('the Launch box', () => {
         id: `launch:reach-${env}:102`,
         argv: ['settings', 'get', `agents.${env}`],
       })),
+      // the screen did not say the card's type: the card read for it
+      { kind: 'run', id: 'launch:reference:102', argv: ['card', 'show', '102'] },
     ]);
   });
 
@@ -335,6 +337,48 @@ describe('the Launch box', () => {
     expect(d.choices().at(-1)?.values).toEqual(['', '', '', '']);
   });
 
+  test.each([
+    // a GitHub issue with no type label, no tags: the default, before or after the list read
+    { type: 'Issue', tags: [], first: 'card', picked: 'feature', why: 'Feature, for any card' },
+    { type: 'Issue', tags: [], first: 'list', picked: 'feature', why: 'Feature, for any card' },
+    { type: 'Bug', tags: [], first: 'card', picked: 'quick-fix', why: 'Quick fix takes type Bug' },
+    { type: 'Issue', tags: ['spike'], first: 'list', picked: 'spike', why: 'Spike takes tags' },
+  ])(
+    'opened without the card’s type ($type $tags, $first read first): the card read preselects what ⏎ and Launch run',
+    ({ type, tags, first, picked, why }) => {
+      const reads =
+        first === 'card' ? [shown(type, tags), listed()] : [listed(), shown(type, tags)];
+      const d = open().send(...reads);
+      const lit = d.props.workflows.rows.filter((r) => r.kind === 'item' && r.picked);
+
+      expect(lit.map((r) => (r.kind === 'item' ? r.id : ''))).toEqual([picked]);
+      expect(d.props.workflows.note).toContain(why);
+      // untouched: none named, serve runs the one lit; ⏎ and a click on Launch alike
+      d.send({ kind: 'click', id: 'launch:go' });
+      const e = open()
+        .send(...reads)
+        .keys('<CR>');
+
+      expect([d.choices(), e.choices()].map((c) => c.at(-1)?.values)).toEqual([
+        ['', '', '', ''],
+        ['', '', '', ''],
+      ]);
+    },
+  );
+
+  test('the card unreadable: none lit, ⏎ still launches the one serve picks', () => {
+    const d = open()
+      .send(listed(), {
+        kind: 'result',
+        id: 'launch:reference:102',
+        command: null,
+        reply: { ok: false, error: { code: 'offline', message: 'serve is not up' } },
+      })
+      .keys('<CR>');
+
+    expect(d.choices().at(-1)?.values).toEqual(['', '', '', '']);
+  });
+
   test('⌃R picks where it runs; prod is the person’s for one session, local only, with its warning', () => {
     const d = open()
       .keys('<Esc>')
@@ -451,6 +495,31 @@ const item = (
   on,
   takes,
   picked,
+});
+
+/** `card show` answered for `#102`: its type and tags. */
+const shown = (type: string, tags: readonly string[]): Input => ({
+  kind: 'result',
+  id: 'launch:reference:102',
+  command: 'card show',
+  reply: {
+    ok: true,
+    data: {
+      id: 102,
+      title: ON.title,
+      state: 'New',
+      type,
+      tags: [...tags],
+      assignee: null,
+      description: '',
+      acceptanceCriteria: '',
+      url: 'https://github.com/o/r/issues/102',
+      points: null,
+      createdBy: null,
+      comments: [],
+      sheets: [],
+    },
+  },
 });
 
 /** `settings get agents.<env>` answered. */
