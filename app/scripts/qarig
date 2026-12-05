@@ -9,7 +9,9 @@
   qarig up <name> --demo                            the demo env: the demo app (examples/demo-shop) as `abe demo new`
                                                     makes it, its board GitHub Issues (board.provider: github): the
                                                     seed's cards the fake gh's issues, assigned to you (ada-example);
-                                                    the pr stage opens its pull requests there
+                                                    the pr stage opens its pull requests there; a prototype's app
+                                                    starts by its abe/scripts/prototype-start (the API on an
+                                                    in-memory pool: qarig_shop_api.ts)
   qarig up <name> --real [--seed-offset n]        a release gate env: a private copy of the gate repo
                                                     (<org>/gate-<name>-<4hex>), your gh / aws / claude logins where
                                                     they live, an Override limits.maxBoxesPerPerson 6,
@@ -403,11 +405,31 @@ def make_repo(repo, remote):
 DEMO = BUILD / "examples/demo-shop"  # the demo app `abe demo new` makes yours
 DEMO_ME = "ada-example"  # the demo env's gh login: the fake gh's `gh api user`, the cards' assignee
 DEMO_SKIPPED = ("board", "node_modules", "dist", ".scratch", ".git")  # core's DEMO_SKIPPED
-# The demo env's run-app pack, as its install would commit it: the rig has no Postgres, so its `db`
-# hook names one and starts nothing (no session of the rig reaches it).
+SHOP_API = HERE / "qarig_shop_api.ts"  # the shop's API on an in-memory pool: what a prototype runs here
+# The demo env's run-app pack and prototype start, as its install would commit them: the rig has no
+# Postgres, so its `db` hook names one and starts nothing (no session of the rig reaches it), and a
+# prototype's API runs on the rig's in-memory pool (SHOP_API, in the env's HOME), its web on the port base.
 DEMO_PACK = {
     ".claude/skills/run-app/SKILL.md": "---\nname: run-app\ndescription: Start, seed and stop the demo shop.\n---\n\n# Run the demo shop\n\n`npm run seed`, then `npm run dev -w api` and `npm run dev -w web` (README.md).\n",
     ".claude/skills/run-app/scripts/db": "#!/bin/sh\n# The shop's database: start prints its URL last; stop has nothing to stop.\ncase \"$1\" in\n  start) echo \"postgres://shop:shop@127.0.0.1:5432/${ABE_DB_NAME:-shop}\" ;;\n  stop) ;;\nesac\n",
+    "abe/scripts/prototype-start": """#!/usr/bin/env bash
+# abe-env: dev
+# Abe passes ABE_PORT_BASE: the shop on it, its API on the next port (no Postgres here: the API
+# on an in-memory pool).
+set -euo pipefail
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$root"
+mkdir -p .scratch/prototype
+cp "$HOME/shop-api.ts" .scratch/prototype/api.ts
+api=$((ABE_PORT_BASE + 1))
+API_PORT=$api node_modules/.bin/tsx watch .scratch/prototype/api.ts >.scratch/prototype/api.log 2>&1 &
+WEB_HOST=127.0.0.1 WEB_PORT=$ABE_PORT_BASE API_PORT=$api npm --prefix web run dev >.scratch/prototype/web.log 2>&1 &
+for _ in $(seq 120); do
+  curl -sf "http://127.0.0.1:$ABE_PORT_BASE/api/products" >/dev/null && break
+  sleep 0.5
+done
+echo "http://127.0.0.1:$ABE_PORT_BASE/"
+""",
 }
 
 
@@ -436,6 +458,7 @@ def make_demo(d, repo, remote):
         {"number": n, "title": c["title"], "body": c["body"], "state": "open", "state_reason": None, "labels": c.get("labels", []), "assignees": [DEMO_ME], "user": DEMO_ME, "created": first + n * 60_000, "updated": first + n * 60_000, "closed": None, "comments": []}
         for n, c in enumerate(cards, 1)
     ]
+    shutil.copyfile(SHOP_API, d / "home/shop-api.ts")  # what the prototype start runs (DEMO_PACK)
     # the fake claude's own files kept beside, so no checkout on film shows a .fake-claude/
     write(d / "home/fake-claude-out", str(d / "fake-claude") + "\n")
     write(d / "gh/github.json", json.dumps({"me": DEMO_ME, "next": len(cards) + 1, "assignees": [DEMO_ME], "issues": issues, "pulls": []}, indent=1) + "\n")
@@ -1283,7 +1306,7 @@ SOLD_OUT = {
 }
 
 
-@scenario("demo-ask", "the next session the demo env's Feature run on --card 1 starts (Show stock on a product card): reads the code and asks how a sold-out product looks, Needs you in Chat with a question card. Launch it in the app or with --factory")
+@scenario("demo-ask", "the next session the demo env's Feature run on --card 1 starts (Show stock on a product card): reads the code and asks how a sold-out product looks, Needs you in Chat with a question card; answered, it writes the spec (.abe/specs/<card>/spec.md). Launch it in the app or with --factory")
 def sc_demo_ask(d, rig, o):
     card = o.card if o.card != 4 else 1  # 4 is the scenarios' default; the demo's feature is #1
     stop_card(d, rig, card)
@@ -1297,12 +1320,40 @@ def sc_demo_ask(d, rig, o):
         ask_step(SOLD_OUT),
         {"say": "I read the card and the code. One question before I write the spec."},
     ]
-    script_claude(d, steps, {answer_line(SOLD_OUT): [{"say": "Out of stock it is: writing the spec."}]})
+    spec = "# Show stock on a product card\n\n## Decisions\n\n1. Sold out: Out of stock, Add to cart disabled.\n"
+    hunk = {"oldStart": 0, "oldLines": 0, "newStart": 1, "newLines": 5, "lines": [f"+{x}" for x in spec.rstrip("\n").split("\n")]}
+    path = f".abe/specs/{card}/spec.md"
+    wrote = [
+        *tool("Write", {"file_path": path, "content": spec}, {"type": "create", "filePath": path, "content": spec, "structuredPatch": [hunk]}, ms),
+        {"write": {"path": path, "text": spec}},
+        {"say": "Spec written: a sold-out product shows Out of stock, its Add to cart disabled."},
+    ]
+    script_claude(d, steps, {answer_line(SOLD_OUT): wrote})
     if o.factory:
         p = launch(d, rig, card, True)
         print(p.stdout.strip().splitlines()[0] if p.stdout.strip() else p.stderr.strip())
     else:
         print(f"demo-ask: the next session runs it; launch #{card} in the app (⏎ on the card, Launch)")
+
+
+@scenario("demo-proto", "a prototype on the demo env (Cart total by quantity): its session reads api/src/cart.ts, fixes the total for real in the prototype's worktree and checks the API; its app runs by the repo's abe/scripts/prototype-start, the Preview its page, each new cart holding the card's (Assam Breakfast × 3 and a mug). Started here (abe prototype start); --text: its words")
+def sc_demo_proto(d, rig, o):
+    ms = max(300, o.every // 3)
+    cart = (Path(rig["path"]) / "api/src/cart.ts").read_text()
+    steps = [
+        once(d),
+        *tool("Read", {"file_path": "api/src/cart.ts"}, {"type": "text"}, ms),
+        *edit("api/src/cart.ts", [CART_BUG], [CART_FIX], 18, "export function cartTotal(lines: readonly CartLine[]): number {", "}", ms),
+        {"write": {"path": "api/src/cart.ts", "text": cart.replace(CART_BUG, CART_FIX)}},
+        *bash("curl -s 127.0.0.1:$ABE_PORT_BASE/api/health", '{"ok":true}\n', ms),
+        {"say": "The total counts each line's quantity now: Assam Breakfast × 3 and a mug come to €45.70. Try it in the Preview."},
+    ]
+    script_claude(d, steps)
+    # the card's cart in each new cart of the preview (its page takes no clicks of the driven app)
+    write(d / "home/shop-cart.json", json.dumps([{"productId": 2, "quantity": 3}, {"productId": 5, "quantity": 1}]) + "\n")
+    words = (o.text or "Cart total by quantity").split()
+    p = abe(d, rig, "prototype", "start", *words, check=False, timeout=120)
+    print(p.stdout.strip() or p.stderr.strip())
 
 
 @scenario("needs-you", "a Factory run on --card that, after --after ms (3000) in its first step, needs you with a reason")
@@ -1456,11 +1507,11 @@ def sc_box_gone(d, rig, o):
 # GitHub Actions for the Pipelines tab: the env's fake gh answers from gh/runs.json (qarig_gh.py).
 WORKFLOWS = {"CI": ("ci.yml", 81234567, 1180), "Deploy Dev": ("deploy-dev.yml", 81234590, 307), "Deploy Test": ("deploy-test.yml", 81234611, 92), "Deploy Prod": ("deploy-prod.yml", 81234633, 40)}
 BRANCHES = [
-    ("feature/AB-1234-checkout-total-reads-the-market-table-instead-of-a-per-market-value", "pull_request", "Checkout total reads the market table instead of a per-market value"),
-    ("fix/AB-17-signin-email", "pull_request", "Sign-in accepts a plus address"),
-    ("main", "push", "Merge pull request #212 from qa-rig/fix/AB-17-signin-email"),
+    ("feature/checkout-total-reads-the-market-table-instead-of-a-per-market-value", "pull_request", "Checkout total reads the market table instead of a per-market value"),
+    ("fix/signin-email", "pull_request", "Sign-in accepts a plus address"),
+    ("main", "push", "Merge pull request #212 from qa-rig/fix/signin-email"),
     ("copilot/fix-cart-rounding-when-a-market-has-no-currency-decimals", "pull_request", "Fix cart rounding when a market has no currency decimals"),
-    ("feature/AB-4-cart-total", "pull_request", "Cart total"),
+    ("feature/cart-total", "pull_request", "Cart total"),
     ("dependabot/npm_and_yarn/vite-5.4.11", "pull_request", "Bump vite from 5.4.10 to 5.4.11"),
     ("main", "push", "Cart total reads prices in cents"),
     ("me/try", "push", "wip"),
