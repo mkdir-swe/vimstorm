@@ -14,7 +14,7 @@
  * Pure: the entries, the run, the folds and the clock in, the parts and the tree out. Which part
  * the cursor is on, what is unfolded and what was kept are the screen's (`rendered.ts`).
  */
-import type { FactoryRunData, FilePatch, TranscriptEntry } from '@abe/core';
+import type { FactoryRunData, FilePatch, Stage, TranscriptEntry } from '@abe/core';
 import { LAUNCH_NOTE_HEADING, STANDING_LINE } from '@abe/core/launch-words';
 import {
   answerWords,
@@ -38,7 +38,7 @@ import {
   type TranscriptFind,
 } from './chat-components';
 import type { Node } from '../runtime/components';
-import { ABANDONED, NOT_REPRODUCED, railStageIn, timeIn } from '../board/flow';
+import { ABANDONED, NOT_REPRODUCED, timeIn } from '../board/flow';
 
 type Use = Extract<TranscriptEntry, { kind: 'tool-use' }>;
 type Result = Extract<TranscriptEntry, { kind: 'tool-result' }>;
@@ -511,29 +511,59 @@ const ENDED_IN: Readonly<Partial<Record<NonNullable<FactoryRunData['outcome']>, 
   'not-reproduced': NOT_REPRODUCED,
 };
 
-/** A stage change of the session's run: `Build → Review` at `at`. */
+/** A step change of the session's run: `Build → Review` at `at`. */
 export type Divider = { id: string; from: string; to: string; at: string };
 
-/** The run's rail stage changes, from its finished stages (each ended into the next, or the current). */
+/**
+ * A step's word on Chat's stage dividers by its kind, as Chat's header says it; null: a plain
+ * step goes by its own name, checks (the build's own gate) on the build before them.
+ */
+const DIVIDER_WORD: Readonly<Record<Stage, string | null>> = {
+  spec: 'Spec',
+  reproduce: 'Reproduce',
+  build: 'Build',
+  checks: null,
+  review: 'Review',
+  verify: 'Verify',
+  pr: 'PR',
+  step: null,
+  done: 'Done',
+};
+
+/** A step on the dividers: its kind's word, a plain step its own name (`Playbook`); null: none. */
+const dividerWord = (stage: Stage, name: string | null | undefined): string | null =>
+  stage === 'step' && name !== null && name !== undefined && name !== ''
+    ? `${name.charAt(0).toUpperCase()}${name.slice(1)}`
+    : DIVIDER_WORD[stage];
+
+/**
+ * The run's step changes by its own workflow's steps (a Bug's `Reproduce → Build`), from its
+ * finished stages (each ended into the next, or the current). Checks stay on the build before
+ * them, a plain step naming none (an older serve's) on the step before it.
+ */
 export const dividersOf = (
   run:
-    | (Pick<FactoryRunData, 'stages' | 'stage'> & Partial<Pick<FactoryRunData, 'outcome'>>)
+    | (Pick<FactoryRunData, 'stages' | 'stage'> & Partial<Pick<FactoryRunData, 'outcome' | 'step'>>)
     | undefined,
 ): Divider[] => {
   if (run === undefined) return [];
+  // given up: it ended in Abandoned or Not reproduced, not Done
+  const over =
+    run.stage === 'done' && run.outcome !== null && run.outcome !== undefined
+      ? ENDED_IN[run.outcome]
+      : undefined;
+  const words = [
+    ...run.stages.map((s) => dividerWord(s.stage, s.step)),
+    over ?? dividerWord(run.stage, run.step),
+  ].reduce<string[]>((out, w) => [...out, w ?? out.at(-1) ?? 'Step'], []);
 
   return run.stages.flatMap((s, i) => {
-    const next = run.stages[i + 1]?.stage ?? run.stage;
-    // a plain step stays on the stage before it (playbook on verify's Review): no divider
-    const from = railStageIn(s.stage, run.stages.slice(0, i));
-    // given up: it ended in Abandoned or Not reproduced, not Done
-    const over =
-      next === 'done' && run.outcome !== null && run.outcome !== undefined
-        ? ENDED_IN[run.outcome]
-        : undefined;
-    const to = over ?? railStageIn(next, run.stages.slice(0, i + 1));
+    const from = words[i];
+    const to = words[i + 1];
 
-    return from === to ? [] : [{ id: `stage:${i}`, from, to, at: s.endedAt }];
+    return from === undefined || to === undefined || from === to
+      ? []
+      : [{ id: `stage:${i}`, from, to, at: s.endedAt }];
   });
 };
 

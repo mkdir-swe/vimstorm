@@ -528,36 +528,74 @@ describe('stage dividers', () => {
     ],
   };
 
-  test('a lane change of the run, at the time it ended', () => {
-    expect(dividersOf(run).map((d) => `${d.from} → ${d.to} · ${clockOf(d.at)}`)).toEqual([
-      'Spec → Build · 12:20',
-      'Build → Review · 12:41',
-    ]);
+  /** A finished stage visit ended at 12:`minute`; a plain step's by its name. */
+  const visit = (stage: Stage, minute: number, step?: string) => ({
+    stage,
+    startedAt: at(0),
+    endedAt: `2026-10-24T12:${String(minute).padStart(2, '0')}:00.000Z`,
+    durationMs: 1,
+    report: null,
+    ...(step === undefined ? {} : { step }),
   });
 
-  test('a plain step stays on the stage before it: to-tickets on Spec, playbook on Review', () => {
-    const visit = (stage: Stage, minute: number) => ({
-      stage,
-      startedAt: at(0),
-      endedAt: `2026-10-24T12:${minute}:00.000Z`,
-      durationMs: 1,
-      report: null,
-    });
-    const playbook = {
-      stage: 'step' as const,
-      stages: [
-        visit('spec', 10),
-        visit('step', 20),
-        visit('build', 30),
-        visit('review', 40),
-        visit('verify', 50),
+  test.each<
+    [
+      string,
+      Pick<FactoryRunData, 'stages' | 'stage'> & Partial<Pick<FactoryRunData, 'step'>>,
+      string[],
+    ]
+  >([
+    [
+      'a step change of the run, at the time it ended',
+      run,
+      ['Spec → Build · 12:20', 'Build → Review · 12:41'],
+    ],
+    [
+      'a Bug run starts on its own first step: Reproduce, not Spec',
+      { stage: 'review', stages: [visit('reproduce', 10), visit('build', 20)] },
+      ['Reproduce → Build · 12:10', 'Build → Review · 12:20'],
+    ],
+    [
+      'checks stay on the build before them, red or green',
+      {
+        stage: 'review',
+        stages: [visit('build', 10), visit('checks', 20), visit('build', 30), visit('checks', 40)],
+      },
+      ['Build → Review · 12:40'],
+    ],
+    [
+      'a plain step goes by its own name: to-tickets, playbook',
+      {
+        stage: 'step',
+        step: 'playbook',
+        stages: [
+          visit('spec', 10),
+          visit('step', 20, 'to-tickets'),
+          visit('build', 30),
+          visit('review', 40),
+          visit('verify', 50),
+        ],
+      },
+      [
+        'Spec → To-tickets · 12:10',
+        'To-tickets → Build · 12:20',
+        'Build → Review · 12:30',
+        'Review → Verify · 12:40',
+        'Verify → Playbook · 12:50',
       ],
-    };
-
-    expect(dividersOf(playbook).map((d) => `${d.from} → ${d.to} · ${clockOf(d.at)}`)).toEqual([
-      'Spec → Build · 12:20',
-      'Build → Review · 12:30',
-    ]);
+    ],
+    [
+      'a run of one plain step: Investigate, then Done',
+      { stage: 'done', stages: [visit('step', 10, 'investigate')] },
+      ['Investigate → Done · 12:10'],
+    ],
+    [
+      'a plain step naming none (an older serve) stays on the step before it',
+      { stage: 'step', stages: [visit('spec', 10), visit('step', 20), visit('build', 30)] },
+      ['Spec → Build · 12:20'],
+    ],
+  ])('%s', (_, r, want) => {
+    expect(dividersOf(r).map((d) => `${d.from} → ${d.to} · ${clockOf(d.at)}`)).toEqual(want);
   });
 
   test('an abandoned run ends in Abandoned, not Done', () => {
