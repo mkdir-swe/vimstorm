@@ -84,6 +84,37 @@ const reads = (d: Page): string[] => d.asked.map((a) => a.argv.join(' '));
 
 const posted = (card: number, text: string) => `card comment ${card} --text ${text}`;
 
+/** The page on card 4 whose first `card show` is refused with `code`; read again, it answers. */
+const refusedOnce = (code: string) => {
+  let refused = false;
+
+  return driveScreen(cardScreen, {
+    params: { card: '4' },
+    replies: (asked) => {
+      if (asked.argv.join(' ') === 'login again az')
+        return {
+          kind: 'result',
+          id: '',
+          command: 'login again',
+          reply: { ok: true, data: { login: 'az' } },
+        };
+      if (asked.argv[1] !== 'show' || refused) return REPLIES(asked);
+      refused = true;
+
+      return {
+        kind: 'result',
+        id: '',
+        command: null,
+        reply: { ok: false, error: { code, message: `why: ${code}` } },
+      };
+    },
+  });
+};
+
+/** az's sign-in a board read waits on moved. */
+const signIn = (seq: number, state: 'waiting' | 'late' | 'landed'): Input =>
+  eventInput({ type: 'login.signin', seq, data: { login: 'az', state } });
+
 describe('the Card page', () => {
   test('the story as a page: its head, sections, comments, the actions; ⌘⏎ the card’s menu', () => {
     const d = page();
@@ -363,27 +394,56 @@ describe('the Card page', () => {
       ]);
     });
 
-    test('card show refused: the page says it was not read, and why', () => {
-      const d = driveScreen(cardScreen, {
-        params: { card: '4' },
-        replies: (asked) =>
-          asked.argv[1] === 'show'
-            ? {
-                kind: 'result',
-                id: '',
-                command: null,
-                reply: {
-                  ok: false,
-                  error: { code: 'offline', message: 'Azure DevOps cannot be reached' },
-                },
-              }
-            : REPLIES(asked),
-      }).answer();
+    test.each<[string, string, string, string[]]>([
+      ['the board did not answer: not read, and why', 'offline', '#4 not read', []],
+      [
+        'az’s login expired: serve signs in to az, the page says so',
+        'signing-in',
+        'Signing in to az…',
+        [],
+      ],
+      [
+        'az’s sign-in past its wait: not read, Retry and Sign in again',
+        'not-signed-in',
+        '#4 not read',
+        ['Retry r', 'Sign in again s'],
+      ],
+    ])('card show refused, %s', (_, code, title, buttons) => {
+      const d = refusedOnce(code).answer();
+      const p = props(d);
 
-      expect(props(d)).toMatchObject({
-        title: '#4 not read',
-        meta: ['Azure DevOps cannot be reached'],
-      });
+      expect(p).toMatchObject({ title, meta: [`why: ${code}`] });
+      expect(p.buttons.map((b) => `${b.label} ${b.keys ?? ''}`.trim())).toEqual(buttons);
+    });
+
+    test.each<[string, (d: ReturnType<typeof refusedOnce>) => void, string[]]>([
+      [
+        'its sign-in lands: card show again, the page fills by itself',
+        (d) => d.send(signIn(31, 'landed')),
+        ['card show 4', 'card members', 'settings get serve.target'],
+      ],
+      ['s: az’s sign-in opened anew', (d) => d.keys('s'), ['login again az']],
+      ['a click on Sign in again: the same', (d) => d.click('card:sign-in'), ['login again az']],
+      [
+        'a click on Retry: read again, as r',
+        (d) => d.click('card:retry'),
+        [
+          'card show 4',
+          'card members',
+          'settings get serve.target',
+          'session list',
+          'factory status',
+        ],
+      ],
+    ])('az’s sign-in past its wait, %s', (_, act, asked) => {
+      const d = refusedOnce('not-signed-in').answer();
+
+      d.take();
+      act(d);
+      expect(reads(d)).toEqual(asked);
+      // the reads (again after Sign in again) answered: the card
+      d.answer();
+      expect(props(d).title).toBe('Cart total includes shipping');
     });
   });
 

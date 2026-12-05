@@ -39,6 +39,7 @@ export {
   type LoginRefreshOptions,
   repoLoginsSignedIn,
   SIGN_IN_POLL_MS,
+  signedInBoard,
   signInLine,
   startLoginKeeper,
   startLoginRefresh,

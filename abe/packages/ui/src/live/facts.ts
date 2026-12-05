@@ -442,6 +442,7 @@ export const LIVE_EVENTS: ReadonlySet<Event['type']> = new Set([
   'command.ran',
   'settings.changed',
   'board.changed',
+  'login.signin',
 ]);
 
 /** The verbs of `abe card` that change what a card list shows. */
@@ -658,6 +659,12 @@ const onEvent = (s: LiveState, event: Event): Out => {
     case 'settings.changed':
       // the board in the settings (an install wrote it to abe.yaml): its cards
       return event.data.keys.includes('board') ? ask(s, CARD_LISTS) : { state: s, commands: [] };
+    case 'login.signin':
+      // the az sign-in a card list waits on moved (landed, late, opened again): those read again
+      return ask(
+        s,
+        CARD_LISTS.filter((id) => f.read[id].failed !== undefined),
+      );
     case 'board.changed': {
       // a teammate's change on Azure DevOps: only the changed cards, as serve read them
       const mine = boardMoved(f.mine, event.data, true);

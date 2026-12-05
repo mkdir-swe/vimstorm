@@ -1,6 +1,6 @@
 # Keys and Feels
 
-The Feels (VimStorm, VS Code keys, Vim mode off, stock Vim) and VimStorm's own Vim keys.
+The Feels (VimStorm, VS Code keys, Vim mode off, stock Vim), VimStorm's own Vim keys, and the keys of a board read waiting on az's sign-in.
 
 ## Feel vscode keys
 
@@ -57,3 +57,12 @@ Under `vimstorm` and `vim` the personal Layer's `nvim/` (`~/.config/abe/nvim`, `
 `k` `l` `ö` `ä` = left / up / down / right, capitals move 5. `§` / `°` = end / start of line. `s` = search. Leader is `,`. Deletes and changes (`d` `x` `c` `D` `C` `S`, Delete) go to register `z` (`,p` pastes them), yank/paste use the clipboard; typing over selected text (a field, a snippet placeholder) leaves the clipboard alone too. `,?` lists all leader keys.
 
 With `/` (or `::`) typed or an operator pending (`d`), a move elsewhere still goes there, as in WebStorm with its Find bar open: a tab, the tree, ⌃Tab, Go to File's or a picker's pick, Problems, a click into Git or a diff, a Chat file link, ⌥⌘← / ⌥⌘→ and the other keys that work from anywhere (⌘O, ⌘⇧F, ⌘S, ⌘K…). Neovim leaves the line first as Esc would (a search cancelled: the caret back, the last pattern kept; the `d` dropped), Insert / Visual mode too; a move that still fails says why in a balloon.
+
+## A board read waiting on az's sign-in
+
+When az's login stopped a read of the board (expired or missing), serve opens az's sign-in in its Chrome (ADR 0044) and the Board's header and the Card page say they are signing in to az; once it lands they are read again by themselves. Past its minute's wait they say why it was not read, with two buttons:
+
+| Key (Board, Card page) | Action |
+|---|---|
+| `s` (or a click on **Sign in again**) | az's sign-in opened anew (`abe login again az`); none open any more (serve started again): the read again starts one |
+| `r` (or a click on **Retry**) | Read again |

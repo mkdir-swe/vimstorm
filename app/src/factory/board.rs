@@ -56,8 +56,19 @@ pub struct BoardHeaderProps {
     #[serde(default)]
     pub counts: Vec<Count>,
     pub note: Option<String>,
+    /// Buttons after the note (Retry, Sign in again once az's sign-in is past its wait).
+    #[serde(default)]
+    pub actions: Vec<HeaderAction>,
     /// Dim at the far right while the columns scroll sideways: those out of view.
     pub more: Option<String>,
+}
+
+/// A button after the Board header's note: its click id, its label and its key, dim beside it.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+pub struct HeaderAction {
+    pub id: String,
+    pub label: String,
+    pub keys: Option<String>,
 }
 
 /// The columns' sideways scroll: each column's width, how far the row is moved left and the
@@ -266,7 +277,8 @@ fn small(text: impl Into<SharedString>, color: Rgba) -> gpui_kit::Div {
 }
 
 /// The Board's header (FactoryPage `.vs-boardhead`, 31 px): title, tabs, dim counts, the note at
-/// the right (the filter, `Board not read · <reason>`).
+/// the right (the filter, `Board not read · <reason>`) and the buttons after it (Retry, Sign in
+/// again).
 pub fn board_header(id: Option<&str>, p: &BoardHeaderProps, drawn: &mut Drawn) -> AnyElement {
     let ix = drawn.add("BoardHeader", p.title.clone());
     let sel = selector("BoardHeader", ix, id);
@@ -347,10 +359,37 @@ pub fn board_header(id: Option<&str>, p: &BoardHeaderProps, drawn: &mut Drawn) -
     }
     // the rest sits at the right end (F-Board): the note, the counts, the columns out of view
     d = d.child(div().flex_1());
-    let d = d.when_some(p.note.clone(), |d, note| {
+    let mut d = d.when_some(p.note.clone(), |d, note| {
         drawn.add("Note", note.clone());
         d.child(board_note(note))
     });
+    // after why, what to do about it: each a click by its id, its key dim beside its label
+    for a in &p.actions {
+        let keys = a.keys.clone().unwrap_or_default();
+        drawn.add(
+            "HeaderAction",
+            format!("{} {keys}", a.label).trim_end().to_owned(),
+        );
+        let action_id = a.id.clone();
+        let b = div()
+            .debug_selector(move || format!("factory-node-{action_id}"))
+            .flex_none()
+            .h(px(look::TOOLWINDOW_TAB_HEIGHT))
+            .px(px(look::TOOLWINDOW_TAB_PAD_X - 1.))
+            .flex()
+            .items_center()
+            .gap(px(look::TOOLWINDOW_TAB_GAP))
+            .rounded(px(look::TOOLWINDOW_TAB_ARC))
+            .border_1()
+            .border_color(look::TOOLWINDOW_TAB_SELECTED_INACTIVE_BORDER)
+            .text_color(look::TEXT)
+            .hover(|s| s.bg(look::TOOLWINDOW_TAB_HOVER_BG))
+            .child(SharedString::from(a.label.clone()))
+            .when(!keys.is_empty(), |b| {
+                b.child(small(keys, look::TEXT_DIM.rgba()))
+            });
+        d = d.child(clickable(b, Some(&a.id), drawn));
+    }
     let counts = (!p.counts.is_empty()).then(|| {
         let mut row = div()
             .debug_selector(|| "factory-BoardCounts".into())

@@ -153,6 +153,7 @@ import {
   type LoginRefreshOptions,
   openSignIns,
   type SignIns,
+  signedInBoard,
   startLoginKeeper,
   startLoginRefresh,
   type SignInsCtx,
@@ -904,10 +905,21 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     emitPr: (p) => events.emit('local.pr', p),
     emitDiscarded: (d) => events.emit('local.discarded', d),
   });
+  // The board as serve reads it: a read az's login stopped signs in to az (`refresh.ts`), says
+  // so, and is read again by its reader once the login lands (`login.signin`).
+  const boardPort = signedInBoard(o.board, {
+    refresh: () => loginRefresh,
+    azWorks: () => azWorks,
+    azDir: (b) => {
+      const set = settings?.environment?.AZURE_CONFIG_DIR;
+
+      return set !== undefined && set !== '' ? set : b.azureConfigDir;
+    },
+  });
   // Fresh data: Azure DevOps', GitHub's and the pipelines' changes looked for while a view
   // holds it.
   const fresh = startFresh({
-    board: o.board,
+    board: boardPort,
     tracking: o.tracking,
     trackingAt: (checkout) => routing.githubAt(checkout)?.tracking ?? o.tracking,
     boardAt: (checkout) => {
@@ -1140,7 +1152,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
     githubAs: o.githubAs,
     githubAccounts: o.githubAccounts,
     review: o.review,
-    board: o.board,
+    board: boardPort,
     pipelines: o.pipelines,
     pipelinesAs: o.pipelinesAs,
     layerPulls: o.layerPulls,
@@ -1181,6 +1193,8 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
           awsConfig: o.signIns.tools.awsConfig,
           keys: o.install.repo.awsCredentials,
           sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+          // the board's reads waiting on it: read again as it moves
+          moved: (login, state) => events.emit('login.signin', { login, state }),
           ...o.loginRefresh,
         });
   /**
@@ -1986,7 +2000,7 @@ const startLocked = async (o: ServeOptions, lock: Held): Promise<Serve> => {
                 const board = boardOf(settings?.at(checkoutOf(run)).values.board);
 
                 if (!board.ok) return null;
-                const shown = await o.board.show(board.board, run.card).catch(() => undefined);
+                const shown = await boardPort.show(board.board, run.card).catch(() => undefined);
 
                 return shown?.ok === true
                   ? { description: shown.data.description, criteria: shown.data.acceptanceCriteria }

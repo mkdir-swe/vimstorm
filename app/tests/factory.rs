@@ -416,6 +416,16 @@ const CLICKS: &[Click] = &[
         true,
     ),
     (
+        "the Board header's Retry and Sign in again, after why",
+        (1440., 846.),
+        "trees/factory-sign-in-late.json",
+        false,
+        &["factory-node-signin:retry", "factory-node-signin:again"],
+        &["signin:retry", "signin:again"],
+        &[],
+        true,
+    ),
+    (
         "an empty column's New card row",
         (1440., 846.),
         "trees/factory-empty-column.json",

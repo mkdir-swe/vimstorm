@@ -22,8 +22,14 @@ export const BOARD_ERRORS = [
   /** A board setting Abe will not use (an organization that is not Azure DevOps). */
   'bad-board',
   'not-found',
-  /** No token from `az`, or Azure DevOps refused it after one renewal. */
+  /** No token from `az` it can fix by signing in, or Azure DevOps refused it after one renewal. */
   'auth',
+  /** az's login expired or is missing (`az` gave no token): a sign-in to az fixes it. */
+  'az-login',
+  /** serve opened az's sign-in for it (or joined the one open): read again once it lands. */
+  'signing-in',
+  /** az's sign-in serve opened is past its wait and not done: Sign in again, or read again. */
+  'not-signed-in',
   /** The card changed meanwhile (its revision moved). */
   'conflict',
   /** Azure DevOps refused the write itself: a state the card's type does not have, a rule. */

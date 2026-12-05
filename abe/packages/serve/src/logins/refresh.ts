@@ -10,12 +10,18 @@
  *
  * The same sign-ins keep the logins in use fresh (`startLoginKeeper`: each one's own token read
  * every `LOGIN_KEEP_EVERY_MS`, which renews it while its login lasts, its sign-in started once it
- * no longer works), and answer a session's agent whose command met an expired login (`expired`).
+ * no longer works), answer a session's agent whose command met an expired login (`expired`), and
+ * serve's own board reads that met az's (`signedInBoard`: they say it signs in, and are read again
+ * once it lands).
  */
 import {
   awsLoginOfProfile,
   type AbeEnv,
+  type Board,
+  type Boarded,
   boardOf,
+  type BoardRef,
+  boardSignInWords,
   expiredLoginOf,
   expiredLoginWords,
   type HandlersFor,
@@ -28,6 +34,7 @@ import {
   repoLoginsReason,
   type RepoLoginRow,
   SIGN_IN_WAIT_MS,
+  type SignInMove,
 } from '@abe/core';
 import { awsConfigText, azureFolderAt, type SettingsService } from '../layer/settings';
 import { type RepoLoginsCtx, repoLoginStatus } from './logins';
@@ -79,6 +86,8 @@ export type LoginRefreshOptions = {
   waitMs?: number;
   /** How often a late sign-in's login is looked at (default `SIGN_IN_POLL_MS`). */
   pollMs?: number;
+  /** A sign-in serve's own reads wait on (`reading`) moved: open again, late, landed. */
+  moved?: (login: LoginId, state: SignInMove) => void;
 };
 
 /** What a login asked to be signed in needs: how to tell it works, and its sign-in's words. */
@@ -128,6 +137,14 @@ export type LoginRefresh = {
     why: string,
   ) => { login: LoginId; browser: string | null; ensured: Promise<Ensured> } | null;
   /**
+   * A read of serve's own (the board's) met `ask.login` not signed in: its sign-in joined, or
+   * started now (anew when its tool gave up), never waited on here. Whether its reads are past the
+   * wait (`late`), told to `moved` as it goes late and lands; null: serve runs no sign-ins here.
+   */
+  reading: (
+    ask: Omit<LoginAsk, keyof Waiter>,
+  ) => { login: LoginId; browser: string | null; late: boolean } | null;
+  /**
    * Each login of `kept` looked at once (one per login; one with a sign-in open is left to its
    * own watch): its tool's read renews it, and one that no longer works gets its sign-in.
    */
@@ -156,6 +173,8 @@ type Pending = {
   landed: Promise<void>;
   /** Its sign-in's tool ended (signed in or gave up): a new expiry starts one anew. */
   toolEnded: boolean;
+  /** serve's own reads wait on it (`reading`): whether past the wait. */
+  reads?: { late: boolean };
 };
 
 export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
@@ -249,6 +268,7 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
       for: new Map(),
       landed: watch(kept, run.done).then(() => {
         pending.delete(ask.login);
+        if (p.reads !== undefined) o.moved?.(ask.login, 'landed');
       }),
       toolEnded: false,
     };
@@ -356,6 +376,41 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
     };
   };
 
+  /** serve's own reads wait on `p` from now: late once the wait passes with it not landed. */
+  const readsWait = (p: Pending) => {
+    const reads = { late: false };
+
+    p.reads = reads;
+    void Promise.race([p.landed.then(() => true), o.sleep(waitMs).then(() => false)]).then(
+      (landed) => {
+        // landed is said as it lands; a Sign in again since waits anew
+        if (landed || p.reads !== reads || life.closed) return;
+        reads.late = true;
+        o.moved?.(p.ask.login, 'late');
+      },
+    );
+  };
+
+  const reading: LoginRefresh['reading'] = (ask) => {
+    const had = pending.get(ask.login);
+
+    if (had?.reads !== undefined)
+      return { login: ask.login, browser: had.browser, late: had.reads.late };
+    if (o.signIns === undefined) return null;
+    // a run's open joined; one whose tool gave up (its page gone stale) started anew
+    if (had?.toolEnded === true) {
+      const run = started(had.ask);
+
+      if (run !== undefined) tracked(had, run.done);
+    }
+    const p = pendingFor(ask);
+
+    if (p === undefined) return null;
+    readsWait(p);
+
+    return { login: ask.login, browser: p.browser, late: false };
+  };
+
   const keep: LoginRefresh['keep'] = async (kept) => {
     const config = o.awsConfig();
     const looked = new Set<LoginId>();
@@ -375,6 +430,7 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
     ensure,
     awsKeys,
     expired,
+    reading,
     keep,
     again: (login) => {
       const p = pending.get(login);
@@ -384,6 +440,11 @@ export const startLoginRefresh = (o: LoginRefreshOptions): LoginRefresh => {
       const run = started(p.ask, true);
 
       if (run !== undefined) tracked(p, run.done);
+      // serve's own reads wait on it anew
+      if (p.reads !== undefined) {
+        readsWait(p);
+        o.moved?.(login, 'waiting');
+      }
 
       return true;
     },
@@ -646,4 +707,64 @@ export const expiredInSession = (
   });
 
   return expiredLoginWords(said, { started: true, browser: asked.browser });
+};
+
+/**
+ * The board as serve reads it (ADR 0044): a call the port refused `az-login` (az's login expired
+ * or missing) starts az's sign-in, or joins the one open (`LoginRefresh.reading`, in the az folder
+ * the board reads with), and answers `signing-in` while it is open, `not-signed-in` past the wait;
+ * `moved` says when it lands, and the reader reads again. Every call goes to the port first, so one
+ * after the login landed (or signed in in Terminal) reads as ever. No sign-ins here: as the port.
+ */
+export const signedInBoard = (
+  board: Board,
+  o: {
+    refresh: () => LoginRefresh | undefined;
+    azWorks: () => AzWorks | undefined;
+    /** The az folder a read of `b` signs in (serve's own `$AZURE_CONFIG_DIR` first); default the board's. */
+    azDir?: (b: BoardRef) => string | undefined;
+  },
+): Board => {
+  const via = async <T>(b: BoardRef, call: Promise<Boarded<T>>): Promise<Boarded<T>> => {
+    const got = await call;
+
+    if (got.ok || got.error.code !== 'az-login') return got;
+    const refresh = o.refresh();
+    const azWorks = o.azWorks();
+
+    if (refresh === undefined || azWorks === undefined) return got;
+    const dir = o.azDir === undefined ? b.azureConfigDir : o.azDir(b);
+    const at = refresh.reading({
+      login: 'az',
+      ...(dir === undefined ? {} : { azureConfigDir: dir }),
+      works: () => azWorks(dir),
+    });
+
+    if (at === null) return got;
+
+    return {
+      ok: false,
+      error: {
+        code: at.late ? 'not-signed-in' : 'signing-in',
+        message: boardSignInWords(at.late, at.browser),
+      },
+    };
+  };
+
+  return {
+    list: (b, query) => via(b, board.list(b, query)),
+    currentSprint: (b) => via(b, board.currentSprint(b)),
+    changes: (b, since) => via(b, board.changes(b, since)),
+    show: (b, id) => via(b, board.show(b, id)),
+    image: (b, url) => via(b, board.image(b, url)),
+    comment: (b, id, markdown) => via(b, board.comment(b, id, markdown)),
+    tag: (b, id, change) => via(b, board.tag(b, id, change)),
+    move: (b, id, state) => via(b, board.move(b, id, state)),
+    assign: (b, id, who) => via(b, board.assign(b, id, who)),
+    members: (b) => via(b, board.members(b)),
+    me: (b) => via(b, board.me(b)),
+    create: (b, card) => via(b, board.create(b, card)),
+    attach: (b, id, file) => via(b, board.attach(b, id, file)),
+    write: (b, id, text) => via(b, board.write(b, id, text)),
+  };
 };

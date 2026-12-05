@@ -23,6 +23,7 @@ import type {
   RepoHere,
   SessionData,
 } from '@abe/core';
+import { type AzSignIn, azSignInOf } from '@abe/core/az-sign-in';
 import {
   type ActionsAt,
   actionAnswer,
@@ -127,6 +128,8 @@ export type CardPageState = {
   shown?: CardData | undefined;
   /** Its text, comments and images as `card show` and `card images` read them. */
   read: StoryRead;
+  /** `card show` stopped by az's login: signing in (read again once it lands), or late. */
+  signIn?: AzSignIn | undefined;
   /** Its attached Sheets as `card show` read them, or why not. */
   sheets?: DialogSheets | undefined;
   /** The live facts' sessions, runs and the repo they were read in. */
@@ -178,6 +181,11 @@ const SHOW = 'card-show:';
 const IMAGES = 'card-images:';
 const POST = 'card-comment:';
 const CHECKOUT = 'card-checkout:';
+const SIGN_IN = 'card-sign-in';
+
+/** The unread page's actions once az's sign-in is late: their click ids. */
+const SIGN_IN_AGAIN = 'card:sign-in';
+const RETRY = 'card:retry';
 const PROTOTYPE = 'card-prototype:';
 
 /** The live sessions and runs read again (after a launch, a Retry, a Reopen, `r`). */
@@ -678,19 +686,33 @@ const onKey = (s0: CardPageState, raw: string): Out => {
       return menuOf(s);
     case '<Esc>':
       return onAction ? none({ ...s, focus: 'page' }) : escape(s);
-    case 'r': {
-      const asked = asking({ ...s, pending: [] }, allReads(s));
-
-      return { state: asked.state, commands: [...asked.commands, factsAgain] };
-    }
+    case 'r':
+      return readAgain(s);
+    case 's':
+      return signInAgain(s);
     default:
       return none(s);
   }
 };
 
+/** `r`, Retry: every read of the page again, the live facts too. */
+const readAgain = (s: CardPageState): Out => {
+  const asked = asking({ ...s, pending: [] }, allReads(s));
+
+  return { state: asked.state, commands: [...asked.commands, factsAgain] };
+};
+
+/** `s`, Sign in again: az's sign-in opened anew, once its wait passed with the card not read. */
+const signInAgain = (s: CardPageState): Out =>
+  s.shown === undefined && s.signIn === 'not-signed-in'
+    ? { state: s, commands: [{ kind: 'run', id: SIGN_IN, argv: ['login', 'again', 'az'] }] }
+    : none(s);
+
 const onClick = (s: CardPageState, id: string): Out => {
   if (id === 'card:composer') return none({ ...s, focus: 'composer' });
   if (id === 'dialog:menu') return menuOf(s);
+  if (id === SIGN_IN_AGAIN) return signInAgain(s);
+  if (id === RETRY) return readAgain(s);
   // the popup's close button: as Esc on the page
   if (id === 'dialog:close') return escape(s);
   // one of its Sheets: as a tab in the Board's place, on the card
@@ -789,13 +811,14 @@ const onResult = (s0: CardPageState, input: Answer | Refused): Out => {
         ...s,
         read: { error: input.reply.error.message, images: keptImages(s.read.images) },
         sheets: { rows: [], state: 'error', message: input.reply.error.message },
+        signIn: azSignInOf(input.reply.error.code),
       });
     if (input.command !== 'card show') return none(s);
     const d = input.reply.data;
     const read = shownRead(d.comments, d, keptImages(s.read.images));
 
     return {
-      state: { ...s, shown: d, read, sheets: dialogSheets(d.id, d.sheets) },
+      state: { ...s, shown: d, read, sheets: dialogSheets(d.id, d.sheets), signIn: undefined },
       commands: imagesCommand(d.id, read),
     };
   }
@@ -809,6 +832,12 @@ const onResult = (s0: CardPageState, input: Answer | Refused): Out => {
 
     return none({ ...s, read: { ...s.read, images: { ...s.read.images, ...answered } } });
   }
+  // Sign in again answered: opened anew (its `login.signin` reads again), or none open any more
+  // (serve started again): the read again starts one
+  if (id === SIGN_IN)
+    return input.reply.ok || input.reply.error.code === 'no-sign-in'
+      ? asking(s, allReads(s))
+      : { state: s, commands: [statusLine(input.reply.error.message)] };
   if (id.startsWith(POST)) {
     const card = Number(id.slice(POST.length));
 
@@ -944,6 +973,9 @@ const onEvent = (s: CardPageState, e: Event): Out => {
       return e.data.noun === 'card' && e.data.verb !== null && CARD_WRITES.has(e.data.verb)
         ? asking(s, [showRead(card)])
         : none(s);
+    case 'login.signin':
+      // the az sign-in its read waits on moved: landed fills the page, late offers Sign in again
+      return s.signIn === undefined ? none(s) : asking(s, allReads(s));
     default:
       return none(s);
   }
@@ -1057,14 +1089,22 @@ const composerState = (s: CardPageState, failed: Post | undefined): PageComposer
   return failed === undefined ? 'writing' : 'failed';
 };
 
-/** The title before `card show` answered: reading it, or that it was not read. */
+/** The title before `card show` answered: reading it, signing in to az for it, or not read. */
 const unreadTitle = (s: CardPageState): string => {
   if (s.card === undefined) return 'No card here';
+  if (s.read.error === undefined) return `Reading #${cardName(s.card)}…`;
 
-  return s.read.error === undefined
-    ? `Reading #${cardName(s.card)}…`
-    : `#${cardName(s.card)} not read`;
+  return s.signIn === 'signing-in' ? 'Signing in to az…' : `#${cardName(s.card)} not read`;
 };
+
+/** The unread page's actions: Retry and Sign in again (the primary, last) once az's sign-in is past its wait. */
+const unreadButtons = (s: CardPageState): DialogButton[] =>
+  s.signIn === 'not-signed-in'
+    ? [
+        { id: RETRY, label: 'Retry', keys: 'r' },
+        { id: SIGN_IN_AGAIN, label: 'Sign in again', keys: 's', primary: true },
+      ]
+    : [];
 
 /**
  * The page's heading: `Card · ` the card's own workspace (its session's worktree folder, a box's
@@ -1112,7 +1152,7 @@ export const viewCardPage = (s: CardPageState): CardPage => {
         meta: s.read.error === undefined ? [] : [s.read.error],
         sections: [],
         scroll: 0,
-        buttons: [],
+        buttons: unreadButtons(s),
         heading: 'Card',
         composer: { ...composer, focused: false },
       },
@@ -1144,12 +1184,13 @@ const cardHere = (s: CardPageState): Here => {
 /** What it keeps for a reopen: the drafts; the card read again. */
 const keepCard = (s: CardPageState): CardPageState => ({ ...INIT, drafts: s.drafts });
 
-/** The watch's events it takes: a card written or changed on the board (its thread read again), a break; any other never re-views it. */
+/** The watch's events it takes: a card written or changed on the board (its thread read again), a break, az's sign-in its read waits on moved; any other never re-views it. */
 const CARD_EVENTS: ReadonlySet<Event['type']> = new Set([
   'serve.started',
   'watch.gap',
   'command.ran',
   'board.changed',
+  'login.signin',
 ]);
 
 export const cardScreen: Screen<CardPageState> = {

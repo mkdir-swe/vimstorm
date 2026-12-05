@@ -393,3 +393,20 @@ export const expiredLoginWords = (
 /** What a session waiting at its turn is told once the sign-in it was told of landed. */
 export const signedInWords = (login: LoginId): string =>
   `Abe: the ${login === 'az' ? 'az' : login} login is signed in now: run again what failed on it, and go on.`;
+
+/** Where a sign-in serve's own reads (the board's) wait on stands: open, past its wait, landed. */
+export const SIGN_IN_MOVES = ['waiting', 'late', 'landed'] as const;
+export type SignInMove = (typeof SIGN_IN_MOVES)[number];
+
+/**
+ * What a board read says once az's login stopped it: serve opened its sign-in in `browser` (null:
+ * the default browser) and the cards are read again once it lands, or (`late`) that sign-in is
+ * past its wait: finish it, or sign in again.
+ */
+export const boardSignInWords = (late: boolean, browser: string | null): string => {
+  const where = browser === null ? 'your browser' : `Chrome (${browser})`;
+
+  return late
+    ? `az is not signed in yet: finish its sign-in in ${where}, or sign in again (abe login again az)`
+    : `signing in to az: finish it in ${where}, and the cards are read again once it lands`;
+};

@@ -41,6 +41,11 @@ export type BoardHeader = {
     counts?: { text: string; hue?: Hue | undefined }[] | undefined;
     /** Dim at the right: the `/` filter, `Board not read · <reason>`, `Reading…`. */
     note?: string | undefined;
+    /**
+     * Buttons after the note, each a click by its id, its key beside its label: Retry and Sign in
+     * again once az's sign-in for the cards is past its wait.
+     */
+    actions?: { id: string; label: string; keys?: string | undefined }[] | undefined;
     /** Dim at the far right while the columns scroll sideways: those out of view, `Closed 0 ›`. */
     more?: string | undefined;
   };
@@ -170,6 +175,9 @@ export const boardSchemas = (d: {
         active: z.boolean().optional(),
         counts: z.array(z.strictObject({ text: z.string(), hue: d.hue.optional() })).optional(),
         note: z.string().optional(),
+        actions: z
+          .array(z.strictObject({ id: d.nodeId, label: z.string(), keys: z.string().optional() }))
+          .optional(),
         more: z.string().optional(),
       }),
     }),

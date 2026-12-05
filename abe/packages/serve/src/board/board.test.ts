@@ -835,14 +835,14 @@ describe('the token', () => {
     }
   });
 
-  test('no az login: auth, saying how to log in, and no request made', async () => {
+  test('no az login: az-login (a sign-in fixes it), saying how to log in, and no request made', async () => {
     const w = await world({ tokens: [] });
 
     try {
       const { exit, doc } = await w.abe.json(CardListData, 'card', 'list');
 
       expect(exit).toBe(1);
-      expect(doc).toMatchObject({ ok: false, error: { code: 'auth' } });
+      expect(doc).toMatchObject({ ok: false, error: { code: 'az-login' } });
       if (!doc.ok) expect(doc.error.message).toContain('az login --allow-no-subscriptions');
       expect(w.ado.requests()).toEqual([]);
     } finally {

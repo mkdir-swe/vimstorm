@@ -21,6 +21,7 @@ const BOARD_FIX = 'name the board in abe.yaml, then abe install check board';
 
 /** A fact's fix when reading it again may answer. */
 const CHECK_AGAIN = 'abe install connection';
+import { azSignInOf } from '../board/az-sign-in';
 import {
   type BoardError,
   type Boarded,
@@ -251,7 +252,9 @@ export const boardFact = (o: {
     return failed(
       { ...base, rows },
       o.cards.error.message,
-      o.cards.error.code === 'auth' ? azAuthFix(o.az) : null,
+      o.cards.error.code === 'auth' || azSignInOf(o.cards.error.code) !== undefined
+        ? azAuthFix(o.az)
+        : null,
     );
   const sprint = o.sprint?.ok === true ? o.sprint.data : null;
 

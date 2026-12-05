@@ -17,7 +17,7 @@ import {
   TranscriptEntry,
   WAITING_ON,
 } from '../session';
-import { BrowserStopReason } from '../browser';
+import { BrowserStopReason, LoginId, SIGN_IN_MOVES } from '../browser';
 import { SUBAGENT_STATES, subagentText } from '../skills';
 import {
   FactoryCardEvent,
@@ -511,6 +511,14 @@ export const EVENTS = {
   'login.failed': event({
     data: z.object({ tool: z.enum(LOGIN_TOOLS).nullable(), code: z.string(), message: z.string() }),
     text: (d) => `${d.tool ?? 'logins'}: ${d.code}: ${d.message}`,
+  }),
+  /**
+   * A login's sign-in serve's own reads (the board's) wait on moved: opened, or opened again
+   * (`waiting`), past its wait (`late`: Sign in again), signed in (`landed`: read again).
+   */
+  'login.signin': event({
+    data: z.object({ login: LoginId, state: z.enum(SIGN_IN_MOVES) }),
+    text: (d) => `${d.login} sign-in ${d.state}`,
   }),
   /**
    * A box moved, as this `serve` asked or saw: `starting` then `running` (once its `serve`

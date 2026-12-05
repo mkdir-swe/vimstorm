@@ -30,9 +30,10 @@ const AzToken = z.object({
 
 const NO_LOGIN = 'run `az login --allow-no-subscriptions` and retry';
 
-const failed = (why: string): Token => ({
+/** No token, and why; `az-login` when az's own login is what failed (a sign-in fixes it). */
+const failed = (why: string, code: 'auth' | 'az-login' = 'auth'): Token => ({
   ok: false,
-  error: { code: 'auth', message: `no Azure DevOps token from az (${why}): ${NO_LOGIN}` },
+  error: { code, message: `no Azure DevOps token from az (${why}): ${NO_LOGIN}` },
 });
 
 /** What `az` runs with: the given environment less a PAT that would stand in for the login. */
@@ -79,7 +80,8 @@ export const azTokens = (env: Env, now: () => number = Date.now): Tokens => {
           message: `no Azure DevOps token from az: ${entraBlockText(blocked)}`,
         },
       };
-    if (exit !== 0) return failed(`az exited ${exit}`);
+    // its login missing or expired (no account, a refresh token gone): a sign-in fixes it
+    if (exit !== 0) return failed(`az exited ${exit}`, 'az-login');
     let json: unknown;
 
     try {

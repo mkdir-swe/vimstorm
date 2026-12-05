@@ -23,6 +23,7 @@ import type {
 } from '@abe/core';
 import { prototypeLooks } from '../prototype';
 import { boxBusyKey, boxBusyText } from '@abe/core/box-text';
+import { azSignInOf, type AzSignIn } from '@abe/core/az-sign-in';
 import { isHere } from '@abe/core/here';
 import { hasPrototype } from '@abe/core/prototype-tag';
 
@@ -513,6 +514,25 @@ const readAgain = (s: FactoryState): Out => {
 
   return { state: asked.state, commands: [...asked.commands, reread()] };
 };
+
+/** Sign in again's run: az's sign-in opened anew. */
+const SIGN_IN_AGAIN = 'board-sign-in';
+
+/** The header's buttons once az's sign-in for the cards is past its wait: their click ids. */
+const SIGN_IN_ACTIONS = [
+  { id: 'signin:retry', label: 'Retry', keys: 'r' },
+  { id: 'signin:again', label: 'Sign in again', keys: 's' },
+];
+
+/** Where az's sign-in stands for the shown tab's card list (live's refusal code); none: another. */
+const tabSignIn = (s: FactoryState): AzSignIn | undefined =>
+  azSignInOf(s.facts?.read[cardsTab(s.tab) === 'mine' ? 'cards:mine' : 'cards:team'].failed?.code);
+
+/** `s`, Sign in again: az's sign-in opened anew, once its wait passed with the cards not read. */
+const signInAgain = (s: FactoryState): Out =>
+  tabSignIn(s) === 'not-signed-in'
+    ? { state: s, commands: [{ kind: 'run', id: SIGN_IN_AGAIN, argv: ['login', 'again', 'az'] }] }
+    : { state: s, commands: [] };
 
 /**
  * How far the runs and the sessions are read: `reading` until both whole lists answered once,
@@ -1285,6 +1305,7 @@ const onKey = (s0: FactoryState, raw: string): { state: FactoryState; commands: 
   if (key === '<Tab>' || key === '<S-Tab>') return none(nextTab(s, key === '<Tab>' ? 1 : -1));
   // (a card list's wait, grown while it failed, starts anew in live)
   if (key === 'r') return readAgain(s);
+  if (key === 's') return signInAgain(s);
   if (key === '<CR>') {
     if (installHint(s)?.enter === true) return { state: s, commands: [...INSTALL_COMMANDS] };
     const card = selectedCard(s);
@@ -1385,6 +1406,9 @@ const onClick = (s0: FactoryState, id: string): { state: FactoryState; commands:
   const none = (state: FactoryState) => ({ state, commands: [] });
   // `Show <title>` in a terminal's rows (⌘-click): that Sheet, its title exactly first
   if (id.startsWith('show:')) return sheetFound(s0, id.slice('show:'.length), true);
+  // the header's Retry and Sign in again, as `r` and `s`
+  if (id === 'signin:retry') return readAgain(s0);
+  if (id === 'signin:again') return signInAgain(s0);
   // an empty column's `＋ New card`
   if (id.startsWith(`${NEW_CARD_MENU}:`))
     return newCard(s0, { column: id.slice(NEW_CARD_MENU.length + 1) });
@@ -2183,6 +2207,11 @@ const noBoard = (s: FactoryState): string | undefined => {
   const failed = s.failed['cards:team'] ?? s.failed['cards:mine'];
 
   if (failed === undefined) return 'reading the board';
+  const read = s.facts?.read;
+  const signIn = azSignInOf(read?.['cards:team'].failed?.code ?? read?.['cards:mine'].failed?.code);
+
+  if (signIn === 'signing-in') return 'signing in to az';
+  if (signIn !== undefined) return 'az is not signed in';
 
   return /board/i.test(failed) ? 'no board · Settings › Board & you' : 'the board did not answer';
 };
@@ -2742,6 +2771,15 @@ const stepOverview = (s0: FactoryState, input: Input): Out => {
       if (input.id.startsWith(CHECKOUT)) return onCheckedOut(s, input);
       if (isActionAnswer(input.id)) return onLaunched(s, input);
       if (input.id.startsWith(PROTO_START)) return onPrototype(s, input);
+      // Sign in again answered: opened anew (its `login.signin` reads the cards again), or none
+      // open any more (serve started again): reading them again starts one
+      if (input.id === SIGN_IN_AGAIN) {
+        if (input.reply.ok) return { state: s, commands: [] };
+
+        return input.reply.error.code === 'no-sign-in'
+          ? readAgain(s)
+          : { state: s, commands: [statusLine(input.reply.error.message)] };
+      }
       // the ear's Keep awake: said, and the box's box.idle moves the badge back
       if (input.id.startsWith(KEEP_AWAKE))
         return {
@@ -2978,12 +3016,18 @@ const boardHeader = (s: FactoryState, active: boolean): BoardHeader => {
     f.typing ? withCaret(fieldOf(f.text, f.caret)) : f.text;
 
   const hint = installHint(s);
+  const signIn = tabSignIn(s);
 
   if (s.filter !== undefined) note = `/${typed(s.filter)}${again ? ' · Reading…' : ''}`;
   else if (again) note = 'Reading…';
   // a repo not in the Factory: its board not read is why, so the hint says it in its place
   else if (hint !== undefined) note = hint.text;
+  // serve signing in to az for the cards: said as such, they are read again once it lands
+  else if (failure !== undefined && signIn === 'signing-in')
+    note = `${failure.charAt(0).toUpperCase()}${failure.slice(1)}`;
   else if (failure !== undefined) note = `Board not read · ${failure}`;
+  // its sign-in past its wait: Retry and Sign in again beside why
+  const late = signIn === 'not-signed-in' && note === `Board not read · ${failure}`;
   const cols = columnsOf(s);
   const l = columnLayout(columnsWidth(s), cols.length);
   // scrolled sideways: the columns out of view named at the right
@@ -3019,6 +3063,7 @@ const boardHeader = (s: FactoryState, active: boolean): BoardHeader => {
               },
             ],
       ...(note === undefined ? {} : { note }),
+      ...(late ? { actions: SIGN_IN_ACTIONS } : {}),
       ...(more === undefined ? {} : { more }),
     },
   };

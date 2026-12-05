@@ -429,6 +429,17 @@ describe('the board read', () => {
     'Azure DevOps cannot be reached at 127.0.0.1:7466: connection refused',
   );
   const cut: Replies = repliesBy({ 'card list': CUT });
+  /** az's login stopped the read: serve signing in to az for it, or that sign-in past its wait. */
+  const SIGNING_IN =
+    'signing in to az: finish it in Chrome (work), and the cards are read again once it lands';
+  const NOT_SIGNED_IN =
+    'az is not signed in yet: finish its sign-in in Chrome (work), or sign in again (abe login again az)';
+  const signingIn: Replies = repliesBy({
+    'card list': refused('card list', 'signing-in', SIGNING_IN),
+  });
+  const notSignedIn: Replies = repliesBy({
+    'card list': refused('card list', 'not-signed-in', NOT_SIGNED_IN),
+  });
 
   test.each<[string, () => Board, string | undefined, number]>([
     [
@@ -462,6 +473,18 @@ describe('the board read', () => {
       'refused, read again and refused: why again',
       () => unread().answer(noBoard).keys('r').answer(noBoard),
       'Board not read · no board in the settings',
+      0,
+    ],
+    [
+      'az’s login expired: serve signing in to az, said as such, not as not read',
+      () => unread().answer(signingIn),
+      'Signing in to az: finish it in Chrome (work), and the cards are read again once it lands',
+      0,
+    ],
+    [
+      'its sign-in past its wait: not read, and why',
+      () => unread().answer(notSignedIn),
+      `Board not read · ${NOT_SIGNED_IN}`,
       0,
     ],
   ])('the header says how the board read: %s', (_, at, note, cards) => {
@@ -506,6 +529,38 @@ describe('the board read', () => {
       expect(props(tree, 'board-head')).toMatchObject({ counts: [] });
       expect(props(tree, 'board-head').note).toBeUndefined();
     }
+  });
+
+  test.each<[string, (d: Board) => Board, string[]]>([
+    ['s: az’s sign-in opened anew', (d) => d.keys('s'), ['login again az']],
+    [
+      'a click on Sign in again: the same',
+      (d) => d.send(click('signin:again')),
+      ['login again az'],
+    ],
+    [
+      'a click on Retry: the cards read again, as r',
+      (d) => d.send(click('signin:retry')),
+      ['card list --mine --closed', 'card list --closed'],
+    ],
+    [
+      'its sign-in lands: the cards read again by themselves',
+      (d) =>
+        d.send(
+          eventInput({ type: 'login.signin', seq: 40, data: { login: 'az', state: 'landed' } }),
+        ),
+      ['card list --mine --closed', 'card list --closed'],
+    ],
+  ])('az’s sign-in past its wait: Retry and Sign in again in the header; %s', (_, act, asked) => {
+    const d = unread().answer(notSignedIn);
+
+    expect(props(d.tree, 'board-head').actions).toEqual([
+      { id: 'signin:retry', label: 'Retry', keys: 'r' },
+      { id: 'signin:again', label: 'Sign in again', keys: 's' },
+    ]);
+    expect(
+      reads(act(fresh(d))).filter((r) => r.startsWith('card ') || r.startsWith('login')),
+    ).toEqual(asked);
   });
 
   /** `install status` of an install going on (its record, at Env files), or a join not begun. */

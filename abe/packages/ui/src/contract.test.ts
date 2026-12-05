@@ -1529,6 +1529,20 @@ const trees = (): Record<string, Node> => ({
   'factory-800': factoryTree({ kind: 'resize', size: { width: 800, height: 846 } }),
   'factory-team': factoryTree(key('<Tab>')),
   'factory-filter': factoryTree(key('/'), key('c'), key('a'), key('r'), key('t')),
+  // az's sign-in for the cards past its wait: why in the header, Retry and Sign in again after it
+  'factory-sign-in-late': factoryTree({
+    kind: 'result',
+    id: 'cards:mine',
+    command: 'card list',
+    reply: {
+      ok: false,
+      error: {
+        code: 'not-signed-in',
+        message:
+          'az is not signed in yet: finish its sign-in in Chrome (work), or sign in again (abe login again az)',
+      },
+    },
+  }),
   'factory-asking': step(LIVE_FACTORY, LIVE_FACTORY.init, FACTORY_OPEN).tree,
   // Chat as the window's column draws it on the Factory view's card: a local
   // session's terminal with the keys; a cloud one starting; a card with none

@@ -4,8 +4,8 @@
  * and the sparse look. Nothing here reads `~/.aws` or opens a browser.
  */
 import { describe, expect, test } from 'bun:test';
-import { type LoginId } from '@abe/core';
-import { type LoginRefresh, signInLate, startLoginRefresh } from './refresh';
+import { type Board, type Boarded, boardSignInWords, type LoginId } from '@abe/core';
+import { type LoginRefresh, signedInBoard, signInLate, startLoginRefresh } from './refresh';
 
 const CONFIG = `[sso-session corp]
 sso_start_url = https://corp.awsapps.com/start
@@ -29,6 +29,8 @@ type Started = { login: LoginId; awsProfile?: string; cwd?: string; again?: bool
 const world = (o: { signIns?: boolean; signedIn?: readonly string[] } = {}) => {
   const signedIn = new Set(o.signedIn ?? []);
   const started: Started[] = [];
+  /** What the sign-ins serve's own reads wait on said as they moved. */
+  const moved: string[] = [];
   const ends: ((r: { landed: boolean }) => void)[] = [];
   let now = 0;
   const timers: { at: number; done: () => void }[] = [];
@@ -62,6 +64,7 @@ const world = (o: { signIns?: boolean; signedIn?: readonly string[] } = {}) => {
     sleep: (ms) => new Promise((done) => timers.push({ at: now + ms, done })),
     waitMs: WAIT,
     pollMs: POLL,
+    moved: (login, state) => moved.push(`${login} ${state}`),
   });
   const settle = async () => {
     for (let i = 0; i < 10; i += 1) await new Promise((r) => setTimeout(r, 0));
@@ -70,6 +73,7 @@ const world = (o: { signIns?: boolean; signedIn?: readonly string[] } = {}) => {
   return {
     refresh,
     started,
+    moved,
     settle,
     /** The tool signs in (its profiles too), or ends without. */
     finish: async (landed: boolean, ...profiles: string[]) => {
@@ -379,4 +383,135 @@ describe('a session’s command met an expired login: its sign-in at once, joine
     expect(w.refresh.expired({ awsProfile: profile, cwd: '/r' }, 'expired')).toBeNull();
     expect(w.started).toEqual([]);
   });
+});
+
+describe('serve’s own board reads that met az’s login: its sign-in, said, read again once it lands', () => {
+  /** A fake board: each call answers as az stands (`ok`: you, else refused with that code). */
+  const fakeBoard = (az: { now: 'ok' | 'az-login' | 'auth' }): Board => {
+    const answer = <T>(data: T): Promise<Boarded<T>> =>
+      Promise.resolve(
+        az.now === 'ok'
+          ? { ok: true, data }
+          : { ok: false, error: { code: az.now, message: 'no Azure DevOps token from az' } },
+      );
+    const no = <T>(): Promise<Boarded<T>> =>
+      Promise.resolve({ ok: false, error: { code: 'unsupported', message: 'not in this fake' } });
+
+    return {
+      list: no,
+      currentSprint: no,
+      changes: no,
+      show: no,
+      image: no,
+      comment: no,
+      tag: no,
+      move: no,
+      assign: no,
+      members: no,
+      me: () => answer({ name: 'Ada', email: 'ada@example.com' }),
+      create: no,
+      attach: no,
+      write: no,
+    };
+  };
+  const rows: {
+    name: string;
+    world?: Parameters<typeof world>[0];
+    /** How az answers the first read (`az-login` default); signed in, it answers. */
+    az?: 'ok' | 'az-login' | 'auth';
+    /** What happens between the two reads. */
+    meanwhile?: (w: W, az: { now: 'ok' | 'az-login' | 'auth' }) => Promise<void>;
+    /** Each read's answer: `ok`, else its code. */
+    reads: [string, string];
+    started: Started[];
+    moved: string[];
+  }[] = [
+    {
+      name: 'signed in: read as ever, no sign-in',
+      az: 'ok',
+      reads: ['ok', 'ok'],
+      started: [],
+      moved: [],
+    },
+    {
+      name: 'expired: its sign-in in az’s folder, the read says so; one meanwhile joins it',
+      reads: ['signing-in', 'signing-in'],
+      started: [{ login: 'az' }],
+      moved: [],
+    },
+    {
+      name: 'past the wait: not signed in, said once',
+      meanwhile: (w) => w.advance(WAIT),
+      reads: ['signing-in', 'not-signed-in'],
+      started: [{ login: 'az' }],
+      moved: ['az late'],
+    },
+    {
+      name: 'finished in Chrome: landed is said, the read again reads',
+      meanwhile: async (w, az) => {
+        az.now = 'ok';
+        await w.finish(true);
+      },
+      reads: ['signing-in', 'ok'],
+      started: [{ login: 'az' }],
+      moved: ['az landed'],
+    },
+    {
+      name: 'Sign in again past the wait: its page anew, waited on anew',
+      meanwhile: async (w) => {
+        await w.advance(WAIT);
+        w.refresh.again('az');
+        await w.settle();
+      },
+      reads: ['signing-in', 'signing-in'],
+      started: [{ login: 'az' }, { login: 'az', again: true }],
+      moved: ['az late', 'az waiting'],
+    },
+    {
+      name: 'no sign-ins here: the port’s refusal as it was',
+      world: { signIns: false },
+      reads: ['az-login', 'az-login'],
+      started: [],
+      moved: [],
+    },
+    {
+      name: 'a refusal no sign-in fixes: the port’s, no sign-in',
+      az: 'auth',
+      reads: ['auth', 'auth'],
+      started: [],
+      moved: [],
+    },
+  ];
+
+  for (const row of rows)
+    test(row.name, async () => {
+      const w = world(row.world);
+      const az = { now: row.az ?? 'az-login' };
+      const board = signedInBoard(fakeBoard(az), {
+        refresh: () => w.refresh,
+        azWorks: () => () => Promise.resolve(az.now === 'ok'),
+      });
+      const ref = { organization: 'https://dev.azure.com/o', project: 'P', team: 'T', types: [] };
+      const read = async () => {
+        const got = await board.me(ref);
+
+        if (got.ok) return 'ok';
+        // its words as core says them, the browser the sign-in opened in
+        if (got.error.code === 'signing-in' || got.error.code === 'not-signed-in')
+          expect(got.error.message).toBe(
+            boardSignInWords(got.error.code === 'not-signed-in', 'work'),
+          );
+
+        return got.error.code;
+      };
+      const first = await read();
+
+      await w.settle();
+      await row.meanwhile?.(w, az);
+      const second = await read();
+
+      expect([first, second]).toEqual(row.reads);
+      expect(w.started).toEqual(row.started);
+      expect(w.moved).toEqual(row.moved);
+    });
 });
