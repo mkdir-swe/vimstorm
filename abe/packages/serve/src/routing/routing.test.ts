@@ -66,7 +66,7 @@ const git: Git = {
   push: () => {
     sent.push('push');
 
-    return Promise.resolve({ ok: true, data: null });
+    return Promise.resolve({ ok: true, data: { head: 'h3ad', forced: false } });
   },
   fetchOrigin: () => Promise.resolve({ ok: true, data: null }),
   onOrigin: () => Promise.resolve({ ok: true, data: true }),

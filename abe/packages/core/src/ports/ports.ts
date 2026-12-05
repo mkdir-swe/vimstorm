@@ -127,9 +127,16 @@ export type Git = {
   origin: (worktree: string) => Promise<Answered<{ url: string; defaultBranch: string }>>;
   /**
    * `branch` pushed to `origin`, its upstream set; stopped after `timeoutMs` (the repo's
-   * `pr.pushTimeout`: its pre-push hook runs inside the push), `push-timeout` then.
+   * `pr.pushTimeout`: its pre-push hook runs inside the push), `push-timeout` then. A plain push,
+   * unless the branch no longer holds `lease` (the head last pushed: rebased since): then
+   * `--force-with-lease` bound to it, refused `push-stale` when origin's branch moved off it.
+   * The head it pushed (null: held, nothing pushed) and whether it was forced.
    */
-  push: (worktree: string, branch: string, timeoutMs?: number) => Promise<Answered<null>>;
+  push: (
+    worktree: string,
+    branch: string,
+    o?: { timeoutMs?: number; lease?: string },
+  ) => Promise<Answered<{ head: string | null; forced: boolean }>>;
   /** `origin` fetched, so its branches (`origin/main`) are as GitHub has them now. */
   fetchOrigin: (worktree: string) => Promise<Answered<null>>;
   /** Whether origin has `branch` now (`git ls-remote --heads`): a pr step's `into:`. */

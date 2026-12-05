@@ -856,11 +856,14 @@ describe('the pr stage and Done', () => {
   );
 
   test(
-    'a conflicting pull request needs you as a conflict, and its session is told to merge the base in',
+    'a conflicting pull request needs you as a conflict, and its session is told to rebase onto the base, its push then forced over its own',
     { timeout: 30_000 },
     async () => {
       const eleven = await toPr(11);
 
+      writeFileSync(join(eleven.worktree, 'eleven.txt'), 'eleven\n');
+      git(eleven.worktree, 'add', 'eleven.txt');
+      git(eleven.worktree, 'commit', '-q', '-m', 'eleven');
       openOn(111, eleven.branch);
       expect(await pr(eleven, GOOD)).toMatchObject({ ok: true });
       // GitHub cannot merge it, so it runs no checks on it.
@@ -884,8 +887,33 @@ describe('the pr stage and Done', () => {
         ),
       );
 
-      expect(told).toContain('origin is fetched: merge origin/main into your branch');
+      expect(told).toContain('origin is fetched: rebase your branch onto origin/main');
       expect(told).toContain('run abe factory pr again');
+      // The session rebases onto a moved main: abe factory pr pushes it over its own last push.
+      const pushedBefore = git(remote, 'rev-parse', eleven.branch);
+      const mate = join(root, 'mate-11');
+
+      git(root, 'clone', '-q', '-b', 'main', remote, mate);
+      writeFileSync(join(mate, 'NEWS.md'), 'news\n');
+      git(mate, 'add', '.');
+      git(mate, 'commit', '-q', '-m', 'news');
+      git(mate, 'push', '-q', 'origin', 'main');
+      git(eleven.worktree, 'fetch', '-q', 'origin');
+      git(eleven.worktree, 'rebase', '-q', 'origin/main');
+      say(
+        [`head=acme:${eleven.branch}`, { json: [ghPull(REPO, 111)] }],
+        [`pulls/111 --input`, { json: ghPull(REPO, 111) }],
+      );
+      expect(await pr(eleven, GOOD)).toMatchObject({ ok: true });
+      expect(git(remote, 'rev-parse', eleven.branch)).toBe(
+        git(eleven.worktree, 'rev-parse', 'HEAD'),
+      );
+      // linear on the new main, the head pushed before replaced
+      expect(git(remote, 'rev-list', '--merges', `main..${eleven.branch}`)).toBe('');
+      expect(git(remote, 'merge-base', 'main', eleven.branch)).toBe(
+        git(remote, 'rev-parse', 'main'),
+      );
+      expect(git(remote, 'merge-base', pushedBefore, eleven.branch)).not.toBe(pushedBefore);
       // Read again with the same head, through GitHub's unknown while it works it out: told once.
       const twoMoreReads = async () => {
         const read = calls('pr view 111 -R').length;

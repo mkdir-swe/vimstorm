@@ -607,7 +607,7 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
     });
   });
 
-  test('MERGE_DENY: a merge, auto-merge, an alias and a branch written through the API', () => {
+  test('MERGE_DENY: a merge, auto-merge, an alias, a branch written through the API, a forced push', () => {
     expect([...MERGE_DENY]).toEqual([
       'Bash(gh pr merge:*)',
       'Bash(gh api *pulls/*/merge*)',
@@ -631,6 +631,15 @@ describe('sessionBoundary: what a local session reaches (ADR 0020 CC6)', () => {
       'Bash(gh api *=@*)',
       'Bash(gh api *--input*)',
       'Bash(gh repo edit*)',
+      // Nor a forced push: only abe factory pr forces, leased to the head it pushed last.
+      'Bash(git push* --force*)',
+      'Bash(git push* -f)',
+      'Bash(git push* -f *)',
+      'Bash(git push* +*)',
+      'Bash(git -C * push* --force*)',
+      'Bash(git -C * push* -f)',
+      'Bash(git -C * push* -f *)',
+      'Bash(git -C * push* +*)',
     ]);
   });
 

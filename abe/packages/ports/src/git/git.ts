@@ -252,7 +252,22 @@ const gitIn = ({ git, exists }: GitIn): Git => {
         ? failed('git-failed', `origin names no default branch: ${head.stdout.trim()}`)
         : { ok: true, data: { url: url.stdout.trim(), defaultBranch: branch } };
     },
-    push: async (worktree, branch, timeoutMs = PUSH_TIMEOUT_MS) => {
+    push: async (worktree, branch, o = {}) => {
+      const timeoutMs = o.timeoutMs ?? PUSH_TIMEOUT_MS;
+      const ref = `refs/heads/${branch}`;
+      const at = await git(worktree, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]);
+
+      if (at.exit !== 0)
+        return failed('git-failed', `git rev-parse: ${said(at, `no branch ${branch}`)}`);
+      const head = at.stdout.trim();
+      const lease = o.lease === undefined || o.lease === '' ? undefined : o.lease;
+      // Forced only when the branch no longer holds the head last pushed (rebased since; one git
+      // does not know counts too), and then only over that head: origin's branch moved off it by
+      // anyone else's push refuses it (`stale info`).
+      const forced =
+        lease !== undefined &&
+        lease !== head &&
+        (await git(worktree, ['merge-base', '--is-ancestor', lease, head])).exit !== 0;
       // `--set-upstream` writes the shared config: a lock another git holds is waited out
       const pushed = await retryLocked(() =>
         git(
@@ -262,17 +277,22 @@ const gitIn = ({ git, exists }: GitIn): Git => {
             'push',
             '--quiet',
             '--set-upstream',
+            ...(forced ? [`--force-with-lease=${ref}:${lease}`] : []),
             'origin',
-            `refs/heads/${branch}:refs/heads/${branch}`,
+            `${ref}:${ref}`,
           ],
           timeoutMs,
         ),
       );
 
-      if (pushed.exit === 0) return { ok: true, data: null };
+      if (pushed.exit === 0) return { ok: true, data: { head, forced } };
+      if (killedAtTimeout(pushed)) return failed('push-timeout', pushTimeoutMessage(timeoutMs));
 
-      return killedAtTimeout(pushed)
-        ? failed('push-timeout', pushTimeoutMessage(timeoutMs))
+      return forced && pushed.stderr.includes('stale info')
+        ? failed(
+            'push-stale',
+            `origin's ${branch} is no longer at ${lease.slice(0, 7)}, the head abe factory pr last pushed: someone else pushed to it since, and their commits are not on your branch. Nothing was pushed: a person brings their work in`,
+          )
         : failed('push-failed', `git push: ${said(pushed, 'git push')}`);
     },
     fetchOrigin: async (worktree) => {

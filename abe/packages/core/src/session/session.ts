@@ -555,9 +555,10 @@ export const TRUSTD = 'com.apple.trustd.agent';
 /**
  * What a person does on GitHub, never an agent: a merge (also auto-merge, and an alias that
  * would run one), a branch written through the API (refs, file contents, a commit on a branch),
- * which no pre-push hook sees, and the repository's branch rules or default branch changed. Reads
- * of refs and contents through `gh api` are refused too (no rule tells a read from a write there):
- * git reads a branch.
+ * which no pre-push hook sees, a forced push (`--force`, `--force-with-lease`, `-f`, a `+`
+ * refspec: only `abe factory pr` forces, leased to the head it pushed last), and the repository's
+ * branch rules or default branch changed. Reads of refs and contents through `gh api` are refused
+ * too (no rule tells a read from a write there): git reads a branch.
  */
 export const MERGE_DENY = [
   'Bash(gh pr merge:*)',
@@ -582,6 +583,13 @@ export const MERGE_DENY = [
   'Bash(gh api *=@*)',
   'Bash(gh api *--input*)',
   'Bash(gh repo edit*)',
+  // `git push` or after `-C <dir>`, so a commit message saying "push --force" is no push.
+  ...['git push', 'git -C * push'].flatMap((push) => [
+    `Bash(${push}* --force*)`,
+    `Bash(${push}* -f)`,
+    `Bash(${push}* -f *)`,
+    `Bash(${push}* +*)`,
+  ]),
 ] as const;
 
 /**

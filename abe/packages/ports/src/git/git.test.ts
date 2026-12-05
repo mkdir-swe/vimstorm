@@ -136,13 +136,71 @@ describe('a worktree through git', () => {
       ok: true,
       data: { uncommitted: 0, unpushed: 1 },
     });
-    expect(await port().push(wt, 'card/2-push')).toEqual({ ok: true, data: null });
-    expect(git(remote, 'rev-parse', 'card/2-push')).toBe(git(wt, 'rev-parse', 'HEAD'));
+    const head = git(wt, 'rev-parse', 'HEAD');
+
+    expect(await port().push(wt, 'card/2-push')).toEqual({
+      ok: true,
+      data: { head, forced: false },
+    });
+    expect(git(remote, 'rev-parse', 'card/2-push')).toBe(head);
     expect(git(wt, 'rev-parse', '--abbrev-ref', '@{upstream}')).toBe('origin/card/2-push');
     expect(await port().work(wt)).toEqual({
       ok: true,
-      data: { uncommitted: 0, unpushed: 0, head: git(wt, 'rev-parse', 'HEAD') },
+      data: { uncommitted: 0, unpushed: 0, head },
     });
+  });
+
+  test('push: plain while the branch holds the head pushed last; rebased, forced over that head alone', async () => {
+    const wt = worktree('2-rebase');
+    const commit = (file: string) => {
+      writeFileSync(join(wt, file), `${file}\n`);
+      git(wt, 'add', file);
+      git(wt, 'commit', '-q', '-m', file);
+
+      return git(wt, 'rev-parse', 'HEAD');
+    };
+    const first = commit('r1.txt');
+
+    expect(await port().push(wt, 'card/2-rebase')).toMatchObject({ ok: true });
+    // a fast-forward from the head pushed last: a plain push
+    const second = commit('r2.txt');
+
+    expect(await port().push(wt, 'card/2-rebase', { lease: first })).toEqual({
+      ok: true,
+      data: { head: second, forced: false },
+    });
+    // the base moved and the branch rebased onto it: forced, leased to the head pushed last
+    const base = git(repo, 'rev-parse', 'HEAD');
+
+    git(wt, 'checkout', '-q', '--detach', base);
+    commit('base.txt');
+    const moved = git(wt, 'rev-parse', 'HEAD');
+
+    git(wt, 'checkout', '-q', 'card/2-rebase');
+    git(wt, 'rebase', '-q', moved);
+    const rebased = git(wt, 'rev-parse', 'HEAD');
+
+    expect(await port().push(wt, 'card/2-rebase', { lease: second })).toEqual({
+      ok: true,
+      data: { head: rebased, forced: true },
+    });
+    expect(git(remote, 'rev-parse', 'card/2-rebase')).toBe(rebased);
+    // someone else pushed since: the lease holds, nothing is overwritten
+    const other = join(root, 'other-2-rebase');
+
+    git(root, 'clone', '-q', '-b', 'card/2-rebase', remote, other);
+    writeFileSync(join(other, 'theirs.txt'), 'theirs\n');
+    git(other, 'add', '.');
+    git(other, 'commit', '-q', '-m', 'theirs');
+    git(other, 'push', '-q', 'origin', 'card/2-rebase');
+    const theirs = git(other, 'rev-parse', 'HEAD');
+
+    git(wt, 'rebase', '-q', '--onto', base, moved);
+    const stale = await port().push(wt, 'card/2-rebase', { lease: rebased });
+
+    expect(stale.ok ? 'pushed' : stale.error.code).toBe('push-stale');
+    expect(stale.ok ? '' : stale.error.message).toContain('someone else pushed to it');
+    expect(git(remote, 'rev-parse', 'card/2-rebase')).toBe(theirs);
   });
 
   test("push: a pre-push hook slower than the timeout stops it, and the answer says it's the hook", async () => {
@@ -153,7 +211,7 @@ describe('a worktree through git', () => {
     writeFileSync(join(hooks, 'pre-push'), '#!/bin/sh\nsleep 5\n', { mode: 0o755 });
     git(repo, 'config', 'core.hooksPath', hooks);
     try {
-      const pushed = await port().push(wt, 'card/2-slow-hook', 300);
+      const pushed = await port().push(wt, 'card/2-slow-hook', { timeoutMs: 300 });
 
       expect(pushed).toMatchObject({ ok: false, error: { code: 'push-timeout' } });
       expect(pushed.ok ? '' : pushed.error.message).toContain('pre-push hook');
@@ -457,7 +515,7 @@ describe('a worktree through git', () => {
     expect((await box.work(wt)).ok && (await box.work(wt))).toMatchObject({
       data: { uncommitted: 0, unpushed: 1 },
     });
-    expect(await box.push(wt, 'card/7-box')).toEqual({ ok: true, data: null });
+    expect(await box.push(wt, 'card/7-box')).toMatchObject({ ok: true, data: { forced: false } });
     expect(git(remote, 'rev-parse', 'card/7-box')).toBe(git(wt, 'rev-parse', 'HEAD'));
     expect(argvs.every((a) => a[0] === 'env' || a[0] === 'test')).toBe(true);
     expect(await box.work(join(root, 'no-such'))).toEqual({ ok: true, data: null });

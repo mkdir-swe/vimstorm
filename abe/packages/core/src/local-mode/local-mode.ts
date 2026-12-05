@@ -800,7 +800,7 @@ export const heldGit = (inner: Git, hold: HeldStore): Git => ({
       where: `origin of ${worktree}`,
     });
 
-    return { ok: true, data: null };
+    return { ok: true, data: { head: null, forced: false } };
   },
 });
 

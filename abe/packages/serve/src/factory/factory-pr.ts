@@ -121,7 +121,7 @@ const openPr = async (
   git: Git,
   run: Run,
   o: { title: string; body: string; board: Pick<BoardRef, 'provider'> },
-): Promise<Outcome<{ pr: PrData; body: string }>> => {
+): Promise<Outcome<{ pr: PrData; body: string; pushed: string | null }>> => {
   const branch = ctx.serve.sessions?.metaOf(run.session)?.branch;
 
   if (branch === undefined) return refused('no-session', `no session ${run.session}`);
@@ -140,11 +140,13 @@ const openPr = async (
   const theirs = into === null ? null : await ctx.ports.tracking.prFind({ repo, head: into.data });
   // The repo's pre-push hook runs inside the push: its own timeout, the repo's `pr.pushTimeout`.
   const minutes = ctx.settings?.at(checkoutOf(run)).values['pr.pushTimeout'];
-  const pushed = await git.push(
-    run.worktree,
-    branch,
-    minutes === undefined ? undefined : minutes * 60_000,
-  );
+  // A rebased branch goes over the head pushed last, never over anyone else's push since (its
+  // head as last read when an older abe pushed it).
+  const lease = run.pr?.pushed ?? run.pr?.headSha;
+  const pushed = await git.push(run.worktree, branch, {
+    ...(minutes === undefined ? {} : { timeoutMs: minutes * 60_000 }),
+    ...(lease === undefined || lease === '' ? {} : { lease }),
+  });
 
   if (!pushed.ok) return pushed;
   const meta = ctx.serve.sessions?.metaOf(run.session);
@@ -188,7 +190,7 @@ const openPr = async (
           { body, title: o.title },
         );
 
-  return sent.ok ? { ok: true, data: { pr: sent.data, body } } : sent;
+  return sent.ok ? { ok: true, data: { pr: sent.data, body, pushed: pushed.data.head } } : sent;
 };
 
 /**
@@ -265,6 +267,7 @@ export const prHandlers = () =>
               reviewers: pr.data.pr.reviewers ?? run.pr?.reviewers ?? [],
               body: pr.data.body,
               ...(openedAt === undefined ? {} : { openedAt }),
+              ...(pr.data.pushed === null ? {} : { pushed: pr.data.pushed }),
             },
           },
           'pr',

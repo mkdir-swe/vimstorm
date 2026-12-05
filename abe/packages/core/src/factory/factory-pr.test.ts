@@ -391,12 +391,12 @@ describe('where an open pull request leaves the run', () => {
     expect(newlyConflicting(pr, { ...read, mergeable: seenMergeable(pr, read) })).toBe(false);
   });
 
-  test('what the session is told: merge the base in, never a forced push, then factory pr', () => {
+  test('what the session is told: rebase onto the base, never a merge, then factory pr', () => {
     expect(prConflictPrompt(PR, true)).toBe(
-      "Your pull request #41 (https://github.com/acme/demo/pull/41) conflicts with main, so GitHub runs no checks on it and cannot merge it. origin is fetched: merge origin/main into your branch (git merge origin/main; not a rebase: the push is never forced), resolve the conflicts keeping both sides' intent, commit, run the checks, then run abe factory pr again with the same body file to push it.",
+      "Your pull request #41 (https://github.com/acme/demo/pull/41) conflicts with main, so GitHub runs no checks on it and cannot merge it. origin is fetched: rebase your branch onto origin/main (git rebase origin/main; never a merge: the card's branch stays linear), resolve the conflicts keeping both sides' intent, run the checks, then run abe factory pr again with the same body file: it pushes the rebased branch in place of the one it pushed before.",
     );
     expect(prConflictPrompt(PR, false)).toContain(
-      'Fetch origin and merge origin/main into your branch',
+      'Fetch origin and rebase your branch onto origin/main',
     );
   });
 

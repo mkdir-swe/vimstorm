@@ -273,6 +273,12 @@ export const RunPr = z.object({
   mergeable: z.enum(['mergeable', 'conflicting', 'unknown']).default('unknown'),
   /** Its head commit as last read: what a squash merge took from the branch. */
   headSha: z.string().default(''),
+  /**
+   * The head `abe factory pr` last pushed: the lease of its next push once the branch no longer
+   * holds it (a rebase), so a push someone else made since is never overwritten. Absent before
+   * it was kept.
+   */
+  pushed: z.string().optional(),
   /** Whether `serve` merges it once its checks are green (as last read from the settings). */
   autoMerge: z.boolean(),
   state: z.enum(['open', 'closed', 'merged']),
@@ -440,9 +446,10 @@ export const newlyConflicting = (
   (pr.mergeable !== 'conflicting' || pr.headSha !== read.headSha);
 
 /**
- * What the run's session is told when its pull request conflicts: bring the base in with
- * a merge (serve's push is never forced, so no rebase), the checks again, then `abe factory pr`
- * pushes it. `fetched`: whether serve fetched origin just now, so `origin/<base>` is current.
+ * What the run's session is told when its pull request conflicts: its branch rebased onto the
+ * base, never a merge (the card's branch stays linear), the checks again, then `abe factory pr`
+ * pushes it, forced only past the head it last pushed (`--force-with-lease`). `fetched`: whether
+ * serve fetched origin just now, so `origin/<base>` is current.
  */
 export const prConflictPrompt = (
   pr: Pick<RunPr, 'number' | 'url' | 'base'>,
@@ -452,7 +459,7 @@ export const prConflictPrompt = (
 
   return [
     `Your pull request #${pr.number} (${pr.url}) conflicts with ${base}, so GitHub runs no checks on it and cannot merge it.`,
-    `${fetched ? `origin is fetched: merge origin/${base} into your branch` : `Fetch origin and merge origin/${base} into your branch`} (git merge origin/${base}; not a rebase: the push is never forced), resolve the conflicts keeping both sides' intent, commit, run the checks, then run abe factory pr again with the same body file to push it.`,
+    `${fetched ? `origin is fetched: rebase your branch onto origin/${base}` : `Fetch origin and rebase your branch onto origin/${base}`} (git rebase origin/${base}; never a merge: the card's branch stays linear), resolve the conflicts keeping both sides' intent, run the checks, then run abe factory pr again with the same body file: it pushes the rebased branch in place of the one it pushed before.`,
   ].join(' ');
 };
 

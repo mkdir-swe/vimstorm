@@ -1906,7 +1906,7 @@ describe('a Factory run past its session: the Mac follows its box to Done', () =
           ok: true,
           data: { url: `https://github.com/${REPO}.git`, defaultBranch: 'main' },
         }),
-      push: () => Promise.resolve({ ok: true, data: null }),
+      push: () => Promise.resolve({ ok: true, data: { head: null, forced: false } }),
       fetchOrigin: () => Promise.resolve({ ok: true, data: null }),
       onOrigin: () => Promise.resolve({ ok: true, data: true }),
       startAt: () => Promise.resolve({ ok: true, data: { moved: false } }),
