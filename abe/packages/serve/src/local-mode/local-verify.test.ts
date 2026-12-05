@@ -286,7 +286,8 @@ describe.skipIf(process.platform !== 'darwin')("a local session's verify follows
       writeFileSync(join(writer, 'a1.txt'), 'a1\n');
       git(writer, 'add', 'a1.txt');
       git(writer, 'commit', '-q', '-m', 'a1');
-      git(session.worktree, 'merge', '-q', '--no-ff', '-m', 'merge a1', 'worktree-agent-a1');
+      // Cherry-picked onto the card branch (`-x`: a commit of its own, not the writer's).
+      git(session.worktree, 'cherry-pick', '-x', 'worktree-agent-a1');
       rmSync(writer, { recursive: true, force: true });
       try {
         expect([...apps, agent.pid].every(alive)).toBe(true);

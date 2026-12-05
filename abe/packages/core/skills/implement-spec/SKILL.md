@@ -3,7 +3,7 @@ name: implement-spec
 description: 'Implement the result of create-specification and to-tickets in code: a whole spec and its slices on one integration branch.'
 disable-model-invocation: true
 metadata:
-  upstream: 'mattpocock/skills@59db609 skills/engineering/implement-spec (spec and slices read through Abe, abe:writer implementers, merged by you, no pull request of its own, Abe commands in PROTOCOL.md)'
+  upstream: 'mattpocock/skills@59db609 skills/engineering/implement-spec (spec and slices read through Abe, abe:writer implementers, cherry-picked by you onto a linear branch, no pull request of its own, Abe commands in PROTOCOL.md)'
 ---
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
@@ -33,14 +33,14 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Use **implementer subagents** (`abe:writer`) to implement each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+   - commits only its own work: never merges another branch into its own
 
-5. Once an **implementer subagent** completes, merge its branch into the integration branch yourself.
+5. Once an **implementer subagent** completes, cherry-pick its commits onto the integration branch yourself, in ticket order: `git cherry-pick <base>..<its branch>`, `<base>` the commit it branched from (`git merge-base HEAD <its branch>`). Never merge its branch: the integration branch stays linear, and implementers branch from one point and run at once, so a fast-forward would fail. On a conflict, resolve it, `git cherry-pick --continue`, then run the typecheck: a pick that breaks it is fixed before the next pick.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
 7. Once all tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**.
 
-8. Report the integration branch and which ticket each merge resolved. A pull request is the person's to open (the pr skill shapes its body).
+8. Report the integration branch and which ticket each picked commit resolved. A pull request is the person's to open (the pr skill shapes its body).
 
 9. Clean up all **implementer subagent** worktrees.

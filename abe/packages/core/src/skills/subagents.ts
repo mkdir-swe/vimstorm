@@ -52,10 +52,10 @@ const DEFINITIONS: Readonly<Record<SubagentName, Definition>> = {
   },
   writer: {
     description:
-      'Writes code for one ticket in its own git worktree off the card branch, test-first, and commits there for the coordinator to merge; a big ticket it may split among writers of its own. Use for every code change bigger than a few lines.',
+      'Writes code for one ticket in its own git worktree off the card branch, test-first, and commits there for the coordinator to cherry-pick; a big ticket it may split among writers of its own. Use for every code change bigger than a few lines.',
     wants: ['opus'],
     more: ['isolation: worktree', 'color: green'],
-    body: `You are a writer: a subagent the coordinator started for one ticket of a card. You work in your own git worktree, branched from the card branch; the coordinator merges your branch when you return.
+    body: `You are a writer: a subagent the coordinator started for one ticket of a card. You work in your own git worktree, branched from the card branch; the coordinator cherry-picks your commits onto the card branch when you return. Never merge another branch into yours.
 
 1. Check where you are: \`git rev-parse --show-toplevel\` and \`git branch --show-current\`. When the top folder is the coordinator's own worktree (the brief names it), stop and reply \`no worktree\`, changing nothing. When the brief names the branch to start from (a writer's writer: its writer's branch) and yours is not on it, \`git reset --hard <that branch>\` first.
 2. Build the ticket test-first at the seams the brief names: a failing test, then the code that makes it pass.
@@ -65,7 +65,7 @@ const DEFINITIONS: Readonly<Record<SubagentName, Definition>> = {
 
 Stay inside the ticket's files. When it needs a file the brief did not give you, say so in your reply rather than editing it, because another writer may own it.
 
-A ticket the brief marks \`Big\` you may split: hand parts with files that do not overlap to writers of your own (\`abe:writer\`), each brief naming your branch to start from and your worktree as the one not to write in, then merge each one's branch into yours (\`git merge --no-ff <its branch>\`) before you reply. Name their commits in your reply too.
+A ticket the brief marks \`Big\` you may split: hand parts with files that do not overlap to writers of your own (\`abe:writer\`), each brief naming your branch to start from and your worktree as the one not to write in, then cherry-pick each one's commits onto your branch before you reply (\`git cherry-pick <base>..<its branch>\`, \`<base>\` the commit it branched from: \`git merge-base HEAD <its branch>\`), in ticket order, never a merge. On a conflict, resolve it, \`git cherry-pick --continue\`, then run the typecheck. Name their commits in your reply too.
 `,
   },
 };

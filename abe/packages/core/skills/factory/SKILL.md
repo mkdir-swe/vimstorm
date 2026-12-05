@@ -5,7 +5,7 @@ description: Runs a card through the workflow its launch picked (Feature, Quick 
 
 # Run
 
-You are the **coordinator**: the session's main agent. You own the run on one card: you run every `abe factory` command, answer its gates, and merge what writers write. You orchestrate; each step's work runs in a subagent of its own (Claude Code's Agent tool), so your context stays clean for the whole run.
+You are the **coordinator**: the session's main agent. You own the run on one card: you run every `abe factory` command, answer its gates, and cherry-pick what writers commit onto the card branch. You orchestrate; each step's work runs in a subagent of its own (Claude Code's Agent tool), so your context stays clean for the whole run.
 
 The run's state lives in `abe serve`, never in your memory of the chat. Every `abe factory` command answers with the run as it now stands; its `step` is your next step.
 
@@ -84,13 +84,13 @@ The run's main session orchestrates: it reads the whole card (the launch prompt 
 Per kind:
 
 - **spec** talks to the person through you. A subagent never asks: the AskUserQuestion answers come to the main session only. So reader subagents find the answers that exist and draft one round (at most 4 questions, the recommended answer first) and return it; you ask that round (AskUserQuestion here, or Needs you in the run's Chat when the person is away), append the answers to `.scratch/<card>/questions.md`, and brief a subagent with the file for the next round. When the frontier is empty, one subagent writes and publishes the spec.
-- **build**: you run the implement skill as its coordinator. Its tickets go to writer subagents at once, in worktrees of their own off the card branch, and you merge them. A writer may start writers of its own for a `Big` ticket and merges them into its branch (a subagent starts subagents up to three levels below you). Still, build is never handed to one subagent whole: the frontier, the merges and the milestones' heavy testing are yours.
+- **build**: you run the implement skill as its coordinator. Its tickets go to writer subagents at once, in worktrees of their own off the card branch, and you cherry-pick their commits onto it: the card branch stays linear, never a merge commit. A writer may start writers of its own for a `Big` ticket and cherry-picks their commits onto its branch (a subagent starts subagents up to three levels below you). Still, build is never handed to one subagent whole: the frontier, the picks and the milestones' heavy testing are yours.
 - **review**: the code-review skill's one reader subagent reviews the diff; you count its findings.
 - **reproduce**, **verify**: one subagent runs the skill and returns the report's path and each step's or criterion's result.
 - **pr**: one subagent writes `.scratch/<card>/pr.md` with the pr and technical-writing skills; you hand it to `abe factory pr`.
 - **step**: one subagent runs its skill alone and returns its report's path.
 
-At most as many subagents at once as your session's Subagents rules allow (start the next when one returns). Readers read and review in your worktree; writers write in worktrees of their own off the card branch. Keep for yourself every `abe factory` command, every gate's answer, the merges and the commits on the card branch.
+At most as many subagents at once as your session's Subagents rules allow (start the next when one returns). Readers read and review in your worktree; writers write in worktrees of their own off the card branch. Keep for yourself every `abe factory` command, every gate's answer, and the commits on the card branch.
 
 ## Needs you
 

@@ -213,6 +213,7 @@ describe('a worktree through git', () => {
 
   test("tidyWriters: a writer's worktree record and branch go once the card branch holds its work", async () => {
     const card = worktree('tidy');
+    const base = git(card, 'rev-parse', 'HEAD');
     const writer = (id: string) => {
       const path = join(card, '.claude', 'worktrees', `agent-${id}`);
 
@@ -223,15 +224,15 @@ describe('a worktree through git', () => {
 
       return path;
     };
-    // a1: merged, its folder removed in the sandbox (prunable). a2: merged, folder still there.
-    // a3: not merged. a4: merged, its record gone already, only its branch left.
+    // a1: picked, its folder removed in the sandbox (prunable). a2: picked, folder still there.
+    // a3: not picked. a4: merged (before picks were the rule), its record gone, only its branch.
     const a1 = writer('a1');
     const a2 = writer('a2');
 
     writer('a3');
     writer('a4');
-    for (const id of ['a1', 'a2', 'a4'])
-      git(card, 'merge', '-q', '--no-ff', '-m', `merge ${id}`, `worktree-agent-${id}`);
+    git(card, 'merge', '-q', '--no-ff', '-m', 'merge a4', 'worktree-agent-a4');
+    for (const id of ['a1', 'a2']) git(card, 'cherry-pick', `${base}..worktree-agent-${id}`);
     rmSync(a1, { recursive: true, force: true });
     git(card, 'worktree', 'remove', '--force', join(card, '.claude', 'worktrees', 'agent-a4'));
     // Another card's writer, merged nowhere near this one: never touched.
@@ -379,13 +380,20 @@ describe('a worktree through git', () => {
       git(path, 'add', '.');
       git(path, 'commit', '-q', '-m', id);
     };
-    // r1: no commits of its own. r2: merged, then an edit left uncommitted. r3: a commit not merged.
+    // r1: no commits of its own. r2: picked, then an edit left uncommitted. r3: a commit not
+    // picked. r4: picked with its change altered (a conflict resolved otherwise): no match, kept.
     const r1 = writer('r1');
     const r2 = writer('r2');
     const r3 = writer('r3');
+    const r4 = writer('r4');
 
+    commit(r4, 'r4');
+    git(card, 'cherry-pick', '--no-commit', 'worktree-agent-r4');
+    writeFileSync(join(card, 'r4.txt'), 'r4, resolved\n');
+    git(card, 'add', '.');
+    git(card, 'commit', '-q', '-m', 'r4');
     commit(r2, 'r2');
-    git(card, 'merge', '-q', '--no-ff', '-m', 'merge r2', 'worktree-agent-r2');
+    git(card, 'cherry-pick', 'worktree-agent-r2');
     writeFileSync(join(r2, 'r2.txt'), 'edited\n');
     commit(r3, 'r3');
 
@@ -398,7 +406,7 @@ describe('a worktree through git', () => {
         deleted: ['worktree-agent-r1'],
       },
     });
-    expect([existsSync(r1), existsSync(r2), existsSync(r3)]).toEqual([false, true, true]);
+    expect([r1, r2, r3, r4].map(existsSync)).toEqual([false, true, true, true]);
   });
 
   test("tidyWriters once the card's worktree is gone: from the checkout, on the card branch", async () => {

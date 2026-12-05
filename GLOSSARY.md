@@ -334,7 +334,7 @@ A session drawn by Abe from its transcript (2.1: rendered, changes first, turn b
 _Avoid_: chat view, composer (the field under it)
 
 **Coordinator**:
-A session's main agent: it keeps its context intact, hands most work to subagents and merges what they write.
+A session's main agent: it keeps its context intact, hands most work to subagents and cherry-picks what they commit onto the card branch.
 _Avoid_: orchestrator, lead agent
 
 **Subagent**:

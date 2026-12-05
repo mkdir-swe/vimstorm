@@ -149,7 +149,7 @@ describe("a check in the workspace container, with the agent's writer worktrees 
     return ran.stdout.toString().trim();
   };
 
-  test('a merged writer worktree is removed first; one not merged stays, its Claude Code write folder readable', async () => {
+  test('a writer worktree whose commits the card holds is removed first; one still at work stays, its Claude Code write folder readable', async () => {
     const repo = join(root, 'writers', 'repo');
 
     mkdirSync(repo, { recursive: true });
@@ -157,12 +157,20 @@ describe("a check in the workspace container, with the agent's writer worktrees 
     write(join(repo, 'a.txt'), 'a\n');
     git(repo, 'add', '.');
     git(repo, 'commit', '-qm', 'a');
-    // A writer's work, merged into the card's branch (--no-ff).
-    git(repo, 'worktree', 'add', '-q', '-b', 'w-merged', '.claude/worktrees/agent-merged');
-    write(join(repo, '.claude/worktrees/agent-merged/b.txt'), 'b\n');
-    git(join(repo, '.claude/worktrees/agent-merged'), 'add', '.');
-    git(join(repo, '.claude/worktrees/agent-merged'), 'commit', '-qm', 'b');
-    git(repo, 'merge', '-q', '--no-ff', 'w-merged', '-m', 'merge b');
+    // Writers' work on the card's branch: one cherry-picked there, one merged (as before picks).
+    const writer = (name: string, file: string) => {
+      const at = `.claude/worktrees/agent-${name}`;
+
+      git(repo, 'worktree', 'add', '-q', '-b', `w-${name}`, at, 'card/7-x');
+      write(join(repo, at, file), `${file}\n`);
+      git(join(repo, at), 'add', '.');
+      git(join(repo, at), 'commit', '-qm', file);
+    };
+
+    writer('picked', 'b.txt');
+    writer('merged', 'd.txt');
+    git(repo, 'merge', '-q', '--no-ff', 'w-merged', '-m', 'merge d');
+    git(repo, 'cherry-pick', 'w-picked');
     // A writer still at work: its commit is not on the card's branch.
     git(repo, 'worktree', 'add', '-q', '-b', 'w-open', '.claude/worktrees/agent-open');
     write(join(repo, '.claude/worktrees/agent-open/c.txt'), 'c\n');
@@ -181,7 +189,7 @@ describe("a check in the workspace container, with the agent's writer worktrees 
     });
 
     expect(ran).toMatchObject({ exit: 0, output: 'agent-open\n' });
-    expect(git(repo, 'branch', '--list', 'w-merged')).toBe('w-merged');
+    expect(git(repo, 'branch', '--list', 'w-picked')).toBe('w-picked');
     expect(
       statSync(join(repo, '.claude/worktrees/agent-open/.claude/.cc-writes')).mode & 0o777,
     ).toBe(0o755);

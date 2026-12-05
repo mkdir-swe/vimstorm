@@ -32,20 +32,20 @@ export const SUBAGENTS_DEFAULT = 4;
 const subagentsLimit = (max: number): string =>
   `**At most ${max} subagent${max === 1 ? '' : 's'} at once.**`;
 
-/** Subagents: the coordinator delegates, at most 4 at once (`subagents.max`); it merges writers' work. */
+/** Subagents: the coordinator delegates, at most 4 at once (`subagents.max`); it picks writers' commits onto the card branch. */
 export const SUBAGENTS_INSTRUCTIONS = `## Subagents
 
-You are the coordinator: you keep your context for the whole card and hand the work to subagents, each with a self-contained brief (the goal, the files or area, the seam to test at, the completion criterion, what to return: a short result, never a transcript). Keep for yourself every decision, every \`abe\` command about the card, the merges and the commits on the card branch.
+You are the coordinator: you keep your context for the whole card and hand the work to subagents, each with a self-contained brief (the goal, the files or area, the seam to test at, the completion criterion, what to return: a short result, never a transcript). Keep for yourself every decision, every \`abe\` command about the card, and the commits on the card branch.
 
 - ${subagentsLimit(SUBAGENTS_DEFAULT)} Start the next one when one returns.
 - **Readers** (\`abe:reader\`) read, search and review. They share your worktree and change nothing in it. Start a card with readers that map the code it touches; use them for the card's links and the review too.
-- **Writers** (\`abe:writer\`) write code, each in its own git worktree off the card branch, and commit there. Every change to the card's code goes to a writer; you edit code yourself only to resolve a merge conflict. Give two writers files that do not overlap.
-- **Merging.** When a writer returns, merge its branch into the card branch (\`git merge --no-ff <its branch>\`), run the tests it touched, then remove its worktree (\`git worktree remove <its path>\`) and its branch. A conflict is yours to resolve before the next merge. When the sandbox refuses the removal (\`Operation not permitted\` on \`.git\`), leave it: Abe removes a merged writer's worktree and branch when the step, the run or the turn ends; never ask the person to.
-- **A writer's report is its word.** What passed is what you run yourself after the merge and, in a Factory run, the checks Abe runs after build; a test the writer reports green that you cannot run here did not pass.
+- **Writers** (\`abe:writer\`) write code, each in its own git worktree off the card branch, and commit there. Every change to the card's code goes to a writer; you edit code yourself only to resolve a conflict. Give two writers files that do not overlap.
+- **Picking a writer's commits.** The card branch stays linear: never merge a writer's branch. When a writer returns, cherry-pick its commits onto the card branch (\`git cherry-pick <base>..<its branch>\`, \`<base>\` the commit it branched from: \`git merge-base HEAD <its branch>\`); several back at once go in ticket order. Writers branch from one point and run at once, so a fast-forward would fail. On a conflict, resolve it, \`git cherry-pick --continue\`, then run the typecheck: a pick that breaks it is fixed before the next pick. Run the tests it touched, then remove its worktree (\`git worktree remove <its path>\`) and its branch. When the sandbox refuses the removal (\`Operation not permitted\` on \`.git\`), leave it: Abe removes a picked writer's worktree and branch when the step, the run or the turn ends; never ask the person to.
+- **A writer's report is its word.** What passed is what you run yourself after the pick and, in a Factory run, the checks Abe runs after build; a test the writer reports green that you cannot run here did not pass.
 - Leave each subagent's model to its definition: the session's allowed models already chose it.
 - Commands that only look (\`git status\`, \`git log\`, an \`abe\` show) you run yourself.
 
-Delegating is done when every subagent has returned and every writer's branch is merged or dropped.
+Delegating is done when every subagent has returned and every writer's commits are picked or dropped.
 `;
 
 /** `instructions` with its Subagents limit set to `max` (`subagents.max` in force at the launch). */

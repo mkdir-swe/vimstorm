@@ -166,8 +166,15 @@ const gitIn = ({ git, exists }: GitIn): Git => {
         );
       };
       const writers = worktreeList(listed.stdout).filter(writerOf);
-      const holds = async (rev: string) =>
-        (await own(cwd, ['merge-base', '--is-ancestor', rev, at])).exit === 0;
+      // Its commits on the card branch: cherry-picked (each one's change there, as `git cherry`
+      // matches it by patch), or merged before picks were the rule. A pick whose conflict was
+      // resolved differently matches nothing: that writer is kept.
+      const holds = async (rev: string) => {
+        if ((await own(cwd, ['merge-base', '--is-ancestor', rev, at])).exit === 0) return true;
+        const cherry = await own(cwd, ['cherry', at, rev]);
+
+        return cherry.exit === 0 && !cherry.stdout.split('\n').some((l) => l.startsWith('+'));
+      };
       const removed: string[] = [];
 
       for (const w of writers) {

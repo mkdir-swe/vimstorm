@@ -158,14 +158,14 @@ export type Git = {
   remove: (worktree: string, o?: { force: boolean }) => Promise<Answered<null>>;
   /**
    * The card's writer subagents tidied, as `serve`'s own git outside the sandbox (whose
-   * `.git` the session cannot write): each writer worktree whose head the card branch holds
-   * removed (git refuses one with changes): any under `<worktree>/.claude/worktrees`, and under
+   * `.git` the session cannot write): each writer worktree whose head the card branch holds (its
+   * commits cherry-picked there, matched by patch as `git cherry` does, or merged) removed (git refuses one with changes): any under `<worktree>/.claude/worktrees`, and under
    * `<repo>/.claude/worktrees`, where Claude Code puts them beside other sessions', only
    * those of `agents`; the record of one gone from disk removed once the card branch holds its
    * branch (kept till then, so a later tidy still finds the branch: never a `git worktree prune`),
    * the stale records of every other worktree gone from disk pruned (never a writer's, anyone's,
    * nor a locked one), and each `worktree-agent-*` branch of theirs (or of `agents`, Claude Code's
-   * agent ids) the card branch holds and no worktree has deleted. Never one not merged,
+   * agent ids) the card branch holds and no worktree has deleted. Never one not picked,
    * never another worktree there. `branch` is the card's; once `worktree` is gone, from `repo`.
    */
   tidyWriters: (o: {

@@ -299,8 +299,9 @@ exec "$s" "$@"`;
 
 /**
  * Before a check in worktree `$1`, as the session's user: the agent's writer worktrees in
- * Claude Code's `.claude/worktrees` whose commits the card's branch already holds are removed
- * (git refuses one with changes, which then stays); one still at work stays, its Claude Code
+ * Claude Code's `.claude/worktrees` whose commits the card's branch already holds (cherry-picked
+ * there, matched by patch as `git cherry` does, or merged) are removed (git refuses one with
+ * changes, which then stays); one still at work stays, its Claude Code
  * write folders (0700) made readable, so a check walking the tree as the script user (`eslint .`)
  * does not stop on them. Outside the sandbox, whose mounts keep the agent's own remove from
  * finishing. Never fails the check.
@@ -312,7 +313,10 @@ head=$(g rev-parse -q --verify HEAD) || exit 0
 g worktree list --porcelain | sed -n 's/^worktree //p' | while IFS= read -r w; do
   case "$w" in "$(pwd -P)"/.claude/worktrees/*|"$1"/.claude/worktrees/*) ;; *) continue ;; esac
   h=$(g -C "$w" rev-parse -q --verify HEAD 2>/dev/null) || continue
-  if g merge-base --is-ancestor "$h" "$head" 2>/dev/null; then g worktree remove "$w" >/dev/null 2>&1 || true; fi
+  if g merge-base --is-ancestor "$h" "$head" 2>/dev/null ||
+    { c=$(g cherry "$head" "$h" 2>/dev/null) && ! printf '%s\n' "$c" | grep -q '^+'; }; then
+    g worktree remove "$w" >/dev/null 2>&1 || true
+  fi
 done
 find .claude/worktrees -type d -name .cc-writes ! -perm -o+rx -exec chmod go+rx {} + 2>/dev/null
 exit 0`;

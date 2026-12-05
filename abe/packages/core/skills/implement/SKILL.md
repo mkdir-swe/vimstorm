@@ -26,18 +26,18 @@ The work is clear when you can say what changes for the user, where in the code 
 
 ## 2. Work the tickets in parallel
 
-Without tickets, the card is one ticket, or a few you cut the way the to-tickets skill does: tracer bullets, each a complete path with its test, files that do not overlap. With tickets, work the **frontier**: every ticket whose blockers are merged.
+Without tickets, the card is one ticket, or a few you cut the way the to-tickets skill does: tracer bullets, each a complete path with its test, files that do not overlap. With tickets, work the **frontier**: every ticket whose blockers are on the card branch.
 
-- Start a writer subagent for each ticket on the frontier at once, up to your session's Subagents limit, each in its own worktree off the card branch. Start the next as one returns and its merge opens new tickets.
+- Start a writer subagent for each ticket on the frontier at once, up to your session's Subagents limit, each in its own worktree off the card branch. Start the next as one returns and its commits on the card branch open new tickets.
 - A writer's brief names the ticket (its reference), its acceptance criteria, its area, the seams to test at, the commands to run (`AGENTS.md` names them), the commit style, and what to return: its branch, its commits, and one line per acceptance criterion.
-- A `Big` ticket's brief says its writer may hand parts to writers of its own (`abe:writer`), each on a branch off the writer's, and merge them into its own branch before it returns. Never hand a whole wave to one writer.
-- Merge each writer's branch into the card branch when it returns, as the Subagents rules say, then run the typecheck: a merge that breaks it is fixed before the next merge.
+- A `Big` ticket's brief says its writer may hand parts to writers of its own (`abe:writer`), each on a branch off the writer's, and cherry-pick their commits onto its own branch before it returns. Never hand a whole wave to one writer.
+- Cherry-pick each writer's commits onto the card branch when it returns, as the Subagents rules say: `git cherry-pick <base>..<its branch>`, `<base>` the commit it branched from (`git merge-base HEAD <its branch>`), several back at once in ticket order. Never merge a writer's branch: the card branch stays linear, and writers branch from one point and run at once, so a fast-forward would fail. On a conflict, resolve it and `git cherry-pick --continue`. Then run the typecheck: a pick that breaks it is fixed before the next pick. Review fixes go the same way.
 
 ## 3. Build each ticket
 
 Use the tdd skill wherever you can, at the seams the spec or the card agreed: red, then green. The principle skills load by their triggers as their situations come up (prove it works, fix root causes); a writer's brief says so too.
 
-**Light per ticket, heavy at a milestone.** A writer runs the typecheck and the tests it wrote or touched, no full suite. When every ticket of a milestone is merged, run the heavy testing on the card branch: the full test suite, and the app looked at when the milestone shows in it. A failure there goes to one writer with the output, before the next milestone's tickets start. The last milestone is all of them: the checks step then runs the repo's checks.
+**Light per ticket, heavy at a milestone.** A writer runs the typecheck and the tests it wrote or touched, no full suite. When every ticket of a milestone is on the card branch, run the heavy testing on the card branch: the full test suite, and the app looked at when the milestone shows in it. A failure there goes to one writer with the output, before the next milestone's tickets start. The last milestone is all of them: the checks step then runs the repo's checks.
 
 - A bug that shows in the app is seen there first, on today's code, with the browser the verify skill's **The session's browser** starts: the pack's start, then the session's browser for your `chrome-devtools` tools (`PROTOCOL.md`, Build each ticket). When the browser or the app cannot be reached, that is no verdict: wait as Needs you with what the browser's start said, never "not reproduced". A not reproduced while your session's browser never ran is recorded as inconclusive.
 - A bug gets a test that fails on today's code first. A test the repo skipped for this bug is unskipped.
@@ -101,4 +101,4 @@ In a Factory run, write `.scratch/<card>/build.json`: what this build round made
 
 ## Completion
 
-Done when every ticket is built and merged into the card branch, the last milestone's heavy testing is green, every check is green in the card's worktree, the work is committed, and `git status` is clean. In a Factory run, then end the stage with `.scratch/<card>/build.json` as what was made (`PROTOCOL.md`, Completion) and go on at the stage Abe names (review is its own stage there). A file that does not hold is refused, naming what is wrong: fix it and record it again. Outside a Factory run, then review the work with the code-review skill.
+Done when every ticket is built and its commits are on the card branch, the last milestone's heavy testing is green, every check is green in the card's worktree, the work is committed, and `git status` is clean. In a Factory run, then end the stage with `.scratch/<card>/build.json` as what was made (`PROTOCOL.md`, Completion) and go on at the stage Abe names (review is its own stage there). A file that does not hold is refused, naming what is wrong: fix it and record it again. Outside a Factory run, then review the work with the code-review skill.

@@ -12,7 +12,9 @@ import {
   HUB_INVOKED_SKILLS,
   INSTALL_SKILLS,
 } from './skills';
-import { VENDORED_SKILLS } from '../shipped';
+import { SHIPPED_FILES, VENDORED_SKILLS } from '../shipped';
+import { FACTORY_RUN_INSTRUCTIONS, PLAIN_SESSION_INSTRUCTIONS } from './instructions';
+import { sessionPlugin } from './subagents';
 import {
   BUILT_IN_SKILL_FILES,
   BUILT_IN_SKILLS,
@@ -95,6 +97,14 @@ const commandOf = (mention: string): string => {
 const isGroup = (mention: string) =>
   /^abe [a-z]+$/.test(mention) &&
   Object.values(COMMANDS).some((c) => c.noun === mention.slice('abe '.length));
+
+/**
+ * A text telling someone to merge a branch into another (a merge commit on the card branch):
+ * `git merge` (bar the default branch brought in) or `--no-ff`, or a merge of a branch's work
+ * in words. `never merge …` is the rule, not a breach.
+ */
+const MERGES_A_BRANCH =
+  /git merge (?!origin\/)|--no-ff|(?<!never )\bmerg(?:e|es|ing) (?:its|each|their|them into|your|what writers|the integration|a writer's|the writer's)\b/gi;
 
 const flagsOf = (id: CommandId): Set<string> => {
   const args: ArgsSpec = { ...COMMANDS[id].args, ...GLOBAL_FLAGS };
@@ -438,6 +448,21 @@ describe('core skills', () => {
         // a `<placeholder>` target is a shape to write, not a file of the plugin
         for (const [, target = ''] of f.text.matchAll(/\]\(([^)#:<]+\.md)\)/g))
           expect(plugin.map((g) => g.path)).toContain(join(dirname(f.path), target));
+  });
+
+  // A writer's or a review round's work lands by cherry-pick: the card branch stays linear.
+  test.each([
+    ...new Map(
+      [
+        ...sessionPlugin({ coordinator: 'opus', reader: 'sonnet', writer: 'opus' }),
+        ...CORE_HUB_SKILLS,
+        ...SHIPPED_FILES,
+        { path: 'instructions (a Factory run)', text: FACTORY_RUN_INSTRUCTIONS },
+        { path: 'instructions (a plain session)', text: PLAIN_SESSION_INSTRUCTIONS },
+      ].map((f) => [f.path, f.text] as const),
+    ),
+  ])("%s tells no one to merge a writer's branch into theirs", (_, text) => {
+    expect(text.match(MERGES_A_BRANCH) ?? []).toEqual([]);
   });
 
   test('create-specification, implement, verify and pr say how to use a prototype reference', () => {

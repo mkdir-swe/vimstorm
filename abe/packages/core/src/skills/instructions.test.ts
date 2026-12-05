@@ -46,12 +46,13 @@ test('subagents.max sets the limit every session is told: a plain one and a Fact
   expect(withSubagentsMax(CORE_INSTRUCTIONS, 4)).toBe(CORE_INSTRUCTIONS);
 });
 
-test('the Subagents section: delegate, at most 4 at once, readers share, writers merged', () => {
+test("the Subagents section: delegate, at most 4 at once, readers share, writers' commits picked", () => {
   expect(CORE_INSTRUCTIONS).toContain(SUBAGENTS_INSTRUCTIONS);
   expect(SUBAGENTS_INSTRUCTIONS).toContain('At most 4 subagents at once.');
   expect(SUBAGENTS_INSTRUCTIONS).toContain('`abe:reader`');
   expect(SUBAGENTS_INSTRUCTIONS).toContain('own git worktree off the card branch');
-  expect(SUBAGENTS_INSTRUCTIONS).toContain('git merge --no-ff');
+  expect(SUBAGENTS_INSTRUCTIONS).toContain('git cherry-pick <base>..<its branch>');
+  expect(SUBAGENTS_INSTRUCTIONS).toContain('git cherry-pick --continue');
   // A writer's words are not checks; its leftovers are serve's to tidy.
   expect(SUBAGENTS_INSTRUCTIONS).toContain("A writer's report is its word");
   expect(SUBAGENTS_INSTRUCTIONS).toContain('never ask the person to');
