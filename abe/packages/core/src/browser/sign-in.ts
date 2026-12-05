@@ -393,10 +393,6 @@ export const expiredLoginWords = (e: ExpiredLogin, o: { asked: boolean }): strin
 export const signedInWords = (login: LoginId): string =>
   `Abe: the ${login === 'az' ? 'az' : login} login is signed in now: run again what failed on it, and go on.`;
 
-/** A login named for you: `az login`, `AWS SSO login corp`. */
-export const loginName = (login: LoginId): string =>
-  login.startsWith('aws:') ? `AWS SSO login ${login.slice(4)}` : `${login} login`;
-
 /**
  * What a board read says once az's login stopped it: az is not signed in and Sign in opens its
  * sign-in in `browser` (`asked`; null: the default browser), its sign-in is open there and the

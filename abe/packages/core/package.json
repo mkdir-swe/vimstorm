@@ -10,6 +10,7 @@
     "./when": "./src/command/when.ts",
     "./here": "./src/board/here.ts",
     "./az-sign-in": "./src/board/az-sign-in.ts",
+    "./sign-in-words": "./src/logins/sign-in-words.ts",
     "./box-ports": "./src/box/box-ports.ts",
     "./launch": "./src/box/launch.ts",
     "./pipelines": "./src/board/pipelines.ts",

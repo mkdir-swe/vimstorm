@@ -18,7 +18,8 @@
  * A sign-in Abe asked of you (`login.signin`, ADR 0044) has a balloon of its own that stays until
  * it lands (`signInBalloon`): nothing opens until you press its Sign in.
  */
-import { loginName, type PendingSignIn, signInWhere } from '@abe/core';
+import type { PendingSignIn } from '@abe/core';
+import { loginName, signInWhere } from '@abe/core/sign-in-words';
 import type { ShellEffect } from './protocol';
 
 /** An error's least time on screen. */

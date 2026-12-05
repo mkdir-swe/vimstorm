@@ -12,6 +12,7 @@ import {
   loginStatusText,
   loginText,
 } from './logins';
+import { signInWhere } from './sign-in-words';
 
 /** `abe login again`: the login whose sign-in was started again. */
 export const LoginAgainData = z.object({ login: z.string() });
@@ -38,10 +39,6 @@ export const PendingSignIn = z.object({
   browser: z.string().nullable(),
 });
 export type PendingSignIn = z.infer<typeof PendingSignIn>;
-
-/** Where a sign-in's page opens, in words: `Chrome (work)`, else `your browser`. */
-export const signInWhere = (browser: string | null): string =>
-  browser === null ? 'your browser' : `Chrome (${browser})`;
 
 /** `abe login pending`: the sign-ins Abe asked of you that have not landed. */
 export const LoginPendingData = z.object({ signIns: z.array(PendingSignIn) });

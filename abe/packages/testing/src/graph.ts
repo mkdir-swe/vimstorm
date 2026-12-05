@@ -39,8 +39,8 @@ export const RULES: Readonly<Record<Package, Rule>> = {
   serve: { packages: ['core', 'ports', 'hooks', 'ui'], types: [], external: 'any', builtins: true },
   // Screens check their trees with zod, and take a few of core's pure modules as values: the
   // words for steps, boxes, launches and cards, the clock's wording, the repo a row was read in,
-  // whether a session waits on you, a Chrome copy's words, the verify kit's words and where az's
-  // sign-in stands. Each imports only types and zod itself.
+  // whether a session waits on you, a Chrome copy's words, the verify kit's words, where az's
+  // sign-in stands and a sign-in's words. Each imports only types and zod itself.
   ui: {
     packages: [],
     types: ['core'],
@@ -66,6 +66,7 @@ export const RULES: Readonly<Record<Package, Rule>> = {
       '@abe/core/chrome-copies',
       '@abe/core/verify-html',
       '@abe/core/az-sign-in',
+      '@abe/core/sign-in-words',
     ],
     external: ['zod'],
     builtins: false,
