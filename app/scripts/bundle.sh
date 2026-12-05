@@ -87,6 +87,8 @@ rm -rf "$iconset"
 cp "$app_dir/NOTICE" "$app_dir"/assets/fonts/*-OFL.txt "$app_dir"/assets/fonts/VimStormIcons-NOTICE.txt \
   "$app_dir"/assets/fonts/VimStormIcons-LICENSE-Apache-2.0.txt "$tmp/Contents/Resources/"
 cp "$app_dir/assets/icons/NOTICE" "$tmp/Contents/Resources/ICONS-NOTICE.txt"
+# mermaid.js is embedded in the binary (the preview's diagrams: src/editor/markdown/mermaid); its license
+cp "$app_dir/assets/mermaid/LICENSE" "$tmp/Contents/Resources/MERMAID-LICENSE.txt"
 
 # the demo app `abe demo new` copies (abe/README.md § Demo): Abe finds it beside Contents/MacOS/abe
 rsync -a --exclude node_modules --exclude dist --exclude .scratch --exclude .DS_Store \

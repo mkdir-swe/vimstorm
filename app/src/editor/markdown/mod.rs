@@ -12,6 +12,8 @@
 //!   pane's GPUI `list` is spliced where rows changed (heights of the rest are kept).
 //! - Code blocks: colours asked from Lua (`highlight`: nvim treesitter, the editor's scheme),
 //!   cached by (lang, code).
+//! - Mermaid fences: drawn as their diagrams ([`mermaid`]), code until rendered and when mermaid
+//!   fails (its error under it); right-click / ⌘⏎ on one: Copy Source, Copy as Image.
 //! - Scroll sync ([`sync`]): by source line, both ways, in the frame the editor's grid moves
 //!   (the editor's drawn topline is read in this layer's prepaint, after the editor's).
 //! - Mode toolbar (Editor Only / Editor and Preview / Preview Only) at the right end of the
@@ -23,6 +25,7 @@
 mod abe;
 mod doc;
 mod image;
+mod mermaid;
 mod render;
 mod style;
 mod sync;
@@ -52,8 +55,11 @@ use crate::shell::{Surface, SurfaceCx};
 pub use doc::{Row, RowKind, parse};
 pub(crate) use image::{Images, is_remote, size as image_size, to_fetch};
 pub use image::{images, remote, set_cache_dir};
+pub use mermaid::{
+    DiagramRenderer, Drawing, FakeRenderer, Picture, Rendered, Renderer, VERSION as MERMAID_VERSION,
+};
 use render::Drawn;
-pub use render::{Colors, row};
+pub use render::{Colors, DrawnDiagram, Shows, row};
 pub(crate) use render::{
     Display, Marks, OnLink, Pos, Registry, RenderCache, RowCx, copy_text, gaps_with_profile,
     mark_found, row_displays, selectable_styled, selectable_text, selected_in,
@@ -104,6 +110,15 @@ enum Event {
     },
     SelectAll {
         win: i64,
+    },
+    /// ⌘⏎ in a preview: its menu, on the diagram under the mouse or the first one shown.
+    Menu {
+        win: i64,
+    },
+    /// The menu's Copy Source / Copy as Image (`what`: "source" | "image").
+    Diagram {
+        win: i64,
+        what: String,
     },
     Focus,
 }
@@ -178,6 +193,12 @@ struct Pane {
     new_w: Option<(Pixels, Instant)>,
     /// Displays / table widths reused across frames (cleared when rows or sizes change).
     cache: Rc<render::RenderCache>,
+    /// The mermaid fences drawn this frame.
+    diagram_hits: render::DiagramHits,
+    /// The fence its menu was opened on (its source).
+    menu_diagram: Option<String>,
+    /// The mouse, as it last moved over the pane.
+    mouse: Option<Point<Pixels>>,
 }
 
 /// A long document keeps its rows' width while the pane is resized (divider drag, window
@@ -239,6 +260,9 @@ impl Pane {
             laid_out_w: None,
             new_w: None,
             cache: Rc::default(),
+            diagram_hits: Rc::default(),
+            menu_diagram: None,
+            mouse: None,
         }
     }
 
@@ -347,6 +371,29 @@ impl Pane {
         true
     }
 
+    /// The mermaid fence drawn under `pos`.
+    fn diagram_at(&self, pos: Point<Pixels>) -> Option<DrawnDiagram> {
+        self.diagram_hits
+            .borrow()
+            .iter()
+            .find(|d| d.bounds.contains(&pos))
+            .cloned()
+    }
+
+    /// The fence ⌘⏎'s menu is about: the one under the mouse, else the first one shown.
+    fn key_diagram(&self) -> Option<DrawnDiagram> {
+        self.mouse
+            .filter(|m| self.bounds.contains(m))
+            .and_then(|m| self.diagram_at(m))
+            .or_else(|| {
+                self.diagram_hits
+                    .borrow()
+                    .iter()
+                    .find(|d| d.bounds.intersects(&self.bounds))
+                    .cloned()
+            })
+    }
+
     /// The text under `pos` (or nearest to it): selection position + its display.
     fn hit(&self, pos: Point<Pixels>) -> Option<(Pos, Rc<Display>)> {
         hit(&self.registry, pos)
@@ -452,6 +499,10 @@ pub struct MarkdownView {
     abe: HashMap<i64, Rc<abe::WorkflowPreview>>,
     /// Their caret's line (1-based), by buffer.
     carets: HashMap<i64, i64>,
+    /// Mermaid fences' diagrams by source, in [`Self::theme`].
+    diagrams: mermaid::Diagrams,
+    /// The theme diagrams are drawn in ([`mermaid::theme`]): a new look draws them again.
+    theme: String,
 }
 
 impl Surface for MarkdownView {
@@ -475,6 +526,8 @@ impl Surface for MarkdownView {
             fetching: HashSet::new(),
             abe: HashMap::new(),
             carets: HashMap::new(),
+            diagrams: HashMap::new(),
+            theme: String::new(),
         }
     }
 
@@ -547,6 +600,8 @@ impl Surface for MarkdownView {
                     cx.notify();
                 }
             }
+            Event::Menu { win } => self.key_menu(win),
+            Event::Diagram { win, what } => self.copy_diagram(win, &what, cx),
             Event::Focus => {}
         }
     }
@@ -598,6 +653,12 @@ impl MarkdownView {
             .map(Path::to_path_buf)
             .unwrap_or_else(|| self.scx.project.clone());
         let img_dir = dir.clone();
+        let theme = mermaid::theme();
+        if theme != self.theme {
+            // another look: every diagram drawn again in it
+            self.diagrams.clear();
+            self.theme = theme.clone();
+        }
         let task = cx.spawn(async move |this, cx| {
             let started = Instant::now();
             let parsed = cx
@@ -607,20 +668,28 @@ impl MarkdownView {
                         let rows = doc::parse(&text);
                         let images = image::images(&rows, &img_dir);
                         let fetch = image::to_fetch(&rows);
-                        (rows, images, fetch)
+                        // diagrams rendered before: their rows laid out at their size at once
+                        let cached: Vec<(String, mermaid::Picture)> = mermaid::sources(&rows)
+                            .into_iter()
+                            .filter_map(|s| {
+                                let p = mermaid::cached(&s, &theme)?;
+                                Some((s, p))
+                            })
+                            .collect();
+                        (rows, images, fetch, cached)
                     })
                     .ok()
                 })
                 .await;
             let took = started.elapsed();
-            let Some((rows, images, fetch)) = parsed else {
+            let Some((rows, images, fetch, cached)) = parsed else {
                 eprintln!(
                     "[vimstorm] markdown: the parser panicked; the preview keeps its last text"
                 );
                 return;
             };
             let _ = this.update(cx, |v, cx| {
-                v.parsed(buf, tick, rows, images, took, cx);
+                v.parsed(buf, tick, rows, images, cached, took, cx);
                 v.fetch_images(fetch, cx);
             });
         });
@@ -636,12 +705,17 @@ impl MarkdownView {
         d._parse = Some(task);
     }
 
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "one parse's results, handed over in one go"
+    )]
     fn parsed(
         &mut self,
         buf: i64,
         tick: i64,
         rows: Vec<Row>,
         images: image::Images,
+        cached: Vec<(String, mermaid::Picture)>,
         took: Duration,
         cx: &mut Context<Self>,
     ) {
@@ -678,6 +752,7 @@ impl MarkdownView {
                 self.provisional.insert(key.clone());
             }
         }
+        let render = self.diagrams_of(&old, &cached, buf);
         let Some(d) = self.docs.get_mut(&buf) else {
             return;
         };
@@ -694,7 +769,199 @@ impl MarkdownView {
             p.set_rows(rows.clone(), version);
         }
         self.ask_colors(&rows);
+        for source in render {
+            self.render_diagram(source, cx);
+        }
         cx.notify();
+    }
+
+    /// Buffer `buf`'s new rows' diagrams (its rows were `old`): the `cached` ones drawn at once,
+    /// the others pending, a fence being edited keeping its last picture meanwhile. The sources to
+    /// render.
+    fn diagrams_of(
+        &mut self,
+        old: &[Row],
+        cached: &[(String, mermaid::Picture)],
+        buf: i64,
+    ) -> Vec<String> {
+        for (source, picture) in cached {
+            if !matches!(
+                self.diagrams.get(source),
+                Some(Drawing::Done(_) | Drawing::Failed(_))
+            ) {
+                self.diagrams
+                    .insert(source.clone(), Drawing::Done(picture.clone()));
+            }
+        }
+        let before = mermaid::sources(old);
+        let now = self
+            .docs
+            .get(&buf)
+            .map(|d| mermaid::sources(&d.rows))
+            .unwrap_or_default();
+        let mut render = Vec::new();
+        for (i, source) in now.iter().enumerate() {
+            if self.diagrams.contains_key(source) {
+                continue;
+            }
+            let previous = before
+                .get(i)
+                .and_then(|b| self.diagrams.get(b))
+                .and_then(|d| d.picture().cloned());
+            self.diagrams
+                .insert(source.clone(), Drawing::Pending { previous });
+            render.push(source.clone());
+        }
+        // typing in a fence makes one per edit: past DIAGRAMS_MAX only the open documents' stay
+        if self.diagrams.len() > DIAGRAMS_MAX {
+            let live: HashSet<String> = self
+                .docs
+                .values()
+                .flat_map(|d| mermaid::sources(&d.rows))
+                .collect();
+            self.diagrams.retain(|s, _| live.contains(s));
+        }
+        render
+    }
+
+    /// Whether a fence of an open document has `source`.
+    fn shows_diagram(&self, source: &str) -> bool {
+        self.docs
+            .values()
+            .any(|d| mermaid::sources(&d.rows).iter().any(|s| s == source))
+    }
+
+    /// Renders `source` (the renderer on this thread; storing it off it); the rows are laid out
+    /// again once it's in. A fence no longer shown by then (typed past) is dropped.
+    fn render_diagram(&mut self, source: String, cx: &mut Context<Self>) {
+        let theme = self.theme.clone();
+        let answer = mermaid::renderer(cx).render(&source, &theme);
+        cx.spawn(async move |this, cx| {
+            let got = answer
+                .await
+                .unwrap_or_else(|_| Err("the diagram's renderer went away".into()));
+            let shown = this
+                .update(cx, |v, _| v.theme == theme && v.shows_diagram(&source))
+                .unwrap_or(false);
+            if !shown {
+                let _ = this.update(cx, |v, _| {
+                    if matches!(v.diagrams.get(&source), Some(Drawing::Pending { .. })) {
+                        v.diagrams.remove(&source);
+                    }
+                });
+                return;
+            }
+            let (s, t) = (source.clone(), theme.clone());
+            let drawing = cx
+                .background_spawn(async move {
+                    match got.and_then(|r| mermaid::store(&s, &t, &r)) {
+                        Ok(p) => Drawing::Done(p),
+                        Err(e) => Drawing::Failed(e),
+                    }
+                })
+                .await;
+            let _ = this.update(cx, |v, cx| {
+                if v.theme != theme {
+                    return;
+                }
+                v.diagrams.insert(source, drawing);
+                for p in v.panes.values_mut() {
+                    p.list.remeasure();
+                    p.cache.clear();
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// The context menu of preview `win` at `pos` (window px), on `diagram` if one is there.
+    fn open_menu(&mut self, win: i64, pos: Point<Pixels>, diagram: Option<DrawnDiagram>) {
+        let Some(target) = self
+            .wins
+            .iter()
+            .find(|w| w.win == win)
+            .and_then(MdWin::preview_win)
+        else {
+            return;
+        };
+        let Some(p) = self.panes.get_mut(&win) else {
+            return;
+        };
+        let has_sel = p.sel.is_some_and(|(a, b)| a != b);
+        let kind = diagram.as_ref().map(|d| match d.shows {
+            Shows::Diagram(_) => "image",
+            _ => "code",
+        });
+        p.menu_diagram = diagram.map(|d| d.source);
+        self.scx.call(
+            "config.app.markdown",
+            "context",
+            vec![
+                target.into(),
+                Value::F64(pos.x.as_f32() as f64),
+                Value::F64(pos.y.as_f32() as f64),
+                has_sel.into(),
+                kind.map_or(Value::Nil, Value::from),
+            ],
+        );
+    }
+
+    /// ⌘⏎ in a preview: its menu, on the diagram under the mouse or the first one shown (at its
+    /// top left), else at the pane's.
+    fn key_menu(&mut self, win: i64) {
+        let Some(src) = self.pane_of(win) else {
+            return;
+        };
+        let Some(p) = self.panes.get(&src) else {
+            return;
+        };
+        let diagram = p.key_diagram();
+        let corner = match &diagram {
+            Some(d) => point(d.bounds.left(), d.bounds.top().max(p.bounds.top())),
+            None => p.bounds.origin,
+        };
+        self.open_menu(src, corner + point(px(MENU_INSET), px(MENU_INSET)), diagram);
+    }
+
+    /// The menu's Copy Source (via nvim's clipboard, as Copy) / Copy as Image (the picture's file,
+    /// read off the UI thread) of the diagram it was opened on.
+    fn copy_diagram(&mut self, win: i64, what: &str, cx: &mut Context<Self>) {
+        let Some(source) = self
+            .pane_of(win)
+            .and_then(|src| self.panes.get(&src))
+            .and_then(|p| p.menu_diagram.clone())
+        else {
+            return;
+        };
+        if what == "source" {
+            self.scx
+                .call("config.app.markdown", "copy", vec![source.into()]);
+            return;
+        }
+        let Some(path) = self
+            .diagrams
+            .get(&source)
+            .and_then(Drawing::picture)
+            .map(|p| p.path.clone())
+        else {
+            return;
+        };
+        cx.spawn(async move |_, cx| {
+            let format = if path.extension().is_some_and(|e| e == "svg") {
+                gpui_kit::ImageFormat::Svg
+            } else {
+                gpui_kit::ImageFormat::Png
+            };
+            let bytes = cx
+                .background_spawn(async move { std::fs::read(&path).ok() })
+                .await;
+            if let Some(bytes) = bytes {
+                let image = gpui_kit::Image::from_bytes(format, bytes);
+                cx.update(|cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_image(&image)));
+            }
+        })
+        .detach();
     }
 
     /// Fetches remote images off the UI thread (one after another); each one that arrives gets its
@@ -902,6 +1169,14 @@ impl MarkdownView {
         keys.iter().map(|k| reg[k].display.text.clone()).collect()
     }
 
+    /// The mermaid fences drawn in pane `win` this frame.
+    pub fn diagrams_drawn(&self, win: i64) -> Vec<DrawnDiagram> {
+        self.panes
+            .get(&win)
+            .map(|p| p.diagram_hits.borrow().clone())
+            .unwrap_or_default()
+    }
+
     /// Web links are only recorded in [`Self::opened`], not opened (tests).
     pub fn record_links_only(&mut self) {
         self.open_links = false;
@@ -946,6 +1221,7 @@ impl MarkdownView {
         };
         p.bounds = bounds;
         p.registry.borrow_mut().clear();
+        p.diagram_hits.borrow_mut().clear();
         if p.new_w.is_some() {
             // a resize waits for its quiet time: frames keep coming until it's laid out
             window.request_animation_frame();
@@ -1018,6 +1294,7 @@ impl MarkdownView {
             .get(&p.buf)
             .map(|d| (d.dir.clone(), d.images.clone()))
             .unwrap_or_default();
+        let hits = p.diagram_hits.clone();
         let sel = p.sel.map(|(a, b)| if a <= b { (a, b) } else { (b, a) });
         let hover = p
             .hover
@@ -1049,6 +1326,8 @@ impl MarkdownView {
             &cache,
             on_link,
         );
+        rcx.diagrams = Some(&self.diagrams);
+        rcx.diagram_hits = Some(hits);
         render::row(row, gap, bottom, &mut rcx)
     }
 
@@ -1123,17 +1402,8 @@ impl MarkdownView {
                     .navigate("config.app.markdown", "enter", vec![target.into()]);
             }
             MouseButton::Right => {
-                let has_sel = p.sel.is_some_and(|(a, b)| a != b);
-                self.scx.call(
-                    "config.app.markdown",
-                    "context",
-                    vec![
-                        target.into(),
-                        Value::F64(ev.position.x.as_f32() as f64),
-                        Value::F64(ev.position.y.as_f32() as f64),
-                        has_sel.into(),
-                    ],
-                );
+                let diagram = p.diagram_at(ev.position);
+                self.open_menu(win, ev.position, diagram);
             }
             _ => {}
         }
@@ -1144,6 +1414,7 @@ impl MarkdownView {
         let Some(p) = self.panes.get_mut(&win) else {
             return;
         };
+        p.mouse = Some(ev.position);
         if let Some((y0, off0)) = p.bar_drag {
             if ev.pressed_button != Some(MouseButton::Left) {
                 p.bar_drag = None;
@@ -1514,6 +1785,10 @@ pub(crate) fn measure_display_with_font(
 
 /// Colour cache size before it's pruned to the open documents' fences.
 const COLORS_MAX: usize = 300;
+/// Diagrams kept before they're pruned to the open documents' fences.
+const DIAGRAMS_MAX: usize = 64;
+/// ⌘⏎'s menu opens this far into its diagram (or pane) from the top left.
+const MENU_INSET: f32 = 12.;
 
 /// The coloured fences of `rows` (lang, code), in document order.
 pub fn code_blocks(rows: &[Row]) -> Vec<(String, String)> {
@@ -1522,6 +1797,8 @@ pub fn code_blocks(rows: &[Row]) -> Vec<(String, String)> {
             doc::Node::Code { lang, text } if !lang.is_empty() => {
                 want.push((lang.clone(), text.clone()))
             }
+            // (shown as code until its diagram is in)
+            doc::Node::Mermaid { source } => want.push(("mermaid".into(), source.clone())),
             doc::Node::List(l) => {
                 for i in &l.items {
                     i.nodes.iter().for_each(|n| walk(n, want));

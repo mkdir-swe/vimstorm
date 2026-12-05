@@ -17,6 +17,12 @@ assets/fonts/VimStormIcons-LICENSE-Apache-2.0.txt.
 The SVG icons in assets/icons/ (IntelliJ IDEA Community Edition, Apache License 2.0, and VimStorm's
 own): see assets/icons/NOTICE, which lists each file's source.
 
+mermaid 12.4.1 (assets/mermaid/mermaid.min.js, embedded in the binary: the markdown preview's
+diagrams), Copyright (c) 2014 - 2022 Knut Sveidqvist, MIT License: assets/mermaid/LICENSE
+(MERMAID-LICENSE.txt in the app bundle). The file bundles mermaid's own dependencies, whose notices
+it keeps at its end: DOMPurify (Apache License 2.0 / Mozilla Public License 2.0), lodash, cytoscape,
+d3, dagre, KaTeX and others (MIT / ISC).
+
 src/render/sprites.rs: the smooth-mosaic table (U+1FB3C..U+1FB67) follows the encoding in
 Ghostty's src/font/sprite/draw/symbols_for_legacy_computing.zig.
 src/render/sprites.rs + src/render/grid.rs (arc / fade / node): the branch drawing glyphs

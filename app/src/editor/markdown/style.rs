@@ -42,6 +42,8 @@ pub const PRE_SIZE: f32 = 11.05;
 pub const PRE_LINE: f32 = 1.45;
 pub const PRE_PAD: f32 = 16.0;
 pub const RADIUS: f32 = 3.0;
+/// A mermaid fence that failed: room between its code and mermaid's error under it.
+pub const DIAGRAM_ERROR_GAP: f32 = 6.0;
 /// The fence's hover copy button: inset from its top-left corner (approx copy-button.css).
 pub const COPY_INSET: f32 = 4.0;
 /// `kbd { border: 1px solid Group.separatorColor }` (the rest like inline code).

@@ -67,6 +67,8 @@ unicode-width = "0.2"
 # GPUI's own image crate (already a transitive dependency): the minimap's picture (`RenderImage`
 # frames, #122); shots: a BrowserView's page (WebKit's snapshot) drawn into the offscreen PNG
 image = { version = "0.25", default-features = false, features = ["png"] }
+# a mermaid diagram's PNG, which WebKit hands back as base64 (already a transitive dependency)
+base64 = "0.22"
 
 # BrowserView (#79, `src/factory/pages`): a native WKWebView over its slot, on GPUI's own NSView (its raw
 # window handle); the rule list, navigation delegate and Esc monitor through objc2 (MIT)
@@ -81,6 +83,7 @@ objc2-web-kit = { version = "0.3", default-features = false, features = [
   "objc2-core-foundation",
   "WKContentRuleList",
   "WKContentRuleListStore",
+  "WKContentWorld",
   "WKFrameInfo",
   "WKNavigation",
   "WKNavigationAction",

@@ -1,7 +1,7 @@
 //! The markdown preview on the real nvim + config: modes per file (Editor Only, Editor and
 //! Preview, Preview Only), the mode toolbar, `,m`, the right-click menus, a read-only preview that
 //! follows typing, scroll sync both ways, keyboard scrolling, links, selection and copy, narrow
-//! editors.
+//! editors, mermaid fences drawn as diagrams.
 
 use crate::common;
 
@@ -12,7 +12,9 @@ use gpui_kit::{
     Bounds, Modifiers, MouseButton, MouseUpEvent, Pixels, Point, ScrollDelta, TouchPhase, point, px,
 };
 use rmpv::Value;
-use vimstorm::editor::markdown::PaneInfo;
+use vimstorm::editor::markdown::{
+    DiagramRenderer, DrawnDiagram, FakeRenderer, PaneInfo, Rendered, Shows,
+};
 use vimstorm::shell::{GapKind, Role};
 
 /// The Lua test's files.
@@ -1068,5 +1070,176 @@ fn kbd_outlined_and_fence_copy_button() {
         v.cx.read_from_clipboard()
             .and_then(|c| c.text())
             .is_some_and(|t| t.trim_end() == "const y = 2;")
+    });
+}
+
+/// The fences drawn in pane `win`.
+fn diagrams(v: &mut View, win: i64) -> Vec<DrawnDiagram> {
+    v.read_ws(|ws, cx| ws.markdown().read(cx).diagrams_drawn(win))
+}
+
+/// A menu item picked by typing its words (`/` first, then Enter).
+fn pick(v: &mut View, words: &str) {
+    v.wait_until("native menu open", |v| {
+        v.read_ws(|ws, cx| ws.popups().read(cx).menu_rows().is_some())
+    });
+    v.key("shift+7");
+    for c in words.chars() {
+        v.key(&if c == ' ' {
+            "space".into()
+        } else {
+            c.to_string()
+        });
+    }
+    v.wait_until(&format!("filtered to {words}"), |v| {
+        v.read_ws(|ws, cx| ws.popups().read(cx).menu_rows().unwrap_or_default())
+            .iter()
+            .filter(|r| !r.trim().is_empty())
+            .all(|r| r.to_lowercase().contains(words))
+    });
+    v.keystrokes("enter");
+}
+
+#[test]
+#[cfg_attr(not(debug_assertions), ignore = "needs debug_bounds (debug builds)")]
+fn mermaid_fences_draw_as_their_diagrams() {
+    let cache = common::fresh_image_cache();
+    let dir = project();
+    let (ok, wide, bad) = (
+        "flowchart LR\n  a --> b",
+        "flowchart LR\n  w1 --> w2",
+        "flowchart LR\n  a -->",
+    );
+    write(
+        dir.path(),
+        "diagrams.md",
+        &format!(
+            "# Diagrams\n\n```mermaid\n{ok}\n```\n\nbetween\n\n```mermaid\n{wide}\n```\n\n```mermaid\n{bad}\n```\n\nthe end\n"
+        ),
+    );
+    let mut v = start(&dir, "other.md");
+    let fake = FakeRenderer::default();
+    let renderer = fake.clone();
+    v.cx.update(|_, cx| cx.set_global(DiagramRenderer(std::rc::Rc::new(renderer))));
+    v.lua("vim.cmd.edit('diagrams.md') return true");
+    v.wait_until("diagrams.md previewed", |v| {
+        pane(v).is_some_and(|p| p.rows == 6)
+    });
+    let win = state(&v, "win").as_i64().unwrap();
+    wait_drawn(&mut v, win, "the end");
+    // being rendered: each fence shows its code
+    v.wait_until("all three asked", |_| fake.asked().len() == 3);
+    v.wait_until("pending fences show their code", |v| {
+        let d = diagrams(v, win);
+        d.len() == 3 && d.iter().all(|d| d.shows == Shows::Code)
+    });
+    assert!(shows(&mut v, win, "a --> b"));
+    let svg = |w: f32, h: f32| Rendered {
+        svg: format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\"/>"),
+        png: None,
+        size: (w, h),
+    };
+    let body = pane(&mut v).unwrap().bounds.size.width.as_f32() - 2. * 26.;
+    // (what, its answer, how it shows then), for the fences in order
+    let cases: [(&str, Result<Rendered, String>, Shows); 3] = [
+        (
+            "drawn at its size",
+            Ok(svg(200., 80.)),
+            Shows::Diagram((200., 80.)),
+        ),
+        (
+            "scaled down to the body's width",
+            Ok(svg(5000., 1000.)),
+            Shows::Diagram((body, 1000. * body / 5000.)),
+        ),
+        (
+            "failed: its code and mermaid's error",
+            Err("Parse error on line 2".into()),
+            Shows::Failed("Parse error on line 2".into()),
+        ),
+    ];
+    for ((name, answer, _), source) in cases.iter().zip([ok, wide, bad]) {
+        assert!(fake.answer(source, answer.clone()), "{name}");
+    }
+    v.wait_until("answers drawn", |v| {
+        let d = diagrams(v, win);
+        d.len() == 3 && d.iter().all(|d| d.shows != Shows::Code)
+    });
+    for ((name, _, want), d) in cases.iter().zip(diagrams(&mut v, win)) {
+        match (want, &d.shows) {
+            (Shows::Diagram((w, h)), Shows::Diagram((gw, gh))) => {
+                assert!(
+                    (w - gw).abs() < 1. && (h - gh).abs() < 1.,
+                    "{name}: {gw}x{gh}"
+                )
+            }
+            _ => assert_eq!(&d.shows, want, "{name}"),
+        }
+    }
+    assert!(shows(&mut v, win, "a -->"), "the failed fence's code");
+    assert!(v.cx.debug_bounds("md-diagram-error").is_some());
+    // the rows below make room: "between" under the first diagram
+    let first = diagrams(&mut v, win)[0].bounds;
+    assert!(text_at(&mut v, win, "between").unwrap().top() >= first.bottom());
+    // rendered once, cached by source: two pictures
+    let stored = std::fs::read_dir(&cache)
+        .unwrap()
+        .filter(|e| {
+            let n = e.as_ref().unwrap().file_name();
+            n.to_string_lossy().starts_with("mermaid-")
+        })
+        .count();
+    assert_eq!(stored, 2);
+    // right-click on a diagram: Copy Source / Copy as Image
+    v.click(MouseButton::Right, first.center());
+    v.wait_lua(
+        "diagram menu",
+        "local t = table.concat(require('config.menu').shown() or {}, '|') \
+         return t:find('Copy Source', 1, true) ~= nil and t:find('Copy as Image', 1, true) ~= nil",
+    );
+    pick(&mut v, "source");
+    v.wait_lua(
+        "source copied",
+        &format!("return vim.fn.getreg('+') == {:?}", ok),
+    );
+    // ⌘⏎ with the mouse on the wide one: its menu; Copy as Image puts its picture on the clipboard
+    let second = diagrams(&mut v, win)[1].bounds;
+    v.cx.simulate_mouse_move(second.center(), None, Modifiers::default());
+    v.pump();
+    v.keystrokes("cmd-enter");
+    v.wait_lua(
+        "⌘⏎ menu",
+        "local t = table.concat(require('config.menu').shown() or {}, '|') \
+         return t:find('Copy as Image', 1, true) ~= nil",
+    );
+    pick(&mut v, "image");
+    v.wait_until("image copied", |v| {
+        v.cx.read_from_clipboard().is_some_and(|c| {
+            c.entries().iter().any(|e| {
+                matches!(e, gpui_kit::ClipboardEntry::Image(i)
+                    if String::from_utf8_lossy(&i.bytes).contains("width=\"5000\""))
+            })
+        })
+    });
+    // editing a drawn fence: its last diagram stays until the new one is in
+    v.lua(&format!(
+        "local b = vim.api.nvim_win_get_buf({win}) \
+         vim.api.nvim_buf_set_lines(b, 4, 5, false, {{ '  a --> c' }}) \
+         require('config.app.markdown').send_text(b) return true"
+    ));
+    let edited = "flowchart LR\n  a --> c";
+    v.wait_until("the edit asked", |_| {
+        fake.asked().iter().any(|s| s == edited)
+    });
+    v.wait_until("the last diagram stands in", |v| {
+        diagrams(v, win)
+            .first()
+            .is_some_and(|d| d.source == edited && d.shows == Shows::Diagram((200., 80.)))
+    });
+    assert!(fake.answer(edited, Err("Parse error".into())));
+    v.wait_until("now failed", |v| {
+        diagrams(v, win)
+            .first()
+            .is_some_and(|d| d.shows == Shows::Failed("Parse error".into()))
     });
 }

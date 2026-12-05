@@ -174,6 +174,11 @@ pub enum Node {
         lang: String,
         text: String,
     },
+    /// A ```` ```mermaid ```` fence: drawn as its diagram once rendered ([`super::mermaid`]), as
+    /// code until then.
+    Mermaid {
+        source: String,
+    },
     Rule,
     List(List),
     Quote(Vec<Node>),
@@ -522,7 +527,12 @@ impl<'s> Builder<'s> {
                     if text.ends_with('\n') {
                         text.pop();
                     }
-                    self.emit(Node::Code { lang, text }, start..range.end);
+                    let node = if lang.eq_ignore_ascii_case("mermaid") {
+                        Node::Mermaid { source: text }
+                    } else {
+                        Node::Code { lang, text }
+                    };
+                    self.emit(node, start..range.end);
                     return;
                 }
                 _ => return,
@@ -1155,7 +1165,7 @@ pub fn node_text(node: &Node, out: &mut Vec<String>) {
         }
         Node::Heading { pieces, .. } => out.push(pieces_text(pieces)),
         Node::Center(n) => node_text(n, out),
-        Node::Code { text, .. } => out.push(text.clone()),
+        Node::Code { text, .. } | Node::Mermaid { source: text } => out.push(text.clone()),
         Node::Rule => {}
         Node::List(l) => {
             for item in &l.items {
@@ -1427,6 +1437,28 @@ mod tests {
                 assert_eq!(t.link_at(2), Some("#fn-1"));
                 assert!(
                     matches!(&rows[1].kind, RowKind::Node(Node::Footnote { label, .. }) if label == "1")
+                );
+            },
+        ),
+        (
+            "a mermaid fence is a diagram with its source and lines",
+            "# D\n\n```mermaid\nflowchart LR\n  a --> b\n```\n\n- x\n\n  ```Mermaid\n  graph TD\n  ```\n",
+            |rows| {
+                assert_eq!(
+                    rows[1].kind,
+                    RowKind::Node(Node::Mermaid {
+                        source: "flowchart LR\n  a --> b".into()
+                    })
+                );
+                assert_eq!(rows[1].lines, 2..6);
+                let RowKind::Item { item, .. } = &rows[2].kind else {
+                    panic!("{rows:#?}")
+                };
+                assert_eq!(
+                    item.nodes[1],
+                    Node::Mermaid {
+                        source: "graph TD".into()
+                    }
                 );
             },
         ),

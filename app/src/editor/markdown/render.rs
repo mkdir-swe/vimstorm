@@ -18,6 +18,7 @@ use gpui_kit::{
 
 use super::doc::{Align, Cell, Image, Item, Node, Piece, Row, RowKind, Style, Table, Text};
 use super::image::Images;
+use super::mermaid::{Diagrams, Drawing};
 use super::style as s;
 use crate::look::hsla;
 
@@ -198,6 +199,28 @@ impl Colors {
     }
 }
 
+/// How a mermaid fence is drawn now.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Shows {
+    /// Its code (being rendered, or no renderer here).
+    Code,
+    /// Its code and mermaid's error under it.
+    Failed(String),
+    /// The diagram, this big.
+    Diagram((f32, f32)),
+}
+
+/// A mermaid fence as drawn this frame: where, its source and how it shows (right-click, ⌘⏎).
+#[derive(Clone, Debug, PartialEq)]
+pub struct DrawnDiagram {
+    pub bounds: Bounds<Pixels>,
+    pub source: String,
+    pub shows: Shows,
+}
+
+/// The fences drawn this frame, in order.
+pub type DiagramHits = Rc<RefCell<Vec<DrawnDiagram>>>;
+
 /// A text's find matches (display ranges), the current one's `true`; the text is the one drawn
 /// under its (row, text) key in the registry.
 pub type Marks<'a> = &'a dyn Fn(&str, Option<(usize, usize)>) -> Vec<(Range<usize>, bool)>;
@@ -230,6 +253,10 @@ pub struct RowCx<'a> {
     /// Find's matches in a text, marked (the rendered Chat's transcript): their ranges, the
     /// current one's `true`.
     pub marks: Option<Marks<'a>>,
+    /// Mermaid fences' diagrams by source (none: they show as code).
+    pub diagrams: Option<&'a Diagrams>,
+    /// Where the fences are drawn, collected while they are laid out.
+    pub diagram_hits: Option<DiagramHits>,
     next: usize,
     images: usize,
 }
@@ -269,6 +296,8 @@ impl<'a> RowCx<'a> {
             on_link,
             wrap_code: false,
             marks: None,
+            diagrams: None,
+            diagram_hits: None,
             next: 0,
             images: 0,
         }
@@ -415,7 +444,7 @@ fn node_displays(n: &Node, out: &mut Vec<Display>) {
     match n {
         Node::Para(pieces) | Node::Heading { pieces, .. } => pieces_displays(pieces, out),
         Node::Center(n) => node_displays(n, out),
-        Node::Code { text, .. } => out.push(Display {
+        Node::Code { text, .. } | Node::Mermaid { source: text } => out.push(Display {
             text: text.clone(),
             spans: Vec::new(),
         }),
@@ -556,6 +585,7 @@ fn node(n: &Node, depth: usize, cx: &mut RowCx) -> AnyElement {
             .into_any_element(),
         Node::Heading { level, pieces, .. } => heading(*level, pieces, cx),
         Node::Code { lang, text } => code_block(lang, text, cx),
+        Node::Mermaid { source } => diagram(source, cx),
         Node::Rule => div().h(px(1.)).w_full().bg(s::SEPARATOR).into_any_element(),
         Node::List(l) => {
             let mut col = div().flex().flex_col();
@@ -868,6 +898,75 @@ fn code_block(lang: &str, code: &str, cx: &mut RowCx) -> AnyElement {
                 .child(el),
         )
         .child(copy)
+        .into_any_element()
+}
+
+/// A mermaid fence: its diagram (scaled down to the body's width, never up), else its code, with
+/// mermaid's error under it when it failed. Where it's drawn goes to [`RowCx::diagram_hits`].
+fn diagram(source: &str, cx: &mut RowCx) -> AnyElement {
+    let drawing = cx.diagrams.and_then(|d| d.get(source));
+    let (body, shows) = match drawing.and_then(Drawing::picture) {
+        Some(p) => {
+            let (w, h) = p.size;
+            let scale = if cx.avail > 0. && w > cx.avail {
+                cx.avail / w
+            } else {
+                1.
+            };
+            let size = (w * scale, h * scale);
+            let el = img(p.path.clone())
+                .debug_selector(|| "md-diagram".into())
+                .w(px(size.0))
+                .h(px(size.1))
+                .flex_none()
+                .into_any_element();
+            (el, Shows::Diagram(size))
+        }
+        None => {
+            let code = code_block("mermaid", source, cx);
+            match drawing {
+                Some(Drawing::Failed(error)) => (
+                    div()
+                        .flex()
+                        .flex_col()
+                        .child(code)
+                        .child(
+                            div()
+                                .debug_selector(|| "md-diagram-error".into())
+                                .pt(px(s::DIAGRAM_ERROR_GAP))
+                                .text_color(crate::look::TEXT_ERROR)
+                                .child(error.clone()),
+                        )
+                        .into_any_element(),
+                    Shows::Failed(error.clone()),
+                ),
+                _ => (code, Shows::Code),
+            }
+        }
+    };
+    let Some(hits) = cx.diagram_hits.clone() else {
+        return body;
+    };
+    let source = source.to_owned();
+    div()
+        .relative()
+        .child(body)
+        .child(
+            gpui_kit::canvas(
+                move |bounds, _, _| {
+                    hits.borrow_mut().push(DrawnDiagram {
+                        bounds,
+                        source: source.clone(),
+                        shows: shows.clone(),
+                    })
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full(),
+        )
         .into_any_element()
 }
 

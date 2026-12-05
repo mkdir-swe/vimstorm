@@ -13,8 +13,10 @@
 --   top {win, top}                 the editor's topline after set_top (Rust ignores that scroll)
 --   scroll {win, by, n}            a scroll key in a preview (by: "line" | "half" | "page" | "top" | "bottom" | "goto" line n)
 --   copy {win} / select_all {win}  Cmd+C / Cmd+A in a preview
+--   menu {win}                     Cmd+Enter in a preview (Rust calls `context` back where it opens)
+--   diagram {win, what}            the menu's Copy Source / Copy as Image ("source" | "image") of its diagram
 -- Rust -> Lua: set_top(win, line), set_mode(win, mode), enter(win), open_link(win, target),
---   context(win, x, y, selection), highlight(id, blocks), copy(text).
+--   context(win, x, y, selection, diagram?), highlight(id, blocks), copy(text).
 local bridge = require("config.app.bridge")
 local M = {}
 
@@ -129,7 +131,8 @@ function M.preview_keys(buf, on)
       pcall(vim.keymap.del, "n", lhs, { buffer = buf })
     end
   end
-  for lhs, ev in pairs({ ["<D-c>"] = "copy", ["<D-a>"] = "select_all" }) do
+  -- (Cmd+Enter: the app's menu, as a right-click on the diagram under the mouse or the first one shown)
+  for lhs, ev in pairs({ ["<D-c>"] = "copy", ["<D-a>"] = "select_all", ["<D-CR>"] = "menu" }) do
     if on then
       vim.keymap.set("n", lhs, function() bridge.notify("markdown", { event = ev, win = vim.api.nvim_get_current_win() }) end, opts)
     else
@@ -205,18 +208,25 @@ function M.open_link(win, target)
   if line then pcall(vim.api.nvim_win_set_cursor, 0, { line, 0 }) end
 end
 
--- Right-click in a preview (window px): Copy (a selection) and the three layouts
+-- Right-click / Cmd+Enter in a preview (window px): Copy (a selection), a mermaid diagram's Copy Source and Copy as
+-- Image, and the three layouts
 ---@param win integer
 ---@param x number
 ---@param y number
 ---@param selection boolean
-function M.context(win, x, y, selection)
+---@param diagram? "image"|"code" a mermaid fence there: drawn as its diagram, or still as code
+function M.context(win, x, y, selection, diagram)
   if not valid_win(win) then return end
   M.enter(win)
   local items = md().menu_items(vim.api.nvim_win_get_buf(win))
   table.remove(items, 1) -- (its leading separator)
-  -- Copy first, like WebStorm's preview menu (disabled without a selection)
   table.insert(items, 1, "-")
+  if diagram then
+    local function copy(what) return function() bridge.notify("markdown", { event = "diagram", win = win, what = what }) end end
+    table.insert(items, 1, { "Copy as Image", copy("image"), enabled = diagram == "image" })
+    table.insert(items, 1, { "Copy Source", copy("source") })
+  end
+  -- Copy first, like WebStorm's preview menu (disabled without a selection)
   table.insert(items, 1, { "Copy", function() bridge.notify("markdown", { event = "copy", win = win }) end, key = "⌘C",
     enabled = selection })
   require("config.menu").open(items, { pos = { x = x, y = y } })
