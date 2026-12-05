@@ -1,9 +1,13 @@
-# gitleaks' default rules, less the made-up secrets the tests use on purpose.
+# gitleaks' default rules, less the made-up secrets the tests use on purpose and vendored
+# minified libraries (their short variable names read as keys).
 [extend]
 useDefault = true
 
 [allowlist]
-description = "fake secrets in tests and fixtures"
+description = "fake secrets in tests and fixtures, vendored libraries"
+paths = [
+  '''^app/assets/mermaid/''',
+]
 regexes = [
   '''sk_live_abc123''',
   '''sk_live_abcdef123456''',
