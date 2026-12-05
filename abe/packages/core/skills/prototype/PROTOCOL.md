@@ -5,7 +5,7 @@ Abe keeps this file; the repo's `SKILL.md` beside it says how the work is done, 
 ## In the Abe chat: start one
 
 1. `abe prototype start <idea…> [--card <n>] --json` (with `--card` when the idea is a card's) starts the prototype session where cards run (`serve.target`).
-2. Read `abe prototype list --json` (the list is `.data.prototypes`, an array: yours is the one whose `id` `start` gave) until its `state` is `live`, then give its `url`: the preview link. `failed`: say its `reason`. `stopped`: it was stopped or discarded, so stop waiting.
+2. Read `abe prototype list --json` (the list is `.data.prototypes`, an array: yours is the one whose `id` `start` gave) until its `state` is `live`, then give its `url`: the preview link. `failed`: say its `reason`. `stopped`, or gone from the list (discarded): stop waiting.
 3. A card of a prototype on a box: `abe prototype make-card --id <prototype> --title … --description-file …` reads its diff from the box.
 4. A prototype app that does not start: the Abe chat checks the repo's script with `abe install check prototype`.
 

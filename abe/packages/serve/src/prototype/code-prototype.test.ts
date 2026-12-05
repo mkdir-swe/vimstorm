@@ -409,6 +409,10 @@ describe('a prototype session: real code in a throwaway worktree', () => {
     const runs = ok((await w.abe.json(FactoryStatusData, 'factory', 'status', '5')).doc).runs;
 
     expect(runs).toEqual([]);
+    // gone from the list
+    const listed = ok((await w.abe.json(PrototypeListData, 'prototype', 'list')).doc).prototypes;
+
+    expect(listed.map((p) => p.id)).not.toContain(q.id);
     // again: it is done with, said so
     expect(refusal((await w.abe.json(DiscardData, 'prototype', 'discard', q.id)).doc)).toBe(
       'prototype-ended',

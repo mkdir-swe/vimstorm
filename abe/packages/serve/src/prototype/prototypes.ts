@@ -894,7 +894,9 @@ export const prototypeHandlers = <C extends PrototypesCtx>() =>
       }),
     'prototype list': (_, ctx) =>
       withPrototypes(ctx, async (p) => {
-        const all = await Promise.all((await p.local.all()).map((m) => forwarded(ctx, p, m)));
+        // done with (discarded, or superseded by a new session): gone from the list
+        const kept = (await p.local.all()).filter((m) => m.code?.ended !== true);
+        const all = await Promise.all(kept.map((m) => forwarded(ctx, p, m)));
         const more = (m: PrototypeMeta) => {
           const shot = newestShot(m.screenshots);
 
