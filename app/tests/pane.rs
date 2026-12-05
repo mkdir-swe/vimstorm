@@ -10,6 +10,8 @@ use std::path::{Path, PathBuf};
 
 use gpui_kit::{Modifiers, MouseButton, MouseMoveEvent, MouseUpEvent, px};
 use serde_json::json;
+use vimstorm::factory::FIRST_SCREEN;
+use vimstorm::factory::pages::{BrowserBackend, FakeBackend};
 use vimstorm::shell::PaneTab;
 use vimstorm::shell::projects::{RAIL_WIDTH, Tile};
 
@@ -191,7 +193,34 @@ fn the_boxes_and_pipelines_tiles_show_their_screen_in_the_pane_slot() {
     v.wait_until("pipelines opened in the pane slot", |_| {
         opened(&base, "pipelines")
     });
+    // the main slot's native page (a prototype's Preview) stays hidden under the list, shown
+    // again once the tile under it is
+    let pages = FakeBackend::default();
+    let backend = pages.clone();
+    v.cx.update(|_, cx| cx.set_global(BrowserBackend(std::rc::Rc::new(backend))));
+    let preview: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(fixture("trees/prototype-preview.json")).unwrap(),
+    )
+    .unwrap();
+    let line = json!({"v": 2, "type": "tree", "screen": FIRST_SCREEN, "rev": 50, "tree": preview})
+        .to_string();
+    let factory = projects.read_with(&v.cx, |p, _| p.factory().cloned().unwrap());
+    factory.update(&mut v.cx, |f, cx| f.receive_line(&line, cx));
+    v.settle();
+    assert_eq!(pages.placed(PREVIEW), None, "hidden under Pipelines");
+    v.click_place("boxes");
+    v.wait_until("the Boxes tile", |v| place(v).0 == Tile::Boxes);
+    v.settle();
+    assert_eq!(pages.placed(PREVIEW), None, "hidden under Boxes");
+    v.click_place("board");
+    v.wait_until("the page shown on the Board's tile", |v| {
+        v.pump();
+        place(v).0 == Tile::Board && pages.placed(PREVIEW).is_some()
+    });
 }
+
+/// The prototype Preview's page (`trees/prototype-preview.json`).
+const PREVIEW: &str = "prototype:proto-1a2b3c";
 
 /// The window whose fake bridge answers `boxes` in the pane with the contract's filtered list
 /// (`/pin` typed: the Table's `filter` on).

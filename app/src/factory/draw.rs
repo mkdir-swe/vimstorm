@@ -43,6 +43,9 @@ pub struct Drawn {
     /// up, the view shown): a native page is drawn over everything GPUI draws.
     pub(super) pages: std::collections::HashMap<String, crate::factory::pages::PageSlot>,
     pub(super) pages_shown: bool,
+    /// The width the pages drawn now lay out at, scaled down into narrower room (a Preview's
+    /// viewport); none: their slot's.
+    pub(super) page_width: Option<f32>,
     /// Where its clicks go: the view and the slot it draws ([`Sink`]).
     pub(super) sink: Option<Sink>,
     /// What a composer types with: its slot's keyboard and IME state ([`super::SlotView`]).

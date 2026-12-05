@@ -342,7 +342,10 @@ fn live(
     drawn: &mut Drawn,
     cx: &mut App,
 ) -> AnyElement {
+    // the page lays out at the viewport's width, scaled down into narrower room
+    let outer = std::mem::replace(&mut drawn.page_width, width);
     let kids: Vec<AnyElement> = children.iter().map(|c| node(c, drawn, cx)).collect();
+    drawn.page_width = outer;
     let frame = div()
         .debug_selector(|| "prototype-frame".into())
         .relative()
@@ -352,10 +355,11 @@ fn live(
         .flex_col()
         .overflow_hidden()
         .children(kids);
-    // the page itself is `width` wide: a phone's edge goes round it
+    // the page itself is `width` wide (at most the room there is: scaled down into it), a
+    // phone's edge round it
     let edge = if phone { 2. * PHONE_EDGE } else { 0. };
     let frame = match width {
-        Some(w) => frame.flex_none().w(px(w + edge)),
+        Some(w) => frame.flex_none().w_full().max_w(px(w + edge)),
         None => frame.flex_1().w_full(),
     };
     let frame = if phone {

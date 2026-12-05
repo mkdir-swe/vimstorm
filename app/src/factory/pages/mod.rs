@@ -82,6 +82,9 @@ pub trait PageView {
     fn set_page(&mut self, page: &Page);
     /// Shown over these window bounds (logical px, the window's top left).
     fn place(&mut self, bounds: Bounds<Pixels>);
+    /// Drawn at `zoom` (1: as is): the page lays out at its bounds' width / `zoom`, a viewport
+    /// wider than its slot scaled down into it.
+    fn zoom(&mut self, zoom: f32);
     fn hide(&mut self);
     /// The keyboard to the page, or back to the window's view.
     fn focus(&mut self, on: bool);
@@ -151,6 +154,10 @@ impl PageView for native::NativePage {
         );
     }
 
+    fn zoom(&mut self, zoom: f32) {
+        native::NativePage::zoom(self, f64::from(zoom));
+    }
+
     fn hide(&mut self) {
         native::NativePage::hide(self);
     }
@@ -174,7 +181,7 @@ struct Slot {
 }
 
 impl Slot {
-    fn paint(&mut self, bounds: Bounds<Pixels>, window: &Window, cx: &App) {
+    fn paint(&mut self, bounds: Bounds<Pixels>, zoom: f32, window: &Window, cx: &App) {
         if self.view.is_none() {
             let tx = self.tx.clone();
             let key = self.page.key.clone();
@@ -186,12 +193,14 @@ impl Slot {
                 && let Some(v) = &mut self.view
             {
                 v.place(bounds);
+                v.zoom(zoom);
                 v.focus(true);
                 return;
             }
         }
         if let Some(v) = &mut self.view {
             v.place(bounds);
+            v.zoom(zoom);
             // asked while it was hidden (a layer just closed): it takes the keyboard once shown
             if self.focus && !v.focused() {
                 v.focus(true);
@@ -339,17 +348,27 @@ impl std::fmt::Debug for PageSlot {
     }
 }
 
+/// The zoom a page `width` px wide is drawn at to fit `bounds` (never over 1); none: 1.
+pub fn zoom_to_fit(bounds: Bounds<Pixels>, width: Option<f32>) -> f32 {
+    let room = f32::from(bounds.size.width);
+    match width {
+        Some(w) if w > 0. && room > 0. && room < w => room / w,
+        _ => 1.,
+    }
+}
+
 impl PageSlot {
     /// The element the page is placed over. `shown` false: the page stays hidden (something
-    /// GPUI draws is over it).
-    pub fn element(&self, shown: bool) -> AnyElement {
+    /// GPUI draws is over it). `width`: the page lays out that wide, scaled down to fit its
+    /// bounds when they are narrower (a Preview's viewport); none: at its bounds' width.
+    pub fn element(&self, shown: bool, width: Option<f32>) -> AnyElement {
         let slot = self.0.clone();
         canvas(
             |_, _, _| (),
             move |bounds, _, window, cx| {
                 let mut s = slot.borrow_mut();
                 if shown {
-                    s.paint(bounds, window, cx);
+                    s.paint(bounds, zoom_to_fit(bounds, width), window, cx);
                 } else if let Some(v) = &mut s.view {
                     v.hide();
                 }
@@ -366,6 +385,7 @@ pub enum FakeCall {
     Open(Page),
     SetPage(Page),
     Place(String, Bounds<Pixels>),
+    Zoom(String, f32),
     Hide(String),
     Focus(String, bool),
 }
@@ -403,6 +423,19 @@ impl FakeBackend {
         at
     }
 
+    /// The zoom the page was drawn at last (1: never asked for another).
+    pub fn zoom(&self, key: &str) -> f32 {
+        let mut z = 1.;
+        for c in self.calls.borrow().iter() {
+            if let FakeCall::Zoom(k, at) = c
+                && k == key
+            {
+                z = *at;
+            }
+        }
+        z
+    }
+
     pub fn has_focus(&self, key: &str) -> bool {
         self.focused.borrow().get(key).copied().unwrap_or(false)
     }
@@ -413,6 +446,7 @@ struct FakePage {
     calls: Rc<RefCell<Vec<FakeCall>>>,
     focused: Rc<RefCell<HashMap<String, bool>>>,
     shown: Option<Bounds<Pixels>>,
+    zoom: f32,
 }
 
 impl PageView for FakePage {
@@ -428,6 +462,15 @@ impl PageView for FakePage {
             self.calls
                 .borrow_mut()
                 .push(FakeCall::Place(self.key.clone(), bounds));
+        }
+    }
+
+    fn zoom(&mut self, zoom: f32) {
+        if (self.zoom - zoom).abs() > f32::EPSILON {
+            self.zoom = zoom;
+            self.calls
+                .borrow_mut()
+                .push(FakeCall::Zoom(self.key.clone(), zoom));
         }
     }
 
@@ -464,6 +507,7 @@ impl Backend for FakeBackend {
             calls: self.calls.clone(),
             focused: self.focused.clone(),
             shown: None,
+            zoom: 1.,
         }))
     }
 }

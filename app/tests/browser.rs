@@ -776,7 +776,7 @@ fn the_card_dialog_lists_the_cards_sheets_and_a_click_on_one_names_it() {
 }
 
 #[test]
-fn a_prototypes_preview_places_its_app_at_the_viewports_width_and_fit_takes_it_all() {
+fn a_prototypes_preview_draws_its_app_at_the_viewports_width_inside_it_fit_all_of_it() {
     const PROTO: &str = "prototype:proto-1a2b3c";
     let mut w = Win::open(None);
     let fake = with_backend(&mut w);
@@ -813,7 +813,27 @@ fn a_prototypes_preview_places_its_app_at_the_viewports_width_and_fit_takes_it_a
         (mid(placed) - mid(page)).abs() < 2.,
         "centred: {placed:?} in {page:?}"
     );
-    // Fit: the whole width; a reload: the same page loads again
+    assert!((fake.zoom(PROTO) - 1.).abs() < 1e-3, "as is: it fits");
+    // 1280, wider than the page: inside it, scaled down so the app lays out 1280 wide
+    let mut wide: Value = serde_json::from_str(
+        &std::fs::read_to_string(fixture("trees/prototype-preview.json")).unwrap(),
+    )
+    .unwrap();
+    wide["props"]["body"]["width"] = json!(1280);
+    wide["props"]["body"]["phone"] = json!(false);
+    send_tree(&mut w, &wide, 2);
+    let placed = fake.placed(PROTO).expect("placed");
+    let room = f32::from(page.size.width);
+    assert!(
+        placed.left() >= page.left() && placed.right() <= page.right() && room < 1280.,
+        "{placed:?} inside {page:?}"
+    );
+    let zoom = fake.zoom(PROTO);
+    assert!(
+        (f32::from(placed.size.width) / zoom - 1280.).abs() < 1.,
+        "laid out 1280 wide: {placed:?} at {zoom}"
+    );
+    // Fit: the whole width, as is; a reload: the same page loads again
     let mut fit: Value = serde_json::from_str(
         &std::fs::read_to_string(fixture("trees/prototype-preview.json")).unwrap(),
     )
@@ -821,12 +841,13 @@ fn a_prototypes_preview_places_its_app_at_the_viewports_width_and_fit_takes_it_a
     fit["props"]["body"]["width"] = Value::Null;
     fit["props"]["body"]["phone"] = json!(false);
     fit["children"][0]["props"]["reload"] = json!(1);
-    send_tree(&mut w, &fit, 2);
+    send_tree(&mut w, &fit, 3);
     let placed = fake.placed(PROTO).expect("placed");
     assert!(
         f32::from(placed.size.width) > f32::from(page.size.width) - 4.,
         "{placed:?} fills {page:?}"
     );
+    assert!((fake.zoom(PROTO) - 1.).abs() < 1e-3, "Fit: as is");
     assert!(
         fake.calls
             .borrow()
@@ -837,7 +858,7 @@ fn a_prototypes_preview_places_its_app_at_the_viewports_width_and_fit_takes_it_a
     // its app on its own ports (`open`): another data store, so the page is made again on it
     fit["children"][0]["props"]["mode"] = json!("open");
     fit["children"][0]["props"]["url"] = json!("http://localhost:4000");
-    send_tree(&mut w, &fit, 3);
+    send_tree(&mut w, &fit, 4);
     let opened: Vec<Page> = fake
         .calls
         .borrow()

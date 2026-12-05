@@ -317,6 +317,8 @@ pub struct NativePage {
     /// Which load the rule list's compile is for: an older one's answer loads nothing.
     load: Rc<Cell<u64>>,
     frame: Option<(f64, f64, f64, f64)>,
+    /// Its page zoom as last set (1: none).
+    zoom: f64,
     shown: bool,
 }
 
@@ -354,6 +356,7 @@ impl NativePage {
             focused,
             load: Rc::new(Cell::new(0)),
             frame: None,
+            zoom: 1.,
             shown: false,
         };
         this.set_page(page);
@@ -494,6 +497,15 @@ impl NativePage {
         if !self.shown {
             self.web.setHidden(false);
             self.shown = true;
+        }
+    }
+
+    /// Its page drawn at `zoom` (the page lays out at its frame's width over it).
+    pub fn zoom(&mut self, zoom: f64) {
+        if (self.zoom - zoom).abs() > f64::EPSILON {
+            // SAFETY: a setter on the main thread.
+            unsafe { self.web.setPageZoom(zoom) };
+            self.zoom = zoom;
         }
     }
 

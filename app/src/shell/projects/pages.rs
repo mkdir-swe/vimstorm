@@ -261,14 +261,17 @@ impl Projects {
         cx.notify();
     }
 
-    /// Boxes or Pipelines left: Esc in Chat gives the keys to the Factory view again.
+    /// Boxes or Pipelines left: Esc in Chat gives the keys to the Factory view again, its page
+    /// shown again.
     pub(super) fn leave_pane_place(&mut self, cx: &mut Context<Self>) {
-        if self.pane_place.take().is_some()
-            && let Some(view) = self.factory().cloned()
-        {
+        if self.pane_place.take().is_none() {
+            return;
+        }
+        if let Some(view) = self.factory().cloned() {
             let board = view.focus_handle(cx);
             cx.set_global(crate::shell::column::BoardFocus(board));
         }
+        self.cover_factory(cx);
     }
 
     /// The keyboard to the shown page: the code (where nvim's current window is: a split, or

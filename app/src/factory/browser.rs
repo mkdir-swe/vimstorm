@@ -119,7 +119,7 @@ pub fn browser_view(id: Option<&str>, p: &BrowserViewProps, drawn: &mut Drawn) -
     let page = drawn
         .pages
         .get(&p.key)
-        .map(|slot| slot.element(drawn.pages_shown));
+        .map(|slot| slot.element(drawn.pages_shown, drawn.page_width));
     div()
         .debug_selector(move || sel)
         .size_full()

@@ -2292,15 +2292,17 @@ impl Projects {
         cx.stop_propagation();
     }
 
-    /// The shown project's balloons, popups or pickers are up: the Factory's native page (a
-    /// Sheet) hides meanwhile, as it would be drawn over them.
-    fn cover_factory(&mut self, cx: &mut Context<Self>) {
+    /// The shown project's balloons, popups or pickers are up, or Boxes or Pipelines fill the
+    /// middle over the main slot: the Factory's native page (a Sheet, a prototype's Preview)
+    /// hides meanwhile, as it would be drawn over them.
+    pub(super) fn cover_factory(&mut self, cx: &mut Context<Self>) {
         let (Some((view, _)), Some(ws)) = (&self.factory, self.active()) else {
             return;
         };
         let ws = ws.read(cx);
         let popups = ws.popups().read(cx);
-        let covered = popups.is_open()
+        let covered = self.pane_place.is_some()
+            || popups.is_open()
             || !popups.balloons().is_empty()
             || ws.pickers().read(cx).state(cx).is_some();
         view.clone().update(cx, |v, cx| v.set_covered(covered, cx));

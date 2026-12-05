@@ -730,6 +730,8 @@ impl Projects {
         });
         self.card_page = false;
         self.pane_place = Some(tab);
+        // the list is drawn over the main slot: its page (a prototype's Preview) hidden
+        self.cover_factory(cx);
         // the bridge hears it as the old click (Boxes keeps a box about to sleep awake)
         crate::shell::pane::tab_clicked(tab, window, cx);
         self.show_factory_pane(tab, window, cx);
